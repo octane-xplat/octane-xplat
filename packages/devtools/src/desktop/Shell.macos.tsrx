@@ -4,7 +4,17 @@
 // launched from as preferredRoot; the apps/devtools harness passes null.
 import '../panel/styles.ts'
 import { useEffect, useRef, useState } from 'octane'
-import { Button, Center, HStack, Pressable, ScrollableArea, Text, VStack } from '@octane-xplat/ui'
+import {
+  Button,
+  IconButton,
+  Center,
+  HStack,
+  Pressable,
+  ScrollableArea,
+  Text,
+  VStack,
+} from '@octane-xplat/ui'
+
 import { listDevtoolsServers, nwDevSocket } from '../macos/index.macos.ts'
 import type { ListedDevtoolsServer } from '../macos/index.macos.ts'
 import { App } from '../panel/index.ts'
@@ -112,7 +122,10 @@ export function Shell(props: DevtoolsShellProps) @{
           <Text className="dt-target-name">{basename(focused.appRoot)}</Text>
           <HStack className="dt-right">
             @if (props.onKeepOnTop) {
-              <Button
+              <IconButton
+                icon={onTop ? 'devtools-pinned-off' : 'devtools-pin'}
+                tooltip={onTop ? 'Unpin' : 'Keep on top'}
+                accessibilityState={{ pressed: onTop }}
                 label={onTop ? 'Unpin' : 'Keep on top'}
                 onPress={() => {
                   const next = !onTop
@@ -122,7 +135,11 @@ export function Shell(props: DevtoolsShellProps) @{
                 }}
               />
             }
-            <Button label="Switch…" onPress={() => choose(null)} />
+            <Button
+              label="Switch project…"
+              icon="devtools-arrows-exchange"
+              onPress={() => choose(null)}
+            />
           </HStack>
         </HStack>
         <VStack className="dt-targeted">

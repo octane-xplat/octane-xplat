@@ -30,7 +30,9 @@ import type { EditorScope, PanelEntry, PanelStyleEntry } from '../protocol.ts'
 import { displayValue, HEX_COLOR_RE, TweaksPanelModel } from './model'
 
 import { usePanelContent } from './use-panel-content'
-import * as heroicons from './icons'
+import { Icon as RegisteredIcon } from '@octane-xplat/ui'
+import { devtoolsPlatform } from '@octane-xplat/devtools/panel'
+import * as tabler from './icons'
 import './styles'
 
 // Handlers inside web={{}} bags receive raw DOM events; the bare
@@ -246,7 +248,7 @@ function TweakRow(props: {
           <Action
             id={`revert-${e.id}`}
             label={`Revert ${e.name}`}
-            icon={heroicons.arrowUturnLeft}
+            icon={tabler.revert}
             iconOnly
             disabled={props.disabled}
             onPress={() => {
@@ -280,7 +282,7 @@ function TweakGroup(props: {
       <HStack className="panel-section-heading">
         <Action
           label={props.group}
-          icon={open ? heroicons.chevronDown : heroicons.chevronRight}
+          icon={open ? tabler.chevronDown : tabler.chevronRight}
           expanded={open}
           className="panel-disclosure"
           onPress={() => setOpen(!open)}
@@ -347,7 +349,7 @@ function AddProperty(props: {
       <Action
         id={`style-add-${props.site.id}`}
         label="Add property"
-        icon={heroicons.plus}
+        icon={tabler.plus}
         anchor={anchor}
         disabled={props.disabled}
         expanded={open}
@@ -501,7 +503,7 @@ function PropertyChooser(props: {
           />
           <Action
             label={`Add ${custom}`}
-            icon={heroicons.plus}
+            icon={tabler.plus}
             disabled={props.disabled || !customValue.trim()}
             onPress={() => props.onChoose(custom, customValue)}
           />
@@ -646,7 +648,7 @@ function StylePropRow(props: {
         <Action
           id={`style-undo-${site.id}-${key}`}
           label={`Restore ${key}`}
-          icon={heroicons.arrowUturnLeft}
+          icon={tabler.revert}
           iconOnly
           disabled={props.disabled}
           onPress={() => model.styleRestore(site.id, props.path)}
@@ -655,7 +657,7 @@ function StylePropRow(props: {
         <Action
           id={`style-delete-${site.id}-${key}`}
           label={`Delete ${key}`}
-          icon={heroicons.trash}
+          icon={tabler.trash}
           iconOnly
           disabled={props.disabled}
           onPress={() => model.styleDelete(site.id, props.path)}
@@ -695,7 +697,7 @@ function StyleSite(props: {
         <Action
           id={`style-toggle-${site.id}`}
           label={site.label}
-          icon={expanded ? heroicons.chevronDown : heroicons.chevronRight}
+          icon={expanded ? tabler.chevronDown : tabler.chevronRight}
           expanded={expanded}
           className="panel-disclosure"
           onPress={() => setOpen(!expanded)}
@@ -705,7 +707,7 @@ function StyleSite(props: {
           <Action
             id={`style-revert-${site.id}`}
             label={`Revert ${site.label}`}
-            icon={heroicons.arrowUturnLeft}
+            icon={tabler.revert}
             iconOnly
             disabled={props.disabled}
             onPress={() => model.revert(site.id)}
@@ -754,6 +756,13 @@ function PanelHeader(props: { model: TweaksPanelModel }) @{
   const connected = snap.status === 'connected'
   const disabled = !connected || snap.saving
   const current = model.backends.find((b) => b.targetId === model.targetId)
+  const targetIcon = (targetId: string) => {
+    const session = model.sessions.find((item) => item.targetId === targetId)
+
+    return session && devtoolsPlatform(session.platform)?.icon
+  }
+
+  const onlyTargetIcon = model.backends.length === 1 && targetIcon(model.backends[0].targetId)
 
   return (
     <VStack className="panel-header">
@@ -762,15 +771,27 @@ function PanelHeader(props: { model: TweaksPanelModel }) @{
           {model.backends.length === 0 ? (
             <Text className="panel-note">No tweaks backend</Text>
           ) : model.backends.length === 1 ? (
-            <Text className="panel-code" maxLines={1}>
-              {model.targetLabel(model.backends[0])}
-            </Text>
+            <HStack className="panel-button-content">
+              @if (onlyTargetIcon) {
+                <RegisteredIcon name={onlyTargetIcon} size={15} />
+              }
+              <Text className="panel-code" maxLines={1}>
+                {model.targetLabel(model.backends[0])}
+              </Text>
+            </HStack>
           ) : (
             <Selector
               id="target"
               className="panel-server-select"
               value={current ? model.targetLabel(current) : ''}
-              options={model.backends.map((b) => ({ value: model.targetLabel(b) }))}
+              options={model.backends.map((backend) => {
+                const icon = targetIcon(backend.targetId)
+
+                return {
+                  value: model.targetLabel(backend),
+                  icon: icon && <RegisteredIcon name={icon} size={15} />,
+                }
+              })}
               accessibilityLabel="Tweaks backend"
               isDisabled={snap.saving}
               onValueChange={(label: string | null) => {
@@ -787,7 +808,7 @@ function PanelHeader(props: { model: TweaksPanelModel }) @{
           <Action
             id="pick"
             label={snap.picking ? 'Cancel pick' : 'Pick element'}
-            icon={heroicons.cursorArrowRays}
+            icon={tabler.crosshair}
             iconOnly
             active={snap.picking}
             disabled={disabled || !snap.clients.some((c) => c.label === 'web')}
@@ -919,7 +940,7 @@ function PanelContent(props: { model: TweaksPanelModel }) @{
                 <Action
                   id="pick.clear"
                   label="Show all style sites"
-                  icon={heroicons.xMark}
+                  icon={tabler.close}
                   iconOnly
                   onPress={() => model.clearPickFilter()}
                 />
@@ -988,7 +1009,7 @@ function PanelFooter(props: { model: TweaksPanelModel }) @{
         <Action
           id="revert-all"
           label={model.scope === 'styles' ? 'Revert styles' : 'Revert tweaks'}
-          icon={heroicons.arrowPath}
+          icon={tabler.revert}
           disabled={disabled || dirty === 0}
           onPress={() => model.revertAll()}
         />
@@ -996,8 +1017,7 @@ function PanelFooter(props: { model: TweaksPanelModel }) @{
         <Action
           id="save"
           label={model.scope === 'styles' ? 'Save styles to source' : 'Save tweaks to source'}
-          icon={heroicons.arrowDownTray}
-          iconOnly
+          icon={tabler.save}
           primary
           disabled={disabled || dirty === 0}
           onPress={() => model.save()}

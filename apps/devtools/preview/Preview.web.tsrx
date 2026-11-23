@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { Button } from '@octane-xplat/ui'
 import { App } from '@octane-xplat/devtools/panel'
 import { useMemo, useState } from 'octane'
 import plugins from 'virtual:octane-devtools-panels'
@@ -62,9 +63,7 @@ export function Preview() @{
         />
         Fail actions
       </label>
-      <button className="dt-refresh" type="button" onClick={reset}>
-        Reset scenario
-      </button>
+      <Button label="Reset scenario" icon="devtools-rotate-clockwise" onPress={reset} />
     </header>
     <main className="preview-panel">
       <App record={previewRecord} {socket} {plugins} />

@@ -3,6 +3,7 @@
 // /devtools/servers from the hosting dev server, keep the selected record,
 // and let App own the connection. Served under /devtools/app/ by `xplat dev`.
 import { createRoot, useEffect, useState } from 'octane'
+import { IconButton } from '@octane-xplat/ui'
 import { App } from './App.tsrx'
 import type { ListedDevtoolsServer } from '../record.ts'
 import plugins from 'virtual:octane-devtools-panels'
@@ -16,6 +17,7 @@ async function fetchServers(): Promise<ListedDevtoolsServer[]> {
     }
 
     const servers = Array.isArray(body.servers) ? body.servers : []
+
     return __XPLAT_DEVTOOLS_PROJECT__
       ? servers.filter((server) => server.appRoot === __XPLAT_DEVTOOLS_PROJECT__)
       : servers
@@ -69,13 +71,12 @@ function Picker() {
             <option value="">No xplat dev servers found</option>
           )}
         </select>
-        <button
-          className="dt-refresh"
-          title="Rescan dev server records"
-          onClick={() => void refresh()}
-        >
-          Refresh
-        </button>
+        <IconButton
+          icon="devtools-refresh"
+          label="Refresh dev servers"
+          tooltip="Refresh dev servers"
+          onPress={() => void refresh()}
+        />
       </header>
       {record ? (
         <App key={record.key} record={record} plugins={plugins} />

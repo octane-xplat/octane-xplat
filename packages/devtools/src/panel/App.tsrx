@@ -8,6 +8,9 @@ import { useStore } from '@octane-xplat/ui/data'
 import {
   Button,
   HStack,
+  Icon,
+  IconButton,
+  Tooltip,
   Pressable,
   Popover,
   ScrollableArea,
@@ -20,6 +23,7 @@ import {
 
 import type { DevtoolsServerRecord, SessionSnapshot } from '../client.ts'
 import type { DevSocket } from '../types.ts'
+import { devtoolsPlatform } from './icons.ts'
 import {
   actionRunKey,
   PanelModel,
@@ -42,16 +46,17 @@ export interface DevtoolsPanelProps {
 }
 
 const TABS = [
-  { id: 'sessions', label: 'Sessions' },
-  { id: 'actions', label: 'Actions' },
-  { id: 'elements', label: 'Elements' },
-  { id: 'logs', label: 'Logs' },
+  { id: 'sessions', label: 'Sessions', icon: 'devtools-devices' },
+  { id: 'actions', label: 'Actions', icon: 'devtools-bolt' },
+  { id: 'elements', label: 'Elements', icon: 'devtools-devices' },
+  { id: 'logs', label: 'Logs', icon: 'devtools-terminal-2' },
 ] as const
 
 const LOG_DISPLAY = 300
 
 function SessionRow(props: { session: SessionSnapshot; model: PanelModel }) @{
   const session = props.session
+  const platform = devtoolsPlatform(session.platform)
   const anchor = useRef<object | null>(null)
   const [open, setOpen] = useState(false)
   const rates = useStore(props.model.motionRates$)
@@ -68,14 +73,24 @@ function SessionRow(props: { session: SessionSnapshot; model: PanelModel }) @{
 
   <HStack className="dt-row">
     <Text className="dt-name">{session.sessionId.slice(0, 8)}</Text>
-    <Text className="dt-meta">{session.platform ?? ''}</Text>
+    <HStack className="dt-platform">
+      @if (platform) {
+        <Icon name={platform.icon} size={15} />
+      }
+      <Text className="dt-meta">{platform?.label ?? session.platform}</Text>
+    </HStack>
     <Text className="dt-meta">{session.state ?? ''}</Text>
     <HStack className="dt-right">
       @for (const channel of session.channels ?? []; key channel.id) {
         <Text className="dt-chip">{`${channel.id}@${channel.version}`}</Text>
       }
       <View ref={anchor}>
-        <Button label="⚙" accessibilityLabel="Session settings" onPress={() => setOpen(!open)} />
+        <IconButton
+          icon="devtools-settings"
+          label="Session settings"
+          tooltip="Session settings"
+          onPress={() => setOpen(!open)}
+        />
       </View>
     </HStack>
     <Popover
@@ -152,8 +167,9 @@ function ActionRow(props: {
         } @else {
           <Button
             className="dt-run"
-            label={run?.status === 'running' ? '…' : 'Run'}
-            isDisabled={run?.status === 'running'}
+            label="Run"
+            icon="devtools-player-play"
+            isLoading={run?.status === 'running'}
             onPress={runAction}
           />
         }
@@ -200,12 +216,13 @@ export function App(props: DevtoolsPanelProps) @{
   const plugins = useLazyRef(() => resolveDevtoolsPanelPlugins(props.plugins ?? []))
   const tabs = [
     ...TABS,
-    ...plugins.current.map((plugin) => ({ id: plugin.id, label: plugin.title })),
+    ...plugins.current.map((plugin) => ({ id: plugin.id, label: plugin.title, icon: plugin.icon })),
   ]
 
   const [tab, setTab] = useState<string>(
     tabs.some((item) => item.id === props.initialTab) ? props.initialTab! : 'sessions',
   )
+
   const [connectionVersion, setConnectionVersion] = useState(0)
   const [actionSession, setActionSession] = useState<string | null>(null)
   const [selectedElement, setSelectedElement] = useState<SelectedElement | null>(null)
@@ -261,15 +278,29 @@ export function App(props: DevtoolsPanelProps) @{
     <HStack className="dt-nav">
       <HStack className="dt-tabs">
         @for (const item of tabs; key item.id) {
-          <Pressable
-            className={['dt-tab', tab === item.id && 'dt-tab-active']}
-            onPress={() => {
-              if (item.id === 'actions') setActionSession(null)
-              setTab(item.id)
-            }}
-          >
-            <Text className="dt-tab-label">{item.label}</Text>
-          </Pressable>
+          <Tooltip
+            content={item.label}
+            trigger={
+              <Pressable
+                className={[
+                  'dt-tab',
+                  item.icon && 'dt-tab-with-icon',
+                  tab === item.id && 'dt-tab-active',
+                ]}
+                accessibilityLabel={item.label}
+                accessibilityState={{ selected: tab === item.id }}
+                onPress={() => {
+                   if (item.id === 'actions') setActionSession(null)
+                   setTab(item.id)
+                 }}
+              >
+                @if (item.icon) {
+                  <Icon name={item.icon} size={16} />
+                }
+                <Text className="dt-tab-label">{item.label}</Text>
+              </Pressable>
+            }
+          />
         }
       </HStack>
       <Text className={['dt-badge', `dt-badge-${connState}`]}>{badge}</Text>
@@ -367,7 +398,12 @@ export function App(props: DevtoolsPanelProps) @{
                   {logTarget ? `target ${logTarget}` : 'no xplat-logs backend'}
                 </Text>
                 <HStack className="dt-right">
-                  <Button label="Clear" onPress={() => model.current.clearLogs()} />
+                  <IconButton
+                    icon="devtools-eraser"
+                    label="Clear logs"
+                    tooltip="Clear logs"
+                    onPress={() => model.current.clearLogs()}
+                  />
                 </HStack>
               </HStack>
               @if (!logs.length) {

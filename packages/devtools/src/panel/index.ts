@@ -6,6 +6,8 @@
 // the built-ins. The generic web panel (/devtools/app/) shows the built-ins;
 // the project browser build and macOS launch include discovered plugins.
 
+export { devtoolsPlatform } from './icons.ts'
+
 export { App } from './App.tsrx'
 export type { DevtoolsPanelProps } from './App.tsrx'
 export { PanelModel } from './model'

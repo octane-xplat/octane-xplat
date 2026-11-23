@@ -7,6 +7,7 @@ import { TweaksPanel } from './Panel.tsrx'
 
 export default defineDevtoolsPanel({
   id: 'tweaks',
+  icon: 'devtools-adjustments-horizontal',
   title: 'Tweaks',
   Panel: TweaksPanel,
 })

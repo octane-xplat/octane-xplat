@@ -17,6 +17,8 @@ export interface DevtoolsPanelPlugin {
   id: string
   /** Tab label. */
   title: string
+  /** Optional registered Octane UI icon name for the tab. */
+  icon?: string
   /** The tab's Octane component; it owns its own scrolling. */
   Panel: (props: DevtoolsPanelPluginProps) => unknown
 }

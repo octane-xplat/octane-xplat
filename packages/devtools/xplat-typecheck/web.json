@@ -16,6 +16,7 @@
 		"../src/macos/ws-frames.ts",
 		"../src/node.ts",
 		"../src/panel/App.tsrx",
+		"../src/panel/icons.ts",
 		"../src/panel/index.ts",
 		"../src/panel/main.web.tsrx",
 		"../src/panel/model.ts",

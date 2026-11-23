@@ -136,10 +136,13 @@ import { defineDevtoolsPanel } from '@octane-xplat/devtools/panel'
 
 export default defineDevtoolsPanel({
   id: 'tweaks', // /^[a-z][a-z0-9-]{0,31}$/, unique across plugins
-  title: 'Tweaks', // tab label
+  title: 'Tweaks',
+  icon: 'xplat-wrench', // optional, an icon name registered with Octane UI
   Panel: MyPanel,
 })
 ```
+
+The optional `icon` names a registered Octane UI glyph. The title remains the accessible name when the browser shows compact tabs.
 
 The panel component receives the shared `DevtoolsConnection` and the
 connection `state` (`'connecting' | 'live' | 'closed'`) as props. It sends

@@ -86,7 +86,7 @@ body {
 	background: var(--dt-color-surface-raised);
 }
 .dt-brand { font-weight: 600; font-size: 12px; letter-spacing: 0.02em; color: var(--dt-color-text-secondary); }
-.dt-select, .dt-refresh {
+.dt-select {
 	font: inherit;
 	height: 24px;
 	border: 1px solid var(--dt-color-border-control);
@@ -96,8 +96,6 @@ body {
 	padding: 0 8px;
 }
 .dt-select { max-width: 420px; text-overflow: ellipsis; }
-.dt-refresh { cursor: pointer; }
-.dt-refresh:hover { background: var(--dt-color-surface-hover); }
 .dt-root {
 	background-color: var(--dt-color-surface);
 	color: var(--dt-color-text);
@@ -249,4 +247,12 @@ body {
 .dt-session-settings {
   padding: 12px;
   gap: 8px;
+}
+
+.dt-platform { align-items: center; gap: 5px; }
+.dt-tab { flex-direction: row; align-items: center; gap: 6px; }
+
+@media (max-width: 540px) {
+	.dt-tab-with-icon { padding: 0 8px; }
+	.dt-tab-with-icon .dt-tab-label { display: none; }
 }
