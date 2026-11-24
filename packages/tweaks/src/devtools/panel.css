@@ -83,6 +83,7 @@
 .panel-field.vx-input--disabled,
 .panel-field.vx-input--readonly { background-color: #f8fafc; color: #98a2b3; }
 .panel-note { color: #667085; font-size: 12px; line-height: 17px; }
+.panel-empty { align-self: stretch; text-align: center; }
 .panel-status--offline,
 .panel-error { color: #9a3412; font-size: 12px; }
 .panel-unsaved { color: #2563eb; }

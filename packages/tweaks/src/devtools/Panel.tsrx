@@ -875,17 +875,17 @@ function PanelContent(props: { model: TweaksPanelModel }) @{
         style={{ minHeight: contentHeight }}
       >
         {model.backends.length === 0 ? (
-          <Text id="backends.empty" className="panel-note">
+          <Text id="backends.empty" className="panel-note panel-empty">
             No tweaks backend — run the app with `xplat dev`
           </Text>
         ) : null}
         {connected && model.scope === 'tweaks' && snap.entries.length === 0 ? (
-          <Text id="entries.empty" className="panel-note">
+          <Text id="entries.empty" className="panel-note panel-empty">
             No tweaks on screen. Open a screen that calls useTweak.
           </Text>
         ) : null}
         {connected && model.scope === 'styles' && snap.styles.length === 0 ? (
-          <Text id="styles.empty" className="panel-note">
+          <Text id="styles.empty" className="panel-note panel-empty">
             No styles on screen. Open a screen with inline styles or Bamboo css() calls.
           </Text>
         ) : null}
