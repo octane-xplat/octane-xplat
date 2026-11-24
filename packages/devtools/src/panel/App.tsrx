@@ -6,6 +6,7 @@ import './styles'
 import { useEffect, useLazyRef, useRef, useState } from 'octane'
 import { useStore } from '@octane-xplat/ui/data'
 import {
+  Spinner,
   Button,
   HStack,
   Icon,
@@ -57,6 +58,13 @@ const LOG_DISPLAY = 300
 function SessionRow(props: { session: SessionSnapshot; model: PanelModel }) @{
   const session = props.session
   const platform = devtoolsPlatform(session.platform)
+  const pending = session.state === 'starting' || session.state === 'connecting'
+  const status = pending
+    ? 'Waiting for app to connect'
+    : session.state === 'disconnected'
+      ? 'App disconnected'
+      : 'App session unavailable'
+
   const anchor = useRef<object | null>(null)
   const [open, setOpen] = useState(false)
   const rates = useStore(props.model.motionRates$)
@@ -79,10 +87,20 @@ function SessionRow(props: { session: SessionSnapshot; model: PanelModel }) @{
       }
       <Text className="dt-meta">{platform?.label ?? session.platform}</Text>
     </HStack>
-    <Text className="dt-meta">{session.state ?? ''}</Text>
     <HStack className="dt-right">
-      @for (const channel of session.channels ?? []; key channel.id) {
-        <Text className="dt-chip">{`${channel.id}@${channel.version}`}</Text>
+      @if (session.state !== 'ready') {
+        <Tooltip
+          content={status}
+          trigger={
+            <View accessibilityLabel={status} accessible web={{ tabIndex: 0 }}>
+              @if (pending) {
+                <Spinner size="xsm" />
+              } @else {
+                <Icon name="devtools-alert-triangle" color="#925817" size={16} />
+              }
+            </View>
+          }
+        />
       }
       <View ref={anchor}>
         <IconButton
@@ -249,7 +267,6 @@ export function App(props: DevtoolsPanelProps) @{
   }, [props.record.instanceId, props.socket])
 
   const connState = useStore(model.current.connState$)
-  const panel = useStore(model.current.panel$)
   const sessions = useStore(model.current.sessions$)
   const backends = useStore(model.current.backends$)
   const logs = useStore(model.current.logs$)
@@ -264,10 +281,8 @@ export function App(props: DevtoolsPanelProps) @{
     }
   }, [logs.length, tab])
 
-  const badge = connState === 'live' ? `live — ${panel ?? ''}` : connState
   const withActions = sessions.filter(
     (session) =>
-      session.state === 'ready' &&
       session.actions?.length &&
       (actionSession === null || session.sessionId === actionSession),
   )
@@ -275,6 +290,22 @@ export function App(props: DevtoolsPanelProps) @{
   const connection = model.current.connection
 
   <VStack className="dt-root">
+    @if (connState !== 'live') {
+      <HStack
+        className={['dt-connection-banner', connState === 'closed' && 'dt-connection-closed']}
+      >
+        @if (connState === 'connecting') {
+          <Spinner size="xsm" />
+        } @else {
+          <Icon name="devtools-alert-triangle" color="#9b2824" size={16} />
+        }
+        <Text className="dt-connection-message" accessibilityLiveRegion="polite">
+          {connState === 'connecting'
+            ? 'Connecting to dev server…'
+            : 'Disconnected from dev server'}
+        </Text>
+      </HStack>
+    }
     <HStack className="dt-nav">
       <HStack className="dt-tabs">
         @for (const item of tabs; key item.id) {
@@ -303,7 +334,6 @@ export function App(props: DevtoolsPanelProps) @{
           />
         }
       </HStack>
-      <Text className={['dt-badge', `dt-badge-${connState}`]}>{badge}</Text>
     </HStack>
     @if (pluginTab) {
       // Plugin tabs own their own scrolling — no dt-main ScrollableArea.

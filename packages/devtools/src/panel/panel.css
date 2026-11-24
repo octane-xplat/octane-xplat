@@ -128,16 +128,16 @@ body {
 .dt-tab-label { color: var(--dt-color-text-muted); font-size: 13px; }
 .dt-tab-active { border-bottom-color: var(--dt-color-tab-active); }
 .dt-tab-active .dt-tab-label { color: var(--dt-color-text); font-weight: 500; }
-.dt-badge {
-	font-size: 11px;
-	padding: 1px 7px;
-	border-radius: 9px;
-	background-color: var(--dt-color-badge);
-	color: var(--dt-color-text-muted);
+.dt-connection-banner {
+	align-items: center;
+	gap: 8px;
+	padding: 7px 10px;
+	flex-shrink: 0;
+	background-color: var(--dt-color-chip-surface);
 }
-.dt-badge-live { background-color: var(--dt-color-success-surface); color: var(--dt-color-success-text); }
-.dt-badge-connecting { background-color: var(--dt-color-warning-surface); color: var(--dt-color-warning-text); }
-.dt-badge-closed { background-color: var(--dt-color-error-surface); color: var(--dt-color-error-text); }
+.dt-connection-closed { background-color: var(--dt-color-error-surface); }
+.dt-connection-message { font-size: 12px; color: var(--dt-color-text); }
+.dt-connection-closed .dt-connection-message { color: var(--dt-color-error-text); }
 .dt-main { flex: 1; flex-basis: 0px; height: 0; min-height: 0; width: 100%; }
 /* Plugin tabs own their own scrolling; the host just stretches them. */
 .dt-plugin-host { flex: 1; flex-basis: 0px; height: 0; min-height: 0; width: 100%; }
@@ -164,14 +164,6 @@ body {
 .dt-name { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
 .dt-meta { color: var(--dt-color-text-subtle); font-size: 11px; }
 .dt-right { flex: 1; justify-content: flex-end; gap: 6px; align-items: center; min-width: 0; }
-.dt-chip {
-	font-family: ui-monospace, "SF Mono", Menlo, monospace;
-	font-size: 10px;
-	padding: 1px 6px;
-	border-radius: 8px;
-	background-color: var(--dt-color-chip-surface);
-	color: var(--dt-color-chip-text);
-}
 .dt-run { height: 20px; }
 .dt-outcome {
 	padding-left: 14px;
