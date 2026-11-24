@@ -10,6 +10,9 @@ bun run turbo run dev:web --filter=@octane-xplat/devtools-desktop
 Once Turbo has prepared the workspace, `bun run dev:web` from `apps/devtools`
 starts Vite directly.
 
+The panel runs in a 420 × 720 iframe that matches the initial macOS content area.
+Simulation controls sit above the frame.
+
 The preview starts with two simulated app sessions. Open **Actions** and run
 **Refresh catalog**, then turn on **Fail actions** and run it again to see the
 error state. **Logs** streams a sample entry each second. **Tweaks** and

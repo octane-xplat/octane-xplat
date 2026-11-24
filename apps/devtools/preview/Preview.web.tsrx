@@ -1,9 +1,9 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
 import { Button } from '@octane-xplat/ui'
-import { App } from '@octane-xplat/devtools/panel'
-import { useMemo, useState } from 'octane'
-import plugins from 'virtual:octane-devtools-panels'
-import { createPreviewHub, previewRecord, type Scenario } from './hub.ts'
+import '@octane-xplat/devtools/panel'
+import { devtoolsWindowSize } from '../../../packages/devtools/src/desktop/window-size.ts'
+import { useRef, useState } from 'octane'
+import type { Scenario } from './hub.ts'
 import './preview.css'
 
 const scenarios: Record<Scenario, string> = {
@@ -15,12 +15,18 @@ const scenarios: Record<Scenario, string> = {
 
 export function Preview() @{
   const [scenario, setScenario] = useState<Scenario>('live')
-  const [hub, setHub] = useState(createPreviewHub)
   const [failActions, setFailActions] = useState(false)
-  const socket = useMemo(() => hub.socketFor(scenario), [hub, scenario])
+  const frame = useRef<HTMLIFrameElement | null>(null)
+
+  const send = (scenario: Scenario, failActions: boolean, reset = false) => {
+    frame.current?.contentWindow?.postMessage(
+      { type: 'devtools-preview', scenario, failActions, reset },
+      window.location.origin,
+    )
+  }
 
   const reset = () => {
-    setHub(createPreviewHub())
+    send('live', false, true)
     setScenario('live')
     setFailActions(false)
   }
@@ -42,6 +48,7 @@ export function Preview() @{
               value === 'closed'
             ) {
               setScenario(value)
+              send(value, failActions)
             }
           }}
         >
@@ -57,7 +64,7 @@ export function Preview() @{
           onChange={(event) => {
             const checked = event.currentTarget.checked
 
-            hub.setActionFailure(checked)
+            send(scenario, checked)
             setFailActions(checked)
           }}
         />
@@ -66,7 +73,15 @@ export function Preview() @{
       <Button label="Reset scenario" icon="devtools-rotate-clockwise" onPress={reset} />
     </header>
     <main className="preview-panel">
-      <App record={previewRecord} {socket} {plugins} />
+      <iframe
+        ref={frame}
+        className="preview-frame"
+        title="DevTools desktop viewport"
+        src="./panel.html"
+        width={devtoolsWindowSize.width}
+        height={devtoolsWindowSize.height}
+        onLoad={() => send(scenario, failActions)}
+      />
     </main>
   </div>
 }

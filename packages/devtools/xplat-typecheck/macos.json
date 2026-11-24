@@ -8,6 +8,7 @@
 		"../src/desktop/main.macos.ts",
 		"../src/desktop/panels.d.ts",
 		"../src/desktop/target.ts",
+		"../src/desktop/window-size.ts",
 		"../src/macos/index.macos.ts",
 		"../src/macos/servers.macos.ts",
 		"../src/macos/socket.macos.ts",

@@ -13,6 +13,9 @@ export default defineConfig(async ({ mode }) => {
     ...config,
     root,
     server: { host: '127.0.0.1' },
-    build: { ...config.build, rollupOptions: { input: join(root, 'index.html') } },
+    build: {
+      ...config.build,
+      rollupOptions: { input: [join(root, 'index.html'), join(root, 'panel.html')] },
+    },
   }
 })

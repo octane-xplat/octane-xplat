@@ -14,4 +14,13 @@
 .preview-panel {
   flex: 1;
   min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
+
+.preview-frame {
+  display: block;
+  border: 0;
+  outline: 1px solid #d4d4d4;
+  margin-inline: auto;
 }

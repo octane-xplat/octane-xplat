@@ -8,6 +8,7 @@
 		"../src/desktop/Shell.ts",
 		"../src/desktop/panels.d.ts",
 		"../src/desktop/target.ts",
+		"../src/desktop/window-size.ts",
 		"../src/host/desktop.ts",
 		"../src/host/panels.ts",
 		"../src/host/records.ts",

@@ -9,6 +9,7 @@ import { runMacOSApp } from '@octane-xplat/macos-appkit/host'
 import type { NSView } from '@octane-xplat/platform/macos'
 import { writeFileSync } from 'node:fs'
 import { Shell } from './Shell.macos.tsrx'
+import { devtoolsWindowSize } from './window-size.ts'
 
 // The project-built variant sets a Vite define for direct development launches.
 declare const __XPLAT_DEVTOOLS_PREFERRED_ROOT__: string
@@ -28,7 +29,7 @@ const selftest: { pick?: (index: number) => void } = {}
 runMacOSApp(
   {
     title: 'devtools',
-    size: { width: 420, height: 720 },
+    size: devtoolsWindowSize,
     terminateAfterLastWindowClosed: true,
   },
   ({ app, window, root }) => {
