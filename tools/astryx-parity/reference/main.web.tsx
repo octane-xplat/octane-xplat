@@ -4,9 +4,12 @@ import { TextArea } from '@astryxdesign/core/TextArea'
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import { CheckboxList, CheckboxListItem } from '@astryxdesign/core/CheckboxList'
 import { Switch } from '@astryxdesign/core/Switch'
+import { DropdownMenu } from '@astryxdesign/core/DropdownMenu'
+import { Selector } from '@astryxdesign/core/Selector'
 import { use, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Markdown } from '@astryxdesign/core/Markdown'
+import { reviewMenu, selectionOptions } from '../scenarios/review.ts'
 import {
   createMarkdownFrontmatter,
   createMarkdownFenceTransform,
@@ -113,6 +116,47 @@ function Behavior() {
       </span>
       <button data-parity-key="after">After</button>
     </>
+  )
+}
+
+function SelectorReview() {
+  const [value, setValue] = useState('alpha')
+
+  return (
+    <div data-parity-key="review-selector">
+      <Selector
+        label="Project"
+        controlClassName="review-selector-chrome"
+        options={selectionOptions}
+        value={value}
+        onChange={(next) => {
+          window.__parity.events.push(`value:${next}`)
+          setValue(next)
+        }}
+      />
+      <output data-parity-key="review-value">{value}</output>
+    </div>
+  )
+}
+
+function DropdownMenuReview() {
+  return (
+    <div data-parity-key="review-menu">
+      <DropdownMenu
+        button={{ label: reviewMenu.trigger }}
+        items={[
+          { id: 'rename', label: reviewMenu.firstItem },
+          {
+            id: 'share',
+            label: reviewMenu.submenu,
+            items: [{ id: 'copy', label: reviewMenu.nestedItem }],
+          },
+        ]}
+        onOpenChange={(open) => {
+          window.__parity.events.push(`open:${open}`)
+        }}
+      />
+    </div>
   )
 }
 
@@ -625,6 +669,8 @@ const pages: Record<string, { title: string; el: React.ReactNode }> = {
   '/markdown/layout': { title: 'Markdown parity', el: <MarkdownLayout /> },
   '/button': { title: 'Button parity', el: <Grid /> },
   '/button/behavior': { title: 'Button parity', el: <Behavior /> },
+  '/selector/review': { title: 'Selector parity', el: <SelectorReview /> },
+  '/dropdown-menu/review': { title: 'DropdownMenu parity', el: <DropdownMenuReview /> },
   '/text-input': { title: 'TextInput parity', el: <TextInputGrid /> },
   '/text-area': { title: 'TextArea parity', el: <TextAreaGrid /> },
   '/text-input/behavior': { title: 'TextInput parity', el: <TextInputBehavior /> },

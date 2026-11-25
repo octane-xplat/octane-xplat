@@ -1,6 +1,6 @@
-/** Parity entry point — builds and previews both sides, runs sameframe and
- *  the behavior probes, then writes artifacts/. Exits 1 on parity findings
- *  (expected until gaps close), 4 on capture/internal errors. */
+/** Builds and previews both sides. The standard task includes Sameframe,
+ *  and the review task records browser observations without image capture.
+ *  Exits 1 on differences or 4 on harness errors. */
 
 import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -10,6 +10,7 @@ import { runBehaviorProbes } from './behavior.ts'
 
 const appDir = fileURLToPath(new URL('..', import.meta.url))
 const artifacts = `${appDir}/artifacts`
+const nonvisual = process.argv.includes('--nonvisual')
 
 const SIDES = [
   { name: 'reference', config: `${appDir}/reference/vite.config.ts`, port: 4310 },
@@ -67,6 +68,21 @@ async function main() {
       servers.push(await serveSide(side))
     }
 
+    const referenceUrl = `http://127.0.0.1:${SIDES[0].port}`
+    const candidateUrl = `http://127.0.0.1:${SIDES[1].port}`
+
+    if (nonvisual) {
+      const review = await runBehaviorProbes(referenceUrl, candidateUrl, 'review')
+
+      mkdirSync(artifacts, { recursive: true })
+      writeFileSync(`${artifacts}/review.json`, JSON.stringify(review, null, '\t'))
+      console.log(
+        `Astryx review: ${review.diffs.length} differences in ${review.reference.length} observations — see artifacts/review.json`,
+      )
+      exitCode = review.diffs.length > 0 ? 1 : 0
+      return
+    }
+
     mkdirSync(`${artifacts}/behavior`, { recursive: true })
 
     const sameframe = await runSameframe()
@@ -82,10 +98,7 @@ async function main() {
       return
     }
 
-    const behavior = await runBehaviorProbes(
-      `http://127.0.0.1:${SIDES[0].port}`,
-      `http://127.0.0.1:${SIDES[1].port}`,
-    )
+    const behavior = await runBehaviorProbes(referenceUrl, candidateUrl)
 
     writeFileSync(`${artifacts}/behavior/button.json`, JSON.stringify(behavior, null, '\t'))
     writeFileSync(
@@ -113,11 +126,10 @@ async function main() {
     exitCode = 4
   } finally {
     for (const server of servers) {
-      await server.httpServer.close()
+      await new Promise<void>((resolve) => server.httpServer.close(() => resolve()))
     }
+    process.exitCode = exitCode
   }
-
-  process.exit(exitCode)
 }
 
 await main()

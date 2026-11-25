@@ -2,6 +2,7 @@
  *  side's /button/behavior route and observations are diffed pairwise. */
 
 import { chromium, type Browser, type Page } from 'playwright'
+import { runComponentReview, settle } from './review.ts'
 
 declare global {
   interface Window {
@@ -33,16 +34,6 @@ const CONTEXT_OPTIONS = {
 
 const CONTROL = 'button, [role="button"], [tabindex]'
 const ASYNC_CONTROL = '[data-parity-key="async"] button, [data-parity-key="async"] [role="button"]'
-
-/** Two rAFs so a just-dispatched state change commits before observation. */
-async function settle(page: Page) {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-      }),
-  )
-}
 
 /** Wait for the event log to grow past `previousCount`; a timed-out wait is a
  *  valid observation (e.g. a disabled control that must not fire). */
@@ -80,7 +71,11 @@ async function controlState(page: Page, key: string) {
   }
 }
 
-async function runSide(browser: Browser, baseUrl: string): Promise<Observation[]> {
+async function runSide(
+  browser: Browser,
+  baseUrl: string,
+  mode: 'standard' | 'review',
+): Promise<Observation[]> {
   const context = await browser.newContext(CONTEXT_OPTIONS)
   const page = await context.newPage()
   const url = `${baseUrl}/button/behavior`
@@ -188,7 +183,10 @@ async function runSide(browser: Browser, baseUrl: string): Promise<Observation[]
       record('aria', key, await page.locator(`[data-parity-key="${key}"]`).ariaSnapshot())
     }
 
-    // Field components — one route each; probes prefixed with the route name.
+    if (mode === 'review') {
+      await runComponentReview(page, baseUrl, record)
+    }
+
     await textInputProbes(page, baseUrl, record)
     await toggleProbes(page, baseUrl, record, 'checkbox', 'check')
     await toggleProbes(page, baseUrl, record, 'switch', 'switch')
@@ -318,12 +316,16 @@ async function toggleProbes(
   }
 }
 
-export async function runBehaviorProbes(referenceUrl: string, candidateUrl: string) {
+export async function runBehaviorProbes(
+  referenceUrl: string,
+  candidateUrl: string,
+  mode: 'standard' | 'review' = 'standard',
+) {
   const browser = await chromium.launch()
 
   try {
-    const reference = await runSide(browser, referenceUrl)
-    const candidate = await runSide(browser, candidateUrl)
+    const reference = await runSide(browser, referenceUrl, mode)
+    const candidate = await runSide(browser, candidateUrl, mode)
     const referenceIndex = new Map<string, unknown>(
       reference.map((o) => [`${o.probe}/${o.step}`, o.value] as const),
     )
@@ -356,7 +358,13 @@ export async function runBehaviorProbes(referenceUrl: string, candidateUrl: stri
       })
     }
 
-    return { reference, candidate, diffs }
+    return {
+      browserVersion: browser.version(),
+      context: CONTEXT_OPTIONS,
+      reference,
+      candidate,
+      diffs,
+    }
   } finally {
     await browser.close()
   }

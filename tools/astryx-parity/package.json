@@ -5,6 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"parity": "node scripts/compare.ts",
+		"parity:review": "node scripts/compare.ts --nonvisual",
 		"typecheck": "tsc --runExternalCode --noEmit -p tsconfig.json && tsc --runExternalCode --noEmit -p candidate/tsconfig.json && tsc --runExternalCode --noEmit -p reference/tsconfig.json",
 		"parity:markdown": "bun scripts/markdown.ts"
 	},

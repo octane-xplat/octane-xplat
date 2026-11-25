@@ -8,7 +8,10 @@ import {
   CheckboxInput,
   Switch,
   CheckboxList,
+  DropdownMenu,
+  Selector,
 } from '@octane-xplat/ui'
+import { reviewMenu, selectionOptions } from '../scenarios/review.ts'
 
 import { Markdown } from '@octane-xplat/ui/markdown'
 import {
@@ -118,6 +121,51 @@ function Behavior() {
       </span>
       <button data-parity-key="after">After</button>
     </>
+  )
+}
+
+function SelectorReview() {
+  const [value, setValue] = useState<string | null>('alpha')
+
+  return (
+    <div data-parity-key="review-selector">
+      <Selector
+        label="Project"
+        className="review-selector-chrome"
+        options={selectionOptions.map(({ disabled, ...option }) => ({
+          ...option,
+          isDisabled: disabled,
+        }))}
+        value={value}
+        onValueChange={(next) => {
+          window.__parity.events.push(`value:${next}`)
+          setValue(next)
+        }}
+      />
+      <output data-parity-key="review-value">{value}</output>
+    </div>
+  )
+}
+
+function DropdownMenuReview() {
+  return (
+    <div data-parity-key="review-menu">
+      <DropdownMenu
+        button={{ label: reviewMenu.trigger }}
+        items={[
+          { type: 'action', key: 'rename', label: reviewMenu.firstItem },
+          {
+            type: 'submenu',
+            key: 'share',
+            label: reviewMenu.submenu,
+            items: [{ type: 'action', key: 'copy', label: reviewMenu.nestedItem }],
+          },
+        ]}
+        onOpenChange={(open) => {
+          window.__parity.events.push(`open:${open}`)
+        }}
+      />
+    </div>
   )
 }
 
@@ -615,6 +663,8 @@ const pages: Record<string, { title: string; el: any }> = {
   '/markdown/layout': { title: 'Markdown parity', el: <MarkdownLayout /> },
   '/button': { title: 'Button parity', el: <Grid /> },
   '/button/behavior': { title: 'Button parity', el: <Behavior /> },
+  '/selector/review': { title: 'Selector parity', el: <SelectorReview /> },
+  '/dropdown-menu/review': { title: 'DropdownMenu parity', el: <DropdownMenuReview /> },
   '/text-input': { title: 'TextInput parity', el: <TextInputGrid /> },
   '/text-area': { title: 'TextArea parity', el: <TextAreaGrid /> },
   '/text-input/behavior': { title: 'TextInput parity', el: <TextInputBehavior /> },

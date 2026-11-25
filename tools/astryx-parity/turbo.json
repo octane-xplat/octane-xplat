@@ -8,6 +8,10 @@
 			"dependsOn": ["^typegen", "@octane-xplat/cli#build"],
 			"cache": false
 		},
+		"parity:review": {
+			"dependsOn": ["^typegen", "@octane-xplat/cli#build"],
+			"cache": false
+		},
 		// Nonvisual Markdown comparison — DOM/parse metrics only, no capture.
 		"parity:markdown": {
 			"dependsOn": ["^typegen", "@octane-xplat/cli#build"],

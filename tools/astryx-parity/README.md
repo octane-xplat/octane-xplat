@@ -45,11 +45,24 @@ here.
 Exit codes: `0` pass, `1` parity findings (expected), `2/3/4` a sameframe or
 harness capture/internal error — that is a harness bug, not a parity result.
 
+## Review components without image capture
+
+Run the Button, Selector, and DropdownMenu review alongside the existing
+TextInput, CheckboxInput, and Switch behavior probes in Chromium:
+
+```sh
+bun run turbo run parity:review --filter=@octane-xplat/astryx-parity
+```
+
+Read `artifacts/review.json` for the browser settings, paired behavior observations,
+accessibility snapshots, and computed geometry and styles. Exit code `1` means
+the review recorded differences. Exit code `4` means the harness failed.
+
 ## Scope and qualification
 
-Button scenarios only (`/button`, `/button/behavior`); 4 variants × 3 sizes,
-disabled per variant, loading, and a width-constrained long label. Both sides
-run in Chromium at 1× scale, light scheme, `en-US`, `UTC`, reduced motion.
+Button covers four variants across three sizes, disabled states, loading, and
+a width-constrained long label. Both sides run in Chromium at 1× scale, light
+scheme, `en-US`, `UTC`, and reduced motion.
 Each library uses its own default system font stack, so pixel and text
 metrics are host-dependent — results are qualified for the macOS host that
 produced them.

@@ -16,6 +16,8 @@ as separate evidence. Shared types do not establish native behavior.
 
 Use the [parity harness](../../../tools/astryx-parity/README.md) for measured web
 comparisons and the [family audits](README.md) for scoped contract findings.
+The harness's `parity:review` task records browser behavior, accessibility
+snapshots, and layout measurements without image capture.
 Recheck a finding against its recorded version before treating it as current.
 Update the owning public guide and skill when a supported contract changes.
 
@@ -26,6 +28,11 @@ inspect its schema before writing. Its presence mapping does not stand in for a
 per-prop behavioral audit. Keep detailed reports and comparison captures local,
 and record recipe coverage separately from verification in the appropriate
 Silo audit table. Do not append reconciliation runs or pass totals here.
+
+Use Silo `astryx_component_review` for public family mappings and scenario
+assessments keyed by Astryx version, Xplat revision, and target. Link raw
+evidence through `local_artifacts`. Markdown keeps its capability assessments
+in `astryx_markdown_parity`.
 
 Historical export inventories, reference pins, and reconciliation records are
 indexed by `local_artifacts` key `.agents/docs/parity/astryx-parity.md`.
