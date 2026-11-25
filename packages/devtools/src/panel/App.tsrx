@@ -25,7 +25,7 @@ import {
 import type { DevtoolsServerRecord, SessionSnapshot } from '../client.ts'
 import type { DevSocket } from '../types.ts'
 import { devtoolsPlatform } from './icons.ts'
-import { isLogViewportAtEnd } from './log-scroll'
+import { isLogViewportAtEnd, observeLogViewport } from './log-scroll'
 import {
   actionRunKey,
   PanelModel,
@@ -250,6 +250,17 @@ export function App(props: DevtoolsPanelProps) @{
   const visibleTab = useRef(tab)
   const previousTab = useRef<string | null>(null)
   const followLogs = useRef(false)
+  const [atLogEnd, setAtLogEnd] = useState(true)
+
+  const updateLogEnd = () => {
+    const viewport = scrollRef.current?.native
+    setAtLogEnd(!viewport || isLogViewportAtEnd(viewport))
+  }
+
+  const jumpToLogEnd = () => {
+    scrollRef.current?.scrollToOffset({ block: Number.MAX_SAFE_INTEGER })
+    updateLogEnd()
+  }
 
   visibleTab.current = tab
 
@@ -286,11 +297,21 @@ export function App(props: DevtoolsPanelProps) @{
   const logTarget = useStore(model.current.logTarget$)
 
   useEffect(() => {
+    if (tab === 'logs') {
+      return observeLogViewport(scrollRef.current?.native, updateLogEnd)
+    }
+  }, [tab])
+
+  useEffect(() => {
     const enteringLogs = tab === 'logs' && previousTab.current !== 'logs'
     previousTab.current = tab
 
-    if (tab === 'logs' && logs.length && (enteringLogs || followLogs.current)) {
-      scrollRef.current?.scrollToOffset({ block: Number.MAX_SAFE_INTEGER })
+    if (tab === 'logs') {
+      if (logs.length && (enteringLogs || followLogs.current)) {
+        jumpToLogEnd()
+      } else {
+        updateLogEnd()
+      }
     }
     followLogs.current = false
   }, [logs, tab])
@@ -362,104 +383,118 @@ export function App(props: DevtoolsPanelProps) @{
         }
       </VStack>
     } @else {
-      <ScrollableArea className="dt-main" ref={scrollRef}>
-        <VStack className="dt-content">
-          @if (tab === 'sessions') {
-            <>
-              <Text
-                className={['dt-heading', 'dt-heading-first']}
-              >{`Sessions (${sessions.length})`}</Text>
-              @if (!sessions.length) {
-                <Text className="dt-empty">No app sessions connected.</Text>
-              }
-              @for (const session of sessions; key session.sessionId) {
-                <SessionRow session={session} model={model.current} />
-              }
-              <Text className="dt-heading">{`Backends (${backends.length})`}</Text>
-              @if (!backends.length) {
-                <Text className="dt-empty">No engine backends connected.</Text>
-              }
-              @for (const backend of backends; key `${backend.channel}:${backend.targetId}`) {
-                <HStack className="dt-row">
-                  <Text className="dt-name">{backend.channel}</Text>
-                  <Text className="dt-meta">{backend.targetId}</Text>
-                </HStack>
-              }
-            </>
-          } @else if (tab === 'elements') {
-            @if (selectedElement) {
-              <VStack className="dt-outcome">
-                <Text className="dt-name">{selectedElement.tag}</Text>
-                <Text className="dt-meta">{selectedElement.path}</Text>
-                @if (selectedElement.id) {
-                  <Text className="dt-meta">{`ID: ${selectedElement.id}`}</Text>
+      <VStack className="dt-viewport">
+        <ScrollableArea className="dt-main" ref={scrollRef}>
+          <VStack className="dt-content">
+            @if (tab === 'sessions') {
+              <>
+                <Text
+                  className={['dt-heading', 'dt-heading-first']}
+                >{`Sessions (${sessions.length})`}</Text>
+                @if (!sessions.length) {
+                  <Text className="dt-empty">No app sessions connected.</Text>
                 }
-                @if (selectedElement.classes.length) {
-                  <Text className="dt-meta">{`Classes: ${selectedElement.classes.join(' ')}`}</Text>
+                @for (const session of sessions; key session.sessionId) {
+                  <SessionRow session={session} model={model.current} />
                 }
-              </VStack>
-            } @else {
-              <Text className="dt-empty">
-                Hold Alt+Shift while clicking, or press Alt+Shift+I to inspect your next
-                click.
-              </Text>
-            }
-          } @else if (tab === 'actions') {
-            <>
-              @if (actionSession !== null) {
-                <Text className={['dt-heading', 'dt-heading-first']}>
-                  Run dev action
-                </Text>
-              }
-              @if (!withActions.length) {
-                <Text className="dt-empty">
-                  {actionSession === null
-                    ? 'No session declares dev actions.'
-                    : 'No dev actions are available in this app instance.'}
-                </Text>
-              }
-              @for (const session of withActions; key session.sessionId) {
-                <>
-                  <Text className={['dt-heading', 'dt-heading-first']}>
-                    {`${session.sessionId.slice(0, 8)} — ${session.platform ?? 'app'}`}
-                  </Text>
-                  @for (const action of session.actions ?? []; key action.id) {
-                    <ActionRow
-                      action={action}
-                      run={runs.get(actionRunKey(session, action.id))}
-                      onRun={(input) =>
-                        model.current.invoke(session, action.id, input)
-                      }
-                    />
+                <Text className="dt-heading">{`Backends (${backends.length})`}</Text>
+                @if (!backends.length) {
+                  <Text className="dt-empty">No engine backends connected.</Text>
+                }
+                @for (const backend of backends; key `${backend.channel}:${backend.targetId}`) {
+                  <HStack className="dt-row">
+                    <Text className="dt-name">{backend.channel}</Text>
+                    <Text className="dt-meta">{backend.targetId}</Text>
+                  </HStack>
+                }
+              </>
+            } @else if (tab === 'elements') {
+              @if (selectedElement) {
+                <VStack className="dt-outcome">
+                  <Text className="dt-name">{selectedElement.tag}</Text>
+                  <Text className="dt-meta">{selectedElement.path}</Text>
+                  @if (selectedElement.id) {
+                    <Text className="dt-meta">{`ID: ${selectedElement.id}`}</Text>
                   }
-                </>
-              }
-            </>
-          } @else {
-            <>
-              <HStack className="dt-toolbar">
-                <Text className="dt-meta">
-                  {logTarget ? `target ${logTarget}` : 'no xplat-logs backend'}
+                  @if (selectedElement.classes.length) {
+                    <Text className="dt-meta">{`Classes: ${selectedElement.classes.join(' ')}`}</Text>
+                  }
+                </VStack>
+              } @else {
+                <Text className="dt-empty">
+                  Hold Alt+Shift while clicking, or press Alt+Shift+I to inspect your next
+                  click.
                 </Text>
-                <HStack className="dt-right">
-                  <IconButton
-                    icon="devtools-eraser"
-                    label="Clear logs"
-                    tooltip="Clear logs"
-                    onPress={() => model.current.clearLogs()}
-                  />
+              }
+            } @else if (tab === 'actions') {
+              <>
+                @if (actionSession !== null) {
+                  <Text className={['dt-heading', 'dt-heading-first']}>
+                    Run dev action
+                  </Text>
+                }
+                @if (!withActions.length) {
+                  <Text className="dt-empty">
+                    {actionSession === null
+                      ? 'No session declares dev actions.'
+                      : 'No dev actions are available in this app instance.'}
+                  </Text>
+                }
+                @for (const session of withActions; key session.sessionId) {
+                  <>
+                    <Text className={['dt-heading', 'dt-heading-first']}>
+                      {`${session.sessionId.slice(0, 8)} — ${session.platform ?? 'app'}`}
+                    </Text>
+                    @for (const action of session.actions ?? []; key action.id) {
+                      <ActionRow
+                        action={action}
+                        run={runs.get(actionRunKey(session, action.id))}
+                        onRun={(input) =>
+                          model.current.invoke(session, action.id, input)
+                        }
+                      />
+                    }
+                  </>
+                }
+              </>
+            } @else {
+              <>
+                <HStack className="dt-toolbar">
+                  <Text className="dt-meta">
+                    {logTarget ? `target ${logTarget}` : 'no xplat-logs backend'}
+                  </Text>
+                  <HStack className="dt-right">
+                    <IconButton
+                      icon="devtools-eraser"
+                      label="Clear logs"
+                      tooltip="Clear logs"
+                      onPress={() => model.current.clearLogs()}
+                    />
+                  </HStack>
                 </HStack>
-              </HStack>
-              @if (!logs.length) {
-                <Text className="dt-empty">No log records yet.</Text>
-              }
-              @for (const record of logs.slice(-LOG_DISPLAY); index i; key i) {
-                <LogRow record={record} />
-              }
-            </>
-          }
-        </VStack>
-      </ScrollableArea>
+                @if (!logs.length) {
+                  <Text className="dt-empty">No log records yet.</Text>
+                }
+                @for (const record of logs.slice(-LOG_DISPLAY); index i; key i) {
+                  <LogRow record={record} />
+                }
+              </>
+            }
+          </VStack>
+        </ScrollableArea>
+        @if (tab === 'logs' && logs.length > 0 && !atLogEnd) {
+          <View className="dt-log-jump">
+            <IconButton
+              className="dt-log-jump-button"
+              icon="devtools-arrow-down"
+              label="Jump to latest logs"
+              tooltip="Jump to latest logs"
+              variant="primary"
+              onPress={jumpToLogEnd}
+            />
+          </View>
+        }
+      </VStack>
     }
   </VStack>
 }
