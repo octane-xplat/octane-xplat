@@ -11,11 +11,26 @@ export function observeLogViewport(viewport: unknown, update: () => void): () =>
   }
 
   viewport.addEventListener('scroll', update, { passive: true })
-  const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : undefined
+  let frame: number | undefined
+  const resize =
+    typeof ResizeObserver === 'function'
+      ? new ResizeObserver(() => {
+          // Updating the overlay may render the viewport while resize delivery is in progress.
+          if (frame === undefined) {
+            frame = requestAnimationFrame(() => {
+              frame = undefined
+              update()
+            })
+          }
+        })
+      : undefined
   resize?.observe(viewport)
 
   return () => {
     viewport.removeEventListener('scroll', update)
     resize?.disconnect()
+    if (frame !== undefined) {
+      cancelAnimationFrame(frame)
+    }
   }
 }
