@@ -139,7 +139,7 @@ body {
 .dt-connection-message { font-size: 12px; color: var(--dt-color-text); }
 .dt-connection-closed .dt-connection-message { color: var(--dt-color-error-text); }
 .dt-viewport { position: relative; flex: 1; flex-basis: 0px; min-height: 0; width: 100%; }
-.dt-log-jump { position: absolute; right: 12px; bottom: 12px; z-index: 1; }
+.dt-log-jump { position: absolute; left: 50%; bottom: 12px; margin-left: -18px; z-index: 1; }
 .dt-log-jump .dt-log-jump-button { width: 36px; height: 36px; border-radius: 18px; }
 /* Keep the button as the pointer target while the decorative icon updates. */
 .dt-log-jump-button * { pointer-events: none; }
@@ -189,40 +189,43 @@ body {
 	margin: 2px 0 0;
 	white-space: pre-wrap;
 }
-.dt-toolbar { align-items: center; gap: 8px; margin-bottom: 6px; }
+.dt-toolbar { align-items: center; gap: 8px; padding: 6px 10px; flex-shrink: 0; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }
+.dt-log-search { flex: 1; min-width: 0; }
+.dt-copy-hint { font-size: 11px; color: var(--dt-color-text); }
 .dt-log-line {
-	align-items: baseline;
+	display: flex;
+	flex-direction: row;
+	align-items: flex-start;
 	gap: 8px;
-	min-height: 22px;
-	padding: 1px 6px;
+	min-height: 24px;
+	padding: 3px 6px;
 	border-bottom-width: 1px;
 	border-bottom-color: var(--dt-color-border-log);
 }
-.dt-level {
-	width: 44px;
-	flex-shrink: 0;
-	color: var(--dt-color-text-subtle);
-	font-family: ui-monospace, "SF Mono", Menlo, monospace;
-	font-size: 11.5px;
-}
-.dt-log-warn .dt-level { color: var(--dt-color-log-warning-text); }
-.dt-log-error .dt-level { color: var(--dt-color-error-text); }
+.dt-log-line .dt-text, .dt-log-line .dt-at, .dt-level svg { pointer-events: none; }
+.dt-level { width: 14px; flex-shrink: 0; }
+.dt-log-warn { background-color: var(--dt-color-warning-surface); }
+.dt-log-error { background-color: var(--dt-color-error-surface); }
+.dt-log-selected { border-left-width: 2px; border-left-color: var(--dt-color-tab-active); padding-left: 4px; }
+.dt-log-info.dt-log-selected { background-color: var(--dt-color-chip-surface); }
 .dt-text {
 	flex: 1;
 	min-width: 0;
-	font-family: ui-monospace, "SF Mono", Menlo, monospace;
+	font-family: ui-monospace, monospace;
 	font-size: 11.5px;
 	white-space: pre-wrap;
 }
-/* AppKit labels keep their native wrapping; word-break is a browser rule. */
 @platform web {
-	.dt-pre, .dt-text { word-break: break-all; }
+	.dt-pre { word-break: break-all; }
+	.dt-text { overflow-wrap: anywhere; }
+	.dt-log-line { user-select: none; }
 }
 .dt-at {
-	color: var(--dt-color-text-timestamp);
-	font-size: 10px;
+	color: var(--dt-color-text-muted);
+	font-size: 11px;
+	width: 56px;
 	flex-shrink: 0;
-	font-family: ui-monospace, "SF Mono", Menlo, monospace;
+	font-family: ui-monospace, monospace;
 }
 
 /* Desktop shell — target header and server picker (Shell.macos.tsrx). */

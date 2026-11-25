@@ -1,5 +1,11 @@
+import { copyText, type PressableProps } from '@octane-xplat/ui'
 import {
+  NSApplication,
+  NSEvent,
+  NSEventMask,
+  NSEventModifierFlags,
   NSNotificationCenter,
+  NSTextView,
   NSViewBoundsDidChangeNotification,
   type NSScrollView,
 } from '@octane-xplat/platform/macos'
@@ -36,5 +42,53 @@ export function observeLogViewport(viewport: unknown, update: () => void): () =>
     null,
     update,
   )
+
   return () => center.removeObserver(token)
+}
+
+export function logRowInput(
+  select: (extend: boolean) => void,
+): Pick<PressableProps, 'onPress' | 'web'> {
+  return {
+    onPress: () => {
+      const flags = Number(NSApplication.sharedApplication.currentEvent?.modifierFlags ?? 0)
+
+      select(Boolean(flags & NSEventModifierFlags.Shift))
+    },
+  }
+}
+
+export function bindLogCopy(viewport: unknown, text: () => string | undefined): () => void {
+  const view = viewport as NSScrollView | undefined
+  const monitor = NSEvent.addLocalMonitorForEventsMatchingMaskHandler(
+    NSEventMask.KeyDown,
+    (event) => {
+      const flags = Number(event.modifierFlags)
+
+      if (
+        !view?.window?.keyWindow ||
+        event.window !== view.window ||
+        view.window.firstResponder instanceof NSTextView ||
+        !(flags & NSEventModifierFlags.Command) ||
+        flags &
+          (NSEventModifierFlags.Control |
+            NSEventModifierFlags.Option |
+            NSEventModifierFlags.Shift) ||
+        event.charactersIgnoringModifiers?.toLowerCase() !== 'c'
+      ) {
+        return event
+      }
+
+      const value = text()
+
+      if (value === undefined) {
+        return event
+      }
+
+      void copyText(value)
+      return null
+    },
+  )
+
+  return () => NSEvent.removeMonitor(monitor)
 }

@@ -11,6 +11,7 @@ export function observeLogViewport(viewport: unknown, update: () => void): () =>
   }
 
   viewport.addEventListener('scroll', update, { passive: true })
+
   let frame: number | undefined
   const resize =
     typeof ResizeObserver === 'function'
@@ -24,6 +25,7 @@ export function observeLogViewport(viewport: unknown, update: () => void): () =>
           }
         })
       : undefined
+
   resize?.observe(viewport)
 
   return () => {
@@ -33,4 +35,46 @@ export function observeLogViewport(viewport: unknown, update: () => void): () =>
       cancelAnimationFrame(frame)
     }
   }
+}
+
+export function logRowInput(
+  select: (extend: boolean) => void,
+): Pick<import('@octane-xplat/ui').PressableProps, 'onPress' | 'web'> {
+  return {
+    onPress: (event) => {
+      if (event.source !== 'pointer') {
+        select(false)
+      }
+    },
+    web: {
+      role: 'option',
+      onclick: (event: MouseEvent) => {
+        if (event.detail > 0) {
+          select(event.shiftKey)
+        }
+      },
+    },
+  }
+}
+
+export function bindLogCopy(viewport: unknown, text: () => string | undefined): () => void {
+  if (!(viewport instanceof HTMLElement)) {
+    return () => {}
+  }
+
+  const copy = (event: ClipboardEvent) => {
+    if (!event.clipboardData || viewport.ownerDocument.getSelection()?.toString()) {
+      return
+    }
+
+    const value = text()
+
+    if (value !== undefined) {
+      event.clipboardData.setData('text/plain', value)
+      event.preventDefault()
+    }
+  }
+
+  viewport.addEventListener('copy', copy)
+  return () => viewport.removeEventListener('copy', copy)
 }

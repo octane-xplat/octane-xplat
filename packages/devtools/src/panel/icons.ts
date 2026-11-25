@@ -2,6 +2,14 @@ import { registerIcons } from '@octane-xplat/ui'
 
 // Tabler and Devicon selections from Iconify icon-sets d1fdcf54272b299075b4fbf21851147e8c3846f9. See ../ICON-LICENSES.
 registerIcons({
+  'devtools-circle-x': {
+    markup: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m10 10 4 4m0-4-4 4"/></g>',
+    viewBox: '0 0 24 24',
+  },
+  'devtools-info-circle': {
+    markup: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.01"/></g>',
+    viewBox: '0 0 24 24',
+  },
   'devtools-arrow-down': {
     markup:
       '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m7-7-7 7-7-7"/>',

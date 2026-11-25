@@ -25,12 +25,12 @@ import {
 import type { DevtoolsServerRecord, SessionSnapshot } from '../client.ts'
 import type { DevSocket } from '../types.ts'
 import { devtoolsPlatform } from './icons.ts'
-import { isLogViewportAtEnd, observeLogViewport } from './log-scroll'
+import { bindLogCopy, isLogViewportAtEnd, logRowInput, observeLogViewport } from './log-scroll'
 import {
   actionRunKey,
   PanelModel,
   type ActionRun,
-  type LogLine,
+  type LogRecord,
   type SelectedElement,
 } from './model'
 import { resolveDevtoolsPanelPlugins, type DevtoolsPanelPlugin } from './plugin.ts'
@@ -220,14 +220,36 @@ function ActionRow(props: {
   </>
 }
 
-function LogRow(props: { record: LogLine }) @{
+function LogRow(props: {
+  record: LogRecord
+  selected: boolean
+  select: (extend: boolean) => void
+}) @{
   const record = props.record
+  const severity = record.level === 'error' ? 'error' : record.level === 'warn' ? 'warn' : 'info'
+  const icon =
+    severity === 'error'
+      ? 'devtools-circle-x'
+      : severity === 'warn'
+        ? 'devtools-alert-triangle'
+        : 'devtools-info-circle'
 
-  <HStack className={['dt-log-line', `dt-log-${record.level}`]}>
-    <Text className="dt-level">{record.level}</Text>
-    <Text className="dt-text">{record.line}</Text>
+  <Pressable
+    className={['dt-log-line', `dt-log-${severity}`, props.selected && 'dt-log-selected']}
+    accessibilityState={{ selected: props.selected }}
+    {...logRowInput(props.select)}
+  >
     <Text className="dt-at">{(record.at ?? '').slice(11, 19)}</Text>
-  </HStack>
+    <Tooltip
+      content={record.level}
+      trigger={
+        <View className="dt-level">
+          <Icon name={icon} size={14} accessibilityLabel={record.level} />
+        </View>
+      }
+    />
+    <Text className="dt-text">{record.line}</Text>
+  </Pressable>
 }
 
 export function App(props: DevtoolsPanelProps) @{
@@ -251,9 +273,13 @@ export function App(props: DevtoolsPanelProps) @{
   const previousTab = useRef<string | null>(null)
   const followLogs = useRef(false)
   const [atLogEnd, setAtLogEnd] = useState(true)
+  const [logQuery, setLogQuery] = useState('')
+  const [logSelection, setLogSelection] = useState<{ anchor: number; end: number } | null>(null)
+  const copyableLogs = useRef<string | undefined>(undefined)
 
   const updateLogEnd = () => {
     const viewport = scrollRef.current?.native
+
     setAtLogEnd(!viewport || isLogViewportAtEnd(viewport))
   }
 
@@ -294,27 +320,61 @@ export function App(props: DevtoolsPanelProps) @{
   const backends = useStore(model.current.backends$)
   const logs = useStore(model.current.logs$)
   const runs = useStore(model.current.runs$)
-  const logTarget = useStore(model.current.logTarget$)
+  const query = logQuery.trim().toLowerCase()
+  const visibleLogs = logs
+    .filter(
+      (record) =>
+        !query ||
+        record.line.toLowerCase().includes(query) ||
+        record.level.toLowerCase().includes(query),
+    )
+    .slice(-LOG_DISPLAY)
+
+  const selectedLogs =
+    logSelection && visibleLogs.some((record) => record.id === logSelection.anchor)
+      ? visibleLogs.filter(
+          (record) =>
+            record.id >= Math.min(logSelection.anchor, logSelection.end) &&
+            record.id <= Math.max(logSelection.anchor, logSelection.end),
+        )
+      : []
+
+  const selectedIds = new Set(selectedLogs.map((record) => record.id))
+
+  copyableLogs.current = selectedLogs.length
+    ? selectedLogs
+        .map((record) => [record.at, record.level, record.line].filter(Boolean).join(' '))
+        .join('\n')
+    : undefined
 
   useEffect(() => {
     if (tab === 'logs') {
-      return observeLogViewport(scrollRef.current?.native, updateLogEnd)
+      const viewport = scrollRef.current?.native
+      const stopWatching = observeLogViewport(viewport, updateLogEnd)
+      const stopCopy = bindLogCopy(viewport, () => copyableLogs.current)
+
+      return () => {
+        stopWatching()
+        stopCopy()
+      }
     }
   }, [tab])
 
   useEffect(() => {
     const enteringLogs = tab === 'logs' && previousTab.current !== 'logs'
+
     previousTab.current = tab
 
     if (tab === 'logs') {
-      if (logs.length && (enteringLogs || followLogs.current)) {
+      if (!query && logs.length && (enteringLogs || followLogs.current)) {
         jumpToLogEnd()
       } else {
         updateLogEnd()
       }
     }
+
     followLogs.current = false
-  }, [logs, tab])
+  }, [logs, tab, query])
 
   const withActions = sessions.filter(
     (session) =>
@@ -384,6 +444,32 @@ export function App(props: DevtoolsPanelProps) @{
       </VStack>
     } @else {
       <VStack className="dt-viewport">
+        @if (tab === 'logs') {
+          <HStack className="dt-toolbar">
+            <TextInput
+              className="dt-log-search"
+              accessibilityLabel="Find in logs"
+              placeholder="Find in logs"
+              value={logQuery}
+              onChange={(value) => {
+                setLogQuery(value)
+                setLogSelection(null)
+              }}
+            />
+            @if (selectedLogs.length) {
+              <Text className="dt-copy-hint">{`⌘C Copy ${selectedLogs.length} ${selectedLogs.length === 1 ? 'row' : 'rows'}`}</Text>
+            }
+            <IconButton
+              icon="devtools-eraser"
+              label="Clear logs"
+              tooltip="Clear logs"
+              onPress={() => {
+                setLogSelection(null)
+                model.current.clearLogs()
+              }}
+            />
+          </HStack>
+        }
         <ScrollableArea className="dt-main" ref={scrollRef}>
           <VStack className="dt-content">
             @if (tab === 'sessions') {
@@ -459,30 +545,41 @@ export function App(props: DevtoolsPanelProps) @{
               </>
             } @else {
               <>
-                <HStack className="dt-toolbar">
-                  <Text className="dt-meta">
-                    {logTarget ? `target ${logTarget}` : 'no xplat-logs backend'}
+                @if (!visibleLogs.length) {
+                  <Text className="dt-empty">
+                    {query ? 'No matching log records.' : 'No log records yet.'}
                   </Text>
-                  <HStack className="dt-right">
-                    <IconButton
-                      icon="devtools-eraser"
-                      label="Clear logs"
-                      tooltip="Clear logs"
-                      onPress={() => model.current.clearLogs()}
+                }
+                <VStack
+                  accessibilityLabel="Log rows"
+                  web={{ role: 'listbox', 'aria-multiselectable': true }}
+                >
+                  @for (const record of visibleLogs; key record.id) {
+                    <LogRow
+                      record={record}
+                      selected={selectedIds.has(record.id)}
+                      select={(extend) =>
+                        setLogSelection({
+                          anchor:
+                            extend && selectedLogs.length && logSelection
+                              ? logSelection.anchor
+                              : record.id,
+                          end: record.id,
+                        })
+                      }
                     />
-                  </HStack>
-                </HStack>
-                @if (!logs.length) {
-                  <Text className="dt-empty">No log records yet.</Text>
-                }
-                @for (const record of logs.slice(-LOG_DISPLAY); index i; key i) {
-                  <LogRow record={record} />
-                }
+                  }
+                </VStack>
               </>
             }
           </VStack>
         </ScrollableArea>
-        @if (tab === 'logs' && logs.length > 0 && !atLogEnd) {
+        @if (
+          tab === 'logs' &&
+          !query &&
+          visibleLogs.length > 0 &&
+          !atLogEnd
+        ) {
           <View className="dt-log-jump">
             <IconButton
               className="dt-log-jump-button"

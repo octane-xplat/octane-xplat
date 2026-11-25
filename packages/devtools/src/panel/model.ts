@@ -35,6 +35,10 @@ export interface LogLine {
   at?: string
 }
 
+export interface LogRecord extends LogLine {
+  id: number
+}
+
 export interface ActionRun {
   status: string
   result?: unknown
@@ -48,7 +52,7 @@ export class PanelModel {
   readonly panel$ = createStore<string | null>(null)
   readonly sessions$ = createStore<readonly SessionSnapshot[]>([])
   readonly backends$ = createStore<readonly BackendRef[]>([])
-  readonly logs$ = createStore<readonly LogLine[]>([])
+  readonly logs$ = createStore<readonly LogRecord[]>([])
   readonly runs$ = createStore<ReadonlyMap<string, ActionRun>>(new Map())
   readonly motionRates$ = createStore<ReadonlyMap<string, number>>(new Map())
   readonly logTarget$ = createStore<string | null>(null)
@@ -56,7 +60,8 @@ export class PanelModel {
   private conn: DevtoolsConnection | null = null
   private readonly requests = new Map<string, string>()
   private readonly runs = new Map<string, ActionRun>()
-  private logs: LogLine[] = []
+  private logs: LogRecord[] = []
+  private logCounter = 0
   private requestCounter = 0
 
   connect(
@@ -138,7 +143,10 @@ export class PanelModel {
 
       if (message.channel === 'xplat-logs' && isLogFrame(message.data)) {
         beforeLogAppend?.()
-        this.logs.push(...message.data.records)
+        this.logs.push(
+          ...message.data.records.map((record) => ({ ...record, id: ++this.logCounter })),
+        )
+
         if (this.logs.length > LOG_KEEP) {
           this.logs.splice(0, this.logs.length - LOG_KEEP)
         }

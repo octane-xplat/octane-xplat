@@ -3,3 +3,10 @@ export declare function isLogViewportAtEnd(viewport: unknown): boolean
 
 /** Watches viewport movement and resizing until the returned cleanup is called. */
 export declare function observeLogViewport(viewport: unknown, update: () => void): () => void
+
+/** Platform-specific pointer modifiers and clipboard shortcut for log rows. */
+export declare function logRowInput(
+  select: (extend: boolean) => void,
+): Pick<import('@octane-xplat/ui').PressableProps, 'onPress' | 'web'>
+
+export declare function bindLogCopy(viewport: unknown, text: () => string | undefined): () => void

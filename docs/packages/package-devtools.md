@@ -48,6 +48,17 @@ forward. Automatic opening uses the same project toolchain as
 `xplat devtools --build-panels`. On other hosts, an open DevTools browser
 panel can receive the selection.
 
+## Find and copy logs
+
+In **Logs**, type in **Find in logs** to narrow the list by message or level.
+Click a row, then Shift-click another to select the range. Press **⌘C** on macOS
+or **Ctrl+C** in other browsers to copy the selected rows as plain text with
+timestamps, levels, and original line breaks.
+
+Scroll up to pause following new entries. When the search field is empty, click
+the down arrow at the bottom of the panel to jump to the newest one and resume
+following.
+
 ## Slow down motion in a running app
 
 Open **Sessions**, choose the gear beside your app, and set **Motion speed** to **Slow (0.25×)**. A 300 ms transition takes about 1.2 seconds, and delays tied to the animation slow down with it. Choose **Normal (1×)** to restore full speed.
