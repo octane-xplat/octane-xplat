@@ -19,6 +19,7 @@
 		"../src/panel/App.tsrx",
 		"../src/panel/icons.ts",
 		"../src/panel/index.ts",
+		"../src/panel/log-scroll.web.ts",
 		"../src/panel/main.web.tsrx",
 		"../src/panel/model.ts",
 		"../src/panel/plugin.ts",

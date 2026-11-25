@@ -25,6 +25,7 @@ import {
 import type { DevtoolsServerRecord, SessionSnapshot } from '../client.ts'
 import type { DevSocket } from '../types.ts'
 import { devtoolsPlatform } from './icons.ts'
+import { isLogViewportAtEnd } from './log-scroll'
 import {
   actionRunKey,
   PanelModel,
@@ -246,8 +247,14 @@ export function App(props: DevtoolsPanelProps) @{
   const [selectedElement, setSelectedElement] = useState<SelectedElement | null>(null)
 
   const scrollRef = useRef<ScrollableAreaHandle | null>(null)
+  const visibleTab = useRef(tab)
+  const previousTab = useRef<string | null>(null)
+  const followLogs = useRef(false)
+
+  visibleTab.current = tab
 
   useEffect(() => {
+    followLogs.current = false
     setActionSession(null)
     setSelectedElement(null)
     model.current.connect(
@@ -261,6 +268,11 @@ export function App(props: DevtoolsPanelProps) @{
         props.onPresent?.()
       },
       props.onPresent ? tabs.map((item) => item.id) : undefined,
+      () => {
+        // Sample the viewport before the incoming rows change its scroll extent.
+        followLogs.current =
+          visibleTab.current === 'logs' && isLogViewportAtEnd(scrollRef.current?.native)
+      },
     )
     setConnectionVersion((version) => version + 1)
     return () => model.current.dispose()
@@ -273,13 +285,15 @@ export function App(props: DevtoolsPanelProps) @{
   const runs = useStore(model.current.runs$)
   const logTarget = useStore(model.current.logTarget$)
 
-  // Newest log line stays pinned to the viewport end — the scrollIntoView
-  // behavior of the retired DOM panel.
   useEffect(() => {
-    if (tab === 'logs' && logs.length) {
+    const enteringLogs = tab === 'logs' && previousTab.current !== 'logs'
+    previousTab.current = tab
+
+    if (tab === 'logs' && logs.length && (enteringLogs || followLogs.current)) {
       scrollRef.current?.scrollToOffset({ block: Number.MAX_SAFE_INTEGER })
     }
-  }, [logs.length, tab])
+    followLogs.current = false
+  }, [logs, tab])
 
   const withActions = sessions.filter(
     (session) =>

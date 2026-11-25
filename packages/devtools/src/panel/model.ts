@@ -64,6 +64,7 @@ export class PanelModel {
     socket?: DevSocketFactory,
     onShortcut?: (shortcut: DevtoolsShortcut) => void,
     desktopTabs?: readonly string[],
+    beforeLogAppend?: () => void,
   ) {
     this.dispose()
     this.requests.clear()
@@ -136,6 +137,7 @@ export class PanelModel {
       }
 
       if (message.channel === 'xplat-logs' && isLogFrame(message.data)) {
+        beforeLogAppend?.()
         this.logs.push(...message.data.records)
         if (this.logs.length > LOG_KEEP) {
           this.logs.splice(0, this.logs.length - LOG_KEEP)
