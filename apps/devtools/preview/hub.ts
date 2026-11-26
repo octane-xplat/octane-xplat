@@ -41,7 +41,18 @@ const sessions: SessionSnapshot[] = [
   readiness: 'ready',
   connectedAt: startedAt,
   disconnectedAt: '',
-  actions: [{ id: `refresh-${target}`, title: 'Refresh catalog', availability: { ready: true } }],
+  actions: [
+    { id: 'refresh-catalog', title: 'Refresh catalog', availability: { ready: true } },
+    ...(target === 'web'
+      ? [
+          {
+            id: 'seed-inventory',
+            title: 'Seed demo inventory',
+            input: { fields: { count: { type: 'integer' } } },
+          },
+        ]
+      : []),
+  ],
   channels: [
     { id: 'xplat-actions', version: 1 },
     { id: 'xplat-motion', version: 1 },
@@ -61,7 +72,7 @@ type PanelRequest =
       type: 'channel'
       channel: 'xplat-actions'
       session: string
-      data: { type: 'invoke'; requestId: string; actionId: string }
+      data: { type: 'invoke'; requestId: string; actionId: string; input: Record<string, unknown> }
     }
   | {
       type: 'channel'
@@ -87,23 +98,29 @@ export function createPreviewHub(): PreviewHub {
         }
       }
 
-      const emitLog = () => {
-        const number = ++logNumber
-        const target = number % 2 === 1 ? 'web' : 'macos'
-
+      const emitLogs = (count = 1) => {
         emit({
           type: 'channel',
           from: 'backend',
           channel: 'xplat-logs',
           targetId: 'engine',
           data: {
-            records: [
-              {
-                level: number % 5 === 0 ? 'warn' : 'info',
-                line: `[${target}] Preview heartbeat ${number}`,
+            records: Array.from({ length: count }, () => {
+              const number = ++logNumber
+              const target = number % 2 === 1 ? 'web' : 'macos'
+              const failed = number % 17 === 0
+              const line = failed
+                ? `[${target}] Catalog refresh failed (${number})\n  at refreshCatalog (src/catalog/cache.ts:48)\n  at reloadStorefront (src/App.tsrx:62)`
+                : number % 5 === 0
+                  ? `[${target}] Catalog refresh (${number}) is using cached inventory while the remote catalog is unavailable.`
+                  : `[${target}] Preview heartbeat ${number}`
+
+              return {
+                level: failed ? 'error' : number % 5 === 0 ? 'warn' : 'info',
+                line,
                 at: new Date(Date.parse(startedAt) + number * 1000).toISOString(),
-              },
-            ],
+              }
+            }),
           },
         })
       }
@@ -129,8 +146,8 @@ export function createPreviewHub(): PreviewHub {
         switch (frame.channel) {
           case 'xplat-logs':
             if (frame.data.type === 'subscribe' && logTimer === undefined) {
-              emitLog()
-              logTimer = setInterval(emitLog, 1000)
+              emitLogs(295)
+              logTimer = setInterval(emitLogs, 1000)
             }
 
             break
@@ -149,7 +166,10 @@ export function createPreviewHub(): PreviewHub {
                     requestId: frame.data.requestId,
                     ...(failed
                       ? { status: 'failed', error: { message: 'Simulated catalog refresh failed' } }
-                      : { status: 'succeeded', result: { items: 24, target: frame.session } }),
+                      : {
+                          status: 'succeeded',
+                          result: { items: frame.data.input.count ?? 24, target: frame.session },
+                        }),
                   },
                 },
               })

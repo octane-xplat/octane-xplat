@@ -4,6 +4,8 @@ import type {
   PanelToServer,
   ServerToPanel,
   StyleValue,
+  TweakInput,
+  TweakValue,
 } from '@octane-xplat/tweaks/protocol'
 
 const file = 'src/Catalog.tsrx'
@@ -13,19 +15,35 @@ export type TweaksFixture = {
 }
 
 export function createTweaksFixture(root: string): TweaksFixture {
-  const entry: PanelEntry = {
-    id: `${file}#Catalog/Page size`,
-    file,
-    name: 'Page size',
-    group: 'Catalog',
-    input: { type: 'number', min: 4, max: 32, step: 4 },
-    value: 12,
-    runtimeValue: 16,
-    override: 16,
-    dirty: true,
-    writable: true,
-    mountedBy: ['web'],
+  function tweak(
+    name: string,
+    input: TweakInput,
+    value: TweakValue,
+    override: TweakValue | null = null,
+  ): PanelEntry {
+    return {
+      id: `${file}#Catalog/${name}`,
+      file,
+      name,
+      group: 'Catalog',
+      input,
+      value,
+      runtimeValue: override ?? value,
+      override,
+      dirty: override !== null,
+      writable: true,
+      mountedBy: ['web'],
+    }
   }
+
+  const entries = [
+    tweak('Page size', { type: 'number', min: 4, max: 32, step: 4 }, 12, 16),
+    tweak('Retry limit', { type: 'number', min: 0 }, 3),
+    tweak('Show prices', { type: 'boolean' }, true),
+    tweak('Heading', { type: 'string' }, 'Catalog'),
+    tweak('Accent', { type: 'color' }, '#3564d7'),
+    tweak('Sort order', { type: 'select', options: ['Featured', 'Price', 'Newest'] }, 'Featured'),
+  ]
 
   const style: PanelStyleEntry = {
     id: `${file}#card`,
@@ -41,9 +59,9 @@ export function createTweaksFixture(root: string): TweaksFixture {
     preview: 'live',
   }
 
-  function revertTweak() {
+  function revertTweak(entry: PanelEntry) {
     entry.override = null
-    entry.runtimeValue = entry.value ?? 12
+    entry.runtimeValue = entry.value ?? entry.runtimeValue
     entry.dirty = false
   }
 
@@ -71,8 +89,8 @@ export function createTweaksFixture(root: string): TweaksFixture {
     return {
       type: 'state',
       server: { name: 'DevTools Preview', root },
-      clients: [{ clientId: 'web', label: 'Demo storefront' }],
-      entries: [entry],
+      clients: [{ clientId: 'web', label: 'web' }],
+      entries,
       styles: [style],
       unmountedDirty: [],
       picking: false,
@@ -82,14 +100,17 @@ export function createTweaksFixture(root: string): TweaksFixture {
   return {
     receive(message: PanelToServer): ServerToPanel[] {
       switch (message.type) {
-        case 'set':
-          if (message.id === entry.id) {
+        case 'set': {
+          const entry = entries.find(({ id }) => id === message.id)
+
+          if (entry) {
             entry.runtimeValue = message.value
             entry.dirty = message.value !== entry.value
             entry.override = entry.dirty ? message.value : null
           }
 
           break
+        }
         case 'styleSet':
         case 'styleDelete':
           if (message.id === style.id) {
@@ -98,8 +119,12 @@ export function createTweaksFixture(root: string): TweaksFixture {
 
           break
         case 'revert':
-          if (message.scope !== 'styles' && (!message.ids || message.ids.includes(entry.id))) {
-            revertTweak()
+          if (message.scope !== 'styles') {
+            for (const entry of entries) {
+              if (!message.ids || message.ids.includes(entry.id)) {
+                revertTweak(entry)
+              }
+            }
           }
 
           if (message.scope !== 'tweaks' && (!message.ids || message.ids.includes(style.id))) {
@@ -110,10 +135,14 @@ export function createTweaksFixture(root: string): TweaksFixture {
         case 'save': {
           const saved = new Set<string>()
 
-          if (message.scope !== 'styles' && entry.dirty) {
-            entry.value = entry.runtimeValue
-            revertTweak()
-            saved.add(entry.file)
+          if (message.scope !== 'styles') {
+            for (const entry of entries) {
+              if (entry.dirty) {
+                entry.value = entry.runtimeValue
+                revertTweak(entry)
+                saved.add(entry.file)
+              }
+            }
           }
 
           if (message.scope !== 'tweaks' && style.dirty) {

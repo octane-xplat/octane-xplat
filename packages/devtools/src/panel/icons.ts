@@ -2,12 +2,29 @@ import { registerIcons } from '@octane-xplat/ui'
 
 // Tabler and Devicon selections from Iconify icon-sets d1fdcf54272b299075b4fbf21851147e8c3846f9. See ../ICON-LICENSES.
 registerIcons({
+  'devtools-copy': {
+    markup:
+      '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></g>',
+    viewBox: '0 0 24 24',
+  },
+  'devtools-folder': {
+    markup:
+      '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g>',
+    viewBox: '0 0 24 24',
+  },
+  'devtools-dots': {
+    markup:
+      '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 5v.01m0 7v.01m0 7v.01"/></g>',
+    viewBox: '0 0 24 24',
+  },
   'devtools-circle-x': {
-    markup: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m10 10 4 4m0-4-4 4"/></g>',
+    markup:
+      '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m10 10 4 4m0-4-4 4"/></g>',
     viewBox: '0 0 24 24',
   },
   'devtools-info-circle': {
-    markup: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.01"/></g>',
+    markup:
+      '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.01"/></g>',
     viewBox: '0 0 24 24',
   },
   'devtools-arrow-down': {
@@ -58,16 +75,6 @@ registerIcons({
   'devtools-pin': {
     markup:
       '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 4.5l-4 4L7 10l-1.5 1.5l7 7L14 17l1.5-4l4-4M9 15l-4.5 4.5M14.5 4L20 9.5"/>',
-    viewBox: '0 0 24 24',
-  },
-  'devtools-pinned-off': {
-    markup:
-      '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v1m0 4v1l-2 4v2h9m0-4l-1-2V4m-3 12v5M8 4h8M3 3l18 18"/>',
-    viewBox: '0 0 24 24',
-  },
-  'devtools-arrows-exchange': {
-    markup:
-      '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 10h14l-4-4m0 8H3l4 4"/>',
     viewBox: '0 0 24 24',
   },
   'devtools-rotate-clockwise': {

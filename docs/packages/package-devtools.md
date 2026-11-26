@@ -12,9 +12,9 @@ bun run xplat dev web     # app + dev-server backends in one session
 bun run xplat devtools    # native devtools window, in a second terminal
 ```
 
-`xplat devtools` discovers running `xplat dev` servers, opens your own
-project automatically when it can, and shows a picker when several are
-running. Built-in tabs cover sessions, actions, and logs. The native download
+`xplat devtools` opens the project you launched it from. If its development
+server is down, the window waits for that project to start. Built-in tabs
+cover sessions, actions, and logs. The native download
 also includes the [Tweaks and Styles editors](package-tweaks.md).
 
 On macOS the first launch downloads the DevTools app from GitHub Releases.
@@ -48,6 +48,17 @@ forward. Automatic opening uses the same project toolchain as
 `xplat devtools --build-panels`. On other hosts, an open DevTools browser
 panel can receive the selection.
 
+## Inspect a project and run actions
+
+Open the three-dot **Project actions** menu beside the project name to copy
+its path or show the folder in Finder on macOS.
+
+**Sessions** lists running apps by name and platform. Open **Diagnostics**
+to inspect the backends connected to the development server. In **Actions**,
+find the target platform, then click **Run**. If an action takes inputs, click
+**Configure…** first. The result appears under the action in that session, and
+**Details** shows the returned data.
+
 ## Find and copy logs
 
 In **Logs**, type in **Find in logs** to narrow the list by message or level.
@@ -55,9 +66,10 @@ Click a row, then Shift-click another to select the range. Press **⌘C** on mac
 or **Ctrl+C** in other browsers to copy the selected rows as plain text with
 timestamps, levels, and original line breaks.
 
-Scroll up to pause following new entries. When the search field is empty, click
-the down arrow at the bottom of the panel to jump to the newest one and resume
-following.
+Scroll up to pause following new entries. DevTools keeps your place as logs
+arrive and when you return to the Logs tab. If that entry has aged out of the
+list, you land at the start of the retained history. When the search field is
+empty, click the down arrow to jump to the newest entry and resume following.
 
 ## Slow down motion in a running app
 

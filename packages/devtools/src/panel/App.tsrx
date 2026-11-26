@@ -3,7 +3,7 @@
 // connectDevtools session. The web build wraps this in a server picker; the
 // macOS app mounts one App per discovered record (the window is the picker).
 import './styles'
-import { useEffect, useLazyRef, useRef, useState } from 'octane'
+import { useCallback, useEffect, useLazyRef, useRef, useState } from 'octane'
 import { useStore } from '@octane-xplat/ui/data'
 import {
   Spinner,
@@ -17,6 +17,8 @@ import {
   ScrollableArea,
   Text,
   TextInput,
+  TabList,
+  Tab,
   VStack,
   View,
   type ScrollableAreaHandle,
@@ -25,14 +27,16 @@ import {
 import type { DevtoolsServerRecord, SessionSnapshot } from '../client.ts'
 import type { DevSocket } from '../types.ts'
 import { devtoolsPlatform } from './icons.ts'
-import { bindLogCopy, isLogViewportAtEnd, logRowInput, observeLogViewport } from './log-scroll'
 import {
-  actionRunKey,
-  PanelModel,
-  type ActionRun,
-  type LogRecord,
-  type SelectedElement,
-} from './model'
+  bindLogCopy,
+  isLogViewportAtEnd,
+  logRowInput,
+  logRowRange,
+  observeLogViewport,
+  panelScrollOffset,
+} from './log-scroll'
+
+import { actionRunKey, PanelModel, type ActionRun, type LogRecord, type SelectedElement } from './model'
 import { resolveDevtoolsPanelPlugins, type DevtoolsPanelPlugin } from './plugin.ts'
 
 export interface DevtoolsPanelProps {
@@ -45,6 +49,7 @@ export interface DevtoolsPanelProps {
   /** Tab to show on mount; ignored when it names no known tab. */
   initialTab?: string
   onPresent?: () => void
+  onReconnect?: () => void | Promise<void>
 }
 
 const TABS = [
@@ -56,7 +61,31 @@ const TABS = [
 
 const LOG_DISPLAY = 300
 
-function SessionRow(props: { session: SessionSnapshot; model: PanelModel }) @{
+interface LogAnchor {
+  id: number
+  inset: number
+}
+
+function readLogAnchor(
+  viewport: unknown,
+  rows: ReadonlyMap<number, object>,
+): LogAnchor | undefined {
+  const offset = panelScrollOffset(viewport)
+
+  for (const [id, row] of rows) {
+    const range = logRowRange(viewport, row)
+
+    if (range && range.end > offset) {
+      return { id, inset: offset - range.start }
+    }
+  }
+}
+
+function SessionRow(props: {
+  session: SessionSnapshot
+  model: PanelModel
+  showInstance: boolean
+}) @{
   const session = props.session
   const platform = devtoolsPlatform(session.platform)
   const pending = session.state === 'starting' || session.state === 'connecting'
@@ -81,7 +110,12 @@ function SessionRow(props: { session: SessionSnapshot; model: PanelModel }) @{
   }, [open, supported, session.sessionId])
 
   <HStack className="dt-row">
-    <Text className="dt-name">{session.sessionId.slice(0, 8)}</Text>
+    <VStack className="dt-session-name">
+      <Text maxLines={1}>{session.appLabel || session.targetId}</Text>
+      @if (props.showInstance) {
+        <Text className="dt-meta">{session.sessionId.slice(0, 8)}</Text>
+      }
+    </VStack>
     <HStack className="dt-platform">
       @if (platform) {
         <Icon name={platform.icon} size={15} />
@@ -148,84 +182,166 @@ function SessionRow(props: { session: SessionSnapshot; model: PanelModel }) @{
 
 function ActionRow(props: {
   action: NonNullable<SessionSnapshot['actions']>[number]
+  target: string
+  available: boolean
   run: ActionRun | undefined
   onRun: (input: Record<string, unknown>) => void
 }) @{
-  const action = props.action
-  const run = props.run
-  const [input, setInput] = useState('{}')
-  const [inputError, setInputError] = useState(false)
-  const takesInput = Object.keys(action.input?.fields ?? {}).length > 0
+  const { action, run } = props
+  const title = action.title || action.id
+  const fields = Object.entries(action.input?.fields ?? {})
+  const [editing, setEditing] = useState(false)
+  const [details, setDetails] = useState(false)
+  const [values, setValues] = useState<Record<string, string>>({})
+  const [error, setError] = useState('')
+  const available = props.available && action.availability?.ready !== false
+  const running = run?.status === 'running'
+  const failure = run?.error
+  const errorMessage =
+    failure &&
+    typeof failure === 'object' &&
+    'message' in failure &&
+    typeof failure.message === 'string'
+      ? failure.message
+      : typeof failure === 'string'
+        ? failure
+        : JSON.stringify(failure)
 
-  const runAction = () => {
-    if (!takesInput) {
-      props.onRun({})
-      return
-    }
+  const submit = () => {
+    const input: Record<string, unknown> = Object.create(null)
 
-    try {
-      const value: unknown = JSON.parse(input)
-      if (!value || typeof value !== 'object' || Array.isArray(value)) {
-        setInputError(true)
+    for (const [name, field] of fields) {
+      const value = values[name]
+      const type = field && typeof field === 'object' && 'type' in field ? field.type : undefined
+
+      if (value === undefined || (value.trim() === '' && type !== 'string')) {
+        if (field && typeof field === 'object' && 'default' in field) {
+          continue
+        }
+
+        setError(`Enter ${name}.`)
         return
       }
-      props.onRun(Object.fromEntries(Object.entries(value)))
-      setInputError(false)
-    } catch {
-      setInputError(true)
+
+      try {
+        input[name] = type === 'string' ? value : JSON.parse(value)
+      } catch {
+        setError(`Enter a valid ${String(type ?? 'JSON value')} for ${name}.`)
+        return
+      }
     }
+
+    setError('')
+    setDetails(false)
+    props.onRun(input)
   }
 
-  <>
+  <VStack className="dt-action">
     <HStack className="dt-row">
-      <Text className="dt-name">{action.id}</Text>
-      {action.title ? <Text className="dt-meta">{action.title}</Text> : null}
-      <HStack className="dt-right">
-        @if (action.availability?.ready === false) {
-          <Text className="dt-meta">unavailable</Text>
-        } @else {
-          <Button
-            className="dt-run"
-            label="Run"
-            icon="devtools-player-play"
-            isLoading={run?.status === 'running'}
-            onPress={runAction}
+      <Text className="dt-action-name">{title}</Text>
+      @if (available && !editing) {
+        <Button
+          label={fields.length ? 'Configure…' : 'Run'}
+          icon="devtools-player-play"
+          accessibilityLabel={`${fields.length ? 'Configure' : 'Run'} ${title} on ${props.target}`}
+          size="sm"
+          isLoading={running}
+          onPress={() => (fields.length ? setEditing(true) : submit())}
+        />
+      }
+    </HStack>
+    @if (!available) {
+      <Text className="dt-meta dt-action-feedback">
+        {action.availability?.reason ?? 'App session unavailable'}
+      </Text>
+    }
+    @if (editing && available) {
+      <VStack className="dt-action-form">
+        @for (const [name, field] of fields; key name) {
+          <TextInput
+            label={name}
+            placeholder={
+              field && typeof field === 'object' && 'default' in field
+                ? String(field.default)
+                : undefined
+            }
+            value={values[name] ?? ''}
+            onChange={(value) =>
+              setValues((previous) => ({ ...previous, [name]: value }))
+            }
           />
         }
-      </HStack>
-    </HStack>
-    @if (takesInput) {
-      <>
-        <TextInput
-          accessibilityLabel={`JSON arguments for ${action.title ?? action.id}`}
-          value={input}
-          onChange={setInput}
-        />
-        @if (inputError) {
-          <Text className="dt-meta">Enter arguments as a JSON object.</Text>
+        @if (error) {
+          <Text className="dt-action-error" accessibilityLiveRegion="polite">
+            {error}
+          </Text>
         }
-      </>
-    }
-    @if (run && run.status !== 'running') {
-      <VStack className={['dt-outcome', `dt-outcome-${run.status}`]}>
-        <Text className="dt-outcome-status">{run.status}</Text>
-        {run.error ? (
-          <Text className="dt-pre">{JSON.stringify(run.error, null, 2)}</Text>
-        ) : null}
-        {run.result !== undefined ? (
-          <Text className="dt-pre">{JSON.stringify(run.result, null, 2)}</Text>
-        ) : null}
+        <HStack className="dt-action-buttons">
+          <Button
+            label="Cancel"
+            size="sm"
+            variant="ghost"
+            onPress={() => setEditing(false)}
+          />
+          <Button
+            label={`Run on ${props.target}`}
+            size="sm"
+            variant="primary"
+            icon="devtools-player-play"
+            isLoading={running}
+            onPress={submit}
+          />
+        </HStack>
       </VStack>
     }
-  </>
+    @if (run && !running) {
+      <VStack className={['dt-outcome', `dt-outcome-${run.status}`]}>
+        <HStack className="dt-action-buttons">
+          <Text className="dt-outcome-status" accessibilityLiveRegion="polite">
+            {run.status === 'succeeded'
+              ? 'Succeeded'
+              : run.status === 'failed'
+                ? 'Failed'
+                : run.status}
+          </Text>
+          @if (run.result !== undefined) {
+            <Button
+              label={details ? 'Hide details' : 'Details'}
+              size="sm"
+              variant="ghost"
+              onPress={() => setDetails(!details)}
+            />
+          }
+        </HStack>
+        @if (errorMessage) {
+          <Text className="dt-action-error">{errorMessage}</Text>
+        }
+        @if (details && run.result !== undefined) {
+          <Text className="dt-pre">{JSON.stringify(run.result, null, 2)}</Text>
+        }
+      </VStack>
+    }
+  </VStack>
 }
 
 function LogRow(props: {
   record: LogRecord
+  rows: Map<number, object>
   selected: boolean
   select: (extend: boolean) => void
 }) @{
   const record = props.record
+  const bind = useCallback(
+    (row: object | null) => {
+      if (row) {
+        props.rows.set(record.id, row)
+      } else {
+        props.rows.delete(record.id)
+      }
+    },
+    [props.rows, record.id],
+  )
+
   const severity = record.level === 'error' ? 'error' : record.level === 'warn' ? 'warn' : 'info'
   const icon =
     severity === 'error'
@@ -235,6 +351,7 @@ function LogRow(props: {
         : 'devtools-info-circle'
 
   <Pressable
+    ref={bind}
     className={['dt-log-line', `dt-log-${severity}`, props.selected && 'dt-log-selected']}
     accessibilityState={{ selected: props.selected }}
     {...logRowInput(props.select)}
@@ -267,10 +384,15 @@ export function App(props: DevtoolsPanelProps) @{
   const [connectionVersion, setConnectionVersion] = useState(0)
   const [actionSession, setActionSession] = useState<string | null>(null)
   const [selectedElement, setSelectedElement] = useState<SelectedElement | null>(null)
+  const [retry, setRetry] = useState(0)
+  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false)
 
   const scrollRef = useRef<ScrollableAreaHandle | null>(null)
   const visibleTab = useRef(tab)
   const previousTab = useRef<string | null>(null)
+  const logRows = useLazyRef(() => new Map<number, object>())
+  const pausedLogAnchor = useRef<LogAnchor | undefined>(undefined)
+  const pendingLogAnchor = useRef<LogAnchor | undefined>(undefined)
   const followLogs = useRef(false)
   const [atLogEnd, setAtLogEnd] = useState(true)
   const [logQuery, setLogQuery] = useState('')
@@ -284,6 +406,7 @@ export function App(props: DevtoolsPanelProps) @{
   }
 
   const jumpToLogEnd = () => {
+    pendingLogAnchor.current = undefined
     scrollRef.current?.scrollToOffset({ block: Number.MAX_SAFE_INTEGER })
     updateLogEnd()
   }
@@ -292,6 +415,8 @@ export function App(props: DevtoolsPanelProps) @{
 
   useEffect(() => {
     followLogs.current = false
+    pendingLogAnchor.current = undefined
+    pausedLogAnchor.current = undefined
     setActionSession(null)
     setSelectedElement(null)
     model.current.connect(
@@ -307,13 +432,20 @@ export function App(props: DevtoolsPanelProps) @{
       props.onPresent ? tabs.map((item) => item.id) : undefined,
       () => {
         // Sample the viewport before the incoming rows change its scroll extent.
-        followLogs.current =
-          visibleTab.current === 'logs' && isLogViewportAtEnd(scrollRef.current?.native)
+        if (visibleTab.current === 'logs' && !pendingLogAnchor.current && !followLogs.current) {
+          const viewport = scrollRef.current?.native
+
+          followLogs.current = isLogViewportAtEnd(viewport)
+          if (!followLogs.current) {
+            pendingLogAnchor.current = readLogAnchor(viewport, logRows.current)
+          }
+        }
       },
     )
+
     setConnectionVersion((version) => version + 1)
     return () => model.current.dispose()
-  }, [props.record.instanceId, props.socket])
+  }, [props.record.instanceId, props.socket, retry])
 
   const connState = useStore(model.current.connState$)
   const sessions = useStore(model.current.sessions$)
@@ -366,7 +498,15 @@ export function App(props: DevtoolsPanelProps) @{
     previousTab.current = tab
 
     if (tab === 'logs') {
-      if (!query && logs.length && (enteringLogs || followLogs.current)) {
+      const anchor = enteringLogs ? pausedLogAnchor.current : pendingLogAnchor.current
+
+      if (anchor) {
+        const handle = scrollRef.current
+        const range = logRowRange(handle?.native, logRows.current.get(anchor.id))
+
+        handle?.scrollToOffset({ block: range ? range.start + anchor.inset : 0 })
+        updateLogEnd()
+      } else if (!query && logs.length && (enteringLogs || followLogs.current)) {
         jumpToLogEnd()
       } else {
         updateLogEnd()
@@ -374,6 +514,7 @@ export function App(props: DevtoolsPanelProps) @{
     }
 
     followLogs.current = false
+    pendingLogAnchor.current = undefined
   }, [logs, tab, query])
 
   const withActions = sessions.filter(
@@ -399,40 +540,57 @@ export function App(props: DevtoolsPanelProps) @{
             ? 'Connecting to dev server…'
             : 'Disconnected from dev server'}
         </Text>
-      </HStack>
-    }
-    <HStack className="dt-nav">
-      <HStack className="dt-tabs">
-        @for (const item of tabs; key item.id) {
-          <Tooltip
-            content={item.label}
-            trigger={
-              <Pressable
-                className={[
-                  'dt-tab',
-                  item.icon && 'dt-tab-with-icon',
-                  tab === item.id && 'dt-tab-active',
-                ]}
-                accessibilityLabel={item.label}
-                accessibilityState={{ selected: tab === item.id }}
-                onPress={() => {
-                   if (item.id === 'actions') setActionSession(null)
-                   setTab(item.id)
-                 }}
-              >
-                @if (item.icon) {
-                  <Icon name={item.icon} size={16} />
-                }
-                <Text className="dt-tab-label">{item.label}</Text>
-              </Pressable>
-            }
+        @if (connState === 'closed') {
+          <Button
+            label="Reconnect"
+            icon="devtools-refresh"
+            size="sm"
+            variant="ghost"
+            onPress={async () => {
+              await props.onReconnect?.()
+              setRetry((value) => value + 1)
+            }}
           />
         }
       </HStack>
-    </HStack>
+    }
+    <TabList
+      className="dt-nav"
+      value={tab}
+      onChange={(next) => {
+        if (tab === 'logs' && next !== tab) {
+          const viewport = scrollRef.current?.native
+
+          pausedLogAnchor.current =
+            !query && isLogViewportAtEnd(viewport)
+              ? undefined
+              : readLogAnchor(viewport, logRows.current)
+        }
+
+        setTab(next)
+      }}
+      role="tablist"
+      size="sm"
+      overflow="auto"
+    >
+      @for (const item of tabs; key item.id) {
+        <Tab
+          id={`dt-tab-${item.id}`}
+          className="dt-tab"
+          value={item.id}
+          label={item.label}
+          icon={item.icon}
+          panelId={`dt-panel-${item.id}`}
+        />
+      }
+    </TabList>
     @if (pluginTab) {
       // Plugin tabs own their own scrolling — no dt-main ScrollableArea.
-      <VStack className="dt-plugin-host">
+      <VStack
+        className="dt-plugin-host"
+        id={`dt-panel-${tab}`}
+        web={{ role: 'tabpanel', 'aria-labelledby': `dt-tab-${tab}` }}
+      >
         @if (connection) {
           // Plugins bind their subscriptions to the connection they mount with.
           <pluginTab.Panel
@@ -443,19 +601,26 @@ export function App(props: DevtoolsPanelProps) @{
         }
       </VStack>
     } @else {
-      <VStack className="dt-viewport">
+      <VStack
+        className="dt-viewport"
+        id={`dt-panel-${tab}`}
+        web={{ role: 'tabpanel', 'aria-labelledby': `dt-tab-${tab}` }}
+      >
         @if (tab === 'logs') {
           <HStack className="dt-toolbar">
-            <TextInput
-              className="dt-log-search"
-              accessibilityLabel="Find in logs"
-              placeholder="Find in logs"
-              value={logQuery}
-              onChange={(value) => {
-                setLogQuery(value)
-                setLogSelection(null)
-              }}
-            />
+            <VStack className="dt-log-search">
+              <TextInput
+                size="sm"
+                accessibilityLabel="Find in logs"
+                placeholder="Find in logs"
+                value={logQuery}
+                onChange={(value) => {
+                  pendingLogAnchor.current = undefined
+                  setLogQuery(value)
+                  setLogSelection(null)
+                }}
+              />
+            </VStack>
             @if (selectedLogs.length) {
               <Text className="dt-copy-hint">{`⌘C Copy ${selectedLogs.length} ${selectedLogs.length === 1 ? 'row' : 'rows'}`}</Text>
             }
@@ -463,7 +628,10 @@ export function App(props: DevtoolsPanelProps) @{
               icon="devtools-eraser"
               label="Clear logs"
               tooltip="Clear logs"
+              size="sm"
+              variant="ghost"
               onPress={() => {
+                pendingLogAnchor.current = undefined
                 setLogSelection(null)
                 model.current.clearLogs()
               }}
@@ -481,17 +649,41 @@ export function App(props: DevtoolsPanelProps) @{
                   <Text className="dt-empty">No app sessions connected.</Text>
                 }
                 @for (const session of sessions; key session.sessionId) {
-                  <SessionRow session={session} model={model.current} />
+                  <SessionRow
+                    {session}
+                    model={model.current}
+                    showInstance={sessions.some(
+                      (other) =>
+                        other !== session &&
+                        other.platform === session.platform &&
+                        (other.appLabel || other.targetId) ===
+                          (session.appLabel || session.targetId),
+                    )}
+                  />
                 }
-                <Text className="dt-heading">{`Backends (${backends.length})`}</Text>
-                @if (!backends.length) {
-                  <Text className="dt-empty">No engine backends connected.</Text>
-                }
-                @for (const backend of backends; key `${backend.channel}:${backend.targetId}`) {
-                  <HStack className="dt-row">
-                    <Text className="dt-name">{backend.channel}</Text>
-                    <Text className="dt-meta">{backend.targetId}</Text>
-                  </HStack>
+                <Button
+                  className="dt-diagnostics"
+                  label="Diagnostics"
+                  icon={diagnosticsOpen ? 'xplat-chevron-down' : 'xplat-chevron-right'}
+                  variant="ghost"
+                  size="sm"
+                  accessibilityState={{ expanded: diagnosticsOpen }}
+                  onPress={() => setDiagnosticsOpen(!diagnosticsOpen)}
+                />
+                @if (diagnosticsOpen) {
+                  <VStack>
+                    @if (!backends.length) {
+                      <Text className="dt-empty">
+                        No engine backends connected.
+                      </Text>
+                    }
+                    @for (const backend of backends; key `${backend.channel}:${backend.targetId}`) {
+                      <HStack className="dt-row">
+                        <Text className="dt-name">{backend.channel}</Text>
+                        <Text className="dt-meta">{backend.targetId}</Text>
+                      </HStack>
+                    }
+                  </VStack>
                 }
               </>
             } @else if (tab === 'elements') {
@@ -527,20 +719,37 @@ export function App(props: DevtoolsPanelProps) @{
                   </Text>
                 }
                 @for (const session of withActions; key session.sessionId) {
-                  <>
-                    <Text className={['dt-heading', 'dt-heading-first']}>
-                      {`${session.sessionId.slice(0, 8)} — ${session.platform ?? 'app'}`}
-                    </Text>
+                  const platform = devtoolsPlatform(session.platform)
+                  const duplicate = withActions.some(
+                    (other) =>
+                      other !== session && other.platform === session.platform,
+                  )
+
+                  const target = `${platform?.label ?? session.platform}${duplicate ? ` · ${session.sessionId.slice(0, 8)}` : ''}`
+
+                  <VStack className="dt-action-group">
+                    <HStack className="dt-action-heading">
+                      @if (platform) {
+                        <Icon name={platform.icon} size={16} />
+                      }
+                      <Text>{target}</Text>
+                    </HStack>
                     @for (const action of session.actions ?? []; key action.id) {
                       <ActionRow
-                        action={action}
-                        run={runs.get(actionRunKey(session, action.id))}
+                        {action}
+                        {target}
+                        available={
+                          connState === 'live' && session.state === 'ready'
+                        }
+                        run={runs.get(
+                          actionRunKey(session.sessionId, action.id),
+                        )}
                         onRun={(input) =>
                           model.current.invoke(session, action.id, input)
                         }
                       />
                     }
-                  </>
+                  </VStack>
                 }
               </>
             } @else {
@@ -557,6 +766,7 @@ export function App(props: DevtoolsPanelProps) @{
                   @for (const record of visibleLogs; key record.id) {
                     <LogRow
                       record={record}
+                      rows={logRows.current}
                       selected={selectedIds.has(record.id)}
                       select={(extend) =>
                         setLogSelection({

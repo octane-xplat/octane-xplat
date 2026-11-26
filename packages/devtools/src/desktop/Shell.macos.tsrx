@@ -4,16 +4,9 @@
 // launched from as preferredRoot; the apps/devtools harness passes null.
 import '../panel/styles.ts'
 import { useEffect, useRef, useState } from 'octane'
-import {
-  Button,
-  IconButton,
-  Center,
-  HStack,
-  Pressable,
-  ScrollableArea,
-  Text,
-  VStack,
-} from '@octane-xplat/ui'
+import { Center, Pressable, ScrollableArea, Text, VStack } from '@octane-xplat/ui'
+import { NSURL, NSWorkspace } from '@octane-xplat/platform/macos'
+import { ProjectBar } from '../panel/ProjectBar.tsrx'
 
 import { listDevtoolsServers, nwDevSocket } from '../macos/index.macos.ts'
 import type { ListedDevtoolsServer } from '../macos/index.macos.ts'
@@ -38,12 +31,11 @@ export function Shell(props: DevtoolsShellProps) @{
   // Mirrors of rendered state for the poll/selftest closures.
   const recordsRef = useRef<ListedDevtoolsServer[]>([])
   const targetRef = useRef<ListedDevtoolsServer | null>(null)
-  // Auto-targeting applies only until the first target is chosen — auto or
-  // by click — or Switch is pressed; after that the user owns selection.
+  // Once a project is chosen, polling follows its restarts.
   const autoPick = useRef(true)
-  const [onTop, setOnTop] = useState(false)
+  const projectPath = target?.appRoot ?? props.preferredRoot
 
-  const choose = (record: ListedDevtoolsServer | null) => {
+  const choose = (record: ListedDevtoolsServer) => {
     autoPick.current = false
     targetRef.current = record
     setTarget(record)
@@ -98,15 +90,15 @@ export function Shell(props: DevtoolsShellProps) @{
   }, [])
 
   useEffect(() => {
-    props.onTitle?.(target ? `devtools — ${basename(target.appRoot)}` : 'devtools')
-  }, [target])
+    props.onTitle?.(projectPath ? `devtools — ${basename(projectPath)}` : 'devtools')
+  }, [projectPath])
 
   useEffect(() => {
     if (props.selftest) {
       props.selftest.pick = (index: number) => {
         const record = recordsRef.current[index]
 
-        if (record) {
+        if (record && (!props.preferredRoot || autoTarget([record], props.preferredRoot))) {
           choose(record)
         }
       }
@@ -114,45 +106,33 @@ export function Shell(props: DevtoolsShellProps) @{
   }, [])
 
   <VStack className="dt-root">
+    @if (projectPath) {
+      <ProjectBar
+        path={projectPath}
+        onKeepOnTop={props.onKeepOnTop}
+        onReveal={(path) =>
+          NSWorkspace.sharedWorkspace.activateFileViewerSelectingURLs([
+            NSURL.fileURLWithPath(path),
+          ])
+        }
+      />
+    }
     @if (target !== null) {
-      const focused = target
-
-      <>
-        <HStack className="dt-target-bar">
-          <Text className="dt-target-name">{basename(focused.appRoot)}</Text>
-          <HStack className="dt-right">
-            @if (props.onKeepOnTop) {
-              <IconButton
-                icon={onTop ? 'devtools-pinned-off' : 'devtools-pin'}
-                tooltip={onTop ? 'Unpin' : 'Keep on top'}
-                accessibilityState={{ pressed: onTop }}
-                label={onTop ? 'Unpin' : 'Keep on top'}
-                onPress={() => {
-                  const next = !onTop
-
-                  setOnTop(next)
-                  props.onKeepOnTop?.(next)
-                }}
-              />
-            }
-            <Button
-              label="Switch project…"
-              icon="devtools-arrows-exchange"
-              onPress={() => choose(null)}
-            />
-          </HStack>
-        </HStack>
-        <VStack className="dt-targeted">
-          <App
-            key={`${focused.key}:${focused.instanceId}`}
-            record={focused}
-            socket={nwDevSocket}
-            plugins={panelPlugins}
-            initialTab={props.initialTab}
-            onPresent={props.onPresent}
-          />
-        </VStack>
-      </>
+      <VStack className="dt-targeted">
+        <App
+          key={target.key}
+          record={target}
+          socket={nwDevSocket}
+          plugins={panelPlugins}
+          initialTab={props.initialTab}
+        />
+      </VStack>
+    } @else if (props.preferredRoot) {
+      <Center style={{ flex: 1 }}>
+        <Text className="dt-empty">
+          Waiting for this project’s dev server. Run xplat dev to connect.
+        </Text>
+      </Center>
     } @else if (records.length === 0) {
       <Center style={{ flex: 1 }}>
         <Text className="dt-empty">No xplat dev servers running</Text>

@@ -39,8 +39,8 @@ test('autoTarget asks when no records exist or several exist without a match', (
   assert.equal(autoTarget([record('/apps/one'), record('/apps/two')], '/apps/three'), null)
 })
 
-test('autoTarget falls back to the sole record when the preferred root has no match', () => {
+test('autoTarget waits for the requested project when another sole record is available', () => {
   const only = record('/apps/solo')
 
-  assert.equal(autoTarget([only], '/apps/elsewhere'), only)
+  assert.equal(autoTarget([only], '/apps/elsewhere'), null)
 })

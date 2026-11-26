@@ -8,6 +8,7 @@ import {
   NSTextView,
   NSViewBoundsDidChangeNotification,
   type NSScrollView,
+  type NSView,
 } from '@octane-xplat/platform/macos'
 
 export function isLogViewportAtEnd(viewport: unknown): boolean {
@@ -91,4 +92,35 @@ export function bindLogCopy(viewport: unknown, text: () => string | undefined): 
   )
 
   return () => NSEvent.removeMonitor(monitor)
+}
+
+export function panelScrollOffset(viewport: unknown): number {
+  const scrollView = viewport as NSScrollView | undefined
+  const clip = scrollView?.contentView?.bounds
+  const document = scrollView?.documentView
+
+  if (!clip || !document) {
+    return 0
+  }
+
+  return document.flipped
+    ? clip.origin.y
+    : Math.max(0, document.frame.size.height - clip.size.height) - clip.origin.y
+}
+
+export function logRowRange(viewport: unknown, row: object | undefined) {
+  const document = (viewport as NSScrollView | undefined)?.documentView
+  // LogRow's AppKit Pressable ref owns an NSView.
+  const view = row as NSView | undefined
+
+  if (!document || !view || !view.isDescendantOf(document)) {
+    return
+  }
+
+  const rect = view.convertRectToView(view.bounds, document)
+  const start = document.flipped
+    ? rect.origin.y
+    : document.bounds.size.height - rect.origin.y - rect.size.height
+
+  return { start, end: start + rect.size.height }
 }

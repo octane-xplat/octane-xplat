@@ -78,9 +78,9 @@ export function Card() @{
 }
 ```
 
-Edits apply live to every mounted instance. Click **Save tweaks to source**
-to write the new values back to the source literals; **Revert tweaks**
-drops unsaved value edits and returns to the literals in your files.
+Edits apply live to every mounted instance. When you have unsaved changes,
+click **Save to source** to write the new values back to the source literals.
+**Revert tweaks** drops unsaved value edits and returns to the literals in your files.
 These actions leave pending changes in Styles untouched.
 
 ## Edit styles
@@ -103,7 +103,7 @@ Change `padding` in Styles to preview the result in the running web app.
 **Pick element** narrows the list to the element you click; **Filter
 properties** searches its properties. Dynamic expressions remain read-only.
 
-**Save styles to source** writes style edits to your files; **Revert styles**
+**Save to source** writes style edits to your files. **Revert styles**
 discards unsaved style edits. Neither action changes pending Tweaks values.
 Each tab's unsaved count and Save include its own edits to components that
 are no longer on screen. Property and element filters do not narrow Save.

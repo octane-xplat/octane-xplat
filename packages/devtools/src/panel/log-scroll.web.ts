@@ -78,3 +78,22 @@ export function bindLogCopy(viewport: unknown, text: () => string | undefined): 
   viewport.addEventListener('copy', copy)
   return () => viewport.removeEventListener('copy', copy)
 }
+
+export function panelScrollOffset(viewport: unknown): number {
+  return viewport instanceof HTMLElement ? viewport.scrollTop : 0
+}
+
+export function logRowRange(viewport: unknown, row: object | undefined) {
+  if (
+    !(viewport instanceof HTMLElement) ||
+    !(row instanceof HTMLElement) ||
+    !viewport.contains(row)
+  ) {
+    return
+  }
+
+  const rect = row.getBoundingClientRect()
+  const start = rect.top - viewport.getBoundingClientRect().top + viewport.scrollTop
+
+  return { start, end: start + rect.height }
+}

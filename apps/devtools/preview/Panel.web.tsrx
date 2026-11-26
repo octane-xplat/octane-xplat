@@ -1,5 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
-import { App } from '@octane-xplat/devtools/panel'
+import { App, ProjectBar } from '@octane-xplat/devtools/panel'
 import { useEffect, useMemo, useState } from 'octane'
 import plugins from 'virtual:octane-devtools-panels'
 import { createPreviewHub, previewRecord, type Scenario } from './hub.ts'
@@ -45,5 +45,8 @@ export function Panel() @{
     return () => window.removeEventListener('message', receive)
   }, [hub])
 
-  <App record={previewRecord} {socket} {plugins} />
+  <div className="dt-shell">
+    <ProjectBar path={previewRecord.appRoot} />
+    <App record={previewRecord} {socket} {plugins} />
+  </div>
 }

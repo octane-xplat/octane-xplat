@@ -14,10 +14,10 @@
 	min-height: 0;
 	min-width: 380px;
 }
-.panel-header { padding: 10px 12px 8px;  flex-shrink: 0; gap: 6px; }
+.panel-header { padding: 6px 10px; flex-shrink: 0; gap: 6px; }
 .panel-toolbar,
 .panel-section-heading,
-.panel-status-line,
+.panel-target,
 .panel-footer-actions,
 .panel-row,
 .panel-button-content,
@@ -30,24 +30,26 @@
 .panel-server-select .vx-select-trigger { border-width: 0; background-color: transparent; min-height: 24px; padding: 0; }
 /* Keep the document's intrinsic height out of the viewport's flex basis. */
 .panel-scroll { flex: 1; flex-basis: 0px; height: 0; min-height: 0; width: 100%; }
-.panel-content { width: 100%; padding: 12px; gap: 12px; flex-shrink: 0; }
+.panel-content { width: 100%; padding: 10px; gap: 8px; flex-shrink: 0; }
 .panel-scroll > * { width: 100%; align-self: stretch; flex-shrink: 0; }
 .panel-rule { height: 1px; width: 100%; flex-shrink: 0; background-color: #e6ebf2; }
 .panel-section { gap: 4px; min-width: 0; }
-.panel-heading { font-size: 16px; font-weight: 700; line-height: 20px; }
 .panel-section-heading { min-height: 26px; }
 .panel-tweak-group { gap: 4px; }
 .panel-tweak-group + .panel-tweak-group { margin-top: 8px; }
-.panel-entry { gap: 2px; }
-.panel-row { min-height: 28px; }
-.panel-property-name,
+.panel-entry { gap: 2px; border-left-width: 2px; border-left-color: transparent; padding-left: 4px; }
+.panel-entry-dirty { border-left-color: #3564d7; }
+.panel-row { min-height: 34px; }
 .panel-value,
 .panel-code,
 .panel-source { font-family: monospace; font-size: 12px; }
-.panel-property-name { flex: 1; min-width: 0; }
+.panel-property-name { flex: 1; min-width: 0; font-size: 13px; }
 .panel-property-name--deleted { text-decoration: line-through; color: #667085; }
 .panel-control { width: 176px; flex-shrink: 0; min-width: 0; gap: 6px; align-items: center; }
-.panel-control--boolean { justify-content: space-between; }
+.panel-control--boolean { width: auto; justify-content: space-between; }
+.panel-control--number { width: 78px; }
+.panel-control--slider { width: 152px; }
+.panel-control--string, .panel-control--select, .panel-control--color { width: 132px; }
 .panel-control > .vx-input-shell { flex: 1; min-width: 0; }
 .panel-control > .vx-select,
 .panel-control > .vx-inputnumber { width: 100%; min-width: 0; }
@@ -104,7 +106,7 @@
 .panel-style-site { padding-top: 8px;  gap: 4px; }
 .panel-property-filter { width: 100%; }
 .panel-filter-state { align-items: center; gap: 6px; }
-.panel-footer { padding: 8px 12px;  flex-shrink: 0; gap: 4px; }
+.panel-footer { padding: 6px 9px; flex-shrink: 0; gap: 4px; border-top-width: 1px; border-top-color: #e6ebf2; }
 .panel-footer-actions { min-height: 28px; }
 .panel-property-popover { padding: 0; border-width: 1px; border-color: #d6dde8; border-radius: 6px; background-color: #ffffff; }
 .panel-property-menu { width: 300px; padding: 6px; gap: 6px; }

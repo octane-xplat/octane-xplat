@@ -39,6 +39,10 @@ export interface LogRecord extends LogLine {
   id: number
 }
 
+export function actionRunKey(sessionId: string, actionId: string): string {
+  return JSON.stringify([sessionId, actionId])
+}
+
 export interface ActionRun {
   status: string
   result?: unknown
@@ -58,7 +62,7 @@ export class PanelModel {
   readonly logTarget$ = createStore<string | null>(null)
 
   private conn: DevtoolsConnection | null = null
-  private readonly requests = new Map<string, string>()
+  private readonly requests = new Map<string, { key: string; sessionId: string }>()
   private readonly runs = new Map<string, ActionRun>()
   private logs: LogRecord[] = []
   private logCounter = 0
@@ -97,11 +101,43 @@ export class PanelModel {
         this.sessions$.set(conn.sessions())
         this.backends$.set(conn.backends())
         this.subscribeLogs()
+      } else if (state === 'closed' && this.requests.size) {
+        for (const { key } of this.requests.values()) {
+          this.runs.set(key, {
+            status: 'failed',
+            error: 'Connection lost before a result arrived.',
+          })
+        }
+
+        this.requests.clear()
+        this.runs$.set(new Map(this.runs))
       }
     })
 
     conn.onSessions((sessions) => {
       this.sessions$.set(sessions)
+
+      let changed = false
+
+      for (const [requestId, request] of this.requests) {
+        if (
+          !sessions.some(
+            ({ sessionId, state }) => sessionId === request.sessionId && state === 'ready',
+          )
+        ) {
+          this.requests.delete(requestId)
+          this.runs.set(request.key, {
+            status: 'failed',
+            error: 'The app disconnected before a result arrived.',
+          })
+
+          changed = true
+        }
+      }
+
+      if (changed) {
+        this.runs$.set(new Map(this.runs))
+      }
     })
 
     conn.onBackends((backends) => {
@@ -128,15 +164,16 @@ export class PanelModel {
       }
 
       if (
-        message.from === 'app' &&
         message.channel === 'xplat-actions' &&
+        message.from === 'app' &&
         isOutcome(message.data)
       ) {
-        const actionId = this.requests.get(message.data.outcome.requestId)
+        const requestId = message.data.outcome.requestId
+        const request = this.requests.get(requestId)
 
-        if (actionId?.startsWith(message.session + ':')) {
-          this.requests.delete(message.data.outcome.requestId)
-          this.runs.set(actionId, message.data.outcome)
+        if (request?.sessionId === message.session) {
+          this.requests.delete(requestId)
+          this.runs.set(request.key, message.data.outcome)
           this.runs$.set(new Map(this.runs))
         }
       }
@@ -178,7 +215,12 @@ export class PanelModel {
 
   invoke(session: SessionSnapshot, actionId: string, input: Record<string, unknown> = {}) {
     const requestId = nextRequestId(++this.requestCounter)
-    const key = actionRunKey(session, actionId)
+    const key = actionRunKey(session.sessionId, actionId)
+
+    if (this.runs.get(key)?.status === 'running') {
+      return
+    }
+
     const sent = this.conn?.sendToApp('xplat-actions', session.sessionId, {
       type: 'invoke',
       requestId,
@@ -186,8 +228,17 @@ export class PanelModel {
       input,
     })
 
-    if (sent) this.requests.set(requestId, key)
-    this.runs.set(key, sent ? { status: 'running' } : { status: 'unavailable' })
+    if (sent) {
+      this.requests.set(requestId, { key, sessionId: session.sessionId })
+    }
+
+    this.runs.set(
+      key,
+      sent
+        ? { status: 'running' }
+        : { status: 'failed', error: 'Could not send the action. Check the app connection.' },
+    )
+
     this.runs$.set(new Map(this.runs))
   }
 
@@ -251,10 +302,6 @@ function isMotionState(value: unknown): value is { type: 'state'; rate: number }
     value.rate > 0 &&
     value.rate <= 1
   )
-}
-
-export function actionRunKey(session: SessionSnapshot, actionId: string): string {
-  return session.sessionId + ':' + actionId
 }
 
 function parseShortcut(session: string, data: unknown): DevtoolsShortcut | undefined {

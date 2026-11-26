@@ -10,3 +10,12 @@ export declare function logRowInput(
 ): Pick<import('@octane-xplat/ui').PressableProps, 'onPress' | 'web'>
 
 export declare function bindLogCopy(viewport: unknown, text: () => string | undefined): () => void
+
+/** Reads the scroll viewport’s block offset in platform layout units. */
+export declare function panelScrollOffset(viewport: unknown): number
+
+/** Reads a mounted row’s block range relative to the scroll document. */
+export declare function logRowRange(
+  viewport: unknown,
+  row: object | undefined,
+): { start: number; end: number } | undefined

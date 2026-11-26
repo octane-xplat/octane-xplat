@@ -4,6 +4,7 @@
 // and let App own the connection. Served under /devtools/app/ by `xplat dev`.
 import { createRoot, useEffect, useState } from 'octane'
 import { IconButton } from '@octane-xplat/ui'
+import { ProjectBar } from './ProjectBar.tsrx'
 import { App } from './App.tsrx'
 import type { ListedDevtoolsServer } from '../record.ts'
 import plugins from 'virtual:octane-devtools-panels'
@@ -35,11 +36,7 @@ function Picker() {
 
     setServers(next)
     setRecord((current) => {
-      if (current && next.some((server) => server.key === current.key)) {
-        return current
-      }
-
-      return next[0] ?? null
+      return next.find((server) => server.key === current?.key) ?? current ?? next[0] ?? null
     })
   }
 
@@ -49,39 +46,46 @@ function Picker() {
 
   return (
     <div className="dt-shell">
-      <header className="dt-header">
-        <span className="dt-brand">devtools</span>
-        <select
-          className="dt-select"
-          aria-label="Dev server"
-          value={record?.key ?? ''}
-          onChange={(event) => {
-            const key = (event.target as HTMLSelectElement).value
+      {!__XPLAT_DEVTOOLS_PROJECT__ && (
+        <header className="dt-header">
+          <span className="dt-brand">devtools</span>
+          <select
+            className="dt-select"
+            aria-label="Dev server"
+            value={record?.key ?? ''}
+            onChange={(event) => {
+              const key = (event.target as HTMLSelectElement).value
 
-            setRecord(servers.find((server) => server.key === key) ?? null)
-          }}
-        >
-          {servers.length ? (
-            servers.map((server) => (
-              <option key={server.key} value={server.key}>
-                {server.appRoot}
-              </option>
-            ))
-          ) : (
-            <option value="">No xplat dev servers found</option>
-          )}
-        </select>
-        <IconButton
-          icon="devtools-refresh"
-          label="Refresh dev servers"
-          tooltip="Refresh dev servers"
-          onPress={() => void refresh()}
-        />
-      </header>
+              setRecord(servers.find((server) => server.key === key) ?? null)
+            }}
+          >
+            {servers.length ? (
+              servers.map((server) => (
+                <option key={server.key} value={server.key}>
+                  {server.appRoot}
+                </option>
+              ))
+            ) : (
+              <option value="">No xplat dev servers found</option>
+            )}
+          </select>
+          <IconButton
+            icon="devtools-refresh"
+            label="Refresh dev servers"
+            tooltip="Refresh dev servers"
+            onPress={() => void refresh()}
+          />
+        </header>
+      )}
+      {__XPLAT_DEVTOOLS_PROJECT__ && <ProjectBar path={__XPLAT_DEVTOOLS_PROJECT__} />}
       {record ? (
-        <App key={record.key} record={record} plugins={plugins} />
+        <App key={record.key} record={record} plugins={plugins} onReconnect={refresh} />
       ) : (
-        <div className="dt-empty">Pick a dev server above to connect.</div>
+        <div className="dt-empty">
+          {__XPLAT_DEVTOOLS_PROJECT__
+            ? 'Waiting for this project’s dev server. Run xplat dev, then refresh.'
+            : 'Pick a dev server above to connect.'}
+        </div>
       )}
     </div>
   )

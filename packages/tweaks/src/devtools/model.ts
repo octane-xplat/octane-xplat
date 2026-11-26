@@ -226,14 +226,14 @@ export class TweaksPanelModel {
 
   // Target selection — clears per-target state, then opens with hello when
   // the backend is listed and the connection is live.
-  select(targetId: string) {
+  select(targetId: string, pickFilter: string[] | null = null) {
     this.targetId = targetId
     this.gotState = false
     this.clients = []
     this.entries = []
     this.styles = []
     this.unmountedDirty = []
-    this.pickFilter = null
+    this.pickFilter = pickFilter
     this.picking = false
     this.saving = false
     this.saveResult = null

@@ -8,6 +8,7 @@
 
 export { devtoolsPlatform } from './icons.ts'
 
+export { ProjectBar } from './ProjectBar.tsrx'
 export { App } from './App.tsrx'
 export type { DevtoolsPanelProps } from './App.tsrx'
 export { PanelModel } from './model'
@@ -24,3 +25,5 @@ export type {
 
 export type { ListedDevtoolsServer } from '../record.ts'
 export type { DevSocket } from '../types.ts'
+
+export { observeLogViewport as observePanelViewport, panelScrollOffset } from './log-scroll'

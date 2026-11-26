@@ -11,6 +11,7 @@ const record: DevtoolsServerRecord = {
   devtoolsToken: 'b'.repeat(64),
   appRoot: '/fixture',
 }
+
 const ready = { type: 'ready', panel: 'p', backends: [{ channel: 'tweaks', targetId: 'web' }] }
 
 function panelSocket() {
@@ -115,6 +116,7 @@ it('resubscribes the open editor when the shared panel gets a new socket', async
   const plugins = [{ id: 'tweaks', title: 'Tweaks', Panel: TweaksPanel }]
 
   document.body.append(container)
+
   const root = createRoot(container)
 
   try {
@@ -127,7 +129,7 @@ it('resubscribes the open editor when the shared panel gets a new socket', async
     await vi.waitFor(() => expect(second.isListening()).toBe(true))
     second.emit(ready)
     await vi.waitFor(() => expect(second.sent.at(-1)?.data?.type).toBe('hello'))
-    expect(container.querySelector('.dt-tab-active')?.textContent).toBe('Tweaks')
+    expect(container.querySelector('[role="tab"][aria-selected="true"]')?.id).toBe('dt-tab-tweaks')
   } finally {
     root.unmount()
     container.remove()

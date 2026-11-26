@@ -13,7 +13,7 @@ function normalizeRoot(path: string): string {
 }
 
 // Order: an explicit preferred root (the app `xplat devtools` ran from) wins;
-// a sole record auto-targets; otherwise the picker decides. Both sides are
+// when unbound, a sole record auto-targets; otherwise the picker decides. Both sides are
 // canonical real paths — Go writes appRoot through osfs.Canonical and the
 // launcher realpaths the selected project — so trailing-slash
 // normalization is defensive only.
@@ -25,9 +25,7 @@ export function autoTarget(
     const root = normalizeRoot(preferredRoot)
     const match = records.find((record) => normalizeRoot(record.appRoot) === root)
 
-    if (match) {
-      return match
-    }
+    return match ?? null
   }
 
   return records.length === 1 ? records[0] : null

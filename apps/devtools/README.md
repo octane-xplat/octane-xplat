@@ -15,7 +15,8 @@ Simulation controls sit above the frame.
 
 The preview starts with two simulated app sessions. Open **Actions** and run
 **Refresh catalog**, then turn on **Fail actions** and run it again to see the
-error state. **Logs** streams a sample entry each second. **Tweaks** and
+error state. **Logs** starts with sample history, including warnings and
+stack traces, and streams a new entry each second. **Tweaks** and
 **Styles** start with unsaved edits. Their Save and Revert controls change the
 fixture in memory. **Reset scenario** restores the starting state.
 

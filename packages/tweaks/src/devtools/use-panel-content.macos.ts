@@ -8,7 +8,7 @@ import {
 // AppKit's nested Mason document can retain its initial empty height while
 // descendants lay out beyond its bounds. Feed their measured extent back as
 // a minimum, including after disclosure, filtering, and new rows.
-export function usePanelContent(_minHeight: number, onMeasure: (height: number) => void) {
+export function usePanelContent(initialOffset: number, onMeasure: (height: number) => void) {
   const ref = useRef<any>(null)
   const viewportRef = useRef<ScrollableAreaHandle | null>(null)
   const pendingOffset = useRef<number | null>(null)
@@ -73,7 +73,7 @@ export function usePanelContent(_minHeight: number, onMeasure: (height: number) 
             ? flipped
               ? Number(clip.origin.y)
               : range - Number(clip.origin.y)
-            : 0
+            : initialOffset
         }
 
         lastHeight = height

@@ -115,19 +115,6 @@ body {
 	border-bottom-color: var(--dt-color-border);
 	background-color: var(--dt-color-surface-raised);
 }
-.dt-tabs { flex: 1; align-items: center; gap: 2px; }
-.dt-tab {
-	display: flex;
-	flex-direction: column;
-	height: 30px;
-	padding: 0 12px;
-	justify-content: center;
-	border-bottom-width: 2px;
-	border-bottom-color: var(--dt-color-tab-inactive);
-}
-.dt-tab-label { color: var(--dt-color-text-muted); font-size: 13px; }
-.dt-tab-active { border-bottom-color: var(--dt-color-tab-active); }
-.dt-tab-active .dt-tab-label { color: var(--dt-color-text); font-weight: 500; }
 .dt-connection-banner {
 	align-items: center;
 	gap: 8px;
@@ -173,12 +160,8 @@ body {
 }
 .dt-name { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
 .dt-meta { color: var(--dt-color-text-subtle); font-size: 11px; }
-.dt-right { flex: 1; justify-content: flex-end; gap: 6px; align-items: center; min-width: 0; }
-.dt-run { height: 20px; }
-.dt-outcome {
-	padding-left: 14px;
-}
-.dt-outcome-status { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; }
+.dt-right { justify-content: flex-end; gap: 6px; align-items: center; min-width: 0; }
+.dt-outcome-status { flex: 1; font-size: 12px; font-weight: 600; }
 .dt-outcome-failed .dt-outcome-status { color: var(--dt-color-error-text); }
 .dt-outcome-cancelled .dt-outcome-status { color: var(--dt-color-warning-text); }
 .dt-outcome-succeeded .dt-outcome-status { color: var(--dt-color-success-text); }
@@ -228,18 +211,7 @@ body {
 	font-family: ui-monospace, monospace;
 }
 
-/* Desktop shell — target header and server picker (Shell.macos.tsrx). */
-.dt-target-bar {
-	align-items: center;
-	gap: 8px;
-	padding: 0 8px;
-	height: 30px;
-	flex-shrink: 0;
-	border-bottom-width: 1px;
-	border-bottom-color: var(--dt-color-border);
-	background-color: var(--dt-color-surface-raised);
-}
-.dt-target-name { font-weight: 600; font-size: 12px; }
+/* Desktop server picker. */
 .dt-targeted { flex: 1; min-height: 0; width: 100%; }
 .dt-pick-row {
 	padding: 8px 10px;
@@ -255,9 +227,21 @@ body {
 }
 
 .dt-platform { align-items: center; gap: 5px; }
-.dt-tab { flex-direction: row; align-items: center; gap: 6px; }
-
-@media (max-width: 540px) {
-	.dt-tab-with-icon { padding: 0 8px; }
-	.dt-tab-with-icon .dt-tab-label { display: none; }
-}
+.dt-project-bar { background-color: var(--dt-color-surface-raised); align-items: center; gap: 3px; padding: 5px 9px; flex-shrink: 0; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }
+.dt-project-name { min-width: 0; font-weight: 600; }
+.dt-project-feedback { flex: 1; font-size: 11px; color: var(--dt-color-text-muted); }
+.dt-project-pinned { color: var(--dt-color-chip-text); background-color: var(--dt-color-chip-surface); }
+.dt-session-name { flex: 1; min-width: 0; }
+.dt-diagnostics { align-self: flex-start; margin-top: 9px; }
+.dt-action-group { gap: 4px; margin-bottom: 14px; }
+.dt-action-heading, .dt-action-buttons { align-items: center; gap: 7px; }
+.dt-action-heading { padding: 5px 4px; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }
+.dt-action-name { flex: 1; min-width: 0; }
+.dt-action-form, .dt-outcome { background-color: var(--dt-color-surface-raised); border-radius: 6px; padding: 8px; gap: 6px; }
+.dt-action-buttons { justify-content: flex-end; }
+.dt-action-feedback { padding: 0 6px; }
+.dt-action-error { color: var(--dt-color-error-text); }
+.dt-nav .vx-tabstrip { gap: 0; padding: 0; }
+.dt-nav .dt-tab { padding: 0 6px; min-width: 0; }
+.dt-nav .vx-tab-content { gap: 4px; }
+.dt-nav .vx-tab-label { font-size: 12px; }
