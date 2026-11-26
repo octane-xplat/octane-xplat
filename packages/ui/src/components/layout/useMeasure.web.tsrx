@@ -1,10 +1,10 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
 import { derived$ } from 'octane/signals'
 import { useSignal$ } from 'octane/signals/client'
-import { useCallback, useEffect, useState } from 'octane'
+import { useCallback, useEffect, useRef, useState } from 'octane'
 import type { MeasureBounds, MeasureResult, UseMeasureOptions } from '../../props'
 
-function readBounds(element: HTMLElement): MeasureBounds {
+function readBounds(element: Element): MeasureBounds {
   const rect = element.getBoundingClientRect()
 
   return { x: rect.left, y: rect.top, width: rect.width, height: rect.height }
@@ -13,11 +13,15 @@ function readBounds(element: HTMLElement): MeasureBounds {
 /** Binds to a web element and observes app-surface (viewport-relative) px
  *  bounds by default — the shared `MeasureBounds` coordinate space. */
 export function useMeasure$(options: UseMeasureOptions = {}): MeasureResult {
-  const [element, setElement] = useState<HTMLElement | null>(null)
+  const [element, setElement] = useState<Element | null>(null)
+  const attached = useRef<Element | null>(null)
   const bounds$ = useSignal$<MeasureBounds | null>(null)
   const observe = options.observe ?? true
-  const ref = useCallback((next: any) => {
-    setElement((current) => (current === next ? current : next))
+  const ref = useCallback((next: unknown) => {
+    const node = next instanceof Element ? next : null
+
+    attached.current = node
+    setElement((current) => (current === node ? current : node))
   }, [])
 
   useEffect(() => {
@@ -28,7 +32,8 @@ export function useMeasure$(options: UseMeasureOptions = {}): MeasureResult {
 
     let active = true
     const update = () => {
-      if (!active) {
+      // A browser event can arrive after ref detachment and before effect cleanup.
+      if (!active || attached.current !== element) {
         return
       }
 
