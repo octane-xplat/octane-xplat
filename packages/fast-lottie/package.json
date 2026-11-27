@@ -1,0 +1,24 @@
+{
+	"name": "@octane-xplat/fast-lottie",
+	"version": "0.21.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": {
+			"web": "./src/index.web.ts"
+		}
+	},
+	"scripts": {
+		"test": "node --test tests/*.test.mts",
+		"typecheck": "tsc --noEmit --runExternalCode"
+	},
+	"devDependencies": {
+		"@octane-xplat/jsx": "workspace:*",
+		"@tsrx/content-mapper": "catalog:",
+		"octane": "catalog:",
+		"typescript": "catalog:"
+	},
+	"peerDependencies": {
+		"octane": ">=0.17.0 <1"
+	}
+}

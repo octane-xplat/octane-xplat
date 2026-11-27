@@ -1055,6 +1055,19 @@
         "@octane-xplat/nativescript-octane",
       ],
     },
+    "packages/fast-lottie": {
+      "name": "@octane-xplat/fast-lottie",
+      "version": "0.21.0",
+      "devDependencies": {
+        "@octane-xplat/jsx": "workspace:*",
+        "@tsrx/content-mapper": "catalog:",
+        "octane": "catalog:",
+        "typescript": "catalog:",
+      },
+      "peerDependencies": {
+        "octane": ">=0.17.0 <1",
+      },
+    },
     "packages/files": {
       "name": "@octane-xplat/files",
       "version": "0.21.0",
@@ -4540,6 +4553,8 @@
     "@octane-xplat/docs-search": ["@octane-xplat/docs-search@workspace:packages/docs-search"],
 
     "@octane-xplat/effects": ["@octane-xplat/effects@workspace:packages/effects"],
+
+    "@octane-xplat/fast-lottie": ["@octane-xplat/fast-lottie@workspace:packages/fast-lottie"],
 
     "@octane-xplat/feedback-worker": ["@octane-xplat/feedback-worker@workspace:tools/feedback-worker"],
 
