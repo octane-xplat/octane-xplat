@@ -15,14 +15,18 @@ export async function readComposition(source: Uint8Array<ArrayBuffer>): Promise<
     const limit = new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) {
         length += chunk.byteLength
-        if (length > maximumSourceBytes) throw new Error('Lottie JSON exceeds decode budget')
+        if (length > maximumSourceBytes) {
+          throw new Error('Lottie JSON exceeds decode budget')
+        }
         controller.enqueue(chunk)
       },
     })
     const decoded = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
     bytes = new Uint8Array(await new Response(decoded.pipeThrough(limit)).arrayBuffer())
   }
-  if (bytes.byteLength > maximumSourceBytes) throw new Error('Lottie JSON exceeds decode budget')
+  if (bytes.byteLength > maximumSourceBytes) {
+    throw new Error('Lottie JSON exceeds decode budget')
+  }
   const data: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
   if (
     !data ||

@@ -13,7 +13,9 @@ export function FastLottie(props: FastLottieProps): JSX.Element @{
 
   useEffect(() => {
     const canvas = target.current
-    if (!canvas) return
+    if (!canvas) {
+      return
+    }
     const context = canvas.getContext('2d')
     if (!context) {
       latest.current.onError?.({ message: 'Canvas 2D is unavailable' })
@@ -43,7 +45,9 @@ export function FastLottie(props: FastLottieProps): JSX.Element @{
     document.addEventListener('visibilitychange', resetClock)
 
     function fail(error: unknown) {
-      if (disposed) return
+      if (disposed) {
+        return
+      }
       invalidate.current = null
       cancelAnimationFrame(animation)
       latest.current.onError?.({ message: error instanceof Error ? error.message : String(error) })
@@ -58,7 +62,9 @@ export function FastLottie(props: FastLottieProps): JSX.Element @{
       }
       close = () => releaseScene(scene)
       const composition = await scene.metadata
-      if (disposed) return
+      if (disposed) {
+        return
+      }
       const duration = (composition.frames / composition.rate) * 1000
       let position = 0
       let previous = ''
@@ -68,7 +74,9 @@ export function FastLottie(props: FastLottieProps): JSX.Element @{
       let dirty = false
 
       function schedule() {
-        if (disposed || animation || rendering || !visible || document.hidden) return
+        if (disposed || animation || rendering || !visible || document.hidden) {
+          return
+        }
         animation = requestAnimationFrame(tick)
       }
 
@@ -78,10 +86,15 @@ export function FastLottie(props: FastLottieProps): JSX.Element @{
         const current = latest.current
         const playing = (current.playing ?? current.autoPlay ?? true) &&
           current.progress === undefined && !motion.matches
-        if (playing && loaded && lastTick !== undefined) position += now - lastTick
+        if (playing && loaded && lastTick !== undefined) {
+          position += now - lastTick
+        }
         lastTick = playing ? now : undefined
-        if (current.loop && playing) position %= duration
-        else position = Math.min(position, duration)
+        if (current.loop && playing) {
+          position %= duration
+        } else {
+          position = Math.min(position, duration)
+        }
 
         const progress = current.progress
         const timeline = motion.matches ? 0 : progress !== undefined && Number.isFinite(progress)
@@ -109,9 +122,15 @@ export function FastLottie(props: FastLottieProps): JSX.Element @{
           rendering = true
           try {
             const image = await renderFrame(scene, composition, frame, width, height)
-            if (disposed) return
-            if (surface.canvas.width !== width) surface.canvas.width = width
-            if (surface.canvas.height !== height) surface.canvas.height = height
+            if (disposed) {
+              return
+            }
+            if (surface.canvas.width !== width) {
+              surface.canvas.width = width
+            }
+            if (surface.canvas.height !== height) {
+              surface.canvas.height = height
+            }
             surface.context.putImageData(image, 0, 0)
             previous = key
             if (!loaded) {
@@ -130,7 +149,9 @@ export function FastLottie(props: FastLottieProps): JSX.Element @{
           completed = true
           latest.current.onEnded?.()
         }
-        if (dirty || (playing && (current.loop || position < duration))) schedule()
+        if (dirty || (playing && (current.loop || position < duration))) {
+          schedule()
+        }
       }
 
       invalidate.current = () => {

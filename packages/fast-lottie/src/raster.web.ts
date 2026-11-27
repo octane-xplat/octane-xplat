@@ -31,7 +31,9 @@ let ready: Promise<void> | undefined
 let stop: ((error: Error) => void) | undefined
 
 function start() {
-  if (worker && ready) return { worker, ready }
+  if (worker && ready) {
+    return { worker, ready }
+  }
   const instance = new Worker(new URL('./raster-worker.web.ts', import.meta.url), {
     type: 'module',
   })
@@ -39,10 +41,14 @@ function start() {
   ready = new Promise<void>((resolve, reject) => {
     const timer = setTimeout(() => fail(new Error('FastLottie worker startup timed out')), 10000)
     function fail(error: Error) {
-      if (worker !== instance) return
+      if (worker !== instance) {
+        return
+      }
       clearTimeout(timer)
       reject(error)
-      for (const job of pending.values()) job.reject(error)
+      for (const job of pending.values()) {
+        job.reject(error)
+      }
       pending.clear()
       instance.terminate()
       worker = undefined
@@ -69,8 +75,11 @@ function start() {
       }
       const job = pending.get(data[1])
       pending.delete(data[1])
-      if (data[0] === 1) job?.reject(new Error(data[2]))
-      else job?.resolve(data)
+      if (data[0] === 1) {
+        job?.reject(new Error(data[2]))
+      } else {
+        job?.resolve(data)
+      }
     }
     const wasm = new URL('./vendor/fastlottie_simd_v2.wasm', import.meta.url)
     try {
@@ -85,7 +94,9 @@ function start() {
 async function exchange(message: (id: number) => unknown) {
   const host = start()
   await host.ready
-  if (worker !== host.worker) throw new Error('FastLottie worker closed')
+  if (worker !== host.worker) {
+    throw new Error('FastLottie worker closed')
+  }
   const id = ++sequence
   return new Promise<Reply>((resolve, reject) => {
     const timer = setTimeout(() => stop?.(new Error('FastLottie worker reply timed out')), 10000)
@@ -110,14 +121,18 @@ async function exchange(message: (id: number) => unknown) {
 }
 
 export async function acquireScene(input: Uint8Array) {
-  if (input.byteLength > maximumSourceBytes) throw new Error('Lottie source exceeds decode budget')
+  if (input.byteLength > maximumSourceBytes) {
+    throw new Error('Lottie source exceeds decode budget')
+  }
   const source = new Uint8Array(input)
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', source))
   const key = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
   let scene = scenes.get(key)
   if (!scene) {
     const metadata = exchange((id) => ['metadata', id, source]).then((reply) => {
-      if (reply[0] !== 'metadata') throw new Error('Invalid FastLottie metadata reply')
+      if (reply[0] !== 'metadata') {
+        throw new Error('Invalid FastLottie metadata reply')
+      }
       return reply[2]
     })
     scene = { key, source, metadata, users: 0 }
@@ -128,7 +143,9 @@ export async function acquireScene(input: Uint8Array) {
 }
 
 export function releaseScene(scene: Scene) {
-  if (--scene.users > 0) return
+  if (--scene.users > 0) {
+    return
+  }
   scenes.delete(scene.key)
   if (scenes.size === 0) {
     images.clear()
@@ -142,7 +159,9 @@ function frameImage(bgra: Uint8Array, width: number, height: number) {
   const rgba = image.data
   for (let index = 0; index < bgra.length; index += 4) {
     const alpha = bgra[index + 3]
-    if (!alpha) continue
+    if (!alpha) {
+      continue
+    }
     const unpremultiply = 255 / alpha
     rgba[index] = bgra[index + 2] * unpremultiply
     rgba[index + 1] = bgra[index + 1] * unpremultiply
@@ -155,7 +174,9 @@ function frameImage(bgra: Uint8Array, width: number, height: number) {
 function rememberImage(key: string, image: ImageData) {
   const length = image.data.byteLength
   for (const [oldKey, oldImage] of images) {
-    if (imageBytes + length <= maximumImageBytes) break
+    if (imageBytes + length <= maximumImageBytes) {
+      break
+    }
     images.delete(oldKey)
     imageBytes -= oldImage.data.byteLength
   }
@@ -179,7 +200,9 @@ export function renderFrame(
     return Promise.resolve(cached)
   }
   const existing = frames.get(key)
-  if (existing) return existing
+  if (existing) {
+    return existing
+  }
   const task = (async () => {
     const request = (id: number) => [
       2,
@@ -203,7 +226,9 @@ export function renderFrame(
       throw new Error('Invalid FastLottie frame reply')
     }
     const image = frameImage(reply[3], width, height)
-    if (scenes.has(scene.key)) rememberImage(key, image)
+    if (scenes.has(scene.key)) {
+      rememberImage(key, image)
+    }
     return image
   })().finally(() => frames.delete(key))
   frames.set(key, task)
