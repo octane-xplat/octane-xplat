@@ -62,6 +62,8 @@
 			"@octane-xplat/picker/*": ["../../packages/picker/src/*"],
 			"@octane-xplat/platform": ["../../packages/platform/src/index.ts"],
 			"@octane-xplat/platform/*": ["../../packages/platform/src/*"],
+			"@octane-xplat/pretext": ["../../packages/pretext/src/index.ts"],
+			"@octane-xplat/pretext/*": ["../../packages/pretext/src/*"],
 			"@octane-xplat/push": ["../../packages/push/src/index.ts"],
 			"@octane-xplat/push/*": ["../../packages/push/src/*"],
 			"@octane-xplat/richtext": ["../../packages/richtext/src/index.ts"],
