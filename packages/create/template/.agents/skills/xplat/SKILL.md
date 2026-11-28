@@ -50,10 +50,37 @@ for the CSS behavior of each target, including macOS AppKit. Keep
 browser-specific rules in `@platform web` blocks and verify shared styles in
 each running host.
 
-**Prefer `.tsrx` for components.** It supports template directives such as
-`@if` and `@for` directly in markup. Hooks and JSX can also live in `.tsx`.
-Keep plain `.ts` modules for non-component code and component imports in
-component files.
+**Write all application UI markup in `.tsrx`.** When migrating a screen,
+move its existing markup to `.tsrx` as part of the migration. Use `@if`
+and `@else` for conditional markup and `@for` for repeated markup wherever
+they make the render tree clearer. Keep derived values, event handlers, and
+business logic in ordinary TypeScript, in the component or in `.ts` helpers.
+
+```tsrx
+import { Pressable, Text, VStack } from '@octane-xplat/ui'
+
+export function PackingList(props: {
+  items: { id: string; label: string; packed: boolean }[]
+  onPack: (id: string) => void
+}) {
+  const unpacked = props.items.filter((item) => !item.packed)
+
+  return (
+    <VStack>
+      @if (unpacked.length > 0) {
+        @for (const item of unpacked; key item.id) {
+          <Pressable onPress={() => props.onPack(item.id)}>
+            <Text>{item.label}</Text>
+          </Pressable>
+        }
+      } @else {
+        <Text>All packed</Text>
+      }
+    </VStack>
+  )
+}
+```
+
 **Keep signal names suffixed with `$`.** Use `useSignal$` for state owned
 by a component. Each module that reads signals on native needs a runtime
 signals import, even when it receives the signal from another module. Use
@@ -156,7 +183,7 @@ export function NativeGreeting() { return <label text="Hello" /> }
 When the program uses the shared Xplat JSX setting, a browser leaf selects
 DOM types with its first-line pragma. Vite selects the renderer.
 
-```tsx
+```tsrx
 /** @jsxImportSource @octane-xplat/jsx/dom */
 export function BrowserGreeting() { return <p>Hello</p> }
 ```
@@ -175,6 +202,24 @@ you actually checked.
 | `bun run build` | The production web bundle |
 | `bun run dev` | Starts the local web server |
 | `bun run dev:ios` / `bun run dev:android` | Starts development on the selected phone target when its tooling is set up |
+
+**Verify TSRX typechecking.** Follow the target project's supported toolchain.
+A TypeScript 6 project configured with `@tsrx/typescript-plugin` runs
+`tsrx-tsc`. For current Xplat starters, see the
+[TSRX typechecking guide](https://octane-xplat.goddardai.org/module-resolution#typescript).
+Confirm the migrated `.tsrx` files appear in each applicable checker program's
+file list, using `--listFilesOnly` where supported. If the listing is
+unavailable or unclear, temporarily add a type error in a migrated component
+and confirm the app's typecheck reports it. Remove the error and rerun the check.
+
+**Verify both Lingui steps if the app uses localization.** Follow the
+[Lingui setup guide](https://octane-xplat.goddardai.org/localization#setup)
+for Xplat's `tsrxExtractor` and a build macro transform that includes `.tsrx`.
+Run the app's extraction script and confirm a message from the migrated file
+appears in the catalog. Compile the catalogs and build each affected target.
+Look for the generated translation lookup or message descriptor in the emitted
+code, or run the screen in another locale and confirm it displays the
+translated message.
 
 ## Read next (only when needed)
 
