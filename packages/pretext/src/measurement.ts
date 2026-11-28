@@ -34,7 +34,9 @@ function installBase64(): void {
 	const decode: unknown = Reflect.get(globalThis, 'atob')
 	if (typeof decode === 'function') {
 		try {
-			if (Reflect.apply(decode, globalThis, ['QQ==']) === 'A') return
+			if (Reflect.apply(decode, globalThis, ['QQ==']) === 'A') {
+				return
+			}
 		} catch {
 			// Some native host builds expose a stub.
 		}
