@@ -1,6 +1,8 @@
 # CSS support notes
 
-> The shared stylesheet's allowed grammar. Statuses: ✅ both · ⚠️ divergent ·
+> Contributor observations. For current app guidance, see
+> [CSS compatibility by renderer](../../../docs/app/styling.md#css-compatibility-by-renderer).
+> Statuses: ✅ both · ⚠️ divergent ·
 > ❌ native-missing (use a primitive/facade instead) · ? unverified (lab).
 > Sources: ns-css-* skills + driver source; verify per row during prototype.
 
@@ -16,6 +18,14 @@ arranged children; see [layout defaults](../architecture.md#layout-defaults).
 ```css
 .actions { display: flex; flex-direction: row; gap: 8px; }
 ```
+
+Mobile app migration feedback reports that Mason gaps and auto margins work
+with text children, including margin shorthand. The
+[CLI layer test](../../../packages/cli/test/css-layers.test.mts)
+checks stylesheet output. The [AppKit style tests](../../../packages/macos-appkit/test/mason-style.test.ts)
+check the gap and margin values sent to Mason, and the
+[cascade tests](../../../packages/css-engine/test/css-cascade.test.ts) exercise
+rule ordering. These tests leave native geometry unverified.
 
 Card padding props use explicit edge values on native leaves. With pinned
 NativeScript core 9.1.3 and Mason Core 1.0.0-beta.8, an inline `padding: 0`
@@ -132,9 +142,10 @@ export default defineConfig(({ mode }) => native(mode))
    the native bundle — web-only machinery (portals, dialog modals, spinners)
    shouldn't ship dead rules or trip the warnings.
 3. **Divergence warnings.** Once per file, loud `this.warn` on declarations
-   NS silently ignores or diverges on: `margin-*:auto`, `position:fixed|sticky`,
-   `float`, `white-space:pre-wrap` — each message names the
-   portable alternative. `box-shadow` warns too: it *does* render, but on Mason
+   NS can ignore or interpret differently, such as `position:fixed|sticky`,
+   `float`, and `white-space:pre-wrap`. The auto-margin warning predates the
+   Mason path and has its own [bug report](https://github.com/octane-xplat/octane-xplat/issues/322).
+   `box-shadow` warns too: it *does* render, but on Mason
    elements the iOS shadow layer only re-syncs on layout, so transform-driven
    moves (`translateX`/`view.animate`) leave it behind — the message points at
    animating position or transforming an ancestor.

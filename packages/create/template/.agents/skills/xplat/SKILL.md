@@ -42,10 +42,14 @@ checker and build select the matching leaf. See
 be a native default. Code that runs on several platforms should use shared
 APIs such as `@octane-xplat/platform` for device capabilities.
 
-**Styles:** `className` for anything static; `style` objects only for
-values that change while the app runs. Shared CSS must use the portable
-subset — the native build warns on declarations it drops
-(`position: fixed`, `margin: auto`, `box-shadow`, …).
+**Shared styles:** Use `className` for static CSS and `style` objects for values
+that change while the app runs. Xplat's NativeScript renderer uses Mason,
+powered by Taffy, for browser-like layout on iOS and Android. Check the
+[renderer CSS compatibility reference](https://octane-xplat.goddardai.org/styling#css-compatibility-by-renderer)
+for the CSS behavior of each target, including macOS AppKit. Keep
+browser-specific rules in `@platform web` blocks and verify shared styles in
+each running host.
+
 **Prefer `.tsrx` for components.** It supports template directives such as
 `@if` and `@for` directly in markup. Hooks and JSX can also live in `.tsx`.
 Keep plain `.ts` modules for non-component code and component imports in
@@ -175,7 +179,8 @@ you actually checked.
 ## Read next (only when needed)
 
 - [Components](references/components.md) covers shared and platform widgets.
-- [Styling](references/styling.md) covers CSS, tokens, dark mode, and fonts.
+- [Styling](references/styling.md) covers shared screen migration, CSS, tokens,
+  dark mode, and fonts.
 - [Navigation](references/navigation.md) covers file routes, links, parameters,
   stacks, and modals.
 - [Platform services and files](references/platform.md) covers device APIs and

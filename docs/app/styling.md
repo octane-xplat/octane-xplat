@@ -1,18 +1,16 @@
 # Styling screens
 
-> Change colors, spacing, fonts, and layout with styles that work on the web
-> and phones.
+> Change colors, spacing, fonts, and layout in screens shared by web and native apps.
 
 **CSS** is how you describe appearance: colors, spacing, borders, and text
 sizes. A **class** groups those choices under a name such as `card` so you
 can reuse them. The starter's `src/style.css` is a place to put app styles.
 
 If you're using an agent, describe the result: “Keep this screen readable
-on a phone, with space between the buttons and a larger title.” The same
-shared styles can serve web, iOS, and Android. Use
-[platform files](../platform/module-resolution.md) when a layout needs to differ.
-The experimental macOS AppKit renderer supports a smaller set of named
-styles; see its [current limits](../../tools/macos-verification/README.md).
+on a phone, with space between the buttons and a larger title.” Start with
+shared styles and check the [renderer differences](#css-compatibility-by-renderer).
+Use [platform files](../platform/module-resolution.md) when the component
+itself needs to differ.
 
 ## The everyday rule
 
@@ -51,7 +49,7 @@ The title should be larger than ordinary text, with space around it.
   choices.
 - `style` is for runtime values such as an animated position or a measured
   size.
-- Shared styles must use properties supported by both targets.
+- Use shared styles for the behavior your targets have in common.
 
 Both props have public types you can reuse on your own components.
 `ClassValue` is re-exported from Octane and accepts strings, numbers, nested
@@ -70,6 +68,73 @@ const style: StyleProp = { opacity: 0.8 }
 
 const card = <View className={classes} style={style} />
 ```
+
+## Share a layout across renderers
+
+When migrating an existing web screen, start with one component. Put this
+row in a shared `PackingRow.tsrx` and render `<PackingRow />` in the screen.
+The browser lays out the web version. Xplat's NativeScript renderer on iOS
+and Android uses Mason, a browser-like layout engine powered by Taffy.
+macOS AppKit also uses Mason through its own layout adapter. See the
+[Mason project](https://github.com/triniwiz/nativescript-mason/blob/main/packages/nativescript-masonkit/README.md)
+and the [AppKit renderer guide](../packages/package-macos-appkit.md#mason-layout-engine).
+
+```tsrx
+import { Text, View } from '@octane-xplat/ui'
+
+export function PackingRow() {
+  return (
+    <View className="packing-row">
+      <Text>Rain jacket</Text>
+      <Text className="packing-status">Packed</Text>
+    </View>
+  )
+}
+```
+
+Add these rules to `src/style.css`, or to the shared stylesheet imported by
+each app entry. The two labels sit side by side. The gap is 8 CSS pixels in
+the browser and 8 logical units on native. The `@platform web` block lets
+users select the status text in the browser.
+
+```css
+.packing-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+}
+
+@platform web {
+  .packing-status {
+    user-select: text;
+  }
+}
+```
+
+Keep the original web screen as the baseline while you move its components.
+Compare it with the migrated version in a browser with a tool such as
+[Sameframe](https://github.com/aleclarson/sameframe).
+Run the shared screen in each native host you ship, such as the AppKit app
+and the Android app. Check spacing, text wrapping and interactions at
+representative sizes. A CSS portability check can give early feedback for
+the renderers its rules cover.
+If you find a regression, file a bug with the smallest shared component
+and CSS that reproduce it, the affected target, and the expected layout.
+
+## CSS compatibility by renderer
+
+Use these shared styles and account for the differences on the renderers
+your app uses.
+
+| CSS | Web | NativeScript with Mason on iOS and Android | macOS AppKit |
+| --- | --- | --- | --- |
+| Flex layout and gaps | Browser flex and grid support `gap`, `row-gap`, and `column-gap`. | Mason handles flex and grid gaps, including spacing between `Text` children. | Mason containers accept `gap`, `row-gap`, and `column-gap` through the AppKit adapter. |
+| Auto margins | Browser layout supports auto margins, including `margin: 0 auto`. | Mason layouts support auto margins on children, including text and shorthand. The preset can still [warn about auto margins](https://github.com/octane-xplat/octane-xplat/issues/322). | The adapter uses fixed margin lengths. Use flex alignment or `justify-content` to distribute free space on a shared row. |
+| Lengths | `px` is a CSS pixel. Relative units follow browser CSS. | The preset converts stylesheet `px` to device-independent units. Percentages work for Mason sizes such as `width`. | Stylesheet `px` means logical points. The Mason adapter accepts percentages for sizes such as `width`, while margin edges use point lengths. |
+| Selectors | Match classes and IDs against DOM elements. Use `:root` for page tokens. | Use classes such as `.packing-row` and `.ns-root` for app tokens. Element selectors see native host names. | Use classes and `.ns-root` for app tokens. Element selectors see AppKit host names. |
+| Cascade | Browser cascade rules apply, including layers and `!important`. | Current presets preserve ordinary `@layer` blocks. Older Xplat builds flattened them. Use the patched dependencies that ship with your Xplat version. | The cascade uses layer order, specificity, then source order for ordinary rules. `!important` adds no priority. See [AppKit stylesheet rules](../packages/package-macos-appkit.md#apply-stylesheets). |
 
 ## Required structure and optional chrome
 
@@ -117,9 +182,9 @@ import '@octane-xplat/ui/theme/tokens.css'
 colors, borders, typography, and control states in `xplat-chrome`, above the
 structure layer. The starter template imports only `tokens.css`; demo and probe
 apps also select default chrome and curated helpers. On the web, unlayered app CSS overrides the package layers, and app
-layers declared after these imports override the package layers. NativeScript
-does not support cascade layers; the CLI unwraps them and preserves import
-order, so keep app styles after these imports on native too.
+layers declared after these imports override the package layers. Current Xplat
+native builds also preserve ordinary cascade layers. Keep app styles after
+the framework imports for a predictable order among rules of equal priority.
 
 ```ts
 import '@octane-xplat/ui/theme/tokens.css'

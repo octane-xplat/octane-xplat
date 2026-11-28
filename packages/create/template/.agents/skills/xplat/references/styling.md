@@ -23,23 +23,26 @@ export function TripCard(props: { opacity: number }) {
 
 ## Shared CSS
 
-Shared CSS compiles for web and native. Prefer flex layouts, padding, and
-supported transforms. The native build warns when it drops declarations such
-as `position: fixed`, `margin: auto`, or `box-shadow`; resolve the warning
-before depending on that style.
+When moving an existing web screen into shared code, match the layout with
+Xplat components and keep its static styles in shared CSS. The
+[shared layout example and renderer reference](https://octane-xplat.goddardai.org/styling#share-a-layout-across-renderers)
+show how to do this. Keep browser-specific CSS in a `@platform web` block or
+in a stylesheet imported by the web entry.
 
 ```css
-.trip-card {
-  display: flex;
-  flex-direction: column;
-  padding: 16px;
-}
-.trip-actions {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
+@platform web {
+  .trip-card {
+    cursor: pointer;
+  }
 }
 ```
+
+Use the existing web screen as the baseline for a browser comparison with
+[Sameframe](https://github.com/aleclarson/sameframe) or a similar tool. Run the
+same screen in the macOS app and on Android when those are migration targets.
+Compare spacing, wrapping and interactions at representative sizes. Use the
+app's CSS checker for early feedback and file a bug with the smallest example
+that reproduces a renderer difference.
 
 ## Tokens and dark mode
 
