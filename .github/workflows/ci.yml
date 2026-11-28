@@ -54,8 +54,6 @@ jobs:
       - name: Lint code (oxlint + tsrx pass)
         run: bun run lint
 
-      # check:decisions is deliberately absent — it mirrors the ledger against
-      # the git-scoped Silo DB, which lives on dev machines, not in the checkout.
       # Package exports point at dist/ — repo-check probes execute the real
       # app vite configs, which load the cli dist closure.
       # This is the same task as "Prepare packages" below; the second run is
@@ -128,6 +126,8 @@ jobs:
         run: node scripts/check-docs.ts
       - name: Check recipe structure and documentation links
         run: node scripts/check-recipes.ts
+      - name: Check the decision ledger
+        run: node scripts/check-decisions.ts
 
   # Completing this workflow records ci evidence: the release workflow gates
   # the docs deploy, tsrx-typegen release, and lockstep stable publication on

@@ -72,7 +72,7 @@ here are visible to parallel agents immediately. Tables:
 | ----------------------- | ------------------------------------------------- | ------------------------------------------------------ |
 | `topics`                | an area of interrogation                          | `queued` → `exploring` → `resolved` / `parked`         |
 | `questions`             | a specific unknown                                | `open` → `answered` / `parked`                         |
-| `decisions`             | a commitment (mirrors decisions.md `#`s)          | `forced` / `decided` / `provisional` / `rejected`      |
+| `decisions`             | a reserved decision number or historical record   | reserve new IDs, retain historical records           |
 | `experiments`           | a validation to run                               | `queued` → `running` → `passed` / `failed` / `parked`  |
 | `docs_audit`            | an audited user-facing docs page                  | `queued` → `auditing` → `clean` / `fixed` / `verified` |
 | `recipe_audit`          | a per-criterion recipe assessment                 | per-recipe state; `optimistic_revision` enforced       |
@@ -83,17 +83,18 @@ here are visible to parallel agents immediately. Tables:
 
 - Natural keys: topic `slug`, decision `num`. Update rows in place; don't
   duplicate.
-- **Silo allocates decision numbers.** For a new decision, insert the
-  `decisions` row first (`num` = `max(num) + 1`; on a primary-key conflict
-  another worktree won the number — retry with the next). Then write the
-  `decisions.md` row using the allocated `num` in the same commit. Never pick
-  a `#` in the doc before the Silo row exists.
-- `bun run check:decisions` verifies the mirror: doc `#`s missing from Silo and
-  status mismatches are errors; Silo `num`s ahead of the local doc are
-  warnings (in-flight work in other worktrees — do not delete or renumber
-  them to satisfy the check).
-- Saved queries: `silo query open-questions`, `silo query work-queue`,
-  `silo query topic-decisions <slug>`.
+- **Silo reserves decision numbers across worktrees.** For a new decision,
+  choose the next number above the Git ledger and Silo maxima. Insert a
+  `decisions` row with that `num`, `statement: "Reserved"`,
+  `rationale: "See the Git decision ledger"`, and `status: "provisional"`.
+  On a primary-key conflict, reread and retry. Keep the reservation and existing
+  historical rows.
+- The [Git ledger](../design/decisions.md) owns the statement, rationale, and
+  status. Write and reverse decisions there. `bun run check:decisions` checks
+  the working tree ledger. `bun run check:decisions --ref origin/main --list`
+  lists decisions at a named revision.
+- Saved queries: `silo query open-questions`, `silo query work-queue`.
+  Silo's `topic-decisions` query returns historical records.
 - `questions.evidence`: `desk-source` (upstream code/doc read) or
   `lab-experiment` (needs the running app).
 - `experiments.targets`: `web` | `native` | `both`.

@@ -1,125 +1,82 @@
-// @ts-nocheck — .mjs→.ts port: annotations pending (transitional)
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
 
-const STATUSES = new Set(['forced', 'decided', 'provisional', 'rejected'])
+const ledger = '.agents/design/decisions.md'
+const statuses = new Set([
+  'forced',
+  'decided',
+  'provisional',
+  'rejected',
+  // Historical labels for decisions #15 and #27.
+  'forced-ish',
+  'forced (upstream) + decided (hook)',
+])
 
-function cells(line) {
-  return line
-    .trim()
-    .replace(/^\||\|$/g, '')
-    .split(/(?<!\\)\|/)
-    .map((cell) => cell.replace(/\\\|/g, '|').trim())
-}
+export function readDecisions(source: string) {
+  const decisions = new Map<number, { statement: string; status: string }>()
+  const errors: string[] = []
 
-function normalize(statement) {
-  return statement
-    .toLowerCase()
-    .replace(/[\\`*]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-export function readDocDecisions(root) {
-  const source = readFileSync(resolve(root, '.agents/design/decisions.md'), 'utf8')
-  const decisions = new Map()
-
-  for (const line of source.split('\n')) {
+  for (const [index, line] of source.split('\n').entries()) {
     if (!/^\|\s*\d+\s*\|/.test(line)) {
       continue
     }
 
-    const [num, statement, status] = cells(line)
+    const [key, statement, label, rationale, where, ...extra] = line
+      .trim()
+      .replace(/^\||\|$/g, '')
+      .split(/(?<!\\)\|/)
+      .map((cell) => cell.replace(/\\\|/g, '|').trim())
+    const num = Number(key)
+    const status = label?.replace(/\*/g, '').toLowerCase() ?? ''
 
-    decisions.set(Number(num), {
-      statement,
-      status: status.replace(/\*/g, '').toLowerCase(),
-    })
-  }
-
-  return decisions
-}
-
-export function readSiloDecisions(sql = defaultSql) {
-  const output = sql('SELECT num, statement, status FROM decisions ORDER BY num')
-  const decisions = new Map()
-
-  for (const line of output.split('\n')) {
-    if (!/^\|\s*\d+\s*\|/.test(line)) {
-      continue
-    }
-
-    const [num, statement, status] = cells(line)
-
-    decisions.set(Number(num), { statement, status: status.toLowerCase() })
-  }
-
-  return decisions
-}
-
-function defaultSql(query) {
-  return execFileSync('silo', ['sql', query], { encoding: 'utf8' })
-}
-
-// Silo rows without a doc row are in-flight work in other worktrees sharing
-// this database — warnings, not errors.
-export function checkDecisions(docDecisions, siloDecisions) {
-  const errors = []
-  const warnings = []
-
-  if (!docDecisions.size) {
-    errors.push('.agents/design/decisions.md: no decision rows parsed')
-  }
-
-  for (const [num, doc] of docDecisions) {
-    const silo = siloDecisions.get(num)
-
-    if (!silo) {
-      errors.push(`decisions.md #${num}: no Silo row — mirror the ledger entry`)
-      continue
-    }
-
-    if (!STATUSES.has(doc.status)) {
-      warnings.push(
-        `decisions.md #${num}: free-text status "${doc.status}" — Silo vocabulary is forced/decided/provisional/rejected; skipping status check`,
-      )
-    } else if (silo.status !== doc.status) {
-      errors.push(`decision #${num}: status differs (doc ${doc.status}, silo ${silo.status})`)
-    }
-
-    if (normalize(silo.statement).slice(0, 40) !== normalize(doc.statement).slice(0, 40)) {
-      warnings.push(
-        `decision #${num}: statements diverge — verify doc and Silo record the same decision`,
-      )
+    if (
+      !Number.isSafeInteger(num) ||
+      num < 1 ||
+      extra.length ||
+      !statement ||
+      !rationale ||
+      !where ||
+      !statuses.has(status)
+    ) {
+      errors.push(`${ledger}:${index + 1}: invalid decision row #${key}`)
+    } else if (decisions.has(num)) {
+      errors.push(`${ledger}:${index + 1}: duplicate decision #${num}`)
+    } else {
+      decisions.set(num, { statement, status })
     }
   }
 
-  for (const num of siloDecisions.keys()) {
-    if (!docDecisions.has(num)) {
-      warnings.push(
-        `decision #${num}: Silo row with no local doc entry — likely in-flight work from another worktree`,
-      )
-    }
+  if (!decisions.size && !errors.length) {
+    errors.push(`${ledger}: no decision rows parsed`)
   }
 
-  return { errors, warnings }
+  return { decisions, errors }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { values } = parseArgs({ options: { ref: { type: 'string' }, list: { type: 'boolean' } } })
   const root = fileURLToPath(new URL('../', import.meta.url))
-  const docDecisions = readDocDecisions(root)
-  const { errors, warnings } = checkDecisions(docDecisions, readSiloDecisions())
-
-  for (const warning of warnings) {
-    console.warn(`warning: ${warning}`)
-  }
+  const commit = values.ref && execFileSync(
+    'git',
+    ['rev-parse', '--verify', '--end-of-options', `${values.ref}^{commit}`],
+    { cwd: root, encoding: 'utf8' },
+  ).trim()
+  const source = commit
+    ? execFileSync('git', ['show', `${commit}:${ledger}`], { cwd: root, encoding: 'utf8' })
+    : readFileSync(resolve(root, ledger), 'utf8')
+  const { decisions, errors } = readDecisions(source)
 
   if (errors.length) {
     console.error(errors.join('\n'))
     process.exitCode = 1
+  } else if (values.list) {
+    for (const [num, { status, statement }] of decisions) {
+      console.log(`#${num}\t${status}\t${statement}`)
+    }
   } else {
-    console.log(`Decision ledger mirrors Silo across ${docDecisions.size} rows.`)
+    console.log(`Decision ledger: ${decisions.size} valid entries.`)
   }
 }
