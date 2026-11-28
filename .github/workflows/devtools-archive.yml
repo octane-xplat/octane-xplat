@@ -36,6 +36,7 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           if [[ "$(node -p 'require("./packages/cli/package.json").version')" != "$VERSION" ]]; then
+            bun install --frozen-lockfile --ignore-scripts
             node scripts/bump-versions.ts "$VERSION"
             bun install --lockfile-only --ignore-scripts
           fi

@@ -531,7 +531,7 @@ jobs:
 
       - name: Check versioned patch artifact
         if: steps.unpublished.outputs.exists != 'true'
-        run: bun run turbo run pack:check --filter=@octane-xplat/patches
+        run: bun run turbo run pack:check --filter=create-octane-xplat
 
       - name: Stage pinned Linux GTK runtimes
         if: steps.unpublished.outputs.exists != 'true'
@@ -759,7 +759,7 @@ jobs:
           bun install --lockfile-only --ignore-scripts
 
       - name: Check nightly patch artifact
-        run: bun run turbo run pack:check --filter=@octane-xplat/patches
+        run: bun run turbo run pack:check --filter=create-octane-xplat
 
       - name: Stage pinned Linux GTK runtimes
         run: >-
