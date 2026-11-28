@@ -4,14 +4,7 @@ import type { BalancedTextProps } from '../../props'
 import { View } from '../layout/View.web.tsrx'
 import { Heading } from './Heading.web.tsrx'
 import { Text } from './Text.web.tsrx'
-
-const styles = <style>
-  .text {
-    display: block;
-    white-space: pre-line;
-    text-wrap: balance;
-  }
-</style>
+import './BalancedText.web.css'
 
 export function BalancedText(props: BalancedTextProps): JSX.Element @{
   const { text, id, level, color, weight, align, className, style, ...placement } = props
@@ -24,7 +17,7 @@ export function BalancedText(props: BalancedTextProps): JSX.Element @{
         {level}
         {color}
         {weight}
-        className={styles.text}
+        className="vx-balanced-text"
         style={textStyle}
       >
         {text}
@@ -35,7 +28,7 @@ export function BalancedText(props: BalancedTextProps): JSX.Element @{
         type="body"
         {color}
         {weight}
-        className={styles.text}
+        className="vx-balanced-text"
         style={textStyle}
       >
         {text}

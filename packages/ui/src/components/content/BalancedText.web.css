@@ -1,0 +1,5 @@
+.vx-balanced-text {
+  display: block;
+  white-space: pre-line;
+  text-wrap: balance;
+}
