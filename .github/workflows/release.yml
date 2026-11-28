@@ -93,7 +93,7 @@ jobs:
           --sha "$TESTED_SHA" ${CI_RUN_ID:+--run-id "$CI_RUN_ID"}
 
       - name: Check for a pending merged release
-        if: steps.evidence.outputs.channel == 'ci'
+        if: steps.evidence.outputs.channel == 'ci' && vars.XPLAT_PAUSE_STABLE != 'true'
         id: pending
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

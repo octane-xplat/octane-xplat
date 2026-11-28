@@ -24,6 +24,12 @@ tag or the tag's GitHub Release is missing — `release-pr.yml` neither rebuilds
 nor reopens the release PR during either state. A tag without its release
 means an unfinished publication, which the next green `main` CI run resumes.
 
+Set the Actions repository variable `XPLAT_PAUSE_STABLE` to `true` before
+a green `main` run if lockstep stable publication must wait. The release
+workflow leaves the pending version in place and continues to accept nightly
+dispatches. Start a fresh workflow run after changing the variable. Clear the
+variable and dispatch the stable track when publication can resume.
+
 The nightly decision compares the newest green `main` CI revision with the
 published `@octane-xplat/ui` `nightly` dist-tag. It publishes only when no
 published nightly exists, the published commit is unknown, or
