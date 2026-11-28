@@ -14,8 +14,8 @@ while the app runs. Put the CSS in `src/style.css` and the component in a
 ```tsrx
 import { View, Text } from '@octane-xplat/ui'
 
-export function TripCard(props: { opacity: number }) {
-  return <View className="trip-card" style={{ opacity: props.opacity }}>
+export function TripCard(props: { opacity: number }) @{
+  <View className="trip-card" style={{ opacity: props.opacity }}>
     <Text>Your next adventure</Text>
   </View>
 }
@@ -67,9 +67,9 @@ this in the starter's `src/App.tsrx`.
 ```tsrx
 import { View, Text, useColorScheme } from '@octane-xplat/ui'
 
-export function ThemePreview() {
+export function ThemePreview() @{
   const scheme = useColorScheme()
-  return <View className={scheme === 'dark' ? 'dark' : 'light'}>
+  <View className={scheme === 'dark' ? 'dark' : 'light'}>
     <Text>Ready for your next trip</Text>
   </View>
 }

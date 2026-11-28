@@ -51,10 +51,12 @@ browser-specific rules in `@platform web` blocks and verify shared styles in
 each running host.
 
 **Write all application UI markup in `.tsrx`.** When migrating a screen,
-move its existing markup to `.tsrx` as part of the migration. Use `@if`
-and `@else` for conditional markup and `@for` for repeated markup wherever
-they make the render tree clearer. Keep derived values, event handlers, and
-business logic in ordinary TypeScript, in the component or in `.ts` helpers.
+move its existing markup to `.tsrx` as part of the migration. Declare UI
+components with a template body (`function Component(props) @{ … }`) and end
+the body with markup directly, omitting `return`. Use `@if` and `@else` for
+conditional markup and `@for` for repeated markup wherever they make the
+render tree clearer. Keep derived values, event handlers, and business logic
+in ordinary TypeScript, in the component or in `.ts` helpers.
 
 ```tsrx
 import { Pressable, Text, VStack } from '@octane-xplat/ui'
@@ -62,22 +64,20 @@ import { Pressable, Text, VStack } from '@octane-xplat/ui'
 export function PackingList(props: {
   items: { id: string; label: string; packed: boolean }[]
   onPack: (id: string) => void
-}) {
+}) @{
   const unpacked = props.items.filter((item) => !item.packed)
 
-  return (
-    <VStack>
-      @if (unpacked.length > 0) {
-        @for (const item of unpacked; key item.id) {
-          <Pressable onPress={() => props.onPack(item.id)}>
-            <Text>{item.label}</Text>
-          </Pressable>
-        }
-      } @else {
-        <Text>All packed</Text>
+  <VStack>
+    @if (unpacked.length > 0) {
+      @for (const item of unpacked; key item.id) {
+        <Pressable onPress={() => props.onPack(item.id)}>
+          <Text>{item.label}</Text>
+        </Pressable>
       }
-    </VStack>
-  )
+    } @else {
+      <Text>All packed</Text>
+    }
+  </VStack>
 }
 ```
 
@@ -90,9 +90,9 @@ signals import, even when it receives the signal from another module. Use
 import { useSignal$ } from 'octane/signals/client'
 import { Pressable, Text } from '@octane-xplat/ui'
 
-export function Counter() {
+export function Counter() @{
   const count$ = useSignal$(0)
-  return <Pressable onPress={() => count$.set((value) => value + 1)}>
+  <Pressable onPress={() => count$.set((value) => value + 1)}>
     <Text>{count$.get()}</Text>
   </Pressable>
 }
@@ -120,9 +120,9 @@ when reading with `.get()`.
 import { query$ } from 'octane/signals'
 import { Text } from '@octane-xplat/ui'
 
-export function TripTitle(props: { id: string; loadTitle: (id: string) => Promise<string> }) {
+export function TripTitle(props: { id: string; loadTitle: (id: string) => Promise<string> }) @{
   const title$ = query$(() => props.id, (id) => props.loadTitle(id))
-  return <Text>{title$.latest() ?? 'Loading trip…'}</Text>
+  <Text>{title$.latest() ?? 'Loading trip…'}</Text>
 }
 ```
 
@@ -141,7 +141,9 @@ They show the supported names and matching code examples.
 ```tsrx
 import { Text } from '@octane-xplat/ui'
 
-export function Handle() { return <Text>{'@'}{'traveler'}</Text> }
+export function Handle() @{
+  <Text>{'@'}{'traveler'}</Text>
+}
 ```
 
 - Effect dependencies are inferred from closure reads. An effect that only
@@ -152,9 +154,9 @@ export function Handle() { return <Text>{'@'}{'traveler'}</Text> }
 import { useLayoutEffect } from 'octane'
 import { Text } from '@octane-xplat/ui'
 
-export function Progress(props: { percent: number }) {
+export function Progress(props: { percent: number }) @{
   useLayoutEffect(() => { console.log('Progress changed') }, [props.percent])
-  return <Text>{props.percent}%</Text>
+  <Text>{props.percent}%</Text>
 }
 ```
 
@@ -165,9 +167,9 @@ export function Progress(props: { percent: number }) {
 import { useState } from 'octane'
 import { TextInput } from '@octane-xplat/ui'
 
-export function NameField() {
+export function NameField() @{
   const [name, setName] = useState('')
-  return <TextInput value={name} onChange={setName} accessibilityLabel="Name" />
+  <TextInput value={name} onChange={setName} accessibilityLabel="Name" />
 }
 ```
 
@@ -177,7 +179,9 @@ renders only shared components can inherit the setting.
 
 ```tsrx
 /** @jsxImportSource @octane-xplat/jsx */
-export function NativeGreeting() { return <label text="Hello" /> }
+export function NativeGreeting() @{
+  <label text="Hello" />
+}
 ```
 
 When the program uses the shared Xplat JSX setting, a browser leaf selects
@@ -185,7 +189,9 @@ DOM types with its first-line pragma. Vite selects the renderer.
 
 ```tsrx
 /** @jsxImportSource @octane-xplat/jsx/dom */
-export function BrowserGreeting() { return <p>Hello</p> }
+export function BrowserGreeting() @{
+  <p>Hello</p>
+}
 ```
 
 ## Verify

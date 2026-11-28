@@ -6,8 +6,8 @@ in `.tsrx` files; style their classes in the app's CSS.
 ```tsrx
 import { VStack, HStack, Text, Pressable } from '@octane-xplat/ui'
 
-export function Welcome() {
-  return <VStack className="welcome">
+export function Welcome() @{
+  <VStack className="welcome">
     <Text>Plan your next trip</Text>
     <HStack><Pressable onPress={() => console.log('Start planning')}>
       <Text>Start planning</Text>
@@ -47,8 +47,8 @@ engine-specific options.
 ```tsrx
 import { Image } from '@octane-xplat/ui'
 
-export function TripPhoto() {
-  return <Image
+export function TripPhoto() @{
+  <Image
     src="https://picsum.photos/seed/trail/800/450"
     alt="Trailhead"
     contentFit="cover"
@@ -73,8 +73,8 @@ import { ScrollableArea, VirtualList, Text } from '@octane-xplat/ui'
 
 const destinations = [{ id: 'oslo', name: 'Oslo' }, { id: 'rome', name: 'Rome' }]
 
-export function Destinations() {
-  return <>
+export function Destinations() @{
+  <>
     <ScrollableArea className="destination-list"><Text>Choose your next destination</Text></ScrollableArea>
     <VirtualList className="destination-list" items={destinations} keyExtractor={(item) => item.id}
       renderItem={(item) => <Text>{item.name}</Text>} />
@@ -96,9 +96,9 @@ visible when the keyboard opens.
 import { useState } from 'octane'
 import { KeyboardAvoiding, TextInput } from '@octane-xplat/ui'
 
-export function TravelerName() {
+export function TravelerName() @{
   const [name, setName] = useState('')
-  return <KeyboardAvoiding>
+  <KeyboardAvoiding>
     <TextInput accessibilityLabel="Traveler name" placeholder="Your name"
       value={name} onChange={setName} />
   </KeyboardAvoiding>
@@ -112,9 +112,9 @@ web; native submits with `returnKeyType="done"` or `"send"`.
 import { useState } from 'octane'
 import { TextArea } from '@octane-xplat/ui'
 
-export function TravelNotes() {
+export function TravelNotes() @{
   const [notes, setNotes] = useState('')
-  return <TextArea value={notes} onChange={setNotes} returnKeyType="done"
+  <TextArea value={notes} onChange={setNotes} returnKeyType="done"
     onSubmit={() => console.log(notes)} accessibilityLabel="Travel notes" />
 }
 ```
@@ -126,9 +126,9 @@ component and give it a label that explains its purpose.
 import { useState } from 'octane'
 import { BottomSheet, Pressable, Text } from '@octane-xplat/ui'
 
-export function TripHelp() {
+export function TripHelp() @{
   const [open, setOpen] = useState(false)
-  return <>
+  <>
     <Pressable onPress={() => setOpen(true)}><Text>Trip help</Text></Pressable>
     <BottomSheet label="Trip help" isOpen={open} onOpenChange={setOpen}>
       <Text>You can change your destination later.</Text>
@@ -143,8 +143,8 @@ Native uses formatted text runs for these spans.
 ```tsrx
 import { RichText, RichTextSpan } from '@octane-xplat/ui'
 
-export function TripStatus() {
-  return <RichText>
+export function TripStatus() @{
+  <RichText>
     <RichTextSpan text="Your trip is " />
     <RichTextSpan text="ready" className="status-ready"
       onPress={() => console.log('Show trip')} />
@@ -163,9 +163,9 @@ other targets.
 import { useState } from 'octane'
 import { Switch } from '@octane-xplat/ui'
 
-export function Preference() {
+export function Preference() @{
   const [checked, setChecked] = useState(false)
-  return <Switch accessibilityLabel="Reminders" value={checked} onChange={setChecked} />
+  <Switch accessibilityLabel="Reminders" value={checked} onChange={setChecked} />
 }
 ```
 
@@ -175,9 +175,9 @@ Use the iOS widget in `Preference.ios.tsrx`.
 import { useState } from 'octane'
 import { UISwitch } from '@octane-xplat/ui/ios'
 
-export function Preference() {
+export function Preference() @{
   const [checked, setChecked] = useState(false)
-  return <UISwitch accessibilityLabel="Reminders" value={checked} onChange={setChecked} />
+  <UISwitch accessibilityLabel="Reminders" value={checked} onChange={setChecked} />
 }
 ```
 
@@ -187,9 +187,9 @@ The Android equivalent belongs in `Preference.android.tsrx`:
 import { useState } from 'octane'
 import { MaterialSwitch } from '@octane-xplat/ui/android'
 
-export function Preference() {
+export function Preference() @{
   const [checked, setChecked] = useState(false)
-  return <MaterialSwitch accessibilityLabel="Reminders" value={checked} onChange={setChecked} />
+  <MaterialSwitch accessibilityLabel="Reminders" value={checked} onChange={setChecked} />
 }
 ```
 

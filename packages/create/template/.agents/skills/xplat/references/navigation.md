@@ -13,8 +13,8 @@ export function loader({ params }: RouteLoaderArgs<'/items/:id'>) {
   return { title: 'Item ' + params.id }
 }
 
-export function screen(props: RouteProps<'/items/:id'>) {
-  return <Text>{props.data.title}</Text>
+export function screen(props: RouteProps<'/items/:id'>) @{
+  <Text>{props.data.title}</Text>
 }
 ```
 
@@ -34,8 +34,8 @@ the home screen.
 import './routes.gen'
 import { NavLink, RouteOutlet, Text } from '@octane-xplat/ui'
 
-export function App() {
-  return <RouteOutlet>
+export function App() @{
+  <RouteOutlet>
     <Text>My collection</Text>
     <NavLink to="/items/:id" params={{ id: 'coat' }}><Text>Open coat</Text></NavLink>
   </RouteOutlet>
@@ -51,9 +51,9 @@ accepts a URL, including an external website.
 import { HStack, Link, Pressable, Text } from '@octane-xplat/ui'
 import { useRouter } from '@octane-xplat/ui/routing'
 
-export function SettingsLinks() {
+export function SettingsLinks() @{
   const navigation = useRouter()
-  return <HStack>
+  <HStack>
     <Pressable onPress={() => navigation.push({ to: '/items/:id', params: { id: '42' } })}>
       <Text>Open item</Text>
     </Pressable>
@@ -74,11 +74,11 @@ absolute or relative URL.
 import { Pressable, Text } from '@octane-xplat/ui'
 import { useCanGoBack, useRouter, useRouterState } from '@octane-xplat/ui/routing'
 
-export function NavigationStatus() {
+export function NavigationStatus() @{
   const navigation = useRouter()
   const route = useRouterState().route
   const canGoBack = useCanGoBack()
-  return <>
+  <>
     <Text>{route?.to ?? 'Home'}</Text>
     <Pressable disabled={!canGoBack} onPress={() => navigation.back()}>
       <Text>Back</Text>
@@ -125,9 +125,9 @@ import { getRouteApi } from '@octane-xplat/ui/routing'
 
 const item = getRouteApi('/items/:id')
 
-export function ActivityFilter() {
+export function ActivityFilter() @{
   const updateSearch = item.useUpdateSearch()
-  return <Pressable onPress={() => {
+  <Pressable onPress={() => {
     void updateSearch(previous => ({ ...previous, tab: 'activity' }))
   }}><Text>Show activity</Text></Pressable>
 }

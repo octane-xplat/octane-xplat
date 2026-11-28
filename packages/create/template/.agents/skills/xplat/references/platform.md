@@ -9,9 +9,9 @@ import { useState } from 'octane'
 import { clipboard } from '@octane-xplat/platform'
 import { Pressable, Text } from '@octane-xplat/ui'
 
-export function CopyTrip() {
+export function CopyTrip() @{
   const [message, setMessage] = useState('Copy trip link')
-  return <Pressable onPress={async () => {
+  <Pressable onPress={async () => {
     const copied = await clipboard.writeText('https://example.com/trips/42')
     setMessage(copied ? 'Copied' : 'Copy unavailable')
   }}><Text>{message}</Text></Pressable>
@@ -30,9 +30,9 @@ import { useState } from 'octane'
 import { biometrics } from '@octane-xplat/biometrics'
 import { Pressable, Text } from '@octane-xplat/ui'
 
-export function UnlockTrip() {
+export function UnlockTrip() @{
   const [message, setMessage] = useState('Unlock trip')
-  return <Pressable onPress={async () => {
+  <Pressable onPress={async () => {
     const status = await biometrics.requestPermissions()
     if (!status.granted) {
       setMessage('Use your password instead')
@@ -62,7 +62,9 @@ src/parts/Scanner.tsrx          native default
 ```tsrx
 import { Scanner } from './parts/Scanner.tsrx'
 
-export function ScanScreen() { return <Scanner /> }
+export function ScanScreen() @{
+  <Scanner />
+}
 ```
 
 Expose the same names and public types from every implementation. Define
@@ -98,8 +100,8 @@ handler runs. Place this example in `Status.mobile.tsrx` and supply a matching
 import { Application } from '@nativescript/core'
 import { Pressable, Text } from '@octane-xplat/ui'
 
-export function Status() {
-  return <Pressable onPress={() => console.log(Application.hasLaunched())}>
+export function Status() @{
+  <Pressable onPress={() => console.log(Application.hasLaunched())}>
     <Text>Check app status</Text>
   </Pressable>
 }
