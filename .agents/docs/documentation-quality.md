@@ -104,7 +104,9 @@ bun run turbo run build test --filter=@octane-xplat/docs
 repository entry points and this policy. It rejects missing published-package
 READMEs, missing/duplicate titles, missing public summaries, unclosed or
 unlabeled fences, broken local paths/heading links, stale links to this docs
-site, duplicate public slugs, and pages absent from the curated reading order.
+site, duplicate public slugs, and guides absent from the curated reading order.
+Package pages under `docs/packages/` join the package index alphabetically
+by slug.
 It uses the site's heading parser for site anchors. It makes no network calls
 and runs without installed dependencies in the PR hygiene job.
 

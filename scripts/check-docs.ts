@@ -175,7 +175,9 @@ export function checkDocumentation(root: string) {
       !GROUPS.some(
         (group) =>
           group.dir === (dir || 'start') &&
-          (group.slugs.includes(slug) || (dir === 'api' && generated.has(path))),
+          (group.slugs.includes(slug) ||
+            (dir === 'packages' && slug.startsWith('package-')) ||
+            (dir === 'api' && generated.has(path))),
       )
     ) {
       errors.push(

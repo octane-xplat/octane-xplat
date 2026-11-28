@@ -23,6 +23,7 @@ test('valid guides, duplicate heading suffixes, and README links resolve', (t) =
   const root = fixture(t, {
     'docs/README.md': '# Project\n\n> Build an app.\n\n[Next](app/navigation.md#start-1)\n',
     'docs/app/navigation.md': '# Navigation\n\n> Open a screen.\n\n## Start\n\n## Start\n',
+    'docs/packages/package-widget.md': '# Widget\n\n> Build a widget.\n',
     'packages/widget/package.json': '{"name":"widget"}',
     'packages/widget/README.md':
       '# Widget\n\n[Guide](https://octane-xplat.goddardai.org/navigation#start)\n',
