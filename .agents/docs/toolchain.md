@@ -407,6 +407,11 @@ experience of agents writing Octane-xplat code effectively.
   `typecheck`, including package-specific checks. `bun run typecheck:apps` keeps
   the narrower harness-only scope; `bun run typecheck:scripts` checks repository
   tooling separately. Use a touched-package/dependents filter for focused work.
+  To select the scope from a branch diff, preview it with
+  `bun run turbo run typecheck --affected --dry`, then run the same command
+  without `--dry`. Set `TURBO_SCM_BASE` when comparing against a different
+  base. Shared inputs can broaden selection, so use the explicit workspace
+  filter when only one affected surface is under review.
 - **Package typechecks use `tsconfig.envs.json`** to declare applicable roots.
   `scripts/typecheck.ts` and `xplat typecheck` expand separate web, iOS, Android,
   macOS, Windows, and native Linux GTK programs; `native` expands into iOS and Android. Shared code is checked in every applicable
