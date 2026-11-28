@@ -94,6 +94,11 @@
     "module": "@octane-xplat/astryx-sandbox/examples/text/TextShowcase.tsrx",
     "export": "TextShowcase"
   },
+  "BalancedText": {
+    "package": "@octane-xplat/ui",
+    "module": "../../examples/text/balanced-title.tsrx",
+    "export": "BalancedTitle"
+  },
   "RichText": {
     "package": "@octane-xplat/ui",
     "module": "@octane-xplat/demos/RichTextDemo.tsrx",

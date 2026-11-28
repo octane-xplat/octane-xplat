@@ -13,6 +13,7 @@
       ],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/examples/**",
         "$TURBO_ROOT$/packages/demos/src/**",
         "$TURBO_ROOT$/packages/video/tests/fixtures/clip.mp4",
         "$TURBO_ROOT$/packages/*/src/index.ts",
@@ -27,6 +28,9 @@
         "build"
       ],
       "cache": false
+    },
+    "typecheck": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/examples/**"]
     },
     "test": {
       "dependsOn": [],

@@ -15,6 +15,7 @@
 		"../src/stories/AvatarGroupOverflow.stories.web.ts",
 		"../src/stories/AvatarStatusDot.stories.web.ts",
 		"../src/stories/Badge.stories.web.ts",
+		"../src/stories/BalancedText.stories.web.ts",
 		"../src/stories/Banner.stories.web.ts",
 		"../src/stories/BaseTypeahead.stories.web.ts",
 		"../src/stories/Blockquote.stories.web.ts",
