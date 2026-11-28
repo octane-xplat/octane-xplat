@@ -124,13 +124,12 @@ Exclude internal plumbing unless it is part of an exported integration contract.
 
 ## Workflow coverage
 
-Before changing public behavior, setup, or a supported workflow, inspect
+When a change affects a public contract, setup path, supported target, or user outcome, inspect
 [recipes](recipes/README.md) by outcome and API. Reconcile the affected recipe,
 public docs, maintained examples, and applicable agent guidance in the same
 change. Pure refactors ordinarily need no recipe change. Never weaken criteria
 to hide a limitation.
 
-Record coverage separately from verification in Silo `recipe_audit` (or the
-appropriate desktop table) and run `bun run check:recipes`. At handoff, name affected
-recipes and remaining gaps, or explain why none is affected. A public workflow
-change is unfinished until documentation is reconciled and any gap is explicit.
+Run `bun run check:recipes` and report affected recipes and remaining gaps.
+Use Silo for explicit coverage reviews and qualification. Record documentation
+coverage independently of execution evidence.

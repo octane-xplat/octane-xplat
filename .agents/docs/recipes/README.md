@@ -172,7 +172,8 @@ Keep guide examples tiny; use maintained starter/demo files for larger examples.
 
 ## Maintain alongside framework changes
 
-Before changing public behavior, setup, or a supported workflow, inspect affected
+When a change affects a public contract, setup path, supported target, or user
+outcome, inspect affected
 recipes. Update expectations, docs, and examples in the same change. Bug fixes
 revisit the affected criteria; deprecations revise the supported workflow.
 Do not weaken criteria just to conceal a bug or missing documentation. An
@@ -184,13 +185,11 @@ consulting framework source or relying on maintainer knowledge. Covering every
 API name is insufficient. Seed new recipes from actual developer workflows,
 including undocumented ones, rather than just the existing page inventory.
 
-Run `bun run check:recipes` (also part of `bun run lint`). It checks structure, IDs,
+Run `bun run check:recipes`. It checks structure, IDs,
 criterion mappings, and local links/Markdown heading anchors. Regression tests run with `node --test scripts/check-recipes.test.mts`.
 It does not judge prose completeness, execute examples, or require access to Silo.
 
 At handoff, identify affected recipes, doc changes, checks, and remaining gaps.
-If no recipe is affected, briefly say why. Explicit gaps allow incremental work;
-they never count as complete coverage.
 
 - [Observe and choose the primary window's screen orientation](screen-orientation.md)
 - [Deliver a phone update between binary releases](ota-updates.md)
@@ -206,7 +205,10 @@ or fixture identifies maintained coverage; it makes no claim that it ran at the
 current revision. Store execution status and reports in Silo/local storage,
 following [operational evidence](../exploration.md#operational-evidence).
 
-Run `silo context`, then inspect `silo table show recipe_audit` before writing.
+Write an assessment for an explicit coverage review or qualification of the
+affected criteria. During implementation, the updated recipe, docs, and
+maintained example are the deliverables. Run `silo context`, then inspect
+`silo table show recipe_audit` before writing an assessment.
 The existing `docs_audit` table remains the page-level audit; `recipe_audit`
 records one criterion assessment per recipe, target, and reviewed revision.
 Requirements live only in these Git files. Audit rows carry:
@@ -224,10 +226,9 @@ Requirements live only in these Git files. Audit rows carry:
 Documentation review and execution are independent: a runtime demo can pass
 while instructions remain incomplete. Mark verification only for checks that
 exercise that criterion on that target. A docs build is not runtime evidence.
-New commits or changed recipe blobs require reassessment of affected criteria;
-old rows remain historical evidence, not a current green status. Insert a new
-assessment for a new revision; use Silo's optimistic revision when correcting
-an existing row. Never claim a roll-up is complete with missing applicable target rows.
+When qualifying a new revision, reassess the affected criteria. Retain the
+reviewed revision on older evidence. Use Silo's optimistic revision when
+correcting an existing row. Report missing applicable targets as gaps in a roll-up.
 The Silo `recipe_audit.target` constraint accepts `web`, `ios`, `android`, and
 `macos`. Use `gtk_recipe_checks` for GTK assessments and `windows_recipe_checks`
 for native Windows assessments. These tables keep the same recipe/criterion/commit

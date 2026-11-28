@@ -238,10 +238,11 @@ Standing criteria for judgment calls; the critical rules encode the mechanics.
   build, then explain costs and limits when they affect the next step.
   Every paragraph explaining an API capability needs an adjacent code snippet
   showing its use; snippets must be syntactically valid and idiomatic.
-- Public workflow changes must reconcile recipes, docs, and maintained examples;
-  record coverage separately from verification in Silo and run
-  `bun run check:recipes`. Never weaken criteria to conceal a limitation. Report
-  affected recipes and remaining gaps at handoff, or why none is affected.
+- When a public contract, setup path, supported target, or user outcome changes,
+  reconcile affected recipes, docs, and maintained examples and run
+  `bun run check:recipes`. Preserve acceptance criteria and surface any gaps.
+  Use the [recipe audit guidance](.agents/docs/recipes/README.md#audit-state-in-silo)
+  for coverage reviews and qualification.
 - Maintain public guides and package READMEs with the
   [documentation quality system](.agents/docs/documentation-quality.md): review
   the reader's path, reconcile canonical guidance, and run `bun run check:docs`
