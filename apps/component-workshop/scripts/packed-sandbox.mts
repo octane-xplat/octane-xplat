@@ -1,20 +1,18 @@
 import { execFileSync } from 'node:child_process'
 import {
-  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
-  writeFileSync,
 } from 'node:fs'
 
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { copyExampleAssets, sandboxExamples } from './copy-assets.ts'
+import { importsOf, readStories } from './stories.ts'
 
-const workshop = fileURLToPath(new URL('..', import.meta.url))
 const require = createRequire(import.meta.url)
 const packageName = '@octane-xplat/astryx-sandbox'
 let packageRoot = dirname(require.resolve(`${packageName}/styles.css`))
@@ -62,10 +60,8 @@ try {
 
   const fixture = join(scratch, 'workshop')
   const packageDir = join(fixture, 'node_modules', packageName)
-  const scripts = join(fixture, 'scripts')
 
   mkdirSync(packageDir, { recursive: true })
-  mkdirSync(scripts, { recursive: true })
   execFileSync('tar', [
     '-xzf',
     join(scratch, 'sandbox.tgz'),
@@ -74,36 +70,22 @@ try {
     '--strip-components=1',
   ])
 
-  cpSync(join(workshop, 'scripts', 'copy-assets.ts'), join(scripts, 'copy-assets.ts'))
-
-  const catalog: Record<string, { module: string }> = JSON.parse(
-    readFileSync(join(workshop, 'catalog.json'), 'utf8'),
+  const entries = new Set(
+    readStories().flatMap(({ file }) => importsOf(file).filter((spec) => spec.startsWith(sandboxExamples))),
   )
 
-  const entries = Object.entries(catalog).filter(([, entry]) =>
-    entry.module.startsWith(`${packageName}/examples/`),
-  )
-
-  if (!entries.length) {
-    throw new Error('Workshop catalog has no sandbox examples')
+  if (!entries.size) {
+    throw new Error('Workshop stories have no sandbox examples')
   }
-
-  writeFileSync(join(fixture, 'catalog.json'), JSON.stringify(Object.fromEntries(entries)))
 
   const packedRequire = createRequire(join(fixture, 'package.json'))
-
-  for (const [, entry] of entries) {
-    packedRequire.resolve(entry.module)
-  }
+  const packedExamples = [...entries].map((specifier) => packedRequire.resolve(specifier))
 
   packedRequire.resolve(`${packageName}/styles.css`)
   packedRequire.resolve(`${packageName}/icons`)
-  execFileSync(process.execPath, [join(scripts, 'copy-assets.ts')], {
-    cwd: fixture,
-    stdio: 'inherit',
-  })
+  copyExampleAssets(packedExamples, packedRequire, join(fixture, 'dist'))
 
-  console.log(`Workshop: ${entries.length} catalog entries resolve from packed sandbox`)
+  console.log(`Workshop: ${entries.size} example imports resolve from packed sandbox`)
 } finally {
   rmSync(scratch, { recursive: true, force: true })
 }

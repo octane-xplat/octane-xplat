@@ -1,11 +1,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 
-const root = fileURLToPath(new URL('..', import.meta.url))
-const catalog: Record<string, { package: string; symbol?: string; file?: string }> = JSON.parse(
-  readFileSync(resolve(root, 'catalog.json'), 'utf8'),
-)
+import { readStories, root } from './stories.ts'
 
 const expected = new Set<string>()
 
@@ -72,40 +68,31 @@ for (const directory of readdirSync(resolve(root, '../../packages'))) {
   }
 }
 
-const actual = new Set(
-  Object.entries(catalog).map(([name, entry]) => `${entry.package}#${entry.symbol ?? name}`),
-)
+const actual = new Set<string>()
+const invalid: string[] = []
 
-const missing = [...expected].filter((id) => !actual.has(id))
-const unknown = [...actual].filter((id) => !expected.has(id))
-const files = readdirSync(resolve(root, 'src/stories'))
-
-for (const file of files) {
-  const key = file.replace(/\.stories(?:\.web)?\.ts$/, '')
-
-  if (!(key in catalog)) {
-    unknown.push(file)
+for (const story of readStories()) {
+  if (story.componentId) {
+    actual.add(story.componentId)
+  } else {
+    invalid.push(`${story.id} has no componentId`)
   }
 }
 
-for (const [name, entry] of Object.entries(catalog)) {
-  const file = entry.file ?? `${name}.stories.web.ts`
+const missing = [...expected].filter((id) => !actual.has(id)).sort()
+const unknown = [...actual].filter((id) => !expected.has(id)).sort()
+const problems = [
+  ...missing.map((id) => `missing story for ${id}`),
+  ...unknown.map((id) => `unknown component ${id}`),
+  ...invalid,
+]
 
-  if (!files.includes(file)) {
-    missing.push(file)
-  } else if (
-    !readFileSync(resolve(root, 'src/stories', file), 'utf8').includes(
-      `componentId: '${entry.package}#${entry.symbol ?? name}'`,
-    )
-  ) {
-    missing.push(`identity in ${file}`)
-  }
+if (problems.length) {
+  console.error(`Workshop coverage gaps:
+${problems.join('\n')}`)
+  process.exitCode = 1
+} else {
+  console.log(
+    `Workshop coverage: ${expected.size} public UI, Chat, Markdown and visual leaf exports have stories`,
+  )
 }
-
-if (missing.length || unknown.length) {
-  throw new Error(`Workshop coverage: missing ${missing.join(', ')}; unknown ${unknown.join(', ')}`)
-}
-
-console.log(
-  `Workshop coverage: ${expected.size} public UI, Chat, Markdown and visual leaf exports have stories`,
-)

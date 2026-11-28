@@ -16,8 +16,7 @@
         "$TURBO_ROOT$/examples/**",
         "$TURBO_ROOT$/packages/demos/src/**",
         "$TURBO_ROOT$/packages/video/tests/fixtures/clip.mp4",
-        "$TURBO_ROOT$/packages/*/src/index.ts",
-        "$TURBO_ROOT$/packages/*/package.json"
+        "$TURBO_ROOT$/packages/workshop/src/build/discover.ts"
       ],
       "env": [
         "GITHUB_SHA"
@@ -39,8 +38,10 @@
     "test:coverage": {
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/packages/demos/src/**",
-        "$TURBO_ROOT$/packages/video/tests/fixtures/clip.mp4",
+        "$TURBO_ROOT$/packages/workshop/src/build/discover.ts",
+        "$TURBO_ROOT$/packages/ui/src/index.shared.ts",
+        "$TURBO_ROOT$/packages/ui/src/chat/index.ts",
+        "$TURBO_ROOT$/packages/ui/src/markdown/index.ts",
         "$TURBO_ROOT$/packages/*/src/index.ts",
         "$TURBO_ROOT$/packages/*/package.json"
       ]

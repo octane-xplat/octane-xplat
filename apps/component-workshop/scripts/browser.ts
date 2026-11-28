@@ -2,13 +2,11 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { readFileSync, existsSync, statSync } from 'node:fs'
 import { resolve, extname } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { galleryEntries } from '../../../packages/workshop/src/gallery.ts'
+import { readStories, root } from './stories.ts'
 
-const root = fileURLToPath(new URL('..', import.meta.url))
-const catalog: Record<string, { package: string; capabilities?: string[] }> = JSON.parse(
-  readFileSync(resolve(root, 'catalog.json'), 'utf8'),
-)
+const catalog = galleryEntries(readStories())
 
 const mime: Record<string, string> = {
   '.html': 'text/html',
@@ -72,7 +70,7 @@ try {
     'light',
   )
 
-  assert.equal(await page.locator('.xw-gallery section').count(), Object.keys(catalog).length)
+  assert.equal(await page.locator('.xw-gallery section').count(), catalog.length)
 
   const components = page.getByRole('tab', { name: 'Components', exact: true })
   const primitives = page.getByRole('tab', { name: 'Primitives', exact: true })
@@ -83,7 +81,7 @@ try {
   const primitiveCount = await page.locator('section[data-group="primitives"]').count()
 
   assert.ok(componentCount > 0 && primitiveCount > 0)
-  assert.equal(componentCount + primitiveCount, Object.keys(catalog).length)
+  assert.equal(componentCount + primitiveCount, catalog.length)
   assert.equal(await page.locator('section:visible').count(), componentCount)
   await page.getByRole('searchbox').fill('VStack')
   assert.equal(await page.locator('section:visible').count(), 0)
@@ -108,22 +106,22 @@ try {
     'initial page must not eagerly activate the catalog',
   )
 
-  for (const name of [
-    'ColorPicker',
-    'Button',
-    'MarkdownScreen',
-    'Timeline',
-    'Tabs',
-    'GridList',
-    'InputRating',
-    'Chip',
-    'PinInput',
-    'Meter',
-    'NavLink',
-    'ToastViewport',
+  for (const componentId of [
+    '@octane-xplat/ui#ColorPicker',
+    '@octane-xplat/ui#Button',
+    '@octane-xplat/ui/markdown#MarkdownScreen',
+    '@octane-xplat/ui#Timeline',
+    '@octane-xplat/ui#Tabs',
+    '@octane-xplat/ui#GridList',
+    '@octane-xplat/ui#InputRating',
+    '@octane-xplat/ui#Chip',
+    '@octane-xplat/ui#PinInput',
+    '@octane-xplat/ui#Meter',
+    '@octane-xplat/ui#NavLink',
+    '@octane-xplat/ui#ToastViewport',
   ]) {
     const card = page.locator(
-      `section[id="component=${encodeURIComponent(catalog[name].package + '#' + name)}"]`,
+      `section[id="component=${encodeURIComponent(componentId)}"]`,
     )
 
     const group = await card.getAttribute('data-group')
@@ -183,26 +181,28 @@ try {
 
   // Exercise every representative in its actual compiled frame, without image capture.
   const failures: string[] = []
-  const runnable = Object.keys(catalog).filter((key) => !catalog[key].capabilities?.length)
+  const runnable = catalog.flatMap(({ componentId, selected }) =>
+    selected && !selected.capabilities.length ? [{ componentId, story: selected.id }] : [],
+  )
 
-  for (const name of runnable) {
-    await page.addInitScript(() => {
-      window.addEventListener('message', (event) => {
-        if (
-          event.origin === location.origin &&
-          event.data?.workshop === 1 &&
-          ['ready', 'error'].includes(event.data.type)
-        ) {
-          {
-            document.documentElement.dataset.preview = event.data.type
-            document.documentElement.dataset.previewError = event.data.message ?? ''
-          }
+  await page.addInitScript(() => {
+    window.addEventListener('message', (event) => {
+      if (
+        event.origin === location.origin &&
+        event.data?.workshop === 1 &&
+        ['ready', 'error'].includes(event.data.type)
+      ) {
+        {
+          document.documentElement.dataset.preview = event.data.type
+          document.documentElement.dataset.previewError = event.data.message ?? ''
         }
-      })
+      }
     })
+  })
 
+  for (const { componentId, story } of runnable) {
     errors.length = 0
-    await page.goto(`${base}?view=frame&story=${name.toLowerCase()}/basic`)
+    await page.goto(`${base}?view=frame&story=${encodeURIComponent(story)}`)
     try {
       await page.waitForFunction(
         () => ['ready', 'error'].includes(document.documentElement.dataset.preview ?? ''),
@@ -215,7 +215,7 @@ try {
         'preview retained the static catalog fallback',
       )
 
-      if (name === 'Button') {
+      if (componentId === '@octane-xplat/ui#Button') {
         const primary = page.getByRole('button', { name: 'Primary', exact: true })
 
         assert.equal(
@@ -231,21 +231,21 @@ try {
         )
       }
 
-      if (name === 'NavLink') {
+      if (componentId === '@octane-xplat/ui#NavLink') {
         await page.getByRole('link', { name: 'Open a local route' }).click()
         await page.getByText('Example destination', { exact: true }).waitFor()
       }
 
-      if (name === 'RouteOutlet') {
+      if (componentId === '@octane-xplat/ui#RouteOutlet') {
         await page.getByText('Content inside the nested route outlet', { exact: true }).waitFor()
       }
 
-      if (name === 'pager-Pager') {
+      if (componentId === '@octane-xplat/pager#Pager') {
         await page.getByRole('button', { name: 'Next page' }).click()
         await page.getByText('Selected page: 2', { exact: true }).waitFor()
       }
 
-      if (name === 'gif-AnimatedImage') {
+      if (componentId === '@octane-xplat/gif#AnimatedImage') {
         await page.getByRole('button', { name: 'Play animation', exact: true }).click()
         await page.waitForFunction(() =>
           [...document.images].some((image) => image.complete && image.naturalWidth === 2),
@@ -254,17 +254,17 @@ try {
 
       if ((await page.locator('html').getAttribute('data-preview')) !== 'ready' || errors.length) {
         failures.push(
-          `${name}: ${errors.join('; ') || (await page.locator('html').getAttribute('data-preview-error')) || (await page.locator('body').innerText()).slice(-400)}`,
+          `${componentId}: ${errors.join('; ') || (await page.locator('html').getAttribute('data-preview-error')) || (await page.locator('body').innerText()).slice(-400)}`,
         )
       }
     } catch (error) {
-      failures.push(`${name}: ${String(error).slice(0, 400)}`)
+      failures.push(`${componentId}: ${String(error).slice(0, 400)}`)
     }
   }
 
   assert.deepEqual(failures, [], 'representative story failures')
   console.log(
-    `Browser: lazy gallery, search, scroll budget and ${runnable.length} representatives passed; ${Object.keys(catalog).length - runnable.length} prerequisite entries stayed inactive`,
+    `Browser: lazy gallery, search, scroll budget and ${runnable.length} representatives passed; ${catalog.length - runnable.length} prerequisite entries stayed inactive`,
   )
 } finally {
   await browser?.close()

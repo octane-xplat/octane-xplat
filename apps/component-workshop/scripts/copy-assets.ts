@@ -1,67 +1,54 @@
 import { readFileSync, existsSync, mkdirSync, cpSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { createRequire } from 'node:module'
 
-const root = fileURLToPath(new URL('..', import.meta.url))
-const require = createRequire(import.meta.url)
-const catalog: Record<string, { module: string }> = JSON.parse(
-  readFileSync(resolve(root, 'catalog.json'), 'utf8'),
-)
+export const sandboxExamples = '@octane-xplat/astryx-sandbox/examples/'
 
-const seen = new Set<string>()
-const assets = new Set<string>()
-function inspect(file: string) {
-  if (seen.has(file) || !existsSync(file)) {
-    return
-  }
+export function copyExampleAssets(files: Iterable<string>, require: NodeJS.Require, outDir: string) {
+  const seen = new Set<string>()
+  const assets = new Set<string>()
 
-  seen.add(file)
+  function inspect(file: string) {
+    if (seen.has(file) || !existsSync(file)) {
+      return
+    }
 
-  const source = readFileSync(file, 'utf8')
+    seen.add(file)
+    const source = readFileSync(file, 'utf8')
 
-  for (const match of source.matchAll(/['"]\/template-assets\/([^'"`]+)['"]/g)) {
-    assets.add(match[1])
-  }
+    for (const match of source.matchAll(/['"]\/template-assets\/([^'"`]+)['"]/g)) {
+      assets.add(match[1])
+    }
 
-  for (const match of source.matchAll(/from\s*['"](\.[^'"]+)['"]/g)) {
-    const base = resolve(dirname(file), match[1])
-    const dependency = [
-      base,
-      `${base}.web.tsrx`,
-      `${base}.tsrx`,
-      `${base}.web.ts`,
-      `${base}.ts`,
-    ].find(existsSync)
+    for (const match of source.matchAll(/from\s*['"](\.[^'"]+)['"]/g)) {
+      const base = resolve(dirname(file), match[1])
+      const dependency = [
+        base,
+        `${base}.web.tsrx`,
+        `${base}.tsrx`,
+        `${base}.web.ts`,
+        `${base}.ts`,
+      ].find(existsSync)
 
-    if (dependency) {
-      inspect(dependency)
+      if (dependency) {
+        inspect(dependency)
+      }
     }
   }
-}
 
-for (const entry of Object.values(catalog)) {
-  if (entry.module.startsWith('@octane-xplat/astryx-sandbox/examples/')) {
-    inspect(require.resolve(entry.module))
-  } else if (entry.module.startsWith('@octane-xplat/demos/')) {
-    inspect(resolve(root, '../../packages/demos/src', entry.module.replace('@octane-xplat/demos/', '')))
-  }
-}
-
-for (const asset of assets) {
-  if (asset.includes('..') || asset.startsWith('/')) {
-    throw new Error(`Invalid showcase asset ${asset}`)
+  for (const file of files) {
+    inspect(file)
   }
 
-  const source = require.resolve(`@octane-xplat/astryx-sandbox/template-assets/${asset}`)
-  const destination = resolve(root, 'dist/template-assets', asset)
+  for (const asset of assets) {
+    if (asset.includes('..') || asset.startsWith('/')) {
+      throw new Error(`Invalid showcase asset ${asset}`)
+    }
 
-  if (!existsSync(source)) {
-    throw new Error(`Missing showcase asset ${asset}`)
+    const source = require.resolve(`@octane-xplat/astryx-sandbox/template-assets/${asset}`)
+    const destination = resolve(outDir, 'template-assets', asset)
+    mkdirSync(dirname(destination), { recursive: true })
+    cpSync(source, destination)
   }
 
-  mkdirSync(dirname(destination), { recursive: true })
-  cpSync(source, destination)
+  console.log(`Workshop: copied ${assets.size} referenced example assets`)
 }
-
-console.log(`Workshop: copied ${assets.size} referenced example assets`)

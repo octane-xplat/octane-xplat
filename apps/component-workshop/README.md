@@ -17,16 +17,17 @@ bun run turbo run test:browser --filter=@octane-xplat/component-workshop
 bun run turbo run test --filter=@octane-xplat/component-workshop
 ```
 
-The packed-sandbox check packages the installed sandbox, resolves the catalog's
+The packed-sandbox check packages the installed sandbox, resolves the stories'
 sandbox example imports from the archive, and copies their referenced assets into an
 isolated workshop directory. It checks package contents and exports; run the
 build and browser test separately to check compilation and browser behavior.
 The typecheck also follows the imported sandbox examples and runs in the PR
 checks, catching type incompatibilities in those examples without a browser.
 
-`catalog.json` maps public component identities to maintained examples. The
-coverage check compares UI root, Chat, Markdown, and publishable visual leaf
-exports with that mapping. Context objects, hooks, services, private packages,
+`componentId` in each story identifies the public component it demonstrates.
+Import the maintained example in that story. The separate coverage check
+compares story identities with UI root, Chat, Markdown, and publishable visual
+leaf exports. Context objects, hooks, services, private packages,
 and OS-authentic `ui/ios`/`ui/android` subpaths are outside this browser inventory.
 The default **Components** tab leads with richer examples. Basic layout, type,
 controls and supporting pieces use literal `gallery: { group: 'primitives' }`
@@ -49,8 +50,9 @@ bun run turbo run test:coverage --filter=@octane-xplat/component-workshop
 ```
 
 The docs build depends on this app, then assembles its output after the docs and
-demo builds. Referenced sandbox artwork is copied from its canonical public asset
-folder; browser previews do not establish native runtime or OS-input qualification.
+demo builds. Missing stories are reported by `test:coverage`. The published
+workshop includes the stories available at build time. The build copies referenced
+sandbox artwork from its public asset folder. Preview evidence covers the browser.
 
 After publishing a preview, verify its source revision, asset routing and live
 preview activation. Pass the deployed URL and its full source commit:
