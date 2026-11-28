@@ -125,7 +125,7 @@ async function caseConfig(project, target, options, utilities = true) {
   const base = (
     await loadConfigFromFile(
       { command: 'serve', mode: 'development' },
-      join(appFor(target), 'vite.config.ts'),
+      join(appFor(target), 'vite.verification.config.ts'),
     )
   ).config
 
