@@ -16,6 +16,7 @@ import {
   expandEnvPrograms,
   loadEnvManifest,
   envSolution,
+  syncGeneratedEnvSolution,
 } from '../src/tsconfig-envs.ts'
 
 const tmp = []
@@ -289,6 +290,27 @@ test('removing an environment prunes its tracked programs', () => {
 
   assert.equal(existsSync(join(dir, 'xplat-typecheck/windows.json')), false)
   assert.equal(existsSync(join(dir, 'xplat-typecheck/isolation-windows.ts')), false)
+  checkEnvPrograms(dir, loadEnvManifest(dir))
+})
+
+test('sync refreshes generated references and preserves the editor order and custom roots', () => {
+  const dir = fixture(entries)
+  const programs = expand(dir)
+  const path = join(dir, 'tsconfig.json')
+  const solution = envSolution(programs, dir)
+  const [web, ios, android, macos, windows] = solution.references
+  const custom = JSON.stringify({ ...solution, compilerOptions: { strict: true } }, null, '\t') + '\n'
+  writeFileSync(path, custom)
+  syncGeneratedEnvSolution(dir, programs)
+  assert.equal(readFileSync(path, 'utf8'), custom)
+
+  const previous = { files: [], references: [macos, web, ios, android, { path: './xplat-typecheck/linux.json' }] }
+  writeFileSync(path, JSON.stringify(previous, null, '\t') + '\n')
+  syncGeneratedEnvSolution(dir, programs)
+  assert.deepEqual(JSON.parse(readFileSync(path, 'utf8')), {
+    files: [],
+    references: [macos, web, ios, android, windows],
+  })
   checkEnvPrograms(dir, loadEnvManifest(dir))
 })
 

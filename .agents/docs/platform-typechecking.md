@@ -64,8 +64,10 @@ Programs emit into the tracked `xplat-typecheck/` directory at the project root
 — committed, project-relative output that resolves on a clean checkout, so the
 language server discovers platform projects right after dependency
 installation. Every typecheck run regenerates it; `bun run sync:envs` rewrites
-all manifests' programs and `bun run check:envs` fails on stale, missing, or
-unreferenced output. Repository environment workspaces and new starters carry
+all manifests' programs and refreshes the references in generated solution
+roots. It leaves customized roots for their owner to update.
+`bun run check:envs` fails on stale, missing, or unreferenced output.
+Repository environment workspaces and new starters carry
 solution references. `xplat typecheck` retains the root config check and also
 checks the manifest programs independently. A phone target added with
 `xplat add` gets its manifest entry and solution

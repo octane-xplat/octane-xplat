@@ -10,6 +10,7 @@ import {
   checkEnvPrograms,
   expandEnvPrograms,
   loadEnvManifest,
+  syncGeneratedEnvSolution,
 } from '../packages/cli/src/tsconfig-envs.ts'
 
 const check = process.argv.includes('--check')
@@ -32,7 +33,7 @@ for (const dir of dirs) {
     if (check) {
       checkEnvPrograms(dir, loaded)
     } else {
-      expandEnvPrograms(dir, loaded)
+      syncGeneratedEnvSolution(dir, expandEnvPrograms(dir, loaded))
     }
   } catch (error) {
     failures.push(

@@ -697,6 +697,46 @@ export function envSolution(programs: EnvProgram[], dir: string): EnvSolution {
   }
 }
 
+/** Refresh a plain generated solution while preserving the editor's reference order. */
+export function syncGeneratedEnvSolution(dir: string, programs: EnvProgram[]) {
+  const path = join(dir, 'tsconfig.json')
+  if (!existsSync(path)) {
+    return
+  }
+
+  const original = readFileSync(path, 'utf8')
+  const config = parseJsonc(original, path)
+  const format = (value: EnvSolution) => JSON.stringify(value, null, '\t') + '\n'
+  const prefix = `./${ENV_PROGRAM_DIR}/`
+
+  if (
+    !config ||
+    Object.keys(config).length !== 2 ||
+    !Array.isArray(config.files) ||
+    config.files.length ||
+    !Array.isArray(config.references) ||
+    original !== format(config) ||
+    !config.references.every(
+      (ref) =>
+        ref &&
+        Object.keys(ref).length === 1 &&
+        typeof ref.path === 'string' &&
+        ref.path.startsWith(prefix) &&
+        /^[a-z]+\.json$/.test(ref.path.slice(prefix.length)),
+    )
+  ) {
+    return
+  }
+
+  const expected = new Set(envSolution(programs, dir).references.map((ref) => ref.path))
+  const declared: string[] = config.references.map((ref) => ref.path)
+  const references = new Set([...declared.filter((ref) => expected.has(ref)), ...expected])
+  const updated = format({ files: [], references: [...references].map((path) => ({ path })) })
+  if (updated !== original) {
+    writeFileSync(path, updated)
+  }
+}
+
 /** Reject transitive ambient SDK leaks even when skipLibCheck hides their errors. */
 export function assertPlatformIsolation(env, files) {
   for (const original of files) {
