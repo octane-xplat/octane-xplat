@@ -4,10 +4,13 @@ import { randomUUID } from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { access } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { doctor } from './doctor.ts'
 import { runTarget } from './runner.ts'
 import { acquireCaseLock } from './lock.ts'
+import { evidenceSource, recordProbeEvidence } from './evidence.ts'
+
+const repo = fileURLToPath(new URL('../..', import.meta.url))
 
 export function argumentsFor(argv) {
   const { values, positionals } = parseArgs({
@@ -26,6 +29,7 @@ export function argumentsFor(argv) {
       watch: { type: 'boolean', default: false },
       'fresh-process': { type: 'boolean', default: false },
       'no-utilities': { type: 'boolean', default: false },
+      'record-evidence': { type: 'boolean', default: false },
       verbose: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h' },
     },
@@ -59,6 +63,10 @@ export function argumentsFor(argv) {
     throw new Error('--watch accepts one target at a time')
   }
 
+  if (values['record-evidence'] && (values.watch || values.deps || values.resources || values['no-utilities'])) {
+    throw new Error('--record-evidence requires a single run with the maintained case configuration')
+  }
+
   if (values.device && targets.filter((target) => ['ios', 'android'].includes(target)).length > 1) {
     throw new Error('Use --ios-device and --android-device when selecting both mobile targets')
   }
@@ -82,6 +90,7 @@ export function argumentsFor(argv) {
     watch: values.watch,
     freshProcess: values['fresh-process'],
     utilities: !values['no-utilities'],
+    recordEvidence: values['record-evidence'],
     verbose: values.verbose,
   }
 }
@@ -91,7 +100,7 @@ export async function main(argv = process.argv.slice(2)) {
 
   if (args.command === 'help') {
     process.stdout.write(
-      'Usage: bun run probe doctor\n       bun run probe run <case.ts|case.tsrx> [--target web|ios|android|macos|linux]\n       bun run probe run <case> --targets web,ios,android,macos,linux\nOptions: --watch --fresh-process --no-utilities --device ID --ios-device ID --android-device ID\n         --deps package,package --resources DIR --timeout MS --startup-timeout MS --verbose\n',
+      'Usage: bun run probe doctor\n       bun run probe run <case.ts|case.tsrx> [--target web|ios|android|macos|linux]\n       bun run probe run <case> --targets web,ios,android,macos,linux\nOptions: --watch --fresh-process --no-utilities --device ID --ios-device ID --android-device ID\n         --deps package,package --resources DIR --timeout MS --startup-timeout MS --verbose\n         --record-evidence (maintained signals case on a clean checkout)\n',
     )
 
     return
@@ -103,6 +112,7 @@ export async function main(argv = process.argv.slice(2)) {
   }
 
   await access(args.case)
+  const source = args.recordEvidence ? evidenceSource(repo, args.case) : undefined
 
   const abort = new AbortController()
   const stop = () => abort.abort()
@@ -163,7 +173,14 @@ export async function main(argv = process.argv.slice(2)) {
   }
 
   if (!args.watch) {
-    process.stdout.write(JSON.stringify({ schema: 1, results }, null, 2) + '\n')
+    const output = { schema: 1, results }
+    if (source && !abort.signal.aborted) {
+      if (source.commit !== evidenceSource(repo, args.case).commit) {
+        throw new Error('Checkout revision changed during the probe')
+      }
+      output.evidence = results.map((result) => recordProbeEvidence(repo, source, result))
+    }
+    process.stdout.write(JSON.stringify(output, null, 2) + '\n')
   }
 
   if (abort.signal.aborted) {

@@ -199,6 +199,19 @@ startup (default 10 minutes). Use `--verbose` for build/host diagnostics. Report
 which targets actually ran, and keep build-only or unavailable evidence separate
 from runtime verification. Screenshots are not required.
 
+On a clean checkout, record the maintained signals case and index its result
+in the local Silo database with the same command that runs it:
+
+```sh
+bun run probe run examples/probes/signals.ts --target web --record-evidence
+```
+
+The command prints the outcome and path under `research/probe-evidence/`.
+The file ties the assertion to the tested commit and recipe blob. It covers
+the signals-script portion of the [platform probe recipe](recipes/probe-platform-case.md#acceptance-criteria).
+The recipe's component, input, and documentation coverage still need their own
+evidence. The `local_artifacts` row locates and verifies the file by hash.
+
 ## Testing substituted native frameworks
 
 The mobile runner caches installed applications by the native dependency

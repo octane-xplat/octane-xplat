@@ -28,6 +28,8 @@ platform evidence without changing the kitchen-sink harness.
 - AC1: [Run a maintained case](../probing.md#run-a-maintained-case) and
   [Android host recipe](../android-lab.md#working-recipe).
 - AC2: [Write a case](../probing.md#write-a-case), [script](../../../examples/probes/signals.ts), [counter](../../../examples/probes/counter.tsrx), and [native touch sequence](../../../examples/probes/touch.mobile.tsrx).
+  [Record the signals case](../probing.md#read-the-evidence) to capture runtime
+  evidence for its assertion in the same run.
   The [AppKit Lottie case](../../../examples/probes/lottie.macos.tsrx) checks source
   loading, playback, callbacks, and cleanup without loading a mobile animation
   vendor.
