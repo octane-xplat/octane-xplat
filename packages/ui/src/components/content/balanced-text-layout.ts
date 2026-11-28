@@ -30,14 +30,18 @@ function lineWidthVariance(lines: readonly { width: number }[]): number {
 
 function balanceParagraph({ text, segments }: PreparedParagraph, width: number): string {
   const { lineCount } = measureLineStats(segments, width)
-  if (lineCount < 2 || lineCount > 6) return text
+  if (lineCount < 2 || lineCount > 6) {
+    return text
+  }
 
   // Find the narrowest measure that retains the original line count.
   let lower = 0
   for (let index = 0; index < segments.widths.length; index++) {
     lower = Math.max(lower, segments.widths[index]!)
   }
-  if (lower >= width) return text
+  if (lower >= width) {
+    return text
+  }
 
   let upper = width
   while (upper - lower > 0.5) {
@@ -51,8 +55,12 @@ function balanceParagraph({ text, segments }: PreparedParagraph, width: number):
 
   const original = layoutWithLines(segments, width, 1).lines
   const balanced = layoutWithLines(segments, upper, 1).lines
-  if (balanced.some((line) => line.end.graphemeIndex !== 0)) return text
-  if (lineWidthVariance(balanced) >= lineWidthVariance(original)) return text
+  if (balanced.some((line) => line.end.graphemeIndex !== 0)) {
+    return text
+  }
+  if (lineWidthVariance(balanced) >= lineWidthVariance(original)) {
+    return text
+  }
 
   return balanced.map((line) => line.text.replace(/ +$/, '')).join('\n')
 }
