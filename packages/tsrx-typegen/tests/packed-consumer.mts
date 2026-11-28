@@ -535,8 +535,6 @@ Badge({ label: 42 })
 
     wildcardConfig.targets.octane.entrypoints['./*'] = {
       source: 'src/index.ts',
-      runtime: './src/*',
-      types: './types/generated/*.d.ts',
     }
 
     writeFileSync(wildcardConfigPath, JSON.stringify(wildcardConfig, null, 2) + '\n')

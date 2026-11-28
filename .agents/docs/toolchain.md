@@ -374,6 +374,8 @@ experience of agents writing Octane-xplat code effectively.
   runtime variant against it. Only a subpath that exists solely as a platform
   file (no unsuffixed module, e.g. `@octane-xplat/web-host/server`) points
   `source` at that file.
+  Typegen can read `runtime` and `types` paths from the effective package export
+  map, leaving the declaration `source` in the entrypoint.
 - **Typegen emits declarations without type-checking.** `tsrx-typegen` writes a generated child config per target and runs native `tsc --runExternalCode --noCheck --emitDeclarationOnly` through the project's content mappers, honoring the project's own `isolatedDeclarations` setting (it no longer forces it). Explicit annotations on exports (`): unknown @{`, `): JSX.Element @{` with `import type { JSX } from 'octane/jsx-runtime'`) remain the reliable way to pin the published contract; type errors surface only in `typecheck` tasks. Signatures the emitter cannot express go in `types/overrides/`. Leaf packages generate declarations with `tsrx-typegen` into `types/generated/` and must not commit hand-written declaration facades under `types/`.
 - **Task orchestration runs through Turborepo** (`turbo` 2.11.4 devDep,
   `turbo.json` at the root). `bun run typegen`, `bun run typecheck`, the

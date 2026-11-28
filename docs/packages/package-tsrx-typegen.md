@@ -54,11 +54,24 @@ declaration output directory, and public subpaths:
       "outDir": "types/generated",
       "entrypoints": {
         ".": {
-          "source": "src/index.ts",
-          "runtime": "./src/index.ts",
-          "types": "./types/generated/index.d.ts"
+          "source": "src/index.ts"
         }
       }
+    }
+  }
+}
+```
+
+The entrypoint takes its runtime and declaration paths from the package's
+effective export map. Use `runtime` or `types` in the entrypoint when it needs a
+subset of the exported paths.
+
+```json
+{
+  "exports": {
+    ".": {
+      "types": "./types/generated/index.d.ts",
+      "default": "./src/index.ts"
     }
   }
 }

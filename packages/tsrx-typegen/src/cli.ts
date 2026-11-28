@@ -310,20 +310,31 @@ function configOptions(projectRoot, projectArgument, targetArgument) {
       throw new Error(`${path}: target ${selectedName} must declare entrypoints`)
     }
 
+    const entrypoints: Record<string, { source: string; runtime: string[]; types: string[] }> = {}
+    let manifest: ReturnType<typeof readPackageManifest> | undefined
+
     for (const [subpath, entry] of Object.entries<any>(selected.entrypoints)) {
       if (
         !entry ||
         typeof entry !== 'object' ||
         typeof entry.source !== 'string' ||
-        !stringsIn(entry.runtime).length ||
-        !stringsIn(entry.types).length
+        !entry.source
       ) {
-        throw new Error(
-          `${path}: target ${selectedName} entrypoint ${subpath} needs source, runtime, and types`,
-        )
+        throw new Error(`${path}: target ${selectedName} entrypoint ${subpath} needs a source`)
       }
 
-      for (const publishedPath of [...stringsIn(entry.runtime), ...stringsIn(entry.types)]) {
+      if (entry.runtime === undefined || entry.types === undefined) {
+        manifest ??= readPackageManifest(projectRoot)
+      }
+      const mapping = (manifest?.publishConfig?.exports ?? manifest?.exports)?.[subpath]
+      const runtime = entry.runtime === undefined ? runtimeTargets(mapping) : stringsIn(entry.runtime)
+      const types = entry.types === undefined ? typeTargets(mapping) : stringsIn(entry.types)
+
+      if (!runtime.length || !types.length) {
+        throw new Error(`${path}: target ${selectedName} entrypoint ${subpath} needs runtime and types paths in package exports or its entrypoint config`)
+      }
+
+      for (const publishedPath of [...runtime, ...types]) {
         if (
           !publishedPath.startsWith('./') ||
           !pathInside(projectRoot, resolve(projectRoot, publishedPath))
@@ -344,7 +355,10 @@ function configOptions(projectRoot, projectArgument, targetArgument) {
           `${path}: target ${selectedName} entrypoint source is missing: ${entry.source}`,
         )
       }
+      entrypoints[subpath] = { source: entry.source, runtime, types }
     }
+
+    selected = { ...selected, entrypoints }
 
     if (selected.outDir) {
       if (typeof selected.outDir !== 'string') {
@@ -776,16 +790,32 @@ function typeTargets(value) {
   ]
 }
 
-function verifyPublicTypes(projectRoot, generated, outDir, target, sourceOutputs) {
-  const manifestPath = join(projectRoot, 'package.json')
-  let manifest
+function runtimeTargets(value): string[] {
+  if (typeof value === 'string') {
+    return !/\.d\.[cm]?ts$/.test(value) &&
+      (!extname(value) || /\.(?:[cm]?[jt]sx?|tsrx)$/.test(value))
+      ? [value]
+      : []
+  }
 
+  return value && typeof value === 'object'
+    ? Object.entries(value).flatMap(([condition, child]) =>
+        condition === 'types' ? [] : runtimeTargets(child),
+      )
+    : []
+}
+
+function readPackageManifest(projectRoot: string) {
+  const manifestPath = join(projectRoot, 'package.json')
   try {
-    manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    return JSON.parse(readFileSync(manifestPath, 'utf8'))
   } catch (error) {
     throw new Error(`${manifestPath}: ${error.message}`)
   }
+}
 
+function verifyPublicTypes(projectRoot, generated, outDir, target, sourceOutputs) {
+  const manifest = readPackageManifest(projectRoot)
   const exportsMap = manifest.publishConfig?.exports ?? manifest.exports
   const failures: any[] = []
 
@@ -793,11 +823,7 @@ function verifyPublicTypes(projectRoot, generated, outDir, target, sourceOutputs
     const configuredSubpaths = new Set(Object.keys(target.entrypoints))
 
     for (const [subpath, mapping] of Object.entries(exportsMap)) {
-      const runtimeTargets = stringsIn(mapping).filter(
-        (entry) => !extname(entry) || /\.(?:[cm]?[jt]sx?|tsrx)$/.test(entry),
-      )
-
-      if (runtimeTargets.length && !configuredSubpaths.has(subpath)) {
+      if (runtimeTargets(mapping).length && !configuredSubpaths.has(subpath)) {
         failures.push(`${subpath} has code exports but no ${target.name} entrypoint config`)
       }
     }
@@ -845,11 +871,7 @@ function verifyPublicTypes(projectRoot, generated, outDir, target, sourceOutputs
 
   if (exportsMap && typeof exportsMap === 'object') {
     for (const [subpath, mapping] of Object.entries(exportsMap)) {
-      const runtimeTargets = stringsIn(mapping).filter(
-        (target) => !extname(target) || /\.(?:[cm]?[jt]sx?|tsrx)$/.test(target),
-      )
-
-      if (!runtimeTargets.length) {
+      if (!runtimeTargets(mapping).length) {
         continue
       }
 

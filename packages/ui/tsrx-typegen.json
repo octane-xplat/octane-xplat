@@ -6,167 +6,61 @@
 			"outDir": "types/generated",
 			"entrypoints": {
 				".": {
-					"source": "src/index.ts",
-					"runtime": [
-						"./src/index.gtk.ts",
-						"./src/index.windows.ts",
-						"./src/index.macos.ts",
-						"./src/index.web.ts",
-						"./src/index.mobile.ts",
-						"./src/index.ts"
-					],
-					"types": [
-						"./types/generated/index.d.ts"
-					]
+					"source": "src/index.ts"
 				},
 				"./routing": {
-					"source": "src/routing/index.ts",
-					"runtime": [
-						"./src/routing/index.macos.ts",
-						"./src/routing/index.web.ts",
-						"./src/routing/index.ts"
-					],
-					"types": [
-						"./types/generated/routing/index.d.ts"
-					]
+					"source": "src/routing/index.ts"
 				},
 				"./data": {
-					"source": "src/data/index.ts",
-					"runtime": [
-						"./src/data/index.macos.ts",
-						"./src/data/index.web.ts",
-						"./src/data/index.ts"
-					],
-					"types": [
-						"./types/generated/data/index.d.ts"
-					]
+					"source": "src/data/index.ts"
 				},
 				"./data/dev": {
-					"source": "src/data/dev.ts",
-					"runtime": [
-						"./src/data/dev.ts"
-					],
-					"types": "./types/generated/data/dev.d.ts"
+					"source": "src/data/dev.ts"
 				},
 				"./routing/dev": {
-					"source": "src/routing/dev.ts",
-					"runtime": [
-						"./src/routing/dev.macos.ts",
-						"./src/routing/dev.web.ts",
-						"./src/routing/dev.ts"
-					],
-					"types": [
-						"./types/generated/routing/dev.d.ts"
-					]
+					"source": "src/routing/dev.ts"
 				},
 				"./markdown": {
-					"source": "src/markdown/index.ts",
-					"runtime": [
-						"./src/markdown/index.web.ts",
-						"./src/markdown/index.macos.ts",
-						"./src/markdown/index.ts"
-					],
-					"types": "./types/generated/markdown/index.d.ts"
+					"source": "src/markdown/index.ts"
 				},
 				"./chat": {
-					"source": "src/chat/index.ts",
-					"runtime": [
-						"./src/chat/index.ts",
-						"./src/chat/index.web.ts"
-					],
-					"types": [
-						"./types/generated/chat/index.d.ts"
-					]
+					"source": "src/chat/index.ts"
 				},
 				"./ios": {
-					"source": "src/ios/index.ts",
-					"runtime": [
-						"./src/ios/index.ts"
-					],
-					"types": "./types/generated/ios/index.d.ts"
+					"source": "src/ios/index.ts"
 				},
 				"./android": {
-					"source": "src/android/index.ts",
-					"runtime": [
-						"./src/android/index.ts"
-					],
-					"types": "./types/generated/android/index.d.ts"
+					"source": "src/android/index.ts"
 				},
 				"./nativescript": {
-					"source": "src/nativescript/index.ts",
-					"runtime": [
-						"./src/nativescript/index.ts"
-					],
-					"types": "./types/generated/nativescript/index.d.ts"
+					"source": "src/nativescript/index.ts"
 				},
 				"./web": {
-					"source": "src/web/index.ts",
-					"runtime": [
-						"./src/web/index.ts"
-					],
-					"types": "./types/generated/web/index.d.ts"
+					"source": "src/web/index.ts"
 				},
 				"./macos": {
-					"source": "src/macos/index.ts",
-					"runtime": [
-						"./src/macos/index.ts"
-					],
-					"types": "./types/generated/macos/index.d.ts"
+					"source": "src/macos/index.ts"
 				},
 				"./border-beam": {
-					"source": "src/components/feedback/BorderBeam.tsrx",
-					"runtime": [
-						"./src/components/feedback/BorderBeam.web.tsrx",
-						"./src/components/feedback/BorderBeam.macos.tsrx",
-						"./src/components/feedback/border-beam-entry.ts"
-					],
-					"types": "./types/generated/components/feedback/BorderBeam.d.ts"
+					"source": "src/components/feedback/BorderBeam.tsrx"
 				},
 				"./parity": {
-					"source": "src/parity/index.ts",
-					"runtime": [
-						"./dist/parity/index.js"
-					],
-					"types": "./types/generated/parity/index.d.ts"
+					"source": "src/parity/index.ts"
 				},
 				"./parity/check-helpers": {
-					"source": "src/parity/check-helpers.ts",
-					"runtime": [
-						"./dist/parity/check-helpers.js"
-					],
-					"types": "./types/generated/parity/check-helpers.d.ts"
+					"source": "src/parity/check-helpers.ts"
 				},
 				"./nativescript/keyboard": {
-					"source": "src/nativescript/keyboard.ts",
-					"runtime": [
-						"./src/nativescript/keyboard.ts"
-					],
-					"types": "./types/generated/nativescript/keyboard.d.ts"
+					"source": "src/nativescript/keyboard.ts"
 				},
 				"./routing/web-host": {
-					"source": "src/routing/web-host.web.ts",
-					"runtime": [
-						"./src/routing/web-host.web.ts"
-					],
-					"types": "./types/generated/routing/web-host.web.d.ts"
+					"source": "src/routing/web-host.web.ts"
 				},
 				"./routing/core": {
-					"source": "src/routing/core.ts",
-					"runtime": [
-						"./src/routing/core.ts"
-					],
-					"types": "./types/generated/routing/core.d.ts"
+					"source": "src/routing/core.ts"
 				},
 				"./internal/gesture-input": {
-					"source": "src/gestures/external.ts",
-					"runtime": [
-						"./src/gestures/external.ts",
-						"./src/gestures/external.web.ts",
-						"./src/gestures/external.macos.ts",
-						"./src/gestures/external.gtk.ts",
-						"./src/gestures/external.windows.ts"
-					],
-					"types": "./types/generated/gestures/external.d.ts"
+					"source": "src/gestures/external.ts"
 				}
 			}
 		}
