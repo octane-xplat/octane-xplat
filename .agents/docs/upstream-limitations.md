@@ -213,6 +213,27 @@ The renderer's Node tests exercise recovery through a real Octane root over a
 mock NativeScript host. Revisit failure handling if a future core can reject
 or recover from synchronous apply failures.
 
+## Octane universal core: discrete events during an accepted commit (0.23.2)
+
+AppKit can deliver a native event while Octane is running layout effects.
+With Octane 0.23.2, focusing a newly mounted TextInput from a layout effect
+delivers its focus callback, but a state write in that callback leaves the
+rendered label stale. The NativeScript adapter reports
+“A universal transaction cannot be aborted after its host batch committed.”
+AppKit 0.20.0 with Octane 0.16.3 also reproduced the error when the same
+dialog update mounted a RadioList and resized its nested ScrollableArea.
+That dialog transition completes on the Core-backed AppKit host.
+
+The discrete event scope flushes scheduled work while the root still owns the
+accepted transaction. Preparing the next render tries to abort that
+transaction before its layout phase finishes. The
+[Octane patch](../../packages/cli/patches/octane@0.23.2.patch) keeps the
+scheduled work queued while the accepted transaction is pending and schedules
+a flush after it finishes. Native callbacks still run synchronously.
+Remove the scheduler hunks when adopting an Octane release that preserves
+work queued during the active commit. Recheck the focus callback, rendered
+label, and dialog transition on AppKit. [Xplat #65](https://github.com/octane-xplat/octane-xplat/issues/65)
+
 ## Upstream NativeScript Octane driver: text-run parenting gaps (0.2.5)
 
 Upstream `@nativescript-community/octane` 0.2.5 accepts
