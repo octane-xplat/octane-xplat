@@ -520,6 +520,9 @@
 
 	.vx-tooltip {
 		padding: 4px 8px;
+		width: max-content;
+		max-width: min(320px, calc(100vw - 16px));
+		overflow-wrap: anywhere;
 	}
 
 	.vx-toast-host {
