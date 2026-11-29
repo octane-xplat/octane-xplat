@@ -44,11 +44,27 @@ Compare spacing, wrapping and interactions at representative sizes. Use the
 app's CSS checker for early feedback and file a bug with the smallest example
 that reproduces a renderer difference.
 
-For a curved clip on a styled primitive, use the shared
-[`corners` prop](https://octane-xplat.goddardai.org/primitives#shape-the-corners-of-a-ui-primitive).
-Use the dedicated SmoothCorners component when content or a shadow should
-extend past the curve.
+## Smooth corners
 
+Use the shared `corners` prop on the primitive that owns the surface. When
+migrating a smooth corner from CSS, put the curve on that primitive and keep
+its padding and color in CSS. Check that the installed UI version exposes
+the prop before migrating an older app.
+
+```tsrx
+import { Card, Text } from '@octane-xplat/ui'
+
+export function TripCard() @{
+  <Card className="trip-card" corners={16}>
+    <Text>Packing list</Text>
+  </Card>
+}
+```
+
+Use CSS `border-radius` for ordinary rounded corners. Use the standalone
+`SmoothCorners` component when children need to extend outside the curve or
+when the surface needs a border that follows the curve or a separate shadow.
+See the [primitive corners guide](https://octane-xplat.goddardai.org/primitives#shape-the-corners-of-a-ui-primitive).
 
 ## Tokens and dark mode
 

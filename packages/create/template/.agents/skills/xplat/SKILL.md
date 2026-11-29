@@ -50,6 +50,11 @@ for the CSS behavior of each target, including macOS AppKit. Keep
 browser-specific rules in `@platform web` blocks and verify shared styles in
 each running host.
 
+**Smooth corners.** Use the shared `corners` prop on the UI primitive that
+owns the surface, such as `<Card corners={16} />`. Use CSS `border-radius`
+for ordinary rounded corners. See the [styling reference](references/styling.md#smooth-corners)
+for migration and when to use the standalone component.
+
 **Write all application UI markup in `.tsrx`.** When migrating a screen,
 move its existing markup to `.tsrx` as part of the migration. Declare UI
 components with a template body (`function Component(props) @{ … }`) and end

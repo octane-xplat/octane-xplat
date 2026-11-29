@@ -122,11 +122,11 @@ export function Choices() {
 
 ## Shape the corners of a UI primitive
 
-Add `corners={24}` to clip a component and its contents to a smooth curve.
-The radius is measured in logical pixels, so it uses the same units as a
-numeric width. Pass an object to choose another curve. This works on web,
-iOS, Android, and macOS on styled containers, controls, and feedback
-surfaces such as `Stack`, `Card`, `Button`, `TextInput`, and `Badge`.
+Use `corners` for smooth corners on a styled UI primitive. A number such as
+`corners={24}` clips the surface and its contents to a continuous curve
+with a radius of 24 logical pixels. Pass an object to choose another curve.
+This works on web, iOS, Android, and macOS on components such as `Stack`,
+`Card`, `Button`, `TextInput`, and `Badge`.
 
 ```tsx
 import { Badge, Button, Card, Stack } from '@octane-xplat/ui'

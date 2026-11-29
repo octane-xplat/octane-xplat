@@ -69,6 +69,24 @@ const style: StyleProp = { opacity: 0.8 }
 const card = <View className={classes} style={style} />
 ```
 
+## Smooth corners
+
+Use `corners` on a UI primitive to give it a smooth outline and clip its
+contents to that outline. Keep colors and spacing in CSS. For ordinary
+rounded corners, use CSS `border-radius`. See the
+[primitive corners guide](primitives.md#shape-the-corners-of-a-ui-primitive)
+for curve options and supported platforms.
+
+```tsrx
+import { Card, Text } from '@octane-xplat/ui'
+
+export function PackingCard() @{
+  <Card corners={16}>
+    <Text>Packing list</Text>
+  </Card>
+}
+```
+
 ## Share a layout across renderers
 
 When migrating an existing web screen, start with one component. Put this
