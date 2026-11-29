@@ -626,6 +626,10 @@ export function App(props: DevtoolsPanelProps) @{
         gap={0}
         overflowRenderer={(items) => (
           <DropdownMenu
+            placement="bottom"
+            alignment="end"
+            menuWidth={104}
+            menuClassName="dt-tab-overflow-menu"
             button={{
               label: 'More tabs',
               icon: 'devtools-dots',

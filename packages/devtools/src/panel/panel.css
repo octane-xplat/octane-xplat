@@ -255,8 +255,12 @@ body {
 .dt-nav .vx-tab-label { font-size: 12px; }
 
 .dt-nav-items { width: 100%; align-items: center; }
+.dt-tab-overflow-menu { padding: 3px; }
+.dt-tab-overflow-menu .vx-menu-item { padding: 4px 7px; gap: 6px; min-height: 24px; }
+.dt-tab-overflow-menu .vx-menu-item-label { font-size: 12px; line-height: 16px; }
 
 @platform web {
+  .dt-tab-overflow-menu .vx-menu-item .vx-icon { width: 14px; height: 14px; }
   .dt-shell > .dt-root { flex: 1; height: 0; }
   .dt-nav .vx-tabstrip { width: 100%; }
   .dt-nav .dt-tab {
