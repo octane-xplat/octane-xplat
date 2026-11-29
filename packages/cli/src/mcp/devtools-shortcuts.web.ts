@@ -19,6 +19,8 @@ export function installDevtoolsShortcuts(
   let held = false
   let armed = false
   let cursor: string | undefined
+  let pointer: { x: number; y: number } | undefined
+  let outline: HTMLDivElement | undefined
   const root = document.documentElement
   const channel = registerChannel('xplat-devtools-shortcut', 1, {
     message() {},
@@ -28,7 +30,7 @@ export function installDevtoolsShortcuts(
     },
   })
 
-  function updateCursor() {
+  function updatePicker() {
     if (held || armed) {
       cursor ??= root.style.cursor
       root.style.cursor = 'crosshair'
@@ -36,11 +38,68 @@ export function installDevtoolsShortcuts(
       root.style.cursor = cursor
       cursor = undefined
     }
+    paintOutline()
+  }
+
+  function paintOutline() {
+    if (!(held || armed) || !pointer) {
+      outline?.remove()
+      outline = undefined
+      return
+    }
+
+    const { x, y } = pointer
+    let target = document.elementFromPoint(x, y)
+
+    // Match the innermost element that a click exposes through its composed path.
+    while (target?.shadowRoot) {
+      const inner = target.shadowRoot.elementFromPoint(x, y)
+      if (!inner || inner === target) break
+      target = inner
+    }
+
+    const box = target?.getBoundingClientRect()
+    if (!box || box.width === 0 || box.height === 0) {
+      if (outline) outline.style.display = 'none'
+      return
+    }
+
+    if (!outline) {
+      outline = document.createElement('div')
+      outline.setAttribute('data-xplat-inspect-outline', '')
+      outline.setAttribute('aria-hidden', 'true')
+      outline.style.cssText =
+        'all:initial;position:fixed;pointer-events:none;z-index:2147483647;' +
+        'outline:2px solid #4477ff;outline-offset:1px;'
+      root.appendChild(outline)
+    }
+
+    outline.style.display = 'block'
+    outline.style.left = `${box.left}px`
+    outline.style.top = `${box.top}px`
+    outline.style.width = `${box.width}px`
+    outline.style.height = `${box.height}px`
+  }
+
+  function trackPointer(event: PointerEvent) {
+    pointer = { x: event.clientX, y: event.clientY }
+    if (held || armed) paintOutline()
+  }
+
+  function pointerout(event: PointerEvent) {
+    if (event.relatedTarget !== null) return
+    pointer = undefined
+    paintOutline()
+  }
+
+  function blur() {
+    pointer = undefined
+    releaseHeld()
   }
 
   function releaseHeld() {
     held = false
-    updateCursor()
+    updatePicker()
   }
 
   function disarm() {
@@ -75,11 +134,11 @@ export function installDevtoolsShortcuts(
         channel.send('panels', { tab })
       } else {
         armed = !armed
-        updateCursor()
+        updatePicker()
       }
     } else if (event.key === 'Shift' || event.key === 'Alt') {
       held = true
-      updateCursor()
+      updatePicker()
     }
   }
 
@@ -127,7 +186,7 @@ export function installDevtoolsShortcuts(
     if (!canPick(event) || event.detail === 0) return
     const element = event.composedPath().find((target) => target instanceof Element)
     armed = false
-    updateCursor()
+    updatePicker()
     if (!element) return
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -146,16 +205,24 @@ export function installDevtoolsShortcuts(
 
   window.addEventListener('keydown', keydown, true)
   window.addEventListener('keyup', keyup, true)
+  window.addEventListener('pointermove', trackPointer, true)
+  window.addEventListener('pointerout', pointerout, true)
+  window.addEventListener('scroll', paintOutline, { capture: true, passive: true })
+  window.addEventListener('resize', paintOutline)
   window.addEventListener('pointerdown', pointerdown, true)
   window.addEventListener('click', click, true)
-  window.addEventListener('blur', releaseHeld)
+  window.addEventListener('blur', blur)
   return () => {
     disarm()
     channel.dispose()
     window.removeEventListener('keydown', keydown, true)
     window.removeEventListener('keyup', keyup, true)
+    window.removeEventListener('pointermove', trackPointer, true)
+    window.removeEventListener('pointerout', pointerout, true)
+    window.removeEventListener('scroll', paintOutline, true)
+    window.removeEventListener('resize', paintOutline)
     window.removeEventListener('pointerdown', pointerdown, true)
     window.removeEventListener('click', click, true)
-    window.removeEventListener('blur', releaseHeld)
+    window.removeEventListener('blur', blur)
   }
 }
