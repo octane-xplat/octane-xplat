@@ -64,6 +64,33 @@ describe('token resolution', () => {
     expect(resolveThemeToken('--color-accent', { theme: forest, mode: 'dark' })).toBe('#86EFAC')
   })
 
+  it('resolves the default code-diff colors in both modes', () => {
+    expect(resolveThemeTokens(null, { mode: 'light' })).toMatchObject({
+      '--color-syntax-added': 'rgba(11, 153, 31, 0.05)',
+      '--color-syntax-removed': 'rgba(227, 25, 59, 0.05)',
+      '--color-syntax-diff-header': '#0536590C',
+      '--color-syntax-added-marker': '#09441F',
+      '--color-syntax-removed-marker': '#7B0210',
+    })
+    expect(resolveThemeTokens(null, { mode: 'dark' })).toMatchObject({
+      '--color-syntax-added': 'rgba(11, 153, 31, 0.0618)',
+      '--color-syntax-removed': 'rgba(245, 57, 79, 0.0618)',
+      '--color-syntax-diff-header': '#1111127F',
+      '--color-syntax-added-marker': '#A5F690',
+      '--color-syntax-removed-marker': '#FFB2B8',
+    })
+  })
+
+  it('uses the theme override for a code-diff color', () => {
+    const theme = defineTheme({
+      name: 'diff-colors-test',
+      tokens: { '--color-syntax-added': ['#D1FAE5', '#064E3B'] },
+    })
+
+    expect(resolveThemeTokens(theme, { mode: 'light' })['--color-syntax-added']).toBe('#D1FAE5')
+    expect(resolveThemeTokens(theme, { mode: 'dark' })['--color-syntax-added']).toBe('#064E3B')
+  })
+
   it('resolves without a theme — defaults only', () => {
     const tokens = resolveThemeTokens(undefined, { mode: 'dark' })
 

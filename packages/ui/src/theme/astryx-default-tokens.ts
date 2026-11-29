@@ -274,4 +274,11 @@ export const defaultThemeTokens: Record<string, TokenValue> = {
   '--color-syntax-property': 'var(--color-text-cyan)',
   '--color-syntax-punctuation': 'var(--color-text-secondary)',
   '--color-syntax-background': 'var(--color-background-muted)',
+  // Astryx 0.7.4 diff defaults. The row tints are pre-resolved at 25%
+  // strength so consumers can use them without evaluating CSS color-mix().
+  '--color-syntax-added': ['rgba(11, 153, 31, 0.05)', 'rgba(11, 153, 31, 0.0618)'],
+  '--color-syntax-removed': ['rgba(227, 25, 59, 0.05)', 'rgba(245, 57, 79, 0.0618)'],
+  '--color-syntax-diff-header': 'var(--color-background-muted)',
+  '--color-syntax-added-marker': 'var(--color-text-green)',
+  '--color-syntax-removed-marker': 'var(--color-text-red)',
 }
