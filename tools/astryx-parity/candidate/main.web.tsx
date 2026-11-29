@@ -125,6 +125,7 @@ function Behavior() {
 }
 
 function SelectorReview() {
+  const keepValue = new URLSearchParams(window.location.search).has('keepValue')
   const [value, setValue] = useState<string | null>('alpha')
 
   return (
@@ -139,7 +140,7 @@ function SelectorReview() {
         value={value}
         onValueChange={(next) => {
           window.__parity.events.push(`value:${next}`)
-          setValue(next)
+          if (!keepValue) setValue(next)
         }}
       />
       <output data-parity-key="review-value">{value}</output>
@@ -151,6 +152,7 @@ function DropdownMenuReview() {
   return (
     <div data-parity-key="review-menu">
       <DropdownMenu
+        isOpen={new URLSearchParams(window.location.search).has('keepClosed') ? false : undefined}
         button={{ label: reviewMenu.trigger }}
         items={[
           { type: 'action', key: 'rename', label: reviewMenu.firstItem },

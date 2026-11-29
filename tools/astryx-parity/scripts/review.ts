@@ -61,6 +61,7 @@ async function selector(page: Page, baseUrl: string, record: RecordObservation) 
   await page.goto(url)
   await trigger.waitFor()
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  record('selector', 'initial-state', await readSelection())
   record('selector', 'closed-aria', await trigger.ariaSnapshot())
   record('selector', 'control-geometry', await geometry(page.locator('.review-selector-chrome')))
   await trigger.focus()
@@ -83,6 +84,14 @@ async function selector(page: Page, baseUrl: string, record: RecordObservation) 
 
   await settle(page)
   record('selector', 'disabled-pointer', { disabledVisible, ...(await readSelection()) })
+
+  await page.goto(`${url}?keepValue`)
+  await trigger.focus()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await settle(page)
+  record('selector', 'controlled-rejected-selection', await readSelection())
 }
 
 async function menu(page: Page, baseUrl: string, record: RecordObservation) {
@@ -101,6 +110,8 @@ async function menu(page: Page, baseUrl: string, record: RecordObservation) {
   })
 
   await page.goto(url)
+  await trigger.waitFor()
+  record('dropdown-menu', 'initial-state', await state())
   await trigger.focus()
   await page.keyboard.press('ArrowDown')
   await settle(page)
@@ -134,6 +145,12 @@ async function menu(page: Page, baseUrl: string, record: RecordObservation) {
   await page.keyboard.press('Escape')
   await settle(page)
   record('dropdown-menu', 'second-escape', await state())
+
+  await page.goto(`${url}?keepClosed`)
+  await trigger.focus()
+  await page.keyboard.press('ArrowDown')
+  await settle(page)
+  record('dropdown-menu', 'controlled-rejected-open', await state())
 }
 
 export async function runComponentReview(page: Page, baseUrl: string, record: RecordObservation) {
