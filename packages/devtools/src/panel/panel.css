@@ -260,6 +260,8 @@ body {
 .dt-tab-overflow-menu .vx-menu-item-label { font-size: 12px; line-height: 16px; }
 
 @platform web {
+  /* Measure the menu at its final width even when its provisional position is near the edge. */
+  .dt-tab-overflow-menu { width: max-content; max-width: calc(100vw - 16px); }
   .dt-tab-overflow-menu .vx-menu-item .vx-icon { width: 14px; height: 14px; }
   .dt-shell > .dt-root { flex: 1; height: 0; }
   .dt-nav .vx-tabstrip { width: 100%; }

@@ -4,7 +4,7 @@ import { modalPortalOwner } from './modal-focus.web'
 import { LayerDepthProvider, useLayerDismissal } from './layer-dismissal.tsrx'
 import { styleRecord } from '../../internal/layout/style-merge'
 import { SizeProvider } from '../layout/size-context'
-import { useEffect, useRef, useState } from 'octane'
+import { useEffect, useLayoutEffect, useRef, useState } from 'octane'
 import { useThemeScheme } from '../../theme/theme-scheme'
 import type { PopoverProps } from '../../props'
 import type { PopoverInternalProps } from '../../internal-props'
@@ -12,7 +12,7 @@ import { resolveCSSLayerOffset } from './layer-position.web'
 import { positionPopover, resolveLayerAlignment, resolveLayerSide } from './popover-position'
 import type { JSX } from 'octane/jsx-runtime'
 
-type Position = { left: number; top: number; anchorWidth: number }
+type Position = { left: number; top: number; anchorWidth: number; measured: boolean }
 
 function PopoverLayer(props: PopoverInternalProps & { anchorElement: any }) @{
   const dark = useThemeScheme() === 'dark'
@@ -64,16 +64,19 @@ function PopoverLayer(props: PopoverInternalProps & { anchorElement: any }) @{
         : (props.alignment ?? 'start'),
     )
 
+    const measured = panelRect !== undefined
+
     setPosition((current) =>
       current?.left === placed.left &&
       current?.top === placed.top &&
-      current?.anchorWidth === anchorRect.width
+      current?.anchorWidth === anchorRect.width &&
+      current.measured === measured
         ? current
-        : { ...placed, anchorWidth: anchorRect.width },
+        : { ...placed, anchorWidth: anchorRect.width, measured },
     )
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!props.open || !props.anchorElement?.getBoundingClientRect) {
       setPosition(null)
       return
@@ -167,7 +170,11 @@ function PopoverLayer(props: PopoverInternalProps & { anchorElement: any }) @{
               top: position.top,
               left: position.left,
               zIndex: 1,
-              pointerEvents: 'auto',
+              // The first position mounts the portal for measurement. Keep
+              // that pass transparent while allowing initial keyboard focus.
+              ...(!position.measured
+                ? { opacity: 0, pointerEvents: 'none' }
+                : { pointerEvents: 'auto' }),
             }}
             {...{
               ...props.web,
