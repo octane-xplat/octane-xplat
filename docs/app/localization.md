@@ -392,6 +392,38 @@ import '@formatjs/intl-relativetimeformat/locale-data/en.js'
 import '@formatjs/intl-relativetimeformat/locale-data/es.js'
 ```
 
+### Show localized language and region names
+
+If your picker needs to turn language or region codes into names, add the
+FormatJS polyfill for `Intl.DisplayNames` as a separate app dependency.
+[FormatJS DisplayNames](https://formatjs.github.io/docs/polyfills/intl-displaynames/)
+
+```sh
+bun add @formatjs/intl-displaynames@8.0.5
+```
+
+In `src/locale-data.mobile.ts`, import Lingui first, then the polyfill and
+data for the languages your picker displays labels in. This setup loads
+Spanish labels.
+
+```ts
+// src/locale-data.mobile.ts
+import '@octane-xplat/lingui'
+import '@formatjs/intl-displaynames/polyfill.js'
+import '@formatjs/intl-displaynames/locale-data/es.js'
+```
+
+After startup loads the data, use the names as picker labels. Both names in
+this example are displayed in Spanish.
+
+```ts
+const languages = new Intl.DisplayNames('es', { type: 'language' })
+const regions = new Intl.DisplayNames('es', { type: 'region' })
+
+const germanLanguage = languages.of('de') // alemán
+const germany = regions.of('DE') // Alemania
+```
+
 ## Native runtime limits
 
 NativeScript's iOS and Android V8 builds can lack built-in `Intl`. On a
