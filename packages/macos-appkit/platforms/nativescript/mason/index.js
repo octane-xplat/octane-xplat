@@ -160,11 +160,20 @@ function rootDict(view, helper) {
  *  dims kept, so the parent compute sizes the NSScrollView box. The content
  *  pass re-styles with scrollContentDict before computing. */
 function chromeDict(view, helper) {
-    return engineStyleDict(helper._authored, {
+    const dict = engineStyleDict(helper._authored, {
         scroll: true,
         horizontal: view.__isMasonHorizontal === true,
         collapsed: view.style?.visibility === 'collapse',
     });
+    // AppKit owns the viewport's scrolling. Mason's scroll overflow mode can
+    // cap the flex allocation at the document's intrinsic size. Hidden keeps
+    // the scroll container's zero automatic minimum in the parent pass.
+    for (const key of ['overflow', 'overflowX', 'overflowY']) {
+        if (dict[key] === 'scroll') {
+            dict[key] = 'hidden';
+        }
+    }
+    return dict;
 }
 /** Scroll content compute: authored dims size the chrome in the parent and
  *  must not cap content — strip them (ported from layoutMasonChildren). */

@@ -57,9 +57,16 @@ checks that long paragraphs grow vertically inside bounded content.
 
 ## Dynamic content sizing
 
+In the Core provider, the parent compute allocates the scroll viewport, then
+a max-content pass measures the document along the scroll axis. AppKit owns
+the actual scrolling. In the parent compute, Mason's `scroll` overflow mode
+can limit a growing viewport to its intrinsic content height. The provider
+uses `hidden` for that allocation to preserve a zero automatic minimum.
+The document pass still uses the scroll styles and the parent's cross-axis
+allocation. The mounted [scroll flex regression](../../../packages/ui/tests/fixtures/scroll-flex.macos.tsrx)
+checks empty and populated geometry and the final scroll extent.
+
 The following ownership rules describe the retained legacy renderer fixtures.
-The public macOS target uses the Core provider's Mason measure and layout
-passes.
 
 Structural changes reconcile the containing Mason tree, not only the immediate
 parent. Otherwise a locally recomputed block can place its new children while

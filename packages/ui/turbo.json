@@ -20,6 +20,11 @@
 			"cache": false,
 			"passThroughEnv": ["GODDARD_*", "ANDROID_HOME", "ANDROID_SDK_ROOT", "JAVA_HOME", "ADB_SERVER_SOCKET", "ANDROID_ADB_SERVER_PORT"]
 		},
+		"test:scroll-flex:macos": {
+			"dependsOn": ["@octane-xplat/cli#build"],
+			"cache": false,
+			"passThroughEnv": ["GODDARD_*", "XPLAT_MACOS_DEV_SIGNING_IDENTITY"]
+		},
 		"test:layout:macos": {
 			"dependsOn": ["typegen", "^typegen", "^build"],
 			"cache": false,
