@@ -8,7 +8,6 @@ import { useEffect, useLazyRef, useRef, useState } from 'octane'
 import type { CSSProperties } from 'octane/jsx-runtime'
 import {
   HStack,
-  NumberInput,
   Popover,
   Pressable,
   ScrollableArea,
@@ -28,7 +27,7 @@ import {
 import { Icon, type IconifyIcon } from '@octane-xplat/icons'
 import { useStore } from '@octane-xplat/ui/data'
 import type { DevtoolsPanelPluginProps } from '@octane-xplat/devtools/panel'
-import type { EditorScope, PanelEntry, PanelStyleEntry } from '../protocol.ts'
+import type { EditorScope, PanelEntry, PanelStyleEntry, TweakInput } from '../protocol.ts'
 import { displayValue, HEX_COLOR_RE, TweaksPanelModel } from './model'
 
 import { usePanelContent } from './use-panel-content'
@@ -151,6 +150,62 @@ function Action(props: {
   )
 }
 
+function TweakNumberField(props: {
+  input: Extract<TweakInput, { type: 'number' }>
+  value: number
+  label: string
+  disabled: boolean
+  compact: boolean
+  onValueChange: (value: number) => void
+}) @{
+  const [draft, setDraft] = useState<string | null>(null)
+  const { min, max, step } = props.input
+  const parse = (text: string) => {
+    const value = text.trim() === '' ? NaN : Number(text)
+
+    return Number.isFinite(value) ? value : undefined
+  }
+
+  const clamp = (value: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value))
+
+  const finish = () => {
+    if (draft !== null) {
+      const value = parse(draft)
+
+      if (value !== undefined) {
+        props.onValueChange(clamp(value))
+      }
+
+      setDraft(null)
+    }
+  }
+
+  <HStack className={['panel-input-frame', props.compact && 'panel-number-exact']}>
+    <TextInput
+      className="panel-field panel-number-field"
+      size="sm"
+      keyboardType="decimal"
+      value={draft ?? String(props.value)}
+      accessibilityLabel={props.label}
+      isDisabled={props.disabled}
+      web={{ min, max, step: step ?? 1 }}
+      onChange={(text) => {
+        const value = parse(text)
+
+        if (value === undefined || value !== clamp(value)) {
+          setDraft(text)
+          return
+        }
+
+        setDraft(null)
+        props.onValueChange(value)
+      }}
+      onBlur={finish}
+      onSubmit={finish}
+    />
+  </HStack>
+}
+
 function TweakRow(props: {
   model: TweaksPanelModel
   entry: PanelEntry
@@ -164,11 +219,8 @@ function TweakRow(props: {
   const [invalidColor, setInvalidColor] = useState<string | null>(null)
   const shown = invalidColor ?? String(current)
   const validColor = e.input.type !== 'color' || HEX_COLOR_RE.test(shown)
-  const fieldClass = [
-    'panel-field',
-    e.dirty && 'panel-field--changed',
-    !validColor && 'panel-field--invalid',
-  ]
+  const numeric = e.input.type === 'number' ? e.input : null
+  const slider = numeric?.min !== undefined && numeric.max !== undefined
 
   return (
     <VStack id={`row-${e.id}`} className={['panel-entry', e.dirty && 'panel-entry-dirty']}>
@@ -176,119 +228,96 @@ function TweakRow(props: {
         <Text className="panel-property-name" maxLines={1}>
           {e.name}
         </Text>
-        <HStack
-          id={`control-${e.id}`}
-          className={[
-            'panel-control',
-            `panel-control--${e.input.type}`,
-            e.input.type === 'number' &&
-              e.input.min !== undefined &&
-              e.input.max !== undefined &&
-              'panel-control--slider',
-            e.dirty && 'panel-control--changed',
-            !validColor && 'panel-control--invalid',
-          ]}
-        >
-          {e.input.type === 'number' && e.input.min !== undefined && e.input.max !== undefined ? (
+        <HStack id={`control-${e.id}`} className="panel-control">
+          @if (numeric) {
             <>
-              <Slider
-                className="panel-slider"
+              @if (slider) {
+                <Slider
+                  className="panel-slider"
+                  size="sm"
+                  label={e.name}
+                  isLabelHidden
+                  value={Number(current)}
+                  min={numeric.min}
+                  max={numeric.max}
+                  step={numeric.step}
+                  disabled={props.disabled}
+                  onValueChange={(v: number | [number, number]) => {
+                    if (typeof v === 'number') {
+                      model.set(e.id, v)
+                    }
+                  }}
+                />
+              }
+              <TweakNumberField
+                input={numeric}
                 value={Number(current)}
-                minValue={e.input.min}
-                maxValue={e.input.max}
-                step={e.input.step}
+                label={slider ? `${e.name} value` : e.name}
                 disabled={props.disabled}
-                onValueChange={(v: number | [number, number]) => {
-                  if (typeof v === 'number') {
-                    model.set(e.id, v)
-                  }
-                }}
+                compact={slider}
+                onValueChange={(value) => model.set(e.id, value)}
               />
-              <NumberInput
-                className={[fieldClass, 'panel-number-exact']}
-                value={Number(current)}
-                min={e.input.min}
-                max={e.input.max}
-                step={e.input.step}
+            </>
+          } @else if (e.input.type === 'boolean') {
+            <Switch
+              size="sm"
+              value={Boolean(current)}
+              onChange={(v: boolean) => model.set(e.id, v)}
+              isDisabled={props.disabled}
+              accessibilityLabel={e.name}
+            />
+          } @else if (e.input.type === 'select') {
+            <HStack className="panel-input-frame">
+              <Selector
+                className="panel-field"
+                size="sm"
+                value={String(current)}
+                options={e.input.options.map((v) => ({ value: String(v) }))}
                 isDisabled={props.disabled}
-                label={`${e.name} value`}
+                label={e.name}
                 isLabelHidden
-                onValueChange={(v: number | null) => {
-                  if (v !== null) {
-                    model.set(e.id, v)
+                onValueChange={(v: string | null) => {
+                  // Select presents strings, but numeric options stay numbers on the wire.
+                  if (e.input.type !== 'select' || v === null) {
+                    return
+                  }
+
+                  const option = e.input.options.find((o) => String(o) === v)
+
+                  if (option !== undefined) {
+                    model.set(e.id, option)
                   }
                 }}
               />
-            </>
-          ) : e.input.type === 'number' ? (
-            <NumberInput
-              className={fieldClass}
-              value={Number(current)}
-              step={e.input.step}
-              isDisabled={props.disabled}
-              label={e.name}
-              isLabelHidden
-              onValueChange={(v: number | null) => {
-                if (v !== null) {
-                  model.set(e.id, v)
-                }
-              }}
-            />
-          ) : e.input.type === 'boolean' ? (
-            <>
-              <Switch
-                value={Boolean(current)}
-                onChange={(v: boolean) => model.set(e.id, v)}
-                isDisabled={props.disabled}
-                accessibilityLabel={e.name}
-              />
-              <Text className={['panel-value', e.dirty && 'panel-value--changed']}>
-                {String(current)}
-              </Text>
-            </>
-          ) : e.input.type === 'select' ? (
-            <Selector
-              className={fieldClass}
-              value={String(current)}
-              options={e.input.options.map((v) => ({ value: String(v) }))}
-              isDisabled={props.disabled}
-              label={e.name}
-              isLabelHidden
-              onValueChange={(v: string | null) => {
-                // Select presents strings, but numeric options stay numbers on the wire.
-                if (e.input.type !== 'select' || v === null) {
-                  return
-                }
-
-                const option = e.input.options.find((o) => String(o) === v)
-
-                if (option !== undefined) {
-                  model.set(e.id, option)
-                }
-              }}
-            />
-          ) : (
-            <>
-              {e.input.type === 'color' ? (
+            </HStack>
+          } @else {
+            <HStack
+              className={['panel-input-frame', !validColor && 'panel-input-frame--invalid']}
+            >
+              @if (e.input.type === 'color') {
                 <View
                   id={`swatch-${e.id}`}
                   corners={3}
                   className="panel-color-swatch"
                   style={{ backgroundColor: validColor ? shown : 'transparent' }}
                 />
-              ) : null}
+              }
               <TextInput
-                className={fieldClass}
+                className={['panel-field', e.input.type === 'color' && 'panel-code']}
+                size="sm"
                 value={shown}
                 isDisabled={props.disabled}
                 accessibilityLabel={e.name}
                 onChange={(v: string) => {
-                  setInvalidColor(e.input.type === 'color' && !HEX_COLOR_RE.test(v) ? v : null)
+                  setInvalidColor(
+                    e.input.type === 'color' && !HEX_COLOR_RE.test(v) ? v : null,
+                  )
+
                   model.set(e.id, v)
                 }}
               />
-            </>
-          )}
+            </HStack>
+          }
         </HStack>
         {e.dirty ? (
           <Action
@@ -319,6 +348,7 @@ function TweakGroup(props: {
   group: string
   view: EditorViewState
   entries: PanelEntry[]
+  showTarget: boolean
   disabled: boolean
 }) @{
   const [open, setOpen] = useState(() => !props.view.collapsed.has(props.group))
@@ -342,7 +372,12 @@ function TweakGroup(props: {
             setOpen(!open)
           }}
         />
-        {!open && dirty ? <Text className="panel-note">{`${dirty} modified`}</Text> : null}
+        @if (!open && dirty) {
+          <Text className="panel-note">{`${dirty} modified`}</Text>
+        }
+        @if (props.showTarget) {
+          <PanelTarget model={props.model} />
+        }
       </HStack>
       {open
         ? props.entries.map((entry) => (
@@ -645,7 +680,9 @@ function StylePropRow(props: {
   }, [props.focus])
 
   return (
-    <HStack className="panel-row">
+    <HStack
+      className={['panel-row', 'panel-style-property', (changed || deleted) && 'panel-entry-dirty']}
+    >
       <Text
         id={`style-path-${site.id}-${key}`}
         className={['panel-property-name', deleted && 'panel-property-name--deleted']}
@@ -653,50 +690,47 @@ function StylePropRow(props: {
       >
         {key}
       </Text>
-      <HStack
-        className={[
-          'panel-control',
-          changed && !deleted && 'panel-control--changed',
-          !editable && 'panel-control--disabled',
-        ]}
-      >
-        <TextInput
-          ref={input}
-          id={`style-input-${site.id}-${key}`}
-          className={['panel-field', changed && !deleted && 'panel-field--changed']}
-          value={dynamic ? 'dynamic' : value == null ? '' : String(value)}
-          isDisabled={!editable}
-          accessibilityLabel={`${key}${dynamic ? ' (dynamic, read only)' : deleted ? ' (deleted)' : added ? ' (added)' : ''}`}
-          onChange={(v: string) => model.styleSet(site.id, props.path, v)}
-          web={{
-            onkeydown: (event: WebKeyEvent) => {
-              if (!editable) {
-                return
-              }
+      <HStack className="panel-control">
+        <HStack className={['panel-input-frame', !editable && 'panel-input-frame--disabled']}>
+          <TextInput
+            ref={input}
+            id={`style-input-${site.id}-${key}`}
+            className="panel-field panel-code"
+            size="sm"
+            value={dynamic ? 'dynamic' : value == null ? '' : String(value)}
+            isDisabled={!editable}
+            accessibilityLabel={`${key}${dynamic ? ' (dynamic, read only)' : deleted ? ' (deleted)' : added ? ' (added)' : ''}`}
+            onChange={(v: string) => model.styleSet(site.id, props.path, v)}
+            web={{
+              onkeydown: (event: WebKeyEvent) => {
+                if (!editable) {
+                  return
+                }
 
-              if ((event.metaKey || event.ctrlKey) && event.key === 'Backspace') {
-                event.preventDefault()
-                model.styleDelete(site.id, props.path)
-              }
+                if ((event.metaKey || event.ctrlKey) && event.key === 'Backspace') {
+                  event.preventDefault()
+                  model.styleDelete(site.id, props.path)
+                }
 
-              if (
-                typeof prop?.value === 'number' &&
-                (event.key === 'ArrowUp' || event.key === 'ArrowDown')
-              ) {
-                event.preventDefault()
-                model.styleSet(
-                  site.id,
-                  props.path,
-                  String(
-                    Number(value) +
-                      (event.key === 'ArrowUp' ? 1 : -1) *
-                        (event.shiftKey ? 10 : event.altKey ? 0.1 : 1),
-                  ),
-                )
-              }
-            },
-          }}
-        />
+                if (
+                  typeof prop?.value === 'number' &&
+                  (event.key === 'ArrowUp' || event.key === 'ArrowDown')
+                ) {
+                  event.preventDefault()
+                  model.styleSet(
+                    site.id,
+                    props.path,
+                    String(
+                      Number(value) +
+                        (event.key === 'ArrowUp' ? 1 : -1) *
+                          (event.shiftKey ? 10 : event.altKey ? 0.1 : 1),
+                    ),
+                  )
+                }
+              },
+            }}
+          />
+        </HStack>
       </HStack>
       {dynamic || !site.writable ? (
         <View className="panel-action-slot" />
@@ -813,6 +847,60 @@ function StyleSite(props: {
   )
 }
 
+function PanelTarget(props: { model: TweaksPanelModel }) @{
+  useStore(props.model.tick$)
+
+  const model = props.model
+  const backends = model.backends
+
+  if (!backends.length) {
+    return null
+  }
+
+  const platform = (targetId: string) =>
+    devtoolsPlatform(
+      model.sessions.find((session) => session.targetId === targetId)?.platform ?? '',
+    )
+
+  const onlyTarget = backends.length === 1 ? backends[0] : undefined
+
+  @if (onlyTarget) {
+    const target = platform(onlyTarget.targetId)
+
+    <HStack className="panel-target">
+      @if (target) {
+        <RegisteredIcon name={target.icon} size={12} />
+      }
+      <Text className="panel-note" maxLines={1}>
+        {target?.label ?? onlyTarget.targetId}
+      </Text>
+    </HStack>
+  } @else {
+    <Selector
+      id="target"
+      className="panel-server-select"
+      size="sm"
+      value={model.targetId ?? ''}
+      options={backends.map((backend) => {
+        const icon = platform(backend.targetId)?.icon
+
+        return {
+          value: backend.targetId,
+          label: model.targetLabel(backend),
+          icon: icon && <RegisteredIcon name={icon} size={12} />,
+        }
+      })}
+      accessibilityLabel="Tweaks backend"
+      isDisabled={model.saving}
+      onValueChange={(id: string | null) => {
+        if (id) {
+          model.select(id)
+        }
+      }}
+    />
+  }
+}
+
 function PanelHeader(props: { model: TweaksPanelModel }) @{
   useStore(props.model.tick$)
 
@@ -820,59 +908,16 @@ function PanelHeader(props: { model: TweaksPanelModel }) @{
   const snap = model.snapshot()
   const connected = snap.status === 'connected'
   const disabled = !connected || snap.saving
-  const current = model.backends.find((b) => b.targetId === model.targetId)
-  const targetIcon = (targetId: string) => {
-    const session = model.sessions.find((item) => item.targetId === targetId)
 
-    return session && devtoolsPlatform(session.platform)?.icon
-  }
-
-  const onlyTargetIcon = model.backends.length === 1 && targetIcon(model.backends[0].targetId)
-
-  if (!model.backends.length) {
+  if (!model.backends.length || (connected && model.scope === 'tweaks' && snap.entries.length)) {
     return null
   }
 
   return (
     <VStack className="panel-header">
       <HStack className="panel-toolbar">
-        <View className="panel-server">
-          {model.backends.length === 1 ? (
-            <HStack className="panel-target">
-              @if (onlyTargetIcon) {
-                <RegisteredIcon name={onlyTargetIcon} size={15} />
-              }
-              <Text maxLines={1}>
-                {devtoolsPlatform(
-                  model.sessions.find((session) => session.targetId === model.backends[0].targetId)
-                    ?.platform ?? '',
-                )?.label ?? model.backends[0].targetId}
-              </Text>
-            </HStack>
-          ) : (
-            <Selector
-              id="target"
-              className="panel-server-select"
-              value={current?.targetId ?? ''}
-              options={model.backends.map((backend) => {
-                const icon = targetIcon(backend.targetId)
-
-                return {
-                  value: backend.targetId,
-                  label: model.targetLabel(backend),
-                  icon: icon && <RegisteredIcon name={icon} size={15} />,
-                }
-              })}
-              accessibilityLabel="Tweaks backend"
-              isDisabled={snap.saving}
-              onValueChange={(id: string | null) => {
-                if (id) {
-                  model.select(id)
-                }
-              }}
-            />
-          )}
-        </View>
+        <PanelTarget {model} />
+        <View className="panel-spacer" />
         {model.scope === 'styles' ? (
           <Action
             id="pick"
@@ -981,13 +1026,14 @@ function PanelContent(props: { model: TweaksPanelModel; view: EditorViewState })
         ) : null}
         {groups.length ? (
           <VStack className="panel-section">
-            {groups.map((g) => (
+            {groups.map((g, index) => (
               <TweakGroup
                 key={g.group}
                 model={props.model}
                 group={g.group}
                 view={props.view}
                 entries={g.entries}
+                showTarget={index === 0 && connected}
                 disabled={disabled}
               />
             ))}
@@ -995,29 +1041,32 @@ function PanelContent(props: { model: TweaksPanelModel; view: EditorViewState })
         ) : null}
         {snap.styles.length ? (
           <VStack id="styles.section" className="panel-section">
-            <TextInput
-              id="style-filter"
-              className={['panel-field', 'panel-property-filter']}
-              value={query}
-              placeholder="Filter properties"
-              accessibilityLabel="Filter properties"
-              onChange={(value) => {
-                props.view.query = value
-                setQuery(value)
-              }}
-              onSubmit={() => {
-                // The map can hold a handle whose row already unmounted —
-                // focus() on it throws, so take the first live handle.
-                for (const [key, handle] of inputs.current) {
-                  try {
-                    handle.focus()
-                    break
-                  } catch {
-                    inputs.current.delete(key)
+            <HStack className="panel-input-frame panel-property-filter">
+              <TextInput
+                id="style-filter"
+                className="panel-field"
+                size="sm"
+                value={query}
+                placeholder="Filter properties"
+                accessibilityLabel="Filter properties"
+                onChange={(value) => {
+                  props.view.query = value
+                  setQuery(value)
+                }}
+                onSubmit={() => {
+                  // The map can hold a handle whose row already unmounted —
+                  // focus() on it throws, so take the first live handle.
+                  for (const [key, handle] of inputs.current) {
+                    try {
+                      handle.focus()
+                      break
+                    } catch {
+                      inputs.current.delete(key)
+                    }
                   }
-                }
-              }}
-            />
+                }}
+              />
+            </HStack>
             {model.pickFilter ? (
               <HStack className="panel-filter-state">
                 <Text
@@ -1092,20 +1141,17 @@ function PanelFooter(props: { model: TweaksPanelModel }) @{
     @if (dirty > 0) {
       <HStack className="panel-footer-actions">
         <Text id="dirty-count" className="panel-note panel-unsaved">
-          {`${saveable ? `${saveable} unsaved` : ''}${liveOnly ? `${saveable ? ' · ' : ''}${liveOnly} live only` : ''}${snap.unmountedDirty.length ? ` (${snap.unmountedDirty.length} off screen)` : ''}`}
+          {`${saveable ? `${saveable} unsaved change${saveable === 1 ? '' : 's'}` : ''}${liveOnly ? `${saveable ? ' · ' : ''}${liveOnly} live only` : ''}${snap.unmountedDirty.length ? ` (${snap.unmountedDirty.length} off screen)` : ''}`}
         </Text>
-        <View className="panel-spacer" />
         <Action
           id="revert-all"
-          label={model.scope === 'styles' ? 'Revert styles' : 'Revert tweaks'}
-          icon={tabler.revert}
+          label="Revert"
           disabled={disabled}
           onPress={() => model.revertAll()}
         />
         <Action
           id="save"
           label="Save to source"
-          icon={tabler.save}
           primary
           disabled={disabled || !saveable}
           onPress={() => model.save()}

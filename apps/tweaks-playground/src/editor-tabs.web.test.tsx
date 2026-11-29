@@ -90,7 +90,7 @@ it('renders separate editors and scopes their save and revert actions', async ()
       await vi.waitFor(() => expect(sent.at(-1)?.data?.type).toBe('hello'))
       emit({ type: 'channel', from: 'backend', channel: 'tweaks', targetId: 'web', data: state })
       await vi.waitFor(() =>
-        expect(container.querySelector('#dirty-count')?.textContent).toBe('1 unsaved'),
+        expect(container.querySelector('#dirty-count')?.textContent).toBe('1 unsaved change'),
       )
 
       expect(container.querySelector('#styles\\.section') !== null).toBe(scope === 'styles')
