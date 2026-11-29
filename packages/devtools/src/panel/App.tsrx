@@ -141,7 +141,10 @@ function SessionRow(props: {
         <IconButton
           icon="devtools-settings"
           label="Session settings"
-          tooltip="Session settings"
+          tooltip={open ? undefined : 'Session settings'}
+          variant="ghost"
+          size="sm"
+          accessibilityState={{ expanded: open }}
           onPress={() => setOpen(!open)}
         />
       </View>
