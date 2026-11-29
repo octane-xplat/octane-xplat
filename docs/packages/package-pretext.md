@@ -104,13 +104,14 @@ const body = prepare('Body text', '400 16px Inter')
 const caption = prepare('Caption', 'italic 12pt "Avenir Next"')
 ```
 
-Native targets install an `Intl.Segmenter` polyfill when the package is imported. Pretext uses it to choose word breaks in Thai, Lao, Khmer, Myanmar, and other Southeast Asian scripts written without spaces:
+Native targets install an `Intl.Segmenter` polyfill when the package is imported. With the polyfill, Pretext can wrap Thai text within a word on iOS and Android. Use `layoutWithLines()` at your intended width to check where lines break on each target.
 
 ```ts
-import { prepare } from '@octane-xplat/pretext'
+import { layoutWithLines, prepareWithSegments } from '@octane-xplat/pretext'
 
-const prepared = prepare('ภาษาไทยไม่มีช่องว่าง', '16px system-ui')
-console.log(prepared)
+const prepared = prepareWithSegments('ภาษาไทยไม่มีช่องว่าง', '16px system-ui')
+const { lines } = layoutWithLines(prepared, 50, 24)
+console.log(lines.map((line) => line.text).join('\n'))
 ```
 
 See [Pretext's caveats](https://github.com/chenglou/pretext/blob/main/README.md#caveats) for language segmentation and browser-measurement details. macOS, Linux, and Windows hosts are experimental in Octane Xplat; the adapter includes target implementations, while each app still needs its normal host and runtime qualification.
