@@ -2,13 +2,76 @@
    retired vanilla panel (app/panel.css) with class-only selectors and
    flexbox-only right-alignment (mason has no auto margins). The dt-shell/
    dt-header rules style the web-only picker wrapper in main.web.tsrx. */
+:root, .ns-root {
+	--dt-color-surface: #ffffff;
+	--dt-color-surface-raised: #fafafa;
+	--dt-color-surface-hover: #f0f0f0;
+	--dt-color-text: #1a1a1a;
+	--dt-color-text-secondary: #555555;
+	--dt-color-text-muted: #666666;
+	--dt-color-text-subtle: #999999;
+	--dt-color-text-heading: #888888;
+	--dt-color-text-code: #444444;
+	--dt-color-text-timestamp: #bbbbbb;
+	--dt-color-border: #e3e3e3;
+	--dt-color-border-control: #d4d4d4;
+	--dt-color-border-row: #f1f1f1;
+	--dt-color-border-log: #f6f6f6;
+	--dt-color-tab-inactive: transparent;
+	--dt-color-tab-active: #3b82f6;
+	--dt-color-badge: #eeeeee;
+	--dt-color-success-surface: #e2f3e4;
+	--dt-color-success-text: #2c7a33;
+	--dt-color-warning-surface: #fdf3d7;
+	--dt-color-warning-text: #8a6d1a;
+	--dt-color-error-surface: #f6e2e2;
+	--dt-color-error-text: #c92a2a;
+	--dt-color-chip-surface: #eef2ff;
+	--dt-color-chip-text: #3b5bdb;
+	--dt-color-log-warning-text: #b07800;
+}
+@media (prefers-color-scheme: dark) {
+	:root, .ns-root {
+		--dt-color-surface: #1f1f22;
+		--dt-color-surface-raised: #27272b;
+		--dt-color-surface-hover: #36363c;
+		--dt-color-text: #ededf0;
+		--dt-color-text-secondary: #c5c5cb;
+		--dt-color-text-muted: #b7b7bf;
+		--dt-color-text-subtle: #a4a4ae;
+		--dt-color-text-heading: #b7b7bf;
+		--dt-color-text-code: #d8d8de;
+		--dt-color-text-timestamp: #9898a4;
+		--dt-color-border: #414148;
+		--dt-color-border-control: #53535d;
+		--dt-color-border-row: #35353b;
+		--dt-color-border-log: #303036;
+		--dt-color-tab-inactive: transparent;
+		--dt-color-tab-active: #6ba5ff;
+		--dt-color-badge: #3a3a42;
+		--dt-color-success-surface: #213c2b;
+		--dt-color-success-text: #9ed9a8;
+		--dt-color-warning-surface: #45381d;
+		--dt-color-warning-text: #f2d28a;
+		--dt-color-error-surface: #49292e;
+		--dt-color-error-text: #ffaab0;
+		--dt-color-chip-surface: #2c3354;
+		--dt-color-chip-text: #bcc9ff;
+		--dt-color-log-warning-text: #efbf62;
+	}
+}
+
+@platform web {
+	:root { color-scheme: light dark; }
+}
+
 html, body { margin: 0; height: 100%; }
 body {
 	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
 	font-size: 13px;
 	line-height: 18px;
-	color: #1a1a1a;
-	background: #ffffff;
+	color: var(--dt-color-text);
+	background: var(--dt-color-surface);
 }
 #root { height: 100%; }
 .dt-shell { display: flex; flex-direction: column; height: 100%; }
@@ -19,25 +82,25 @@ body {
 	padding: 0 10px;
 	height: 34px;
 	flex: none;
-	border-bottom: 1px solid #e3e3e3;
-	background: #fafafa;
+	border-bottom: 1px solid var(--dt-color-border);
+	background: var(--dt-color-surface-raised);
 }
-.dt-brand { font-weight: 600; font-size: 12px; letter-spacing: 0.02em; color: #555555; }
+.dt-brand { font-weight: 600; font-size: 12px; letter-spacing: 0.02em; color: var(--dt-color-text-secondary); }
 .dt-select, .dt-refresh {
 	font: inherit;
 	height: 24px;
-	border: 1px solid #d4d4d4;
+	border: 1px solid var(--dt-color-border-control);
 	border-radius: 5px;
-	background: #ffffff;
+	background: var(--dt-color-surface);
 	color: inherit;
 	padding: 0 8px;
 }
 .dt-select { max-width: 420px; text-overflow: ellipsis; }
 .dt-refresh { cursor: pointer; }
-.dt-refresh:hover { background: #f0f0f0; }
+.dt-refresh:hover { background: var(--dt-color-surface-hover); }
 .dt-root {
-	background-color: #ffffff;
-	color: #1a1a1a;
+	background-color: var(--dt-color-surface);
+	color: var(--dt-color-text);
 	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
 	font-size: 13px;
 	line-height: 18px;
@@ -51,8 +114,8 @@ body {
 	height: 30px;
 	flex-shrink: 0;
 	border-bottom-width: 1px;
-	border-bottom-color: #e3e3e3;
-	background-color: #fafafa;
+	border-bottom-color: var(--dt-color-border);
+	background-color: var(--dt-color-surface-raised);
 }
 .dt-tabs { flex: 1; align-items: center; gap: 2px; }
 .dt-tab {
@@ -62,33 +125,33 @@ body {
 	padding: 0 12px;
 	justify-content: center;
 	border-bottom-width: 2px;
-	border-bottom-color: transparent;
+	border-bottom-color: var(--dt-color-tab-inactive);
 }
-.dt-tab-label { color: #666666; font-size: 13px; }
-.dt-tab-active { border-bottom-color: #3b82f6; }
-.dt-tab-active .dt-tab-label { color: #1a1a1a; font-weight: 500; }
+.dt-tab-label { color: var(--dt-color-text-muted); font-size: 13px; }
+.dt-tab-active { border-bottom-color: var(--dt-color-tab-active); }
+.dt-tab-active .dt-tab-label { color: var(--dt-color-text); font-weight: 500; }
 .dt-badge {
 	font-size: 11px;
 	padding: 1px 7px;
 	border-radius: 9px;
-	background-color: #eeeeee;
-	color: #666666;
+	background-color: var(--dt-color-badge);
+	color: var(--dt-color-text-muted);
 }
-.dt-badge-live { background-color: #e2f3e4; color: #2c7a33; }
-.dt-badge-connecting { background-color: #fdf3d7; color: #8a6d1a; }
-.dt-badge-closed { background-color: #f6e2e2; color: #c92a2a; }
+.dt-badge-live { background-color: var(--dt-color-success-surface); color: var(--dt-color-success-text); }
+.dt-badge-connecting { background-color: var(--dt-color-warning-surface); color: var(--dt-color-warning-text); }
+.dt-badge-closed { background-color: var(--dt-color-error-surface); color: var(--dt-color-error-text); }
 .dt-main { flex: 1; flex-basis: 0px; height: 0; min-height: 0; width: 100%; }
 /* Plugin tabs own their own scrolling; the host just stretches them. */
 .dt-plugin-host { flex: 1; flex-basis: 0px; height: 0; min-height: 0; width: 100%; }
 .dt-plugin-host > * { flex: 1; min-height: 0; }
 .dt-content { width: 100%; padding: 8px 10px 24px; flex-shrink: 0; }
-.dt-empty { color: #999999; padding: 24px 4px; }
+.dt-empty { color: var(--dt-color-text-subtle); padding: 24px 4px; }
 .dt-heading {
 	font-size: 11px;
 	font-weight: 600;
 	text-transform: uppercase;
 	letter-spacing: 0.6px;
-	color: #888888;
+	color: var(--dt-color-text-heading);
 	margin: 14px 0 4px;
 }
 .dt-heading-first { margin-top: 0; }
@@ -98,31 +161,31 @@ body {
 	min-height: 28px;
 	padding: 2px 6px;
 	border-bottom-width: 1px;
-	border-bottom-color: #f1f1f1;
+	border-bottom-color: var(--dt-color-border-row);
 }
 .dt-name { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
-.dt-meta { color: #999999; font-size: 11px; }
+.dt-meta { color: var(--dt-color-text-subtle); font-size: 11px; }
 .dt-right { flex: 1; justify-content: flex-end; gap: 6px; align-items: center; min-width: 0; }
 .dt-chip {
 	font-family: ui-monospace, "SF Mono", Menlo, monospace;
 	font-size: 10px;
 	padding: 1px 6px;
 	border-radius: 8px;
-	background-color: #eef2ff;
-	color: #3b5bdb;
+	background-color: var(--dt-color-chip-surface);
+	color: var(--dt-color-chip-text);
 }
 .dt-run { height: 20px; }
 .dt-outcome {
 	padding-left: 14px;
 }
 .dt-outcome-status { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; }
-.dt-outcome-failed .dt-outcome-status { color: #c92a2a; }
-.dt-outcome-cancelled .dt-outcome-status { color: #8a6d1a; }
-.dt-outcome-succeeded .dt-outcome-status { color: #2c7a33; }
+.dt-outcome-failed .dt-outcome-status { color: var(--dt-color-error-text); }
+.dt-outcome-cancelled .dt-outcome-status { color: var(--dt-color-warning-text); }
+.dt-outcome-succeeded .dt-outcome-status { color: var(--dt-color-success-text); }
 .dt-pre {
 	font-family: ui-monospace, "SF Mono", Menlo, monospace;
 	font-size: 11px;
-	color: #444444;
+	color: var(--dt-color-text-code);
 	margin: 2px 0 0;
 	white-space: pre-wrap;
 }
@@ -133,17 +196,17 @@ body {
 	min-height: 22px;
 	padding: 1px 6px;
 	border-bottom-width: 1px;
-	border-bottom-color: #f6f6f6;
+	border-bottom-color: var(--dt-color-border-log);
 }
 .dt-level {
 	width: 44px;
 	flex-shrink: 0;
-	color: #999999;
+	color: var(--dt-color-text-subtle);
 	font-family: ui-monospace, "SF Mono", Menlo, monospace;
 	font-size: 11.5px;
 }
-.dt-log-warn .dt-level { color: #b07800; }
-.dt-log-error .dt-level { color: #c92a2a; }
+.dt-log-warn .dt-level { color: var(--dt-color-log-warning-text); }
+.dt-log-error .dt-level { color: var(--dt-color-error-text); }
 .dt-text {
 	flex: 1;
 	min-width: 0;
@@ -156,7 +219,7 @@ body {
 	.dt-pre, .dt-text { word-break: break-all; }
 }
 .dt-at {
-	color: #bbbbbb;
+	color: var(--dt-color-text-timestamp);
 	font-size: 10px;
 	flex-shrink: 0;
 	font-family: ui-monospace, "SF Mono", Menlo, monospace;
@@ -170,18 +233,18 @@ body {
 	height: 30px;
 	flex-shrink: 0;
 	border-bottom-width: 1px;
-	border-bottom-color: #e3e3e3;
-	background-color: #fafafa;
+	border-bottom-color: var(--dt-color-border);
+	background-color: var(--dt-color-surface-raised);
 }
 .dt-target-name { font-weight: 600; font-size: 12px; }
 .dt-targeted { flex: 1; min-height: 0; width: 100%; }
 .dt-pick-row {
 	padding: 8px 10px;
 	border-bottom-width: 1px;
-	border-bottom-color: #f1f1f1;
+	border-bottom-color: var(--dt-color-border-row);
 }
 .dt-pick-name { font-weight: 600; font-size: 13px; }
-.dt-pick-path { color: #999999; font-size: 11px; }
+.dt-pick-path { color: var(--dt-color-text-subtle); font-size: 11px; }
 
 .dt-session-settings {
   padding: 12px;
