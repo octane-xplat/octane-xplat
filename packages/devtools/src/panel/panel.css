@@ -235,7 +235,7 @@ body {
 }
 
 .dt-platform { align-items: center; gap: 5px; }
-.dt-project-bar { background-color: var(--dt-color-surface-raised); align-items: center; gap: 3px; padding: 5px 9px; flex-shrink: 0; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }
+.dt-project-bar { min-height: 36px; background-color: var(--dt-color-surface-raised); align-items: center; gap: 3px; padding: 5px 9px; flex-shrink: 0; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }
 .dt-project-name { min-width: 0; font-weight: 600; }
 .dt-project-feedback { flex: 1; font-size: 11px; color: var(--dt-color-text-muted); }
 .dt-project-pinned { color: var(--dt-color-chip-text); background-color: var(--dt-color-chip-surface); }
@@ -253,3 +253,17 @@ body {
 .dt-nav .dt-tab { padding: 0 6px; min-width: 0; }
 .dt-nav .vx-tab-content { gap: 4px; }
 .dt-nav .vx-tab-label { font-size: 12px; }
+
+.dt-nav-items { width: 100%; align-items: center; }
+
+@platform web {
+  .dt-shell > .dt-root { flex: 1; height: 0; }
+  .dt-nav .vx-tabstrip { width: 100%; }
+  .dt-nav .dt-tab {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  .dt-nav .vx-tab-labelwrap { padding-bottom: 0; }
+}

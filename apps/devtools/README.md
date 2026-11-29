@@ -14,7 +14,8 @@ Once Turbo has prepared the workspace, `bun run dev:web` from `apps/devtools`
 starts Vite directly.
 
 The panel starts with two simulated apps in a 420 × 720 frame, the initial macOS
-content size. Use the toolbar above it to run these checks.
+content size. Open the vertical ellipsis at the end of the tab row to find tabs
+that overflow. Use the toolbar above the frame to run these checks.
 
 | Area | What to try |
 | --- | --- |

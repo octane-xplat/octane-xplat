@@ -8,6 +8,8 @@ import { useStore } from '@octane-xplat/ui/data'
 import {
   Spinner,
   Button,
+  DropdownMenu,
+  OverflowList,
   HStack,
   Icon,
   IconButton,
@@ -560,6 +562,23 @@ export function App(props: DevtoolsPanelProps) @{
   const pluginTab = plugins.current.find((plugin) => plugin.id === tab)
   const connection = model.current.connection
 
+  const selectTab = (next: string) => {
+    if (tab === 'logs' && next !== tab) {
+      const viewport = scrollRef.current?.native
+
+      pausedLogAnchor.current =
+        !query && isLogViewportAtEnd(viewport)
+          ? undefined
+          : readLogAnchor(viewport, logRows.current)
+    }
+
+    if (next === 'actions') {
+      setActionSession(null)
+    }
+
+    setTab(next)
+  }
+
   <VStack className="dt-root">
     @if (connState !== 'live') {
       <HStack
@@ -596,43 +615,57 @@ export function App(props: DevtoolsPanelProps) @{
     <TabList
       className="dt-nav"
       value={tab}
-      onChange={(next) => {
-        if (tab === 'logs' && next !== tab) {
-          const viewport = scrollRef.current?.native
-
-          pausedLogAnchor.current =
-            !query && isLogViewportAtEnd(viewport)
-              ? undefined
-              : readLogAnchor(viewport, logRows.current)
-        }
-
-        if (next === 'actions') {
-          setActionSession(null)
-        }
-
-        setTab(next)
-      }}
+      onChange={selectTab}
       role="tablist"
       size="sm"
-      overflow="auto"
+      overflow="visible"
     >
-      @for (const item of tabs; key item.id) {
-        <Tab
-          id={`dt-tab-${item.id}`}
-          className="dt-tab"
-          value={item.id}
-          label={item.label}
-          icon={item.icon}
-          panelId={`dt-panel-${item.id}`}
-        />
-      }
+      <OverflowList
+        className="dt-nav-items"
+        behavior="observeParent"
+        gap={0}
+        overflowRenderer={(items) => (
+          <DropdownMenu
+            button={{
+              label: 'More tabs',
+              icon: 'devtools-dots',
+              isIconOnly: true,
+              size: 'sm',
+              variant: 'ghost',
+              web: { 'data-tab-menu': '' },
+            }}
+            items={items.map(({ index }) => {
+              const item = tabs[index]
+
+              return {
+                type: 'action',
+                key: item.id,
+                label: item.label,
+                icon: item.icon,
+                description: item.id === tab ? 'Current tab' : undefined,
+                onSelect: () => selectTab(item.id),
+              }
+            })}
+          />
+        )}
+        children={tabs.map((item) => (
+          <Tab
+            key={item.id}
+            className="dt-tab"
+            value={item.id}
+            label={item.label}
+            icon={item.icon}
+            panelId={`dt-panel-${item.id}`}
+          />
+        ))}
+      />
     </TabList>
     @if (pluginTab) {
       // Plugin tabs own their own scrolling — no dt-main ScrollableArea.
       <VStack
         className="dt-plugin-host"
         id={`dt-panel-${tab}`}
-        web={{ role: 'tabpanel', 'aria-labelledby': `dt-tab-${tab}` }}
+        web={{ role: 'tabpanel', 'aria-label': tabs.find((item) => item.id === tab)?.label }}
       >
         @if (connection) {
           // Plugins bind their subscriptions to the connection they mount with.
@@ -647,7 +680,7 @@ export function App(props: DevtoolsPanelProps) @{
       <VStack
         className="dt-viewport"
         id={`dt-panel-${tab}`}
-        web={{ role: 'tabpanel', 'aria-labelledby': `dt-tab-${tab}` }}
+        web={{ role: 'tabpanel', 'aria-label': tabs.find((item) => item.id === tab)?.label }}
       >
         @if (tab === 'logs') {
           <HStack className="dt-toolbar">

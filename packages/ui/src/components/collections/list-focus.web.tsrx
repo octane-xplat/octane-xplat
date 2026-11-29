@@ -31,7 +31,10 @@ export interface ListFocusOptions {
 function enabledStops(root: HTMLElement, selector: string): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(selector)).filter(
     (el) =>
-      !el.hasAttribute('disabled') && el.getAttribute('aria-disabled') !== 'true' && !el.hidden,
+      !el.hasAttribute('disabled') &&
+      el.getAttribute('aria-disabled') !== 'true' &&
+      !el.hidden &&
+      !el.closest('[inert], [aria-hidden="true"]'),
   )
 }
 
