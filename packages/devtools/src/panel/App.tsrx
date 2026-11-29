@@ -54,20 +54,22 @@ export interface DevtoolsPanelProps {
   record: DevtoolsServerRecord
   /** Socket factory override — macOS passes nwDevSocket (no host WebSocket). */
   socket?: (url: string) => DevSocket | undefined
-  /** Panel plugins appended after the built-in tabs. */
+  /** Panel plugins. Tweaks and Styles precede the built-in tabs when installed. */
   plugins?: readonly DevtoolsPanelPlugin[]
-  /** Tab to show on mount; ignored when it names no known tab. */
+  /** Tab to show on mount. Defaults to the first tab when omitted or unknown. */
   initialTab?: string
   onPresent?: () => void
   onReconnect?: () => void | Promise<void>
 }
 
 const TABS = [
-  { id: 'sessions', label: 'Sessions', icon: 'devtools-devices' },
   { id: 'actions', label: 'Actions', icon: 'devtools-bolt' },
-  { id: 'elements', label: 'Elements', icon: 'devtools-devices' },
   { id: 'logs', label: 'Logs', icon: 'devtools-terminal-2' },
+  { id: 'sessions', label: 'Sessions', icon: 'devtools-devices' },
+  { id: 'elements', label: 'Elements', icon: 'devtools-devices' },
 ] as const
+
+const EDITOR_TAB_IDS = ['tweaks', 'styles']
 
 const LOG_DISPLAY = 300
 
@@ -392,13 +394,15 @@ export function App(props: DevtoolsPanelProps) @{
   const { token } = useTheme()
   const model = useLazyRef(() => new PanelModel())
   const plugins = useLazyRef(() => resolveDevtoolsPanelPlugins(props.plugins ?? []))
+  const pluginTabs = plugins.current.map(({ id, title, icon }) => ({ id, label: title, icon }))
   const tabs = [
+    ...EDITOR_TAB_IDS.flatMap((id) => pluginTabs.filter((item) => item.id === id)),
     ...TABS,
-    ...plugins.current.map((plugin) => ({ id: plugin.id, label: plugin.title, icon: plugin.icon })),
+    ...pluginTabs.filter(({ id }) => !EDITOR_TAB_IDS.includes(id)),
   ]
 
   const [tab, setTab] = useState<string>(
-    tabs.some((item) => item.id === props.initialTab) ? props.initialTab! : 'sessions',
+    tabs.find((item) => item.id === props.initialTab)?.id ?? tabs[0].id,
   )
 
   const [connectionVersion, setConnectionVersion] = useState(0)
@@ -780,8 +784,9 @@ export function App(props: DevtoolsPanelProps) @{
                 </VStack>
               } @else {
                 <Text className="dt-empty">
-                  Hold Alt+Shift while clicking, or press Alt+Shift+I to inspect your
-                  next click.
+                  To see an element’s tag, ID, classes, and path on the page,
+                  Alt+Shift-click it in your running web app. You can also press
+                  Alt+Shift+I, then click.
                 </Text>
               }
             } @else if (tab === 'actions') {

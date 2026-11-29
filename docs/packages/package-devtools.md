@@ -13,9 +13,10 @@ bun run xplat devtools    # native devtools window, in a second terminal
 ```
 
 `xplat devtools` opens the project you launched it from. If its development
-server is down, the window waits for that project to start. Built-in tabs
-cover sessions, actions, and logs. The native download
-also includes the [Tweaks and Styles editors](package-tweaks.md).
+server is down, the window waits for that project to start. The native download
+includes the [Tweaks and Styles editors](package-tweaks.md). When available,
+they appear first. The built-in tabs are **Actions**, **Logs**, **Sessions**,
+and **Elements**. On a narrow window, open **More tabs** to find the rest.
 
 On macOS the first launch downloads the DevTools app from GitHub Releases.
 Later launches of the same Xplat version reuse the download and can open offline.
@@ -40,7 +41,9 @@ In a local browser app running under `xplat dev web`, hold **Alt+Shift** while
 clicking an element to inspect it. To pick after releasing the keys, press
 **Alt+Shift+I** to arm your next click. In either mode, a blue outline follows
 the element under the pointer. Press **Alt+Shift+I** again or press **Escape**
-to cancel the one-shot pick. **Alt+Shift+L** opens the actions registered in that browser tab.
+to cancel the one-shot pick. **Elements** shows the picked element’s HTML tag,
+ID, classes, and path through the page. **Alt+Shift+L** opens the actions
+registered in that browser tab.
 **Alt+Shift+K** opens **Managed Dev** in projects that provide that panel.
 
 On macOS, the shortcut opens the project's DevTools window or brings it

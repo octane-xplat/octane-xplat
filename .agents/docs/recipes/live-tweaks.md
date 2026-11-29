@@ -29,9 +29,9 @@ Bamboo style drafts preview on web only.
 - AC2: Add `tweaks()` before the Octane plugins in an existing app's Vite
   config; dev transforms inject tweak ids and the injected
   `@octane-xplat/tweaks/dev` import resolves in an umbrella-only install.
-- AC3: Open `xplat devtools` against a running `xplat dev` server, reach
-  the Tweaks and Styles tabs, select a backend when several exist, and read the empty
-  state when none is running.
+- AC3: Open `xplat devtools` against a running `xplat dev` server. Find
+  Tweaks and Styles at the start of the tab row. Open an editor, select a
+  backend when several exist, and read the empty state when none is running.
 - AC4: Persist edits: Save writes source literals and style sites back to
   files for the selected editor only, including unmounted entries; Revert
   discards only that editor's drafts. Property/pick filters do not narrow Save.

@@ -163,6 +163,9 @@ export class TweaksPanelModel {
       }),
     )
 
+    // The connection can become ready between render and this mount effect.
+    this.connState = conn.state
+    this.sessions = conn.sessions()
     this.syncBackends(conn.backends())
   }
 

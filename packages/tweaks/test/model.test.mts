@@ -146,6 +146,26 @@ test('a panel mounted during connecting picks up the ready snapshot on live', ()
   assert.deepEqual(lastSent(port)?.data, { type: 'hello' })
 })
 
+test('a panel constructed before ready requests state when it starts after ready', () => {
+  const port = new FakePort()
+
+  port.state = 'connecting'
+
+  const model = new TweaksPanelModel(port)
+
+  port.backendList = [T1]
+  port.setState('live')
+  model.start()
+
+  assert.equal(model.status, 'connecting')
+  assert.deepEqual(port.sent, [
+    { channel: 'tweaks', targetId: 'target-1', data: { type: 'hello' } },
+  ])
+
+  port.emitBackend('target-1', stateMsg([entry({})]))
+  assert.equal(model.status, 'connected')
+})
+
 test('no auto-select with zero or several tweaks backends', () => {
   const zero = setup([])
 

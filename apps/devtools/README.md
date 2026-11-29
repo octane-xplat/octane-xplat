@@ -13,16 +13,17 @@ bun run turbo run dev:web --filter=@octane-xplat/devtools-desktop
 Once Turbo has prepared the workspace, `bun run dev:web` from `apps/devtools`
 starts Vite directly.
 
-The panel starts with two simulated apps in a 420 × 720 frame, the initial macOS
-content size. Open the vertical ellipsis at the end of the tab row to find tabs
-that overflow. Use the toolbar above the frame to run these checks.
+The panel opens on **Tweaks** with two simulated apps in a 420 × 720 frame, the
+initial macOS content size. **Styles** sits beside it. Use the vertical ellipsis
+at the end of the tab row to find tabs that overflow. Use the toolbar above the
+frame to run these checks.
 
 | Area | What to try |
 | --- | --- |
 | Sessions | Choose **Connected · 24 sessions** to see duplicate names, long labels, and sessions that are starting or disconnected. Open **Session settings** on a ready session to change its motion speed, and open **Diagnostics** to see the backends. |
 | Actions | Run **Refresh catalog**, configure **Seed demo inventory**, or enable **Fail actions** to see an error. To interrupt a run, enable **Delay actions (5 s)**, start an action, then click **Drop connection**. The action reports the lost connection. Click **Reconnect** to restore the simulated targets. |
 | Logs | Open **Logs**, set **Log stream** to **100 rows / second**, and scroll back while new rows arrive. Try searching for `error` or jumping back to the latest rows. Pause the stream and click **Add 1,000 log rows** to test a repeatable burst. |
-| Elements | Click **Inspect sample element** to open the Elements tab with a populated selection. |
+| Elements | Click **Inspect sample element** to see its HTML tag, ID, classes, and path on the page. |
 | Tweaks and Styles | Both tabs start with unsaved edits. Edit values and try saving or reverting them. The fixture stores changes in memory. |
 | Layout and connection states | Choose a viewport size to resize the panel. Choose **Connected without targets**, **Connecting**, or **Disconnected** to see those states. |
 

@@ -113,23 +113,38 @@ it('resubscribes the open editor when the shared panel gets a new socket', async
   const first = panelSocket()
   const second = panelSocket()
   const container = document.createElement('div')
-  const plugins = [{ id: 'tweaks', title: 'Tweaks', Panel: TweaksPanel }]
+  const plugins = [
+    { id: 'styles', title: 'Styles', Panel: StylesPanel },
+    { id: 'tweaks', title: 'Tweaks', Panel: TweaksPanel },
+  ]
 
   document.body.append(container)
 
   const root = createRoot(container)
 
   try {
-    root.render(App, { record, socket: first.socket, plugins, initialTab: 'tweaks' })
+    root.render(App, { record, socket: first.socket, plugins })
     await vi.waitFor(() => expect(first.isListening()).toBe(true))
     first.emit(ready)
     await vi.waitFor(() => expect(first.sent.at(-1)?.data?.type).toBe('hello'))
+
+    const tabs = container.querySelectorAll('.dt-nav-items [role="tab"]')
+
+    expect(
+      Array.from(tabs)
+        .slice(0, 2)
+        .map((tab) => tab.getAttribute('data-tab-value')),
+    ).toEqual(['tweaks', 'styles'])
 
     root.render(App, { record, socket: second.socket, plugins, initialTab: 'sessions' })
     await vi.waitFor(() => expect(second.isListening()).toBe(true))
     second.emit(ready)
     await vi.waitFor(() => expect(second.sent.at(-1)?.data?.type).toBe('hello'))
-    expect(container.querySelector('[role="tab"][aria-selected="true"]')?.id).toBe('dt-tab-tweaks')
+    expect(
+      container
+        .querySelector('.dt-nav-items [role="tab"][aria-selected="true"]')
+        ?.getAttribute('data-tab-value'),
+    ).toBe('tweaks')
   } finally {
     root.unmount()
     container.remove()
