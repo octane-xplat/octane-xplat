@@ -257,6 +257,18 @@ host elements because Xplat lint requires it. Use a first-line
 `/** @jsxImportSource @octane-xplat/jsx/dom */` on browser leaves that inherit
 the shared JSX source. Vite's host preset selects the runtime renderer.
 
+In Octane 0.23.2, the universal compiler brands template-bodied components
+at build time, but the Volar projection emits ordinary function types.
+TypeScript 7 consequently rejected a cast-free `root.render(Component, props)`
+through `@octane-xplat/macos-appkit/host` on the 852be0c baseline. The mapper
+now enables Octane's patched type-only brand projection when
+`customConditions` includes `macos`. The macOS JSX entry types JSX expressions
+as `UniversalRenderable` while keeping the shared `children` type. The
+[platform regression](../../packages/cli/test/platform-programs.test.mts)
+checks that the host accepts template-bodied components and still rejects
+ordinary callbacks. Retire these patch hunks when the upstream type projection
+reflects the universal compiler's branded output for these programs.
+
 Recheck project defaults and file overrides when upgrading the compiler,
 mapper, or patch. See the [platform program reference](platform-typechecking.md)
 for editor coverage and the [public JSX guide](../../docs/packages/package-jsx.md)

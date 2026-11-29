@@ -328,7 +328,7 @@ index 1930a553b78dbbe347b199928707344459df48a5..f851d5178a5a09a71f4c5eb4f752bceb
  			if (isBuiltin || isServerUse) {
  				if (isBuiltin) {
 diff --git a/dist/compiler/index.d.ts b/dist/compiler/index.d.ts
-index 620f58572d246134df8b7165265025c0e0e5b41b..13ed0af79ecba2cd424b2382af94366bb6755bcd 100644
+index 620f58572d246134df8b7165265025c0e0e5b41b..c226c2d84a572f20c66a5c386c036b4af050e9c5 100644
 --- a/dist/compiler/index.d.ts
 +++ b/dist/compiler/index.d.ts
 @@ -332,7 +332,9 @@ export function collectDiagnostics(
@@ -342,11 +342,12 @@ index 620f58572d246134df8b7165265025c0e0e5b41b..13ed0af79ecba2cd424b2382af94366b
   */
  export function compileToVolarMappings(
  	source: string,
-@@ -341,6 +343,7 @@ export function compileToVolarMappings(
+@@ -341,6 +343,8 @@ export function compileToVolarMappings(
  		loose?: boolean;
  		renderers?: unknown;
  		intrinsics?: string;
 +		defaultIntrinsics?: string;
++		universalComponents?: boolean;
  		strong?: boolean;
  		knownAttributeSpreads?: readonly KnownAttributeSpread[];
  	},
@@ -435,22 +436,72 @@ index 5d5467336c11f7f29d1deeda7e72537b712d9192..748606a4a162a0ce292980057cccb5bc
  		const local = allocSlotName(st, `_$${imported}`);
  		let specifiers = signalHelperImports.get(request);
 diff --git a/dist/compiler/volar.d.ts b/dist/compiler/volar.d.ts
-index 3f0e61c66a1d10e9c6cb339f297d0a8471457af9..779313319688b9db64e19c35f91422d381f696f6 100644
+index 3f0e61c66a1d10e9c6cb339f297d0a8471457af9..6f73be1f03efe31d6c1853f43941bd4615a2dd7b 100644
 --- a/dist/compiler/volar.d.ts
 +++ b/dist/compiler/volar.d.ts
-@@ -7,6 +7,7 @@ export function compileToVolarMappings(
+@@ -7,6 +7,8 @@ export function compileToVolarMappings(
  		loose?: boolean;
  		renderers?: unknown;
  		intrinsics?: string;
 +		defaultIntrinsics?: string;
++		universalComponents?: boolean;
  		strong?: boolean;
  		knownAttributeSpreads?: readonly import('./index.js').KnownAttributeSpread[];
  	},
 diff --git a/dist/compiler/volar.js b/dist/compiler/volar.js
-index dceeba2312a57bfc6c8878896509577a3c8e1ee5..af8380df90ff0d7e7da6b983c98d4febb7e59b96 100644
+index dceeba2312a57bfc6c8878896509577a3c8e1ee5..4835571e3726112d69eca5b48490a422c5a941b3 100644
 --- a/dist/compiler/volar.js
 +++ b/dist/compiler/volar.js
-@@ -47715,7 +47715,7 @@ function compileToVolarMappings(source, filename, options) {
+@@ -47666,6 +47666,48 @@ function markNativeTemplateBodies(root) {
+   };
+   visit(root);
+ }
++// Mirror the universal compiler's explicit template-body component form.
++function projectUniversalTemplateComponents(ast, source) {
++  const names = new Set();
++  let defaultName = "__octane_universal_default";
++  while (source.includes(defaultName)) defaultName += "_";
++  const remember = (name, fn) => {
++    if (name?.type === "Identifier" && fn?.body?.type === "JSXCodeBlock" && !fn.async && !fn.generator) {
++      names.add(name.name);
++    }
++  };
++  const body = ast.body.map((statement) => {
++    const declaration = statement.declaration ?? statement;
++    if (declaration.type === "FunctionDeclaration") {
++      if (statement.type === "ExportDefaultDeclaration" && !declaration.id &&
++          declaration.body?.type === "JSXCodeBlock" && !declaration.async && !declaration.generator) {
++        const id2 = builders_exports.id(defaultName);
++        remember(id2, declaration);
++        return { ...statement, declaration: { ...declaration, id: id2 } };
++      }
++      remember(declaration.id, declaration);
++    } else if (declaration.type === "VariableDeclaration") {
++      for (const binding of declaration.declarations) {
++        remember(binding.id, binding.init);
++      }
++    }
++    return statement;
++  });
++  return { ast: { ...ast, body }, names };
++}
++function appendUniversalTemplateBrands(code, names) {
++  if (names.size === 0) return code;
++  let key2 = "__octane_universal_component";
++  while (code.includes(key2)) key2 += "_";
++  // TypeScript recognizes the unique-symbol assignment as a function expando.
++  // Append the synthetic statements so all authored-source mappings stay valid.
++  return code + `
++;
++declare const ${key2}: keyof import("octane/universal/native").UniversalComponent;
++` +
++    [...names].map((name) => `${name}[${key2}] = null! as import("octane/universal/native").UniversalComponent[typeof ${key2}];
++`).join("");
++}
+ function compileToVolarMappings(source, filename, options) {
+   const errors = [];
+   const comments = [];
+@@ -47715,7 +47757,7 @@ function compileToVolarMappings(source, filename, options) {
    diagnostics.push(...nativeReadDiagnostics);
    const authoredPragma = authoredLeadingPragma(ast, comments);
    const strongDOM = strongAnalysis?.enabled === true && renderer.target === "dom";
@@ -459,6 +510,26 @@ index dceeba2312a57bfc6c8878896509577a3c8e1ee5..af8380df90ff0d7e7da6b983c98d4feb
    const replacePragma = authoredPragma && (options?.intrinsics !== void 0 || strongDOM && jsxImportSourcePragmaModule(authoredPragma.value) === DOM_RENDERER_MODULE);
    const typePragma = replacePragma ? {
      ...authoredPragma,
+@@ -47731,7 +47773,10 @@ function compileToVolarMappings(source, filename, options) {
+     );
+     transformAst = { ...ast, body: [first, ...ast.body.slice(1)] };
+   }
+-  const dynamicJsxTypes = prepareDynamicJsxTypes(transformAst, printComments);
++  const universalTemplates = options?.universalComponents
++    ? projectUniversalTemplateComponents(transformAst, source)
++    : null;
++  const dynamicJsxTypes = prepareDynamicJsxTypes(universalTemplates?.ast ?? transformAst, printComments);
+   const armExits = /* @__PURE__ */ new Set();
+   transformAst = renderer.target === "valdi" ? dynamicJsxTypes.ast : projectArmExits(dynamicJsxTypes.ast, armExits);
+   const transform = selectOctaneTransform(dynamicJsxTypes?.componentAlias);
+@@ -47794,6 +47839,7 @@ function compileToVolarMappings(source, filename, options) {
+   const mappings = dedupe_mappings(result.mappings);
+   return {
+     ...result,
++    code: universalTemplates ? appendUniversalTemplateBrands(result.code, universalTemplates.names) : result.code,
+     mappings,
+     diagnostics,
+     generatedAst: transformed.ast
 diff --git a/dist/node/runtime/drivers.js b/dist/node/runtime/drivers.js
 index d3f1ec33f9b87778549b4f871d5786116408f9bb..3a7c84986ec4724eafef5313c7dd3fd65c7eff62 100644
 --- a/dist/node/runtime/drivers.js

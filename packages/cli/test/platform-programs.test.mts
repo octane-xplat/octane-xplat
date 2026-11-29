@@ -155,6 +155,55 @@ function tsc(dir, program, ...flags) {
   )
 }
 
+test('macOS TSRX templates satisfy the public AppKit root render contract', (t) => {
+  const { dir, put, programs } = fixture(t)
+  symlinkSync(
+    join(repo, 'packages/macos-appkit'),
+    join(dir, 'node_modules/@octane-xplat/macos-appkit'),
+    'dir',
+  )
+
+  put('src/ButtonSmoke.tsrx', `/** @jsxImportSource @octane-xplat/jsx */
+import type { MacOSAppMount } from '@octane-xplat/macos-appkit/host'
+
+export function ButtonSmoke({ parentWindow }: { parentWindow: MacOSAppMount['window'] }) @{
+  <button>{parentWindow.title}</button>
+}
+
+export const ArrowSmoke = () => @{
+  <button>Arrow</button>
+}
+
+export default function () @{
+  <button>Default</button>
+}
+
+export function ordinaryCallback() {
+  return null
+}
+`)
+  put('src/main.macos.tsrx', `
+import { runMacOSApp } from '@octane-xplat/macos-appkit/host'
+import DefaultSmoke, { ButtonSmoke, ArrowSmoke, ordinaryCallback } from './ButtonSmoke.tsrx'
+
+runMacOSApp({ title: 'Smoke' }, ({ root, window }) => {
+  root.render(ButtonSmoke, { parentWindow: window })
+  root.render(ArrowSmoke, {})
+  root.render(DefaultSmoke, {})
+  // @ts-expect-error an ordinary callback has no universal component brand
+  root.render(ordinaryCallback, {})
+})
+
+// @ts-expect-error the projection preserves the authored props
+ButtonSmoke({ parentWindow: 'invalid' })
+`)
+  put('src/leaf.macos.ts', "import './main.macos.tsrx'\n")
+
+  const macos = programs.find((program) => program.env === 'macos')
+  const result = tsc(dir, macos, '--noEmit')
+  assert.equal(result.status, 0, result.stdout + result.stderr)
+})
+
 test(
   'real SDK programs reject foreign globals and check shared TS and TSRX under every target',
   { timeout: 180000 },

@@ -7,8 +7,8 @@ import './assets.d.ts'
  * Every declaration here is generic over `TElement` — the host element type —
  * so a target-conditioned entry can bind it to a concrete host class without
  * changing the element or prop surface. The conditioned exports may change
- * ref and host-event payload value types only; intrinsic membership and prop
- * names are identical on every target.
+ * ref and host-event payload value types and the type of a JSX expression.
+ * Intrinsic membership and prop names are shared.
  *
  * This file must not import `@nativescript/core`, AppKit, or DOM types: it is
  * the shared graph every native target resolves, including macOS consumers

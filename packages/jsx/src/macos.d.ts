@@ -4,8 +4,8 @@
  * The same shared contract as the default entry, with `HostElement` bound to
  * the bridged AppKit `NSView` the macOS driver hands to refs and host
  * events. Viewless intrinsics bind to `LogicalElement` instead. Intrinsic
- * membership is shared. The label additionally accepts a heading level for
- * AppKit accessibility; the host element value type is conditioned.
+ * membership is shared. JSX expressions have the universal renderer's result
+ * type. The label additionally accepts a heading level for AppKit accessibility.
  * This entry never references
  * `@nativescript/core`: it resolves for macOS consumers without any
  * NativeScript dependency, and wins over `native` when both conditions are
@@ -13,6 +13,7 @@
  *
  * Types only — the compiler lowers JSX before any factory could run.
  */
+import type { UniversalRenderable } from 'octane/universal/native'
 import type {
   Attributes,
   ElementTypeOf,
@@ -64,7 +65,7 @@ export interface TabViewItemHandle extends LogicalElement {
 }
 
 export declare namespace JSX {
-  type Element = NativeNode
+  type Element = UniversalRenderable
   type ElementType = ElementTypeOf
   interface IntrinsicElements extends Omit<
     NativeElements<HostElement>,
