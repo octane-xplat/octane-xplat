@@ -23,6 +23,7 @@
 .panel-button-content,
 .panel-option-content { align-items: center; gap: 6px; }
 .panel-toolbar { min-height: 24px; }
+.panel-style-toolbar { padding: 6px 10px; flex-shrink: 0; }
 .panel-spacer,
 .panel-disclosure { flex: 1; min-width: 0; }
 .panel-target { padding: 0 6px; min-width: 0; max-width: 136px; min-height: 24px; }
@@ -32,7 +33,6 @@
 .panel-scroll { flex: 1; flex-basis: 0px; height: 0; min-height: 0; width: 100%; }
 .panel-content { width: 100%; padding: 10px; gap: 8px; flex-shrink: 0; }
 .panel-scroll > * { width: 100%; align-self: stretch; flex-shrink: 0; }
-.panel-rule { height: 1px; width: 100%; flex-shrink: 0; background-color: var(--dt-color-border); }
 .panel-section { gap: 4px; min-width: 0; }
 .panel-section-heading { min-height: 26px; }
 .panel-tweak-group { gap: 4px; }
@@ -111,7 +111,13 @@
 .panel-file-group { margin-top: 8px; gap: 4px; }
 .panel-source { color: var(--dt-color-text-secondary); }
 .panel-style-site { padding-top: 8px;  gap: 4px; }
-.panel-property-filter { flex: none; width: 100%; }
+.panel-property-filter { flex: 1; min-width: 0; }
+.panel-element { padding: 6px 8px; gap: 5px; border-radius: 6px; background-color: var(--dt-color-surface-raised); }
+.panel-element-heading { align-items: center; gap: 6px; }
+.panel-element-identity { flex: 1; min-width: 0; }
+.panel-component-name { font-size: 13px; font-weight: 600; }
+.panel-element-details { gap: 4px; }
+.panel-style-add { align-self: flex-start; }
 .panel-filter-state { align-items: center; gap: 6px; }
 .panel-footer { background-color: var(--dt-color-surface-raised); padding: 6px 9px; flex-shrink: 0; gap: 4px; border-top-width: 1px; border-top-color: var(--dt-color-border); }
 .panel-footer-actions { min-height: 28px; }
@@ -123,6 +129,7 @@
 .panel-option-content { justify-content: space-between; }
 .panel-custom-property { gap: 6px; }
 @platform web {
+	.panel-element-details .panel-code { overflow-wrap: anywhere; }
 	html, body, #root { margin: 0; width: 100%; height: 100%; }
 	* { box-sizing: border-box; }
 	.panel-button { cursor: pointer; }

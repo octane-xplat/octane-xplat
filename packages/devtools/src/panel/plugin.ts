@@ -3,13 +3,20 @@
 // module through `devtoolsPanels` (src/host/panels.ts) and passes the default
 // exports to App via `plugins`. Each plugin renders inside the shared shell
 // and talks to sessions/backends through the App's live connection.
-import type { DevtoolsConnection } from '../client.ts'
+import type { DevtoolsConnection, SelectedElement } from '../client.ts'
+
+export interface DevtoolsInspection {
+  targetId: string
+  element: SelectedElement
+}
 
 export interface DevtoolsPanelPluginProps {
   /** The App's live connectDevtools connection to the targeted dev server. */
   connection: DevtoolsConnection
   /** Connection state, kept in props so a plugin does not re-subscribe. */
   state: 'connecting' | 'live' | 'closed'
+  /** The latest element picked with the app’s inspection shortcut. */
+  inspection?: DevtoolsInspection
 }
 
 export interface DevtoolsPanelPlugin {
@@ -24,7 +31,7 @@ export interface DevtoolsPanelPlugin {
 }
 
 export const DEVTOOLS_PANEL_ID = /^[a-z][a-z0-9-]{0,31}$/
-export const DEVTOOLS_BUILTIN_TABS = new Set(['sessions', 'actions', 'elements', 'logs'])
+export const DEVTOOLS_BUILTIN_TABS = new Set(['sessions', 'actions', 'logs'])
 
 export function defineDevtoolsPanel(plugin: DevtoolsPanelPlugin): DevtoolsPanelPlugin {
   if (!DEVTOOLS_PANEL_ID.test(plugin.id)) {

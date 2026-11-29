@@ -21,10 +21,12 @@ import (
 const devtoolsShortcutChannel = "xplat-devtools-shortcut"
 
 type devtoolsElement struct {
-	Tag     string   `json:"tag"`
-	ID      string   `json:"id"`
-	Classes []string `json:"classes"`
-	Path    string   `json:"path"`
+	Tag       string   `json:"tag"`
+	ID        string   `json:"id"`
+	Classes   []string `json:"classes"`
+	Path      string   `json:"path"`
+	StyleIDs  []string `json:"styleIds,omitempty"`
+	Component string   `json:"component,omitempty"`
 }
 
 type devtoolsShortcut struct {
@@ -62,7 +64,7 @@ func (server *devServer) presentDevtools(peer *devAppPeer, origin, to string, da
 			return
 		}
 	case "elements":
-		if shortcut.Element == nil || shortcut.Element.Tag == "" || len(shortcut.Element.Classes) > 12 {
+		if shortcut.Element == nil || shortcut.Element.Tag == "" || len(shortcut.Element.Classes) > 12 || len(shortcut.Element.StyleIDs) > 16 {
 			return
 		}
 	default:

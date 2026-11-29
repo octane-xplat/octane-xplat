@@ -26,7 +26,12 @@ import {
 
 import { Icon, type IconifyIcon } from '@octane-xplat/icons'
 import { useStore } from '@octane-xplat/ui/data'
-import type { DevtoolsPanelPluginProps } from '@octane-xplat/devtools/panel'
+import type {
+  DevtoolsInspection,
+  DevtoolsPanelPluginProps,
+  SelectedElement,
+} from '@octane-xplat/devtools/panel'
+
 import type { EditorScope, PanelEntry, PanelStyleEntry, TweakInput } from '../protocol.ts'
 import { displayValue, HEX_COLOR_RE, TweaksPanelModel } from './model'
 
@@ -47,6 +52,8 @@ interface EditorViewState {
   pickFilter: string[] | null
   offset: number
   collapsed: Set<string>
+  element: SelectedElement | null
+  lastInspection?: DevtoolsInspection
 }
 
 const editorViews = new WeakMap<
@@ -68,7 +75,15 @@ function editorView(
   let view = scopes.get(scope)
 
   if (!view) {
-    view = { targetId: null, query: '', pickFilter: null, offset: 0, collapsed: new Set() }
+    view = {
+      targetId: null,
+      query: '',
+      pickFilter: null,
+      offset: 0,
+      collapsed: new Set(),
+      element: null,
+    }
+
     scopes.set(scope, view)
   }
 
@@ -439,6 +454,7 @@ function AddProperty(props: {
       <Action
         id={`style-add-${props.site.id}`}
         label="Add property"
+        className="panel-style-add"
         icon={tabler.plus}
         anchor={anchor}
         disabled={props.disabled}
@@ -761,6 +777,7 @@ function StyleSite(props: {
   model: TweaksPanelModel
   site: PanelStyleEntry
   query: string
+  showFile: boolean
   view: EditorViewState
   disabled: boolean
   bind: (key: string, input: TextInputHandle | null) => void
@@ -783,7 +800,6 @@ function StyleSite(props: {
 
   return (
     <VStack id={`stylesite-${site.id}`} className="panel-style-site">
-      <View className="panel-rule" />
       <HStack className="panel-section-heading">
         <Action
           id={`style-toggle-${site.id}`}
@@ -801,7 +817,7 @@ function StyleSite(props: {
             setOpen(!expanded)
           }}
         />
-        <Text className="panel-note">{`${site.kind} :${site.line}`}</Text>
+
         {site.dirty ? (
           <Action
             id={`style-revert-${site.id}`}
@@ -813,6 +829,10 @@ function StyleSite(props: {
           />
         ) : null}
       </HStack>
+      <Text
+        className="panel-source"
+        maxLines={1}
+      >{`${site.kind === 'inline' ? 'Inline' : 'Bamboo'} · ${props.showFile ? `${site.file}:${site.line}` : `line ${site.line}`}`}</Text>
       {expanded ? (
         <>
           {site.preview === 'unavailable' ? (
@@ -907,9 +927,8 @@ function PanelHeader(props: { model: TweaksPanelModel }) @{
   const model = props.model
   const snap = model.snapshot()
   const connected = snap.status === 'connected'
-  const disabled = !connected || snap.saving
 
-  if (!model.backends.length || (connected && model.scope === 'tweaks' && snap.entries.length)) {
+  if (!model.backends.length || model.scope === 'styles' || (connected && snap.entries.length)) {
     return null
   }
 
@@ -918,17 +937,6 @@ function PanelHeader(props: { model: TweaksPanelModel }) @{
       <HStack className="panel-toolbar">
         <PanelTarget {model} />
         <View className="panel-spacer" />
-        {model.scope === 'styles' ? (
-          <Action
-            id="pick"
-            label={snap.picking ? 'Cancel pick' : 'Pick element'}
-            icon={tabler.crosshair}
-            iconOnly
-            active={snap.picking}
-            disabled={disabled || !snap.clients.some((c) => c.label === 'web')}
-            onPress={() => model.pick(!snap.picking)}
-          />
-        ) : null}
       </HStack>
       @if (!connected) {
         <Text
@@ -945,6 +953,45 @@ function PanelHeader(props: { model: TweaksPanelModel }) @{
       }
     </VStack>
   )
+}
+
+function ElementSummary(props: { element: SelectedElement }) @{
+  const [expanded, setExpanded] = useState(false)
+  const element = props.element
+
+  <VStack className="panel-element">
+    <HStack className="panel-element-heading">
+      <VStack className="panel-element-identity">
+        @if (element.component) {
+          <Text className="panel-component-name" maxLines={1}>
+            {element.component}
+          </Text>
+        }
+        <Text className="panel-code" maxLines={1}>
+          {element.id ? `${element.tag}#${element.id}` : element.tag}
+        </Text>
+      </VStack>
+      <Action
+        label={expanded ? 'Collapse element details' : 'Expand element details'}
+        icon={expanded ? tabler.chevronDown : tabler.chevronRight}
+        iconOnly
+        {expanded}
+        onPress={() => setExpanded(!expanded)}
+      />
+    </HStack>
+    @if (expanded) {
+      <VStack className="panel-element-details">
+        <Text className="panel-code">{`Tag: ${element.tag}`}</Text>
+        @if (element.id) {
+          <Text className="panel-code">{`ID: ${element.id}`}</Text>
+        }
+        @if (element.classes.length) {
+          <Text className="panel-code">{`Classes: ${element.classes.join(' ')}`}</Text>
+        }
+        <Text className="panel-code">{`Path: ${element.path}`}</Text>
+      </VStack>
+    }
+  </VStack>
 }
 
 function PanelContent(props: { model: TweaksPanelModel; view: EditorViewState }) @{
@@ -994,53 +1041,10 @@ function PanelContent(props: { model: TweaksPanelModel; view: EditorViewState })
   }
 
   return (
-    <ScrollableArea
-      id="panel-scroll"
-      ref={[scroll, content.viewportRef]}
-      className="panel-scroll"
-      style={
-        { '--panel-content-height': `${contentHeight}px` } as CSSProperties &
-          Record<`--${string}`, string>
-      }
-    >
-      <VStack
-        id="panel-content"
-        className="panel-content"
-        ref={content.ref}
-        style={{ minHeight: contentHeight }}
-      >
-        {model.backends.length === 0 ? (
-          <Text id="backends.empty" className="panel-note panel-empty">
-            No tweaks backend — run the app with `xplat dev`
-          </Text>
-        ) : null}
-        {connected && model.scope === 'tweaks' && snap.entries.length === 0 ? (
-          <Text id="entries.empty" className="panel-note panel-empty">
-            No tweaks on screen. Open a screen that calls useTweak.
-          </Text>
-        ) : null}
-        {connected && model.scope === 'styles' && snap.styles.length === 0 ? (
-          <Text id="styles.empty" className="panel-note panel-empty">
-            No styles on screen. Open a screen with inline styles or Bamboo css() calls.
-          </Text>
-        ) : null}
-        {groups.length ? (
-          <VStack className="panel-section">
-            {groups.map((g, index) => (
-              <TweakGroup
-                key={g.group}
-                model={props.model}
-                group={g.group}
-                view={props.view}
-                entries={g.entries}
-                showTarget={index === 0 && connected}
-                disabled={disabled}
-              />
-            ))}
-          </VStack>
-        ) : null}
-        {snap.styles.length ? (
-          <VStack id="styles.section" className="panel-section">
+    <>
+      @if (model.scope === 'styles' && model.backends.length > 0) {
+        <HStack className="panel-toolbar panel-style-toolbar">
+          @if (model.selectedElement) {
             <HStack className="panel-input-frame panel-property-filter">
               <TextInput
                 id="style-filter"
@@ -1067,49 +1071,120 @@ function PanelContent(props: { model: TweaksPanelModel; view: EditorViewState })
                 }}
               />
             </HStack>
-            {model.pickFilter ? (
-              <HStack className="panel-filter-state">
-                <Text
-                  id="pick.filter"
-                  className="panel-note"
-                >{`${model.pickFilter.length} picked sites`}</Text>
-                <View className="panel-spacer" />
-                <Action
-                  id="pick.clear"
-                  label="Show all style sites"
-                  icon={tabler.close}
-                  iconOnly
-                  onPress={() => model.clearPickFilter()}
+          } @else {
+            <View className="panel-spacer" />
+          }
+          <PanelTarget {model} />
+          <Action
+            id="pick"
+            label={snap.picking ? 'Cancel pick' : 'Pick element'}
+            icon={tabler.crosshair}
+            active={snap.picking}
+            disabled={disabled || !snap.clients.some((client) => client.label === 'web')}
+            onPress={() => model.pick(!snap.picking)}
+          />
+        </HStack>
+      }
+      <ScrollableArea
+        id="panel-scroll"
+        ref={[scroll, content.viewportRef]}
+        className="panel-scroll"
+        style={
+          { '--panel-content-height': `${contentHeight}px` } as CSSProperties &
+            Record<`--${string}`, string>
+        }
+      >
+        <VStack
+          id="panel-content"
+          className="panel-content"
+          ref={content.ref}
+          style={{ minHeight: contentHeight }}
+        >
+          {model.backends.length === 0 ? (
+            <Text id="backends.empty" className="panel-note panel-empty">
+              No tweaks backend — run the app with `xplat dev`
+            </Text>
+          ) : null}
+          {connected && model.scope === 'tweaks' && snap.entries.length === 0 ? (
+            <Text id="entries.empty" className="panel-note panel-empty">
+              No tweaks on screen. Open a screen that calls useTweak.
+            </Text>
+          ) : null}
+          {groups.length ? (
+            <VStack className="panel-section">
+              {groups.map((g, index) => (
+                <TweakGroup
+                  key={g.group}
+                  model={props.model}
+                  group={g.group}
+                  view={props.view}
+                  entries={g.entries}
+                  showTarget={index === 0 && connected}
+                  disabled={disabled}
                 />
-              </HStack>
-            ) : null}
-            {snap.picking ? (
-              <Text className="panel-note">
-                Click an element in the web app to pick its styles.
-              </Text>
-            ) : null}
-            {styleGroups.map((g) => (
-              <VStack key={g.file} className="panel-file-group">
-                <Text className="panel-source" maxLines={1}>
-                  {g.file}
+              ))}
+            </VStack>
+          ) : null}
+          @if (
+            model.scope === 'styles' &&
+            model.backends.length > 0
+          ) {
+            <VStack id="styles.section" className="panel-section">
+              @if (snap.picking) {
+                <Text className="panel-note">
+                  Click an element in the running web app.
                 </Text>
-                {g.sites.map((site) => (
-                  <StyleSite
-                    key={site.id}
-                    model={props.model}
-                    site={site}
-                    query={query}
-                    view={props.view}
-                    disabled={disabled}
-                    bind={bind}
-                  />
+              }
+              @if (model.selectedElement) {
+                <>
+                  <ElementSummary element={model.selectedElement} />
+                  @if (
+                    connected &&
+                    !styleGroups.length
+                  ) {
+                    <Text className="panel-note panel-empty">
+                      This element has no editable style sources.
+                    </Text>
+                  }
+                </>
+              } @else if (connected && !snap.picking) {
+                <Text className="panel-note panel-empty">
+                  Pick an element to edit its styles.
+                </Text>
+              } @else if (!connected) {
+                <Text className="panel-note panel-empty">
+                  {snap.status === 'connecting'
+                    ? 'Connecting to target…'
+                    : 'Choose a connected target'}
+                </Text>
+              }
+              {model.selectedElement &&
+                styleGroups.map((g) => (
+                  <VStack key={g.file} className="panel-file-group">
+                    @if (g.sites.length > 1) {
+                      <Text className="panel-source" maxLines={1}>
+                        {g.file}
+                      </Text>
+                    }
+                    {g.sites.map((site) => (
+                      <StyleSite
+                        key={site.id}
+                        model={props.model}
+                        site={site}
+                        query={query}
+                        showFile={g.sites.length === 1}
+                        view={props.view}
+                        disabled={disabled}
+                        bind={bind}
+                      />
+                    ))}
+                  </VStack>
                 ))}
-              </VStack>
-            ))}
-          </VStack>
-        ) : null}
-      </VStack>
-    </ScrollableArea>
+            </VStack>
+          }
+        </VStack>
+      </ScrollableArea>
+    </>
   )
 }
 
@@ -1124,7 +1199,11 @@ function PanelFooter(props: { model: TweaksPanelModel }) @{
   const connected = snap.status === 'connected'
   const disabled = !connected || snap.saving
 
-  if (!dirty && !snap.saving && !snap.saveResult) return null
+  if (
+    (model.scope === 'styles' && !model.selectedElement) ||
+    (!dirty && !snap.saving && !snap.saveResult)
+  )
+    return null
 
   <VStack className="panel-footer" accessibilityLiveRegion="polite">
     @if (snap.saving) {
@@ -1168,12 +1247,13 @@ function EditorPanel(props: DevtoolsPanelPluginProps & { scope: EditorScope }) @
 
   useEffect(() => {
     if (view.targetId) {
-      model.select(view.targetId, view.pickFilter)
+      model.select(view.targetId, view.pickFilter, view.element)
     }
 
     const rememberTarget = () => {
       view.targetId = model.targetId
       view.pickFilter = model.pickFilter
+      view.element = model.selectedElement
     }
 
     const unsubscribe = model.subscribe(rememberTarget)
@@ -1184,6 +1264,13 @@ function EditorPanel(props: DevtoolsPanelPluginProps & { scope: EditorScope }) @
       model.dispose()
     }
   }, [])
+
+  useEffect(() => {
+    if (props.scope === 'styles' && props.inspection && view.lastInspection !== props.inspection) {
+      view.lastInspection = props.inspection
+      model.inspect(props.inspection)
+    }
+  }, [props.inspection])
 
   <VStack id={`${props.scope}-panel`} className="tweaks-panel">
     <PanelHeader model={model} />
@@ -1197,5 +1284,5 @@ export function TweaksPanel(props: DevtoolsPanelPluginProps) @{
 }
 
 export function StylesPanel(props: DevtoolsPanelPluginProps) @{
-  <EditorPanel connection={props.connection} state={props.state} scope="styles" />
+  <EditorPanel {...props} scope="styles" />
 }

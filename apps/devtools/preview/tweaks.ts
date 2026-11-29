@@ -8,7 +8,18 @@ import type {
   TweakValue,
 } from '@octane-xplat/tweaks/protocol'
 
+import type { SelectedElement } from '@octane-xplat/devtools/panel'
+
 const file = 'src/Catalog.tsrx'
+
+export const previewElement: SelectedElement = {
+  component: 'CatalogCard',
+  tag: 'button',
+  id: 'add-to-cart',
+  classes: ['catalog-card__action', 'button--primary'],
+  path: 'main > section#catalog > article.catalog-card > footer > button#add-to-cart',
+  styleIds: [`${file}#card`],
+}
 
 export type TweaksFixture = {
   receive(message: PanelToServer): ServerToPanel[]
@@ -170,7 +181,12 @@ export function createTweaksFixture(root: string): TweaksFixture {
         }
         case 'pick':
           return [
-            { type: 'picked', clientId: 'web', ids: message.active ? [style.id] : [] },
+            {
+              type: 'picked',
+              clientId: 'web',
+              ids: message.active ? [style.id] : [],
+              element: message.active ? previewElement : undefined,
+            },
             state(),
           ]
       }

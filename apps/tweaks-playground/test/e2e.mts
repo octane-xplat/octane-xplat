@@ -120,7 +120,7 @@ async function main() {
     // 2. Panel client over the devtools hub: hello on the `tweaks` channel
     // answers with the backend's state to this panel only.
     console.log('· page loaded')
-    conn = connectDevtools(record)
+    conn = connectDevtools(record, { desktopTabs: ['elements'] })
 
     const inbox = []
     const waiters = []
@@ -392,7 +392,7 @@ async function main() {
     console.log('· bamboo revert restores original classes')
 
     // 4b. Click-to-pick: overlay tags the inline site; picks swallow clicks;
-    // Escape cancels; non-site clicks keep picking.
+    // Escape cancels; an element can be selected even if it has no style site.
     const cardButtonSite = 'src/App.style.ts#css:button'
     const pickedMsgs = []
 
@@ -453,7 +453,29 @@ async function main() {
     await page.locator('[data-testid="card.title"]').click()
     await waitFor(() => (pickedMsgs.length === 2 ? true : null), 'picked inline site')
     assert.ok(pickedMsgs[1].ids.includes(titleSite), JSON.stringify(pickedMsgs[1].ids))
-    console.log('· pick delivers the inline site id')
+    assert.ok(pickedMsgs[1].element?.tag)
+    assert.ok(pickedMsgs[1].element?.component)
+    console.log('· pick delivers the inline site id and element identity')
+
+    const shortcuts = []
+    const unsubscribe = conn.subscribe((message) => {
+      if (message.channel === 'xplat-devtools-shortcut' && message.from === 'app') {
+        shortcuts.push(message.data)
+      }
+    })
+
+    await page.locator('[data-testid="card.title"]').click({ modifiers: ['Alt', 'Shift'] })
+
+    const shortcut = await waitFor(() => shortcuts[0], 'inspect shortcut')
+
+    unsubscribe()
+    assert.equal(shortcut.tab, 'elements')
+    assert.equal(shortcut.element.tag, pickedMsgs[1].element.tag)
+    assert.equal(shortcut.element.component, pickedMsgs[1].element.component)
+    assert.ok(shortcut.element.styleIds.includes(titleSite))
+    console.log(
+      '· Alt+Shift-click sends the same element identity and style source through DevTools',
+    )
 
     // Escape cancels with picked [].
     panel.send({ type: 'pick', active: true })

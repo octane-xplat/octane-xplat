@@ -32,6 +32,7 @@ Bamboo style drafts preview on web only.
 - AC3: Open `xplat devtools` against a running `xplat dev` server. Find
   Tweaks and Styles at the start of the tab row. Open an editor, select a
   backend when several exist, and read the empty state when none is running.
+  In Styles, pick an element before editing and show only its matched sources.
 - AC4: Persist edits: Save writes source literals and style sites back to
   files for the selected editor only, including unmounted entries; Revert
   discards only that editor's drafts. Property/pick filters do not narrow Save.

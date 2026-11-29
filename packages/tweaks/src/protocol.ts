@@ -1,3 +1,5 @@
+import type { SelectedElement } from '@octane-xplat/devtools/client'
+
 export const TWEAKS_PROTOCOL_VERSION = 5
 // v5 rides the devtools hub: apps openDevChannel('tweaks', 5) and the Vite
 // plugin's backend connectDevBackend('tweaks'). No standalone socket, path,
@@ -40,8 +42,8 @@ export type AppToServer =
   | { type: 'mount'; mounts: { id: string; value: TweakValue }[] }
   | { type: 'unmount'; ids: string[] }
   // Click-to-pick result: mounted style-site ids under the pointer,
-  // innermost element first; [] = cancelled with Escape.
-  | { type: 'picked'; ids: string[] }
+  // innermost element first. No element means the pick was cancelled.
+  | { type: 'picked'; ids: string[]; element?: SelectedElement }
 
 export type ServerToApp =
   | {
@@ -146,4 +148,4 @@ export type ServerToPanel =
       truncated: boolean
       errors: { id?: string; file: string; message: string }[]
     }
-  | { type: 'picked'; clientId: string; ids: string[] }
+  | { type: 'picked'; clientId: string; ids: string[]; element?: SelectedElement }

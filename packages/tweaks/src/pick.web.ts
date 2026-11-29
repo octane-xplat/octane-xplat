@@ -4,6 +4,7 @@
 // __twCss); inline sites tag via the `--tw-site` custom property set by the
 // tagged useTweakStyles hook.
 import { client } from './client'
+import type { SelectedElement } from '@octane-xplat/devtools/panel'
 
 // marker class → style-site id, for bamboo sites (dev.web.ts registers).
 export const markerSiteIds = new Map<string, string>()
@@ -13,7 +14,6 @@ export const inlineSiteIds = new Map<string, string>()
 const OVERLAY_ID = 'octane-tweaks-pick-overlay'
 let active = false
 let overlay: HTMLElement | null = null
-let hoveredIds: string[] = []
 let prevCursor = ''
 
 function ensureOverlay(): HTMLElement {
@@ -88,10 +88,9 @@ function outline(el: Element | null) {
 }
 
 function onMove(event: PointerEvent) {
-  const hit = hitTest(event.target)
+  const element = event.composedPath()[0]
 
-  hoveredIds = hit.ids
-  outline(hit.el)
+  outline(element instanceof Element ? element : null)
 }
 
 function onDown(event: PointerEvent) {
@@ -99,14 +98,79 @@ function onDown(event: PointerEvent) {
   event.stopPropagation()
 }
 
-function onClick(event: MouseEvent) {
-  event.preventDefault()
-  event.stopPropagation()
-  if (hoveredIds.length) {
-    client.sendPicked(hoveredIds)
-    teardown()
+function styleSelection(element: Element) {
+  const hit = hitTest(element)
+  const styleIds = hit.ids.slice(0, 16)
+  const component =
+    hit.el === element
+      ? styleIds.map((id) => /#style:([^/]+)\//.exec(id)?.[1]).find(Boolean)
+      : undefined
+
+  return { styleIds, component }
+}
+
+// The app shortcut and the Styles picker resolve the same tagged style sites.
+window.addEventListener('xplat-devtools-inspect', (event) => {
+  const element = event.composedPath()[0]
+
+  if (event instanceof CustomEvent && element instanceof Element && event.detail) {
+    Object.assign(event.detail, styleSelection(element))
   }
-  // An empty hit keeps picking: only Escape cancels.
+})
+
+function describe(element: Element): SelectedElement {
+  const path: string[] = []
+
+  for (let node: Element | null = element; node;) {
+    let index = 1
+
+    for (
+      let sibling = node.previousElementSibling;
+      sibling;
+      sibling = sibling.previousElementSibling
+    ) {
+      if (sibling.localName === node.localName) {
+        index++
+      }
+    }
+
+    path.unshift(`${CSS.escape(node.localName)}:nth-of-type(${index})`)
+
+    const tree = node.getRootNode()
+
+    if (!node.parentElement && tree instanceof ShadowRoot) {
+      path.unshift('→')
+      node = tree.host
+    } else {
+      node = node.parentElement
+    }
+  }
+
+  return {
+    ...styleSelection(element),
+    tag: element.localName.slice(0, 100),
+    id: element.id.slice(0, 200),
+    classes: Array.from(element.classList)
+      .slice(0, 12)
+      .map((name) => name.slice(0, 100)),
+    path: path.join(' > ').slice(0, 1500),
+  }
+}
+
+function onClick(event: MouseEvent) {
+  const element = event.composedPath().find((target) => target instanceof Element)
+
+  if (!element) {
+    return
+  }
+
+  event.preventDefault()
+  event.stopImmediatePropagation()
+
+  const selected = describe(element)
+
+  client.sendPicked(selected.styleIds, selected)
+  teardown()
 }
 
 function onKey(event: KeyboardEvent) {
@@ -145,7 +209,6 @@ function teardown() {
   document.documentElement.style.cursor = prevCursor
   overlay?.remove()
   overlay = null
-  hoveredIds = []
 }
 
 client.onPick((on) => (on ? activate() : teardown()))

@@ -15,8 +15,7 @@ bun run xplat devtools    # native devtools window, in a second terminal
 `xplat devtools` opens the project you launched it from. If its development
 server is down, the window waits for that project to start. The native download
 includes the [Tweaks and Styles editors](package-tweaks.md). When available,
-they appear first. The built-in tabs are **Actions**, **Logs**, **Sessions**,
-and **Elements**. On a narrow window, open **More tabs** to find the rest.
+they appear first. The built-in tabs are **Actions**, **Logs**, and **Sessions**. On a narrow window, open **More tabs** to find the rest.
 
 On macOS the first launch downloads the DevTools app from GitHub Releases.
 Later launches of the same Xplat version reuse the download and can open offline.
@@ -41,8 +40,9 @@ In a local browser app running under `xplat dev web`, hold **Alt+Shift** while
 clicking an element to inspect it. To pick after releasing the keys, press
 **Alt+Shift+I** to arm your next click. In either mode, a blue outline follows
 the element under the pointer. Press **Alt+Shift+I** again or press **Escape**
-to cancel the one-shot pick. **Elements** shows the picked element’s HTML tag,
-ID, classes, and path through the page. **Alt+Shift+L** opens the actions
+to cancel the one-shot pick. **Styles** opens on the element you picked. It shows
+its tag and ID alongside the component name when available. Expand the summary
+to see classes and the path through the page. **Alt+Shift+L** opens the actions
 registered in that browser tab.
 **Alt+Shift+K** opens **Managed Dev** in projects that provide that panel.
 
@@ -76,7 +76,7 @@ empty, click the down arrow to jump to the newest entry and resume following.
 
 ## Slow down motion in a running app
 
-Open **Sessions**, choose the gear beside your app, and set **Motion speed** to **Slow (0.25×)**. A 300 ms transition takes about 1.2 seconds, and delays tied to the animation slow down with it. Choose **Normal (1×)** to restore full speed.
+Open **Tweaks** and turn on **Slow animations**. If several apps support motion control, choose the app next to the toggle. A 300 ms transition takes about 1.2 seconds, and delays tied to the animation slow down with it. Turn the toggle off to restore full speed.
 
 From the app directory, use the CLI to read or change the rate while `xplat dev` is running. If more than one app is connected, use `xplat session list --json` to find the `appInstanceId` and pass it as `--instance`. The set command returns the effective rate after the app confirms it.
 

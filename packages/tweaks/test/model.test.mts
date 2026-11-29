@@ -459,32 +459,43 @@ test('a state change while the preview is open marks it stale; confirm refused',
   assert.deepEqual(lastSent(port)?.data, { type: 'save', scope: 'tweaks' })
 })
 
-test('pick filter narrows groupedStyles and is pruned/cleared', () => {
+test('style groups require a selection and never expand when selected sites disappear', () => {
   const { model, port } = setup([T1], 'styles')
-  const s1 = { ...STYLE_SITE, id: 'f1#a' }
-  const s2 = { ...STYLE_SITE, id: 'f2#b' }
+  const first = { ...STYLE_SITE, id: 'f1#a' }
+  const second = { ...STYLE_SITE, id: 'f2#b' }
+  const element = {
+    tag: 'button',
+    id: 'cart',
+    classes: [],
+    path: 'main > button',
+    styleIds: [second.id],
+  }
 
-  port.emitBackend('target-1', { ...stateMsg([]), styles: [s1, s2] })
-  assert.equal(model.groupedStyles().flatMap((g) => g.sites).length, 2)
+  port.emitBackend('target-1', { ...stateMsg([]), styles: [first, second] })
+  assert.deepEqual(model.groupedStyles(), [])
 
-  port.emitBackend('target-1', { type: 'picked', clientId: 'c', ids: [s2.id] })
-  assert.deepEqual(model.pickFilter, [s2.id])
+  port.emitBackend('target-1', { type: 'picked', clientId: 'c', ids: [second.id], element })
   assert.deepEqual(
-    model.groupedStyles().flatMap((g) => g.sites.map((s) => s.id)),
-    [s2.id],
+    model.groupedStyles().flatMap((group) => group.sites),
+    [second],
   )
 
-  model.clearPickFilter()
-  assert.equal(model.pickFilter, null)
-
   port.emitBackend('target-1', { type: 'picked', clientId: 'c', ids: [] })
-  assert.equal(model.pickFilter, null)
+  assert.deepEqual(model.selectedElement, element)
 
-  port.emitBackend('target-1', { type: 'picked', clientId: 'c', ids: [s1.id, s2.id] })
-  port.emitBackend('target-1', { ...stateMsg([]), styles: [s1] })
-  assert.deepEqual(model.pickFilter, [s1.id])
-  port.emitBackend('target-1', { ...stateMsg([]), styles: [] })
-  assert.equal(model.pickFilter, null)
+  port.emitBackend('target-1', { ...stateMsg([]), styles: [first] })
+  assert.deepEqual(model.pickFilter, [second.id])
+  assert.deepEqual(model.groupedStyles(), [])
+  assert.deepEqual(model.selectedElement, element)
+
+  model.inspect({ targetId: 'target-1', element: { ...element, styleIds: [first.id] } })
+  assert.deepEqual(
+    model.groupedStyles().flatMap((group) => group.sites),
+    [first],
+  )
+
+  model.select('another-target')
+  assert.equal(model.selectedElement, null)
 })
 
 test('dispose cancels an in-progress pick on the selected target', () => {

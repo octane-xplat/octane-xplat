@@ -67,4 +67,6 @@ imports from its own package.
   unmounted entries. Responses echo scope because both tabs share one hub
   panel connection. Omitted scope explicitly operates on both editors.
   The backend cannot see panel disconnects — the panel sends `pick:false` on
-  unmount to end a pick.
+  unmount to end a pick. Styles requires an element selection. A browser
+  pick and the DevTools shortcut share the runtime lookup for tagged style
+  sources. A selection with no matching source keeps the editor empty.

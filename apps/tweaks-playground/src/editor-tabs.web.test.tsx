@@ -89,6 +89,32 @@ it('renders separate editors and scopes their save and revert actions', async ()
       await vi.waitFor(() => expect(container.querySelector(`#${scope}-panel`)).not.toBeNull())
       await vi.waitFor(() => expect(sent.at(-1)?.data?.type).toBe('hello'))
       emit({ type: 'channel', from: 'backend', channel: 'tweaks', targetId: 'web', data: state })
+      if (scope === 'styles') {
+        await vi.waitFor(() =>
+          expect(container.textContent).toContain('Pick an element to edit its styles.'),
+        )
+
+        expect(container.querySelector('[id^="style-input-"]')).toBeNull()
+        emit({
+          type: 'channel',
+          from: 'backend',
+          channel: 'tweaks',
+          targetId: 'web',
+          data: {
+            type: 'picked',
+            clientId: 'web',
+            ids: ['style'],
+            element: {
+              tag: 'button',
+              id: 'cart',
+              classes: [],
+              path: 'main > button',
+              styleIds: ['style'],
+            },
+          },
+        })
+      }
+
       await vi.waitFor(() =>
         expect(container.querySelector('#dirty-count')?.textContent).toBe('1 unsaved change'),
       )

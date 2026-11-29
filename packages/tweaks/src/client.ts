@@ -234,8 +234,8 @@ class Client {
     this.pickListeners.add(listener)
     return () => this.pickListeners.delete(listener)
   }
-  sendPicked(ids: string[]) {
-    this.send({ type: 'picked', ids })
+  sendPicked(ids: string[], element?: Extract<AppToServer, { type: 'picked' }>['element']) {
+    this.send({ type: 'picked', ids, element })
   }
 
   onStyles(listener: () => void): () => void {

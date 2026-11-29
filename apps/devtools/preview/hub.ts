@@ -16,7 +16,7 @@ import {
   type Scenario,
 } from './settings.ts'
 
-import { createTweaksFixture } from './tweaks.ts'
+import { createTweaksFixture, previewElement } from './tweaks.ts'
 
 export type PreviewHub = {
   socketFor(scenario: Scenario): DevSocketFactory
@@ -331,12 +331,7 @@ export function createPreviewHub(): PreviewHub {
             session: 'web',
             data: {
               tab: 'elements',
-              element: {
-                tag: 'button',
-                id: 'add-to-cart',
-                classes: ['catalog-card__action', 'button--primary'],
-                path: 'main > section#catalog > article.catalog-card > footer > button#add-to-cart',
-              },
+              element: previewElement,
             },
           })
 

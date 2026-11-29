@@ -21,6 +21,15 @@ export interface DevActionRef {
   execution?: { timeoutMs?: number; cancellable?: boolean } & Record<string, unknown>
 }
 
+export interface SelectedElement {
+  tag: string
+  id: string
+  classes: string[]
+  path: string
+  styleIds: string[]
+  component?: string
+}
+
 /** A connected app session as the hub reports it in `ready`/`sessions`. */
 export interface SessionSnapshot {
   sessionId: string

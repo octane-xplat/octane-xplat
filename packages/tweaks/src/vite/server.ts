@@ -221,7 +221,7 @@ export class TweaksServer {
 
       const ids = message.ids.filter((id) => mountedStyles.has(id))
 
-      this.port.sendToPanels({ type: 'picked', clientId: sessionId, ids })
+      this.port.sendToPanels({ type: 'picked', clientId: sessionId, ids, element: message.element })
       this.broadcastState()
     }
   }

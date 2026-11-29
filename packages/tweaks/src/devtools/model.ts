@@ -1,3 +1,4 @@
+import type { DevtoolsInspection, SelectedElement } from '@octane-xplat/devtools/panel'
 // Panel-side tweaks model — the Tweaks devtools tab's brain. Same state,
 // draft, save-preview and pick bookkeeping as the retired standalone desktop
 // model, but transport is the devtools panel connection: sends go through
@@ -100,6 +101,7 @@ export class TweaksPanelModel {
   picking = false
   // ids from the last picked message; null = no filter ([] cancel keeps null).
   pickFilter: string[] | null = null
+  selectedElement: SelectedElement | null = null
   saving = false
   saveResult: PanelSnapshot['saveResult'] = null
   preview: SavePreview | null = null
@@ -229,7 +231,11 @@ export class TweaksPanelModel {
 
   // Target selection — clears per-target state, then opens with hello when
   // the backend is listed and the connection is live.
-  select(targetId: string, pickFilter: string[] | null = null) {
+  select(
+    targetId: string,
+    pickFilter: string[] | null = null,
+    element: SelectedElement | null = null,
+  ) {
     this.targetId = targetId
     this.gotState = false
     this.clients = []
@@ -237,6 +243,7 @@ export class TweaksPanelModel {
     this.styles = []
     this.unmountedDirty = []
     this.pickFilter = pickFilter
+    this.selectedElement = element
     this.picking = false
     this.saving = false
     this.saveResult = null
@@ -319,8 +326,12 @@ export class TweaksPanelModel {
     const message = data as ServerToPanel
 
     if (message.type === 'picked' && this.scope === 'styles') {
-      this.pickFilter = message.ids.length ? message.ids : null
-      this.notify()
+      if (message.element) {
+        this.selectedElement = message.element
+        this.pickFilter = message.ids
+        this.notify()
+      }
+
       return
     }
 
@@ -336,15 +347,6 @@ export class TweaksPanelModel {
       )
 
       this.picking = this.scope === 'styles' && (message.picking ?? false)
-      // Prune filter ids whose site is no longer mounted.
-      if (this.pickFilter) {
-        const mounted = new Set(this.styles.map((s) => s.id))
-
-        this.pickFilter = this.pickFilter.filter((id) => mounted.has(id))
-        if (!this.pickFilter.length) {
-          this.pickFilter = null
-        }
-      }
 
       if (this.preview && this.dirtyFingerprint() !== this.previewFingerprint) {
         this.previewStale = true
@@ -462,8 +464,18 @@ export class TweaksPanelModel {
     this.send({ type: 'pick', active })
   }
 
-  clearPickFilter() {
-    this.pickFilter = null
+  inspect({ targetId, element }: DevtoolsInspection) {
+    if (this.picking) {
+      this.pick(false)
+    }
+
+    if (targetId !== this.targetId) {
+      this.select(targetId, element.styleIds, element)
+      return
+    }
+
+    this.selectedElement = element
+    this.pickFilter = element.styleIds
     this.notify()
   }
 
@@ -567,14 +579,14 @@ export class TweaksPanelModel {
   // Style sites grouped by file for the Styles section; a pick filter
   // narrows the list to the picked ids (in picked order).
   groupedStyles(): { file: string; sites: PanelStyleEntry[] }[] {
-    const order = this.pickFilter ? new Map(this.pickFilter.map((id, i) => [id, i])) : null
-    const styles = order
-      ? order.size
-        ? [...this.styles]
-            .filter((s) => order.has(s.id))
-            .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
-        : []
-      : this.styles
+    if (!this.selectedElement || !this.pickFilter) {
+      return []
+    }
+
+    const order = new Map(this.pickFilter.map((id, i) => [id, i]))
+    const styles = [...this.styles]
+      .filter((site) => order.has(site.id))
+      .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
 
     const groups = new Map<string, PanelStyleEntry[]>()
 

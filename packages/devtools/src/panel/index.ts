@@ -14,12 +14,13 @@ export type { DevtoolsPanelProps } from './App.tsrx'
 export { PanelModel } from './model'
 export type { DevSocketFactory, LogLine, ActionRun } from './model'
 export { defineDevtoolsPanel, resolveDevtoolsPanelPlugins } from './plugin.ts'
-export type { DevtoolsPanelPlugin, DevtoolsPanelPluginProps } from './plugin.ts'
+export type { DevtoolsInspection, DevtoolsPanelPlugin, DevtoolsPanelPluginProps } from './plugin.ts'
 export type {
   BackendRef,
   DevtoolsConnection,
   DevtoolsMessage,
   DevtoolsServerRecord,
+  SelectedElement,
   SessionSnapshot,
 } from '../client.ts'
 

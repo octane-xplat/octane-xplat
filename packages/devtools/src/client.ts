@@ -11,7 +11,7 @@ import {
   type SessionSnapshot,
 } from './types.ts'
 
-export type { BackendRef, ChannelError, SessionSnapshot } from './types.ts'
+export type { BackendRef, ChannelError, SelectedElement, SessionSnapshot } from './types.ts'
 
 /** The fields a panel needs from the dev server's discovery record. */
 export interface DevtoolsServerRecord {

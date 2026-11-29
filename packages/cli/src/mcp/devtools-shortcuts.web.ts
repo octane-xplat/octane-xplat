@@ -8,13 +8,16 @@ export function installDevtoolsShortcuts(
   ) => { send: (to: 'panels', data: unknown) => boolean; dispose: () => void },
 ) {
   const host = location.hostname
+
   if (
     host !== 'localhost' &&
     !host.endsWith('.localhost') &&
     host !== '[::1]' &&
     !/^127(?:\.\d+){3}$/.test(host)
-  )
+  ) {
     return
+  }
+
   let live = false
   let held = false
   let armed = false
@@ -26,7 +29,9 @@ export function installDevtoolsShortcuts(
     message() {},
     state(state) {
       live = state === 'live'
-      if (!live) disarm()
+      if (!live) {
+        disarm()
+      }
     },
   })
 
@@ -38,6 +43,7 @@ export function installDevtoolsShortcuts(
       root.style.cursor = cursor
       cursor = undefined
     }
+
     paintOutline()
   }
 
@@ -54,13 +60,21 @@ export function installDevtoolsShortcuts(
     // Match the innermost element that a click exposes through its composed path.
     while (target?.shadowRoot) {
       const inner = target.shadowRoot.elementFromPoint(x, y)
-      if (!inner || inner === target) break
+
+      if (!inner || inner === target) {
+        break
+      }
+
       target = inner
     }
 
     const box = target?.getBoundingClientRect()
+
     if (!box || box.width === 0 || box.height === 0) {
-      if (outline) outline.style.display = 'none'
+      if (outline) {
+        outline.style.display = 'none'
+      }
+
       return
     }
 
@@ -71,6 +85,7 @@ export function installDevtoolsShortcuts(
       outline.style.cssText =
         'all:initial;position:fixed;pointer-events:none;z-index:2147483647;' +
         'outline:2px solid #4477ff;outline-offset:1px;'
+
       root.appendChild(outline)
     }
 
@@ -83,11 +98,16 @@ export function installDevtoolsShortcuts(
 
   function trackPointer(event: PointerEvent) {
     pointer = { x: event.clientX, y: event.clientY }
-    if (held || armed) paintOutline()
+    if (held || armed) {
+      paintOutline()
+    }
   }
 
   function pointerout(event: PointerEvent) {
-    if (event.relatedTarget !== null) return
+    if (event.relatedTarget !== null) {
+      return
+    }
+
     pointer = undefined
     paintOutline()
   }
@@ -112,13 +132,17 @@ export function installDevtoolsShortcuts(
   }
 
   function keydown(event: KeyboardEvent) {
-    if (!live || event.repeat || event.isComposing) return
+    if (!live || event.repeat || event.isComposing) {
+      return
+    }
+
     if (event.key === 'Escape' && (held || armed)) {
       event.preventDefault()
       event.stopImmediatePropagation()
       disarm()
       return
     }
+
     if (!inspectModifiers(event)) {
       releaseHeld()
       return
@@ -143,7 +167,9 @@ export function installDevtoolsShortcuts(
   }
 
   function keyup(event: KeyboardEvent) {
-    if (!inspectModifiers(event)) releaseHeld()
+    if (!inspectModifiers(event)) {
+      releaseHeld()
+    }
   }
 
   function canPick(event: MouseEvent) {
@@ -151,7 +177,10 @@ export function installDevtoolsShortcuts(
   }
 
   function pointerdown(event: PointerEvent) {
-    if (!canPick(event)) return
+    if (!canPick(event)) {
+      return
+    }
+
     event.preventDefault()
     event.stopImmediatePropagation()
   }
@@ -162,15 +191,21 @@ export function installDevtoolsShortcuts(
 
     while (node && parts.length < 10) {
       let position = 1
+
       for (
         let sibling = node.previousElementSibling;
         sibling;
         sibling = sibling.previousElementSibling
       ) {
-        if (sibling.localName === node.localName) position++
+        if (sibling.localName === node.localName) {
+          position++
+        }
       }
+
       parts.unshift(`${CSS.escape(node.localName)}:nth-of-type(${position})`)
+
       const tree = node.getRootNode()
+
       if (!node.parentElement && tree instanceof ShadowRoot) {
         parts.unshift('→')
         node = tree.host
@@ -183,16 +218,31 @@ export function installDevtoolsShortcuts(
   }
 
   function click(event: MouseEvent) {
-    if (!canPick(event) || event.detail === 0) return
+    if (!canPick(event) || event.detail === 0) {
+      return
+    }
+
     const element = event.composedPath().find((target) => target instanceof Element)
+
     armed = false
     updatePicker()
-    if (!element) return
+    if (!element) {
+      return
+    }
+
     event.preventDefault()
     event.stopImmediatePropagation()
+
+    const style: { styleIds: string[]; component?: string } = { styleIds: [] }
+
+    element.dispatchEvent(
+      new CustomEvent('xplat-devtools-inspect', { bubbles: true, composed: true, detail: style }),
+    )
+
     channel.send('panels', {
       tab: 'elements',
       element: {
+        ...style,
         tag: element.localName.slice(0, 100),
         path: elementPath(element),
         id: element.id.slice(0, 200),

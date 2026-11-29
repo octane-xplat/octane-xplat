@@ -221,18 +221,8 @@ body {
 .dt-pick-name { font-weight: 600; font-size: 13px; }
 .dt-pick-path { color: var(--dt-color-text-subtle); font-size: 11px; }
 
-.dt-session-popover {
-  background-color: var(--dt-color-surface);
-  color: var(--dt-color-text);
-  border-width: 1px;
-  border-color: var(--dt-color-border-control);
-  border-radius: 6px;
-}
-
-.dt-session-settings {
-  padding: 12px;
-  gap: 8px;
-}
+.dt-plugin-host > .dt-motion-toolbar { flex: none; min-height: 32px; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 10px; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }
+.dt-motion-target { width: 152px; min-width: 0; }
 
 .dt-platform { align-items: center; gap: 5px; }
 .dt-project-bar { min-height: 36px; background-color: var(--dt-color-surface-raised); align-items: center; gap: 3px; padding: 5px 9px; flex-shrink: 0; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }

@@ -15,7 +15,8 @@ import {
   IconButton,
   Tooltip,
   Pressable,
-  Popover,
+  Selector,
+  Switch,
   ScrollableArea,
   Text,
   TextInput,
@@ -39,15 +40,13 @@ import {
   panelScrollOffset,
 } from './log-scroll'
 
-import {
-  actionRunKey,
-  PanelModel,
-  type ActionRun,
-  type LogRecord,
-  type SelectedElement,
-} from './model'
+import { actionRunKey, PanelModel, type ActionRun, type LogRecord } from './model'
 
-import { resolveDevtoolsPanelPlugins, type DevtoolsPanelPlugin } from './plugin.ts'
+import {
+  resolveDevtoolsPanelPlugins,
+  type DevtoolsPanelPlugin,
+  type DevtoolsInspection,
+} from './plugin.ts'
 
 export interface DevtoolsPanelProps {
   /** The dev-server discovery record this panel connects to. */
@@ -66,7 +65,6 @@ const TABS = [
   { id: 'actions', label: 'Actions', icon: 'devtools-bolt' },
   { id: 'logs', label: 'Logs', icon: 'devtools-terminal-2' },
   { id: 'sessions', label: 'Sessions', icon: 'devtools-devices' },
-  { id: 'elements', label: 'Elements', icon: 'devtools-devices' },
 ] as const
 
 const EDITOR_TAB_IDS = ['tweaks', 'styles']
@@ -93,11 +91,7 @@ function readLogAnchor(
   }
 }
 
-function SessionRow(props: {
-  session: SessionSnapshot
-  model: PanelModel
-  showInstance: boolean
-}) @{
+function SessionRow(props: { session: SessionSnapshot; showInstance: boolean }) @{
   const { token } = useTheme()
   const session = props.session
   const platform = devtoolsPlatform(session.platform)
@@ -107,20 +101,6 @@ function SessionRow(props: {
     : session.state === 'disconnected'
       ? 'App disconnected'
       : 'App session unavailable'
-
-  const anchor = useRef<object | null>(null)
-  const [open, setOpen] = useState(false)
-  const rates = useStore(props.model.motionRates$)
-  const rate = rates.get(session.sessionId)
-  const supported =
-    session.state === 'ready' &&
-    session.channels.some((channel) => channel.id === 'xplat-motion' && channel.version === 1)
-
-  useEffect(() => {
-    if (open && supported) {
-      props.model.requestMotionRate(session)
-    }
-  }, [open, supported, session.sessionId])
 
   <HStack className="dt-row">
     <VStack className="dt-session-name">
@@ -154,51 +134,53 @@ function SessionRow(props: {
           }
         />
       }
-      <View ref={anchor}>
-        <IconButton
-          icon="devtools-settings"
-          label="Session settings"
-          tooltip={open ? undefined : 'Session settings'}
-          variant="ghost"
-          size="sm"
-          accessibilityState={{ expanded: open }}
-          onPress={() => setOpen(!open)}
-        />
-      </View>
     </HStack>
-    <Popover
-      anchor={anchor}
-      open={open}
-      className="dt-session-popover"
-      onDismiss={() => setOpen(false)}
-      placement="bottom"
-      alignment="end"
-    >
-      <VStack className="dt-session-settings">
-        <Text className="dt-name">Motion speed</Text>
-        @if (supported) {
-          <>
-            <Text className="dt-meta">
-              {rate === undefined ? 'Reading speed…' : `${rate}×`}
-            </Text>
-            <HStack className="dt-right">
-              <Button
-                label="Normal (1×)"
-                onPress={() => props.model.requestMotionRate(session, 1)}
-              />
-              <Button
-                label="Slow (0.25×)"
-                onPress={() => props.model.requestMotionRate(session, 0.25)}
-              />
-            </HStack>
-            <Text className="dt-meta">Also slows delays tied to animations.</Text>
-          </>
-        } @else {
-          <Text className="dt-meta">Unavailable for this session.</Text>
-        }
-      </VStack>
-    </Popover>
   </HStack>
+}
+
+function MotionToggle(props: { model: PanelModel }) @{
+  const sessions = useStore(props.model.sessions$)
+  const rates = useStore(props.model.motionRates$)
+  const [selected, setSelected] = useState<string | null>(null)
+  const available = sessions.filter(
+    (session) =>
+      session.state === 'ready' &&
+      session.channels.some(({ id, version }) => id === 'xplat-motion' && version === 1),
+  )
+
+  const session = available.find(({ sessionId }) => sessionId === selected) ?? available[0]
+  const rate = session && rates.get(session.sessionId)
+
+  useEffect(() => {
+    if (session) {
+      props.model.requestMotionRate(session)
+    }
+  }, [session?.sessionId])
+
+  @if (session) {
+    <HStack className="dt-motion-toolbar">
+      <Switch
+        size="sm"
+        label="Slow animations"
+        value={rate !== undefined && rate < 1}
+        isDisabled={rate === undefined}
+        onChange={(slow) => props.model.requestMotionRate(session, slow ? 0.25 : 1)}
+      />
+      @if (available.length > 1) {
+        <Selector
+          className="dt-motion-target"
+          size="sm"
+          accessibilityLabel="Animation target"
+          value={session.sessionId}
+          options={available.map((item) => ({
+            value: item.sessionId,
+            label: `${item.appLabel || item.targetId} · ${devtoolsPlatform(item.platform)?.label ?? item.platform}`,
+          }))}
+          onValueChange={setSelected}
+        />
+      }
+    </HStack>
+  }
 }
 
 function ActionRow(props: {
@@ -407,7 +389,7 @@ export function App(props: DevtoolsPanelProps) @{
 
   const [connectionVersion, setConnectionVersion] = useState(0)
   const [actionSession, setActionSession] = useState<string | null>(null)
-  const [selectedElement, setSelectedElement] = useState<SelectedElement | null>(null)
+  const [inspection, setInspection] = useState<DevtoolsInspection | undefined>(undefined)
   const [retry, setRetry] = useState(0)
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false)
 
@@ -442,12 +424,14 @@ export function App(props: DevtoolsPanelProps) @{
     pendingLogAnchor.current = undefined
     pausedLogAnchor.current = undefined
     setActionSession(null)
-    setSelectedElement(null)
+    setInspection(undefined)
     model.current.connect(
       props.record,
       props.socket,
       (shortcut) => {
-        if (!tabs.some((item) => item.id === shortcut.tab)) {
+        const destination = shortcut.tab === 'elements' ? 'styles' : shortcut.tab
+
+        if (!tabs.some((item) => item.id === destination)) {
           return
         }
 
@@ -459,18 +443,26 @@ export function App(props: DevtoolsPanelProps) @{
             : readLogAnchor(viewport, logRows.current)
         }
 
-        setTab(shortcut.tab)
+        setTab(destination)
         if (shortcut.tab === 'actions') {
           setActionSession(shortcut.session)
         }
 
         if (shortcut.tab === 'elements') {
-          setSelectedElement(shortcut.element)
+          const session = model.current.sessions$
+            .getSnapshot()
+            .find(({ sessionId }) => sessionId === shortcut.session)
+
+          if (session) {
+            setInspection({ targetId: session.targetId, element: shortcut.element })
+          }
         }
 
         props.onPresent?.()
       },
-      props.onPresent ? tabs.map((item) => item.id) : undefined,
+      props.onPresent
+        ? tabs.map((item) => (item.id === 'styles' ? 'elements' : item.id))
+        : undefined,
       () => {
         // Sample the viewport before the incoming rows change its scroll extent.
         if (visibleTab.current === 'logs' && !pendingLogAnchor.current && !followLogs.current) {
@@ -675,12 +667,16 @@ export function App(props: DevtoolsPanelProps) @{
         id={`dt-panel-${tab}`}
         web={{ role: 'tabpanel', 'aria-label': tabs.find((item) => item.id === tab)?.label }}
       >
+        @if (tab === 'tweaks' && connState === 'live') {
+          <MotionToggle model={model.current} />
+        }
         @if (connection) {
           // Plugins bind their subscriptions to the connection they mount with.
           <pluginTab.Panel
             key={connectionVersion}
             connection={connection}
             state={connState}
+            inspection={tab === 'styles' ? inspection : undefined}
           />
         }
       </VStack>
@@ -735,7 +731,6 @@ export function App(props: DevtoolsPanelProps) @{
                 @for (const session of sessions; key session.sessionId) {
                   <SessionRow
                     {session}
-                    model={model.current}
                     showInstance={sessions.some(
                       (other) =>
                         other !== session &&
@@ -770,25 +765,6 @@ export function App(props: DevtoolsPanelProps) @{
                   </VStack>
                 }
               </>
-            } @else if (tab === 'elements') {
-              @if (selectedElement) {
-                <VStack className="dt-outcome" corners={6}>
-                  <Text className="dt-name">{selectedElement.tag}</Text>
-                  <Text className="dt-meta">{selectedElement.path}</Text>
-                  @if (selectedElement.id) {
-                    <Text className="dt-meta">{`ID: ${selectedElement.id}`}</Text>
-                  }
-                  @if (selectedElement.classes.length) {
-                    <Text className="dt-meta">{`Classes: ${selectedElement.classes.join(' ')}`}</Text>
-                  }
-                </VStack>
-              } @else {
-                <Text className="dt-empty">
-                  To see an element’s tag, ID, classes, and path on the page,
-                  Alt+Shift-click it in your running web app. You can also press
-                  Alt+Shift+I, then click.
-                </Text>
-              }
             } @else if (tab === 'actions') {
               <>
                 @if (actionSession !== null) {

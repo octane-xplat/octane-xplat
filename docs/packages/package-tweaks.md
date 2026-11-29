@@ -99,9 +99,10 @@ export function StyledCard() @{
 }
 ```
 
-Change `padding` in Styles to preview the result in the running web app.
-**Pick element** narrows the list to the element you click; **Filter
-properties** searches its properties. Dynamic expressions remain read-only.
+In **Styles**, choose **Pick element**, then click the card in your web app.
+The editor shows the style sources associated with that element. Change
+`padding` to preview the result. **Filter properties** searches within the
+selection. Dynamic expressions remain read-only.
 
 **Save to source** writes style edits to your files. **Revert**
 discards unsaved style edits. Neither action changes pending Tweaks values.

@@ -14,16 +14,9 @@ import {
   type SessionSnapshot,
 } from '../client.ts'
 
-import type { DevSocket } from '../types.ts'
+import type { DevSocket, SelectedElement } from '../types.ts'
 
 export type DevSocketFactory = (url: string) => DevSocket | undefined
-
-export interface SelectedElement {
-  tag: string
-  id: string
-  classes: string[]
-  path: string
-}
 
 export type DevtoolsShortcut =
   | { tab: 'actions' | 'managed-dev'; session: string }
@@ -349,6 +342,14 @@ function parseShortcut(session: string, data: unknown): DevtoolsShortcut | undef
       id: element.id,
       path: element.path,
       classes: element.classes.filter((name): name is string => typeof name === 'string'),
+      styleIds:
+        'styleIds' in element && Array.isArray(element.styleIds)
+          ? element.styleIds.filter((id): id is string => typeof id === 'string')
+          : [],
+      component:
+        'component' in element && typeof element.component === 'string'
+          ? element.component
+          : undefined,
     },
   }
 }
