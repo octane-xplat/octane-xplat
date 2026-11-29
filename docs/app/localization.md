@@ -282,10 +282,11 @@ const candidate = matchLocale(locale.tag, ['en', 'zh'], 'en')
 
 ## Native formatting data
 
-On iOS and Android, importing the Lingui integration installs the Intl APIs
-that its message engine and hooks need. The package owns the FormatJS
-dependencies; you do not need a polyfill bootstrap. English formatting data is
-included:
+On iOS and Android, your app opts into a subset of JavaScript's `Intl` APIs by
+importing `@octane-xplat/lingui`. The integration supplies the APIs listed below
+for its message engine and hooks. The package manages the FormatJS dependencies
+and includes English formatting data. Full `Intl` parity across runtimes is
+outside the integration's scope.
 
 ```ts
 import { initLingui, i18n } from '@octane-xplat/lingui'
@@ -342,10 +343,16 @@ console.log(i18n.date(0, {
 
 The native integration installs guarded global `getCanonicalLocales`, `Locale`,
 `PluralRules`, `NumberFormat`, `DateTimeFormat`, `ListFormat`, and `Collator`.
-It does not install `RelativeTimeFormat` or `Segmenter`. FormatJS guards may
-replace existing but incomplete implementations; repeated resolved imports
-share initialization. Collator's embedded data accounts for most of the
-roughly 8.6 MB uncompressed native library bundle measured for this integration.
+FormatJS guards may replace existing but incomplete implementations. Repeated
+resolved imports share initialization. Collator's embedded data accounts for
+most of the roughly 8.6 MB uncompressed native library bundle measured for
+this integration.
+
+`Intl.RelativeTimeFormat` and `Intl.Segmenter` are outside the supplied subset.
+Libraries that require `Intl.RelativeTimeFormat`, such as date-fns when you call
+`intlFormatDistance`, need that constructor from the runtime or another source.
+If Xplat adds relative-time support, it would be a separate opt-in capability
+for apps that need that constructor.
 
 UI remains independent: basic UI imports install no polyfills. Table falls back
 to natural sorting and optional text segmentation falls back to code points.
@@ -363,11 +370,13 @@ canonical-equivalence matching there.
 
 ## Native runtime limits
 
-NativeScript's iOS and Android V8 runtimes do not provide built-in `Intl` support.
-Keep the leaf-owned initialization shown above. Formatting and segmentation have
-runtime evidence on Chromium, an iOS simulator and macOS; Android polyfill
-execution remains unverified. Native catalog loading and language detection on
-physical iOS/Android devices still need verification.
+NativeScript's iOS and Android V8 builds can lack built-in `Intl`. On a
+NativeScript Android 9.1.1 emulator fixture, `Intl` was absent before importing
+Xplat Lingui 0.19.0. The integration supplied date and number formatting, and
+`Intl.RelativeTimeFormat` remained unavailable. Android's own ICU formatter is
+a separate API from JavaScript `Intl`. Formatting and segmentation also have
+runtime evidence on Chromium, an iOS simulator, and macOS. Native catalog loading
+and language detection on physical iOS and Android devices still need verification.
 
 ## Change UI strings in one part of a screen
 
