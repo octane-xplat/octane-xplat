@@ -978,6 +978,11 @@
 		border-color: var(--color-border);
 		border-radius: var(--radius-sm);
 	}
+	@platform web {
+		.vx-select-trigger:where(:not(.vx-select--ghost)) {
+			background-color: var(--color-surface);
+		}
+	}
 	.vx-select--disabled {
 		opacity: 0.5;
 	}
