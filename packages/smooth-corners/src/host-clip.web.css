@@ -1,0 +1,8 @@
+.vx-corner-host {
+  clip-path: var(--vx-corner-host-path, none) !important;
+}
+
+/* The browser's focus outline needs to sit inside the host clip. */
+:where(.vx-corner-host:focus-visible) {
+  outline-offset: -2px;
+}

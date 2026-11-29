@@ -2,6 +2,7 @@
 	"extends": "../tsconfig.envs.json",
 	"files": [
 		"../../cli/src/typecheck-globals/native.d.ts",
+		"../src/host.mobile.tsrx",
 		"../src/index.ts",
 		"../tests/public-types.ts",
 		"./isolation-ios.ts"

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerHost } from '@octane-xplat/smooth-corners/host'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'octane'
 import type { NSView } from '@octane-xplat/platform/macos'
 import { openUrl } from '@octane-xplat/platform'
@@ -17,6 +18,7 @@ import { useButtonAction } from './use-button-action.tsrx'
 import { refList } from '../../internal/accessibility/ref-list'
 
 export function Button(props: ButtonProps): unknown @{
+  const cornerRef = useCornerHost(props.corners)
   const group = useButtonGroup()
   const inputGroup = useInputGroup()
   const groupDisabled = Boolean(group?.isDisabled || inputGroup?.isDisabled)
@@ -55,7 +57,7 @@ export function Button(props: ButtonProps): unknown @{
     [updateTooltip],
   )
 
-  const ref = useMemo(() => refList(bind, props.ref), [bind, props.ref])
+  const ref = useMemo(() => refList(bind, cornerRef, props.ref), [bind, cornerRef, props.ref])
 
   useLayoutEffect(() => {
     const view = host.current
@@ -110,6 +112,7 @@ export function Button(props: ButtonProps): unknown @{
     onPress={press}
     className={[
       'vx-button',
+      props.corners !== undefined && 'vx-corner-host',
       `vx-button--${props.variant ?? 'secondary'}`,
       `vx-button--size-${size}`,
       group && `vx-button--group-${group.position}`,

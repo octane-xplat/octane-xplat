@@ -34,6 +34,15 @@
 			"web": "./src/index.web.ts",
 			"native": "./src/index.ts",
 			"default": "./src/index.ts"
+		},
+		"./host": {
+			"types": "./types/generated/host.d.ts",
+			"gtk": "./src/host.ts",
+			"windows": "./src/host.ts",
+			"macos": "./src/host.macos.tsrx",
+			"web": "./src/host.web.tsrx",
+			"native": "./src/host.mobile.tsrx",
+			"default": "./src/host.ts"
 		}
 	},
 	"publishConfig": {
@@ -54,7 +63,8 @@
 	},
 	"dependencies": {
 		"@lisse/core": "0.7.3",
-		"@octane-xplat/jsx": "workspace:*"
+		"@octane-xplat/jsx": "workspace:*",
+		"@octane-xplat/platform": "workspace:*"
 	},
 	"devDependencies": {
 		"@nativescript/core": "catalog:",

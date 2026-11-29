@@ -15,6 +15,19 @@ Two tiers coexist:
   optional clipping of descendants. Required when pixels must match iOS (sheets, cards, hero
   surfaces) or when the caller wants exact smoothing control.
 
+## Clipping an existing UI host
+
+`View`, `Button`, and `Card` take the same `CornerOptions` through the
+`corners` prop. This opt-in clips the existing host and its children. Keep the
+layout host and activation target in place. The default component styling
+returns when the prop is removed.
+
+The host bindings share the browser path generator between DOM and AppKit
+Core Graphics. The mobile binding uses Mason's setter. Primitive clipping
+can cut off outer paint and does not redraw a CSS border as a stroked path.
+Use the standalone component for independent surface, content, border, and
+shadow ownership. Native Windows and GTK reject the primitive prop.
+
 ## Why Lisse
 
 [Lisse](https://github.com/JaceThings/Lisse) (`@lisse/core`, MIT, zero deps)

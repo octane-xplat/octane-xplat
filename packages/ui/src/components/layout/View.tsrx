@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerHost } from '@octane-xplat/smooth-corners/host'
 import { useContext, useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
 import { useInteractionHost } from '../../gestures/host.tsrx'
@@ -17,6 +18,7 @@ import { layoutChildProps } from './layout-child'
 export function View(props: ViewProps): unknown @{
   const scopes = useContext(InteractionScopeContext)
   const bindInput = useInteractionHost(props)
+  const cornerRef = useCornerHost(props.corners)
   const forwardedRef = useMemo(
     () =>
       refList(
@@ -26,9 +28,10 @@ export function View(props: ViewProps): unknown @{
           }
         },
         bindInput,
+        cornerRef,
         props.ref,
       ),
-    [bindInput, props.ref, props.ios, props.android, props.web],
+    [bindInput, cornerRef, props.ref, props.ios, props.android, props.web],
   )
 
   <masonview
@@ -36,7 +39,7 @@ export function View(props: ViewProps): unknown @{
     testID={props.testID ?? ''}
     {...layoutChildProps(props, props.style)}
     ref={forwardedRef}
-    className={['vx-view', props.className]}
+    className={['vx-view', props.corners !== undefined && 'vx-corner-host', props.className]}
     accessible={props.accessible}
     accessibilityLabel={props.accessibilityLabel}
     accessibilityRole={nativeAccessibilityRole(props.accessibilityRole)}

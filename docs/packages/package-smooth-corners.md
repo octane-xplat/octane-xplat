@@ -8,6 +8,17 @@ iOS, Android, and experimental macOS AppKit.
 
 [Generated API reference](https://octane-xplat.goddardai.org/api-smooth-corners).
 
+Use the [primitive `corners` prop](../app/primitives.md#shape-the-corners-of-a-view-button-or-card)
+when the entire view, button, or card should clip to its curve.
+
+```tsx
+import { Button } from '@octane-xplat/ui'
+
+export function SaveTrip(props: { save: () => void }) {
+  return <Button corners={12} label="Save trip" onPress={props.save} />
+}
+```
+
 ## Shape a panel
 
 In a [configured Xplat app](https://octane-xplat.goddardai.org/toolchain#create-and-run),

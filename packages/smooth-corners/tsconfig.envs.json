@@ -5,17 +5,20 @@
 		"native": {
 			"files": [
 				"src/index.ts",
+				"src/host.mobile.tsrx",
 				"tests/public-types.ts"
 			]
 		},
 		"web": {
 			"files": [
-				"src/index.web.ts"
+				"src/index.web.ts",
+				"src/host.web.tsrx"
 			]
 		},
 		"macos": {
 			"files": [
-				"src/index.macos.ts"
+				"src/index.macos.ts",
+				"src/host.macos.tsrx"
 			]
 		}
 	},

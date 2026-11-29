@@ -67,17 +67,18 @@ async function typecheck(packagePath, target, mode, exportMapIndex, peers = 'all
   mkdirSync(dirname(packageLink), { recursive: true })
   cpSync(packagePath, packageLink, { recursive: true })
 
-  // Web consumers only install the required peer — the optional
-  // NativeScript peers must stay out of the web type graph.
-  const dependencies =
-    target === 'macos'
-      ? ['octane', '@octanejs/vite-plugin', '@octane-xplat/camera', '@octane-xplat/jsx']
+  // Install declared runtime dependencies on every target. Web consumers
+  // still exercise the required peers without pulling in NativeScript.
+  const manifest = JSON.parse(readFileSync(join(packageLink, 'package.json'), 'utf8'))
+  const runtimeDependencies = Object.keys(manifest.dependencies)
+  const dependencies = [
+    ...runtimeDependencies,
+    ...(target === 'macos'
+      ? ['octane', '@octanejs/vite-plugin']
       : peers === 'required'
         ? ['octane']
-        : ['octane', '@octane-xplat/nativescript-octane', '@nativescript/core', '@nativescript/types']
-
-  // Internal utilities are runtime dependencies on every target.
-  dependencies.push('@octane-xplat/lib', '@octane-xplat/platform')
+        : ['octane', '@octane-xplat/nativescript-octane', '@nativescript/core', '@nativescript/types']),
+  ]
 
   for (const dependency of dependencies) {
     const source = join(packageRoot, 'node_modules', dependency)
@@ -188,7 +189,13 @@ const invalidSyncAction: ButtonProps = { pressAction: () => {} }
 void invalidSyncAction
 // @ts-expect-error isLoading is a boolean prop
 const invalidButtonProps: ButtonProps = { isLoading: 'yes' }
-const viewProps: ViewProps = { id: 'root', gap: 8, ios: { hidden: true } }
+const viewProps: ViewProps = {
+  id: 'root', gap: 8, ios: { hidden: true },
+  corners: { topLeft: 12, bottomRight: { radius: 16, curve: 'squircle', smoothing: 0.6 } },
+}
+// @ts-expect-error the corner radius is a number of logical pixels
+const invalidCorners: ViewProps = { corners: '12px' }
+void invalidCorners
 const inset: number = useKeyboardInset()
 // @ts-expect-error inset is a number, not a string
 const invalidInset: string = useKeyboardInset()

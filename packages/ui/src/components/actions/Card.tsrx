@@ -1,4 +1,7 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useMemo } from 'octane'
+import { refList } from '../../internal/accessibility/ref-list'
+import { useCornerHost } from '@octane-xplat/smooth-corners/host'
 import { styleRecord } from '../../internal/layout/style-merge'
 import type { CardProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -6,11 +9,21 @@ import { prepareUIHost, applyUIHostModifiers } from '../../internal/platform/ui-
 
 /** Card — container with optional header/footer slots. */
 export function Card(props: CardProps): unknown @{
+  const cornerRef = useCornerHost(props.corners)
+  const ref = useMemo(
+    () =>
+      refList((host: object | null) => {
+        void (prepareUIHost(host), applyEscapeProps(host, props), applyUIHostModifiers(host, props))
+      }, cornerRef),
+    [cornerRef, props.ios, props.android, props.web],
+  )
+
   <masonview
-    ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+    ref={ref}
     id={props.id}
     className={[
       'vx-card',
+      props.corners !== undefined && 'vx-corner-host',
       props.variant && `vx-card--${props.variant}`,
       props.elevation && `vx-card--elev-${props.elevation}`,
       props.className,

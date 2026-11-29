@@ -120,6 +120,40 @@ export function Choices() {
 .choices { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 ```
 
+## Shape the corners of a view, button, or card
+
+Add `corners={24}` to clip a component and its contents to a smooth curve.
+The radius is measured in logical pixels, so it uses the same units as a
+numeric width. Pass an object to choose another curve. This works on web,
+iOS, Android, and macOS.
+
+```tsx
+import { Button, Card, View } from '@octane-xplat/ui'
+
+export function TripActions(props: { save: () => void }) {
+  return (
+    <Card corners={24} variant="muted" padding={4}>
+      <View corners={12} style={{ backgroundColor: '#dbeafe', padding: 8 }}>
+        <Button
+          corners={{ radius: 10, curve: 'squircle', smoothing: 0.6 }}
+          label="Save trip"
+          variant="primary"
+          onPress={props.save}
+        />
+      </View>
+    </Card>
+  )
+}
+```
+
+Removing `corners` restores the component's regular border radius and
+overflow. The clip can cut off outer effects such as a CSS shadow or a focus
+outline. Use [SmoothCorners](../packages/package-smooth-corners.md#shape-a-panel)
+when a panel needs an inside border that follows the curve, visible overflow,
+or a separate shadow. Native Windows and GTK reject the primitive prop.
+
+[See the complete example](../../examples/styling/primitive-corners.tsrx).
+
 ## A practical example
 
 For a small experiment in the starter, replace `src/App.tsrx` with this

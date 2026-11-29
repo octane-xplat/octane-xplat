@@ -1,7 +1,7 @@
 import type { CornerConfig, CornerOptions, SmoothCornersProps } from './props'
 
 /** Validate public numeric values before they reach native drawing APIs. */
-export function finite(name: string, value: number, min = -Infinity, max = Infinity): void {
+export function finite(name: string, value: number, min: number = -Infinity, max: number = Infinity): void {
   if (!Number.isFinite(value) || value < min || value > max) {
     throw new RangeError(`SmoothCorners ${name} must be finite and between ${min} and ${max}`)
   }

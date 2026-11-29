@@ -15,6 +15,18 @@
 					"types": [
 						"./types/generated/index.d.ts"
 					]
+				},
+				"./host": {
+					"source": "src/host.ts",
+					"runtime": [
+						"./src/host.ts",
+						"./src/host.macos.tsrx",
+						"./src/host.web.tsrx",
+						"./src/host.mobile.tsrx"
+					],
+					"types": [
+						"./types/generated/host.d.ts"
+					]
 				}
 			}
 		}

@@ -1,0 +1,5 @@
+/* While an exact path owns the host, do not intersect it with the theme's radii. */
+.vx-corner-host {
+  border-radius: 0 !important;
+  overflow: hidden !important;
+}

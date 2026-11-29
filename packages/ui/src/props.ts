@@ -1,3 +1,4 @@
+import type { CornerOptions } from '@octane-xplat/smooth-corners'
 import type { DerivedSignal } from 'octane/signals'
 import type { ClassValue, CSSProperties, Octane } from 'octane/jsx-runtime'
 import type { GestureHostProps, ActivationEvent, GestureSample } from './gestures/types'
@@ -709,6 +710,8 @@ export interface AccessibilityProps {
  */
 export interface ViewProps
   extends GestureHostProps, LayoutChildProps, FlexContainerProps, AccessibilityProps, TestIDProps {
+  /** An exact curved clip on this host, in logical pixels. Supported on web, iOS, Android, and macOS. */
+  corners?: CornerOptions
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -7809,6 +7812,8 @@ export type Elevation = 'none' | 'low' | 'med' | 'high'
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive' | (string & {})
 
 interface ButtonBaseProps extends Omit<PressableProps, 'disabled'> {
+  /** An exact curved clip on this host, in logical pixels. Supported on web, iOS, Android, and macOS. */
+  corners?: CornerOptions
   /** Synchronous effect before navigation and pressAction. preventDefault skips
    *  both; thrown errors follow the renderer path, not onActionError. */
   onPress?: (event: ActivationEvent) => void
@@ -11016,6 +11021,8 @@ export interface AlertProps {
  * ```
  */
 export interface CardProps {
+  /** An exact curved clip on this host, in logical pixels. Supported on web, iOS, Android, and macOS. */
+  corners?: CornerOptions
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */

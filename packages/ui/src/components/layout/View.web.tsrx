@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerHost } from '@octane-xplat/smooth-corners/host'
 import { useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
 import { useInteractionHost } from '../../gestures/host.web.tsrx'
@@ -11,6 +12,7 @@ import type { JSX } from 'octane/jsx-runtime'
 /** Neutral block container with shared gesture ownership and optional input scope. */
 export function View(props: ViewProps): JSX.Element @{
   const bindInput = useInteractionHost(props)
+  const cornerRef = useCornerHost(props.corners)
 
   const forwardedRef = useMemo(
     () =>
@@ -21,16 +23,17 @@ export function View(props: ViewProps): JSX.Element @{
           }
         },
         bindInput,
+        cornerRef,
         props.ref,
       ),
-    [bindInput, props.ref, props.ios, props.android, props.web],
+    [bindInput, cornerRef, props.ref, props.ios, props.android, props.web],
   )
 
   <div
     id={props.id}
     data-testid={props.testID}
     ref={forwardedRef}
-    className={['vx-view', props.className]}
+    className={['vx-view', props.corners !== undefined && 'vx-corner-host', props.className]}
     {...layoutChildProps(props, props.style)}
     role={props.accessibilityRole}
     aria-label={props.accessibilityLabel}

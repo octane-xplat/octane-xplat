@@ -21,7 +21,7 @@ function colorValue(input: string | undefined): any {
 
 /** Build Core Graphics directly: the AppKit bridge does not expose
  * NSBezierPath.CGPath. Mirror the shared y-down geometry once for layer space. */
-function toCGPath(cmds: PathCommand[], h: number): any {
+export function toCGPath(cmds: PathCommand[], h: number): any {
   const path = CGPathCreateMutable()
   const rad = (degrees: number) => (degrees * Math.PI) / 180
 

@@ -40,3 +40,17 @@ test('a rejected update is not cached', () => {
   owner.update(surface, 8)
   assert.equal(attempts, 2)
 })
+
+test('the same options are applied to a replacement native surface', () => {
+  const applied = []
+  const surface = { _view: {} }
+  const first = surface._view
+  const owner = createMasonSurfaceOwner((host, options) => applied.push([host._view, options]))
+
+  owner.update(surface, 18)
+  surface._view = {}
+  owner.update(surface, 18)
+  owner.dispose(surface)
+
+  assert.deepEqual(applied, [[first, 18], [surface._view, 18], [surface._view, null]])
+})

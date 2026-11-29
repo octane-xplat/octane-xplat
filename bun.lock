@@ -2620,6 +2620,7 @@
       "dependencies": {
         "@lisse/core": "0.7.3",
         "@octane-xplat/jsx": "workspace:*",
+        "@octane-xplat/platform": "workspace:*",
       },
       "devDependencies": {
         "@nativescript/core": "catalog:",
@@ -3009,6 +3010,7 @@
         "@octane-xplat/lib": "workspace:*",
         "@octane-xplat/platform": "workspace:*",
         "@octane-xplat/pretext": "workspace:*",
+        "@octane-xplat/smooth-corners": "workspace:*",
       },
       "devDependencies": {
         "@nativescript/core": "catalog:",

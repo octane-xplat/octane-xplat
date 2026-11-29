@@ -5,7 +5,7 @@ type Setter = (surface: Surface, options: CornerOptions | null) => void
 
 /** Avoid restarting native surface work on every layout event. */
 export function createMasonSurfaceOwner(set: Setter) {
-  const applied = new WeakMap<Surface, string>()
+  const applied = new WeakMap<Surface, { view: unknown; key: string }>()
 
   return {
     update(surface: Surface, options: CornerOptions | null) {
@@ -13,14 +13,15 @@ export function createMasonSurfaceOwner(set: Setter) {
         return
       }
       const key = JSON.stringify(options)
-      if (applied.get(surface) === key) {
+      const previous = applied.get(surface)
+      if (previous?.view === surface._view && previous.key === key) {
         return
       }
       set(surface, options)
-      applied.set(surface, key)
+      applied.set(surface, { view: surface._view, key })
     },
     dispose(surface: Surface) {
-      if (applied.has(surface) && surface._view) {
+      if (surface._view && applied.get(surface)?.view === surface._view) {
         set(surface, null)
       }
       applied.delete(surface)
