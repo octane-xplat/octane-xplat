@@ -149,7 +149,9 @@ export class PanelModel {
       if (message.channel === 'xplat-devtools-shortcut' && message.from === 'app') {
         const shortcut = parseShortcut(message.session, message.data)
 
-        if (shortcut) onShortcut?.(shortcut)
+        if (shortcut) {
+          onShortcut?.(shortcut)
+        }
       }
 
       if (
@@ -305,16 +307,39 @@ function isMotionState(value: unknown): value is { type: 'state'; rate: number }
 }
 
 function parseShortcut(session: string, data: unknown): DevtoolsShortcut | undefined {
-  if (!data || typeof data !== 'object' || !('tab' in data)) return
-  if (data.tab === 'actions' || data.tab === 'managed-dev') return { tab: data.tab, session }
-  if (data.tab !== 'elements' || !('element' in data)) return
+  if (!data || typeof data !== 'object' || !('tab' in data)) {
+    return
+  }
+
+  if (data.tab === 'actions' || data.tab === 'managed-dev') {
+    return { tab: data.tab, session }
+  }
+
+  if (data.tab !== 'elements' || !('element' in data)) {
+    return
+  }
 
   const element = data.element
-  if (!element || typeof element !== 'object') return
-  if (!('tag' in element) || typeof element.tag !== 'string') return
-  if (!('id' in element) || typeof element.id !== 'string') return
-  if (!('path' in element) || typeof element.path !== 'string') return
-  if (!('classes' in element) || !Array.isArray(element.classes)) return
+
+  if (!element || typeof element !== 'object') {
+    return
+  }
+
+  if (!('tag' in element) || typeof element.tag !== 'string') {
+    return
+  }
+
+  if (!('id' in element) || typeof element.id !== 'string') {
+    return
+  }
+
+  if (!('path' in element) || typeof element.path !== 'string') {
+    return
+  }
+
+  if (!('classes' in element) || !Array.isArray(element.classes)) {
+    return
+  }
 
   return {
     tab: 'elements',

@@ -127,7 +127,7 @@ body {
 .dt-connection-closed .dt-connection-message { color: var(--dt-color-error-text); }
 .dt-viewport { position: relative; flex: 1; flex-basis: 0px; min-height: 0; width: 100%; }
 .dt-log-jump { position: absolute; left: 50%; bottom: 12px; margin-left: -18px; z-index: 1; }
-.dt-log-jump .dt-log-jump-button { width: 36px; height: 36px; border-radius: 18px; }
+.dt-log-jump .dt-log-jump-button { width: 36px; height: 36px; }
 /* Keep the button as the pointer target while the decorative icon updates. */
 .dt-log-jump-button * { pointer-events: none; }
 .dt-main { flex: 1; flex-basis: 0px; height: 0; min-height: 0; width: 100%; }
@@ -237,7 +237,7 @@ body {
 .dt-action-heading, .dt-action-buttons { align-items: center; gap: 7px; }
 .dt-action-heading { padding: 5px 4px; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }
 .dt-action-name { flex: 1; min-width: 0; }
-.dt-action-form, .dt-outcome { background-color: var(--dt-color-surface-raised); border-radius: 6px; padding: 8px; gap: 6px; }
+.dt-action-form, .dt-outcome { background-color: var(--dt-color-surface-raised); padding: 8px; gap: 6px; }
 .dt-action-buttons { justify-content: flex-end; }
 .dt-action-feedback { padding: 0 6px; }
 .dt-action-error { color: var(--dt-color-error-text); }

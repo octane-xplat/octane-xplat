@@ -36,7 +36,14 @@ import {
   panelScrollOffset,
 } from './log-scroll'
 
-import { actionRunKey, PanelModel, type ActionRun, type LogRecord, type SelectedElement } from './model'
+import {
+  actionRunKey,
+  PanelModel,
+  type ActionRun,
+  type LogRecord,
+  type SelectedElement,
+} from './model'
+
 import { resolveDevtoolsPanelPlugins, type DevtoolsPanelPlugin } from './plugin.ts'
 
 export interface DevtoolsPanelProps {
@@ -259,7 +266,7 @@ function ActionRow(props: {
       </Text>
     }
     @if (editing && available) {
-      <VStack className="dt-action-form">
+      <VStack className="dt-action-form" corners={6}>
         @for (const [name, field] of fields; key name) {
           <TextInput
             label={name}
@@ -298,7 +305,7 @@ function ActionRow(props: {
       </VStack>
     }
     @if (run && !running) {
-      <VStack className={['dt-outcome', `dt-outcome-${run.status}`]}>
+      <VStack className={['dt-outcome', `dt-outcome-${run.status}`]} corners={6}>
         <HStack className="dt-action-buttons">
           <Text className="dt-outcome-status" accessibilityLiveRegion="polite">
             {run.status === 'succeeded'
@@ -426,10 +433,27 @@ export function App(props: DevtoolsPanelProps) @{
       props.record,
       props.socket,
       (shortcut) => {
-        if (!tabs.some((item) => item.id === shortcut.tab)) return
+        if (!tabs.some((item) => item.id === shortcut.tab)) {
+          return
+        }
+
+        if (visibleTab.current === 'logs') {
+          const viewport = scrollRef.current?.native
+
+          pausedLogAnchor.current = isLogViewportAtEnd(viewport)
+            ? undefined
+            : readLogAnchor(viewport, logRows.current)
+        }
+
         setTab(shortcut.tab)
-        if (shortcut.tab === 'actions') setActionSession(shortcut.session)
-        if (shortcut.tab === 'elements') setSelectedElement(shortcut.element)
+        if (shortcut.tab === 'actions') {
+          setActionSession(shortcut.session)
+        }
+
+        if (shortcut.tab === 'elements') {
+          setSelectedElement(shortcut.element)
+        }
+
         props.onPresent?.()
       },
       props.onPresent ? tabs.map((item) => item.id) : undefined,
@@ -522,9 +546,9 @@ export function App(props: DevtoolsPanelProps) @{
 
   const withActions = sessions.filter(
     (session) =>
-      session.actions?.length &&
-      (actionSession === null || session.sessionId === actionSession),
+      session.actions?.length && (actionSession === null || session.sessionId === actionSession),
   )
+
   const pluginTab = plugins.current.find((plugin) => plugin.id === tab)
   const connection = model.current.connection
 
@@ -568,6 +592,10 @@ export function App(props: DevtoolsPanelProps) @{
             !query && isLogViewportAtEnd(viewport)
               ? undefined
               : readLogAnchor(viewport, logRows.current)
+        }
+
+        if (next === 'actions') {
+          setActionSession(null)
         }
 
         setTab(next)
@@ -691,7 +719,7 @@ export function App(props: DevtoolsPanelProps) @{
               </>
             } @else if (tab === 'elements') {
               @if (selectedElement) {
-                <VStack className="dt-outcome">
+                <VStack className="dt-outcome" corners={6}>
                   <Text className="dt-name">{selectedElement.tag}</Text>
                   <Text className="dt-meta">{selectedElement.path}</Text>
                   @if (selectedElement.id) {
@@ -703,16 +731,20 @@ export function App(props: DevtoolsPanelProps) @{
                 </VStack>
               } @else {
                 <Text className="dt-empty">
-                  Hold Alt+Shift while clicking, or press Alt+Shift+I to inspect your next
-                  click.
+                  Hold Alt+Shift while clicking, or press Alt+Shift+I to inspect your
+                  next click.
                 </Text>
               }
             } @else if (tab === 'actions') {
               <>
                 @if (actionSession !== null) {
-                  <Text className={['dt-heading', 'dt-heading-first']}>
-                    Run dev action
-                  </Text>
+                  <Button
+                    className="dt-diagnostics"
+                    label="Show all actions"
+                    size="sm"
+                    variant="ghost"
+                    onPress={() => setActionSession(null)}
+                  />
                 }
                 @if (!withActions.length) {
                   <Text className="dt-empty">
@@ -796,6 +828,7 @@ export function App(props: DevtoolsPanelProps) @{
           <View className="dt-log-jump">
             <IconButton
               className="dt-log-jump-button"
+              corners={{ radius: 18, curve: 'arc' }}
               icon="devtools-arrow-down"
               label="Jump to latest logs"
               tooltip="Jump to latest logs"

@@ -58,7 +58,7 @@
 .panel-field.vx-inputnumber { padding: 0; }
 .panel-field.vx-inputnumber .vx-inputnumber-step { width: 14px; padding: 0; }
 .panel-field.vx-inputnumber .vx-input-shell { flex: 1; min-width: 0; }
-.panel-color-swatch { width: 16px; height: 16px; border-radius: 3px; border-width: 1px; border-color: #d6dde8; flex-shrink: 0; }
+.panel-color-swatch { width: 16px; height: 16px; border-width: 1px; border-color: #d6dde8; flex-shrink: 0; }
 .panel-field,
 .panel-field .vx-input,
 .panel-field .vx-select-trigger {
@@ -92,7 +92,7 @@
 .panel-action { flex-shrink: 0; }
 .panel-action--icon,
 .panel-action-slot { width: 24px; height: 24px; flex-shrink: 0; }
-.panel-button { display: flex; flex-direction: column; min-height: 24px; padding: 4px 6px; border-radius: 6px; background-color: transparent; justify-content: center; }
+.panel-button { display: flex; flex-direction: column; min-height: 24px; padding: 4px 6px; background-color: transparent; justify-content: center; }
 .panel-action--icon .panel-button { width: 24px; height: 24px; padding: 0; align-items: center; }
 .panel-button-content { justify-content: center; }
 .panel-button-label { font-size: 12px; line-height: 16px; }
@@ -111,7 +111,7 @@
 .panel-property-popover { padding: 0; border-width: 1px; border-color: #d6dde8; border-radius: 6px; background-color: #ffffff; }
 .panel-property-menu { width: 300px; padding: 6px; gap: 6px; }
 .panel-property-options { height: 224px; width: 100%; }
-.panel-property-option { padding: 7px 8px; min-height: 32px; border-radius: 4px; }
+.panel-property-option { padding: 7px 8px; min-height: 32px; }
 .panel-property-option--active { background-color: #eef2f7; }
 .panel-option-content { justify-content: space-between; }
 .panel-custom-property { gap: 6px; }

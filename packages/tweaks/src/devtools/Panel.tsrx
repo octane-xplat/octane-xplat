@@ -106,6 +106,7 @@ function Action(props: {
       trigger={
         <Pressable
           id={props.id}
+          corners={6}
           ref={props.anchor}
           disabled={props.disabled}
           className={[
@@ -268,6 +269,7 @@ function TweakRow(props: {
               {e.input.type === 'color' ? (
                 <View
                   id={`swatch-${e.id}`}
+                  corners={3}
                   className="panel-color-swatch"
                   style={{ backgroundColor: validColor ? shown : 'transparent' }}
                 />
@@ -570,6 +572,7 @@ function PropertyChooser(props: {
                 <Pressable
                   key={name}
                   id={`property-option-${i}`}
+                  corners={4}
                   className={[
                     'panel-property-option',
                     i === active && 'panel-property-option--active',
