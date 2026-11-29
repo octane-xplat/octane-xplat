@@ -368,6 +368,30 @@ Installing Intl does not repair NativeScript's separate no-op
 `String.prototype.normalize`; Lingui filtering still cannot promise
 canonical-equivalence matching there.
 
+### Opt into relative-time formatting
+
+If your app uses a library that requires `Intl.RelativeTimeFormat`, add the
+FormatJS polyfill as a separate app dependency.
+[FormatJS relative-time polyfill](https://formatjs.github.io/docs/polyfills/intl-relativetimeformat/)
+
+```sh
+bun add @formatjs/intl-relativetimeformat@13.0.5
+```
+
+Keep the `./locale-data` import in your startup file. In
+`src/locale-data.mobile.ts`, import Lingui first so its Intl APIs are ready
+before the relative-time polyfill loads. Add the polyfill's locale data for
+each language you format. This example loads English and Spanish.
+
+```ts
+// src/locale-data.mobile.ts
+import '@octane-xplat/lingui'
+import '@octane-xplat/lingui/locales/es'
+import '@formatjs/intl-relativetimeformat/polyfill.js'
+import '@formatjs/intl-relativetimeformat/locale-data/en.js'
+import '@formatjs/intl-relativetimeformat/locale-data/es.js'
+```
+
 ## Native runtime limits
 
 NativeScript's iOS and Android V8 builds can lack built-in `Intl`. On a
