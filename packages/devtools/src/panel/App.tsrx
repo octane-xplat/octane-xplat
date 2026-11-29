@@ -325,7 +325,8 @@ export function App(props: DevtoolsPanelProps) @{
               </VStack>
             } @else {
               <Text className="dt-empty">
-                Press Alt+Shift in the app and click an element.
+                Hold Alt+Shift while clicking, or press Alt+Shift+I to inspect your next
+                click.
               </Text>
             }
           } @else if (tab === 'actions') {

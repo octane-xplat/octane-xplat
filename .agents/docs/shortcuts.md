@@ -29,7 +29,8 @@ package for unfocused delivery.
 
 The Go-owned development hub accepts presentation requests from authenticated
 loopback web sessions on the `xplat-devtools-shortcut` channel. The browser
-bridge arms one element click or opens the Actions and Managed Dev tabs.
+bridge supports held modifiers and one-shot element picking, and opens the
+Actions and Managed Dev tabs.
 The hub supplies the source session and retains the latest request while a
 project-built macOS window starts. The desktop advertises its available tabs
 so the hub can reuse an existing window that can show the requested panel.

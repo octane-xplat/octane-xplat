@@ -16,8 +16,9 @@ export function installDevtoolsShortcuts(
   )
     return
   let live = false
+  let held = false
   let armed = false
-  let cursor = ''
+  let cursor: string | undefined
   const root = document.documentElement
   const channel = registerChannel('xplat-devtools-shortcut', 1, {
     message() {},
@@ -27,36 +28,71 @@ export function installDevtoolsShortcuts(
     },
   })
 
+  function updateCursor() {
+    if (held || armed) {
+      cursor ??= root.style.cursor
+      root.style.cursor = 'crosshair'
+    } else if (cursor !== undefined) {
+      root.style.cursor = cursor
+      cursor = undefined
+    }
+  }
+
+  function releaseHeld() {
+    held = false
+    updateCursor()
+  }
+
   function disarm() {
-    if (armed) root.style.cursor = cursor
     armed = false
+    releaseHeld()
+  }
+
+  function inspectModifiers(event: KeyboardEvent | MouseEvent) {
+    return event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey
   }
 
   function keydown(event: KeyboardEvent) {
     if (!live || event.repeat || event.isComposing) return
-    if (event.key === 'Escape' && armed) {
+    if (event.key === 'Escape' && (held || armed)) {
       event.preventDefault()
       event.stopImmediatePropagation()
       disarm()
       return
     }
-    if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return
+    if (!inspectModifiers(event)) {
+      releaseHeld()
+      return
+    }
+
     const tab = event.code === 'KeyL' ? 'actions' : event.code === 'KeyK' ? 'managed-dev' : null
 
-    if (tab) {
+    if (tab || event.code === 'KeyI') {
       event.preventDefault()
       event.stopImmediatePropagation()
-      disarm()
-      channel.send('panels', { tab })
-    } else if (!armed && (event.key === 'Shift' || event.key === 'Alt')) {
-      cursor = root.style.cursor
-      root.style.cursor = 'crosshair'
-      armed = true
+      if (tab) {
+        disarm()
+        channel.send('panels', { tab })
+      } else {
+        armed = !armed
+        updateCursor()
+      }
+    } else if (event.key === 'Shift' || event.key === 'Alt') {
+      held = true
+      updateCursor()
     }
   }
 
+  function keyup(event: KeyboardEvent) {
+    if (!inspectModifiers(event)) releaseHeld()
+  }
+
+  function canPick(event: MouseEvent) {
+    return event.button === 0 && (armed || (held && inspectModifiers(event)))
+  }
+
   function pointerdown(event: PointerEvent) {
-    if (!armed || event.button !== 0) return
+    if (!canPick(event)) return
     event.preventDefault()
     event.stopImmediatePropagation()
   }
@@ -88,9 +124,10 @@ export function installDevtoolsShortcuts(
   }
 
   function click(event: MouseEvent) {
-    if (!armed || event.button !== 0 || event.detail === 0) return
+    if (!canPick(event) || event.detail === 0) return
     const element = event.composedPath().find((target) => target instanceof Element)
-    disarm()
+    armed = false
+    updateCursor()
     if (!element) return
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -108,15 +145,17 @@ export function installDevtoolsShortcuts(
   }
 
   window.addEventListener('keydown', keydown, true)
+  window.addEventListener('keyup', keyup, true)
   window.addEventListener('pointerdown', pointerdown, true)
   window.addEventListener('click', click, true)
-  window.addEventListener('blur', disarm)
+  window.addEventListener('blur', releaseHeld)
   return () => {
     disarm()
     channel.dispose()
     window.removeEventListener('keydown', keydown, true)
+    window.removeEventListener('keyup', keyup, true)
     window.removeEventListener('pointerdown', pointerdown, true)
     window.removeEventListener('click', click, true)
-    window.removeEventListener('blur', disarm)
+    window.removeEventListener('blur', releaseHeld)
   }
 }

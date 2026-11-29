@@ -36,9 +36,10 @@ tabs, open `/devtools/app/` on the running dev server.
 
 ## Open DevTools from the app
 
-In a local browser app running under `xplat dev web`, press **Alt+Shift** to
-choose the element under your next click. Press **Escape** to cancel. Press
-**Alt+Shift+L** to open the actions registered in that browser tab.
+In a local browser app running under `xplat dev web`, hold **Alt+Shift** while
+clicking an element to inspect it. To pick after releasing the keys, press
+**Alt+Shift+I** to arm your next click. Press it again or press **Escape** to
+cancel. **Alt+Shift+L** opens the actions registered in that browser tab.
 **Alt+Shift+K** opens **Managed Dev** in projects that provide that panel.
 
 On macOS, the shortcut opens the project's DevTools window or brings it
