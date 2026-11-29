@@ -79,7 +79,7 @@ const readBody = (req) =>
  * MCP server scans the bound app.
  */
 export function devBridge(options = {}) {
-  const native = nativeDevSocketPlugin()
+  const native = nativeDevSocketPlugin({ browserShortcuts: true })
 
   if (native) {
     return native

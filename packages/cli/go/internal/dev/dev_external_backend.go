@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/octane-xplat/octane-xplat/packages/cli/go/internal/cli"
@@ -41,7 +42,39 @@ func RunExternalBackend(ctx context.Context, root, entry string) (failure error)
 		failure = errors.Join(failure, server.close())
 	}()
 
-	grant, err := json.Marshal(server.backendGrant(devTarget{ID: "external"}))
+	target := devTarget{ID: "external"}
+	grantFile := os.Getenv("XPLAT_EXTERNAL_DEV_GRANT_FILE")
+	if grantFile != "" {
+		var origins []string
+		if !filepath.IsAbs(grantFile) || json.Unmarshal([]byte(os.Getenv("XPLAT_EXTERNAL_DEV_APP_ORIGINS")), &origins) != nil || len(origins) == 0 || len(origins) > 8 {
+			return errors.New("External web DevTools requires a private grant file and development origins.")
+		}
+		target.Kind = "web"
+		app := server.appGrant(target)
+		for _, origin := range origins {
+			if devtoolsShortcutOrigin(origin) {
+				server.apps.allowOrigin(target.ID, origin)
+			}
+		}
+		data, err := json.Marshal(app)
+		if err != nil {
+			return err
+		}
+		tmp, err := os.CreateTemp(filepath.Dir(grantFile), "app-bridge-")
+		if err != nil {
+			return err
+		}
+		defer os.Remove(tmp.Name())
+		_, writeErr := tmp.Write(data)
+		if err := errors.Join(writeErr, tmp.Close()); err != nil {
+			return err
+		}
+		if err := os.Rename(tmp.Name(), grantFile); err != nil {
+			return err
+		}
+	}
+
+	grant, err := json.Marshal(server.backendGrant(target))
 	if err != nil {
 		return err
 	}
@@ -49,7 +82,9 @@ func RunExternalBackend(ctx context.Context, root, entry string) (failure error)
 	env := make([]string, 0, len(inherited)+1)
 	for _, entry := range inherited {
 		key, _, _ := strings.Cut(entry, "=")
-		if !strings.EqualFold(key, "XPLAT_DEV_BACKEND") && !strings.EqualFold(key, "XPLAT_DEV_APP_BRIDGE") {
+		switch strings.ToUpper(key) {
+		case "XPLAT_DEV_BACKEND", "XPLAT_DEV_APP_BRIDGE", "XPLAT_EXTERNAL_DEV_GRANT_FILE", "XPLAT_EXTERNAL_DEV_APP_ORIGINS":
+		default:
 			env = append(env, entry)
 		}
 	}

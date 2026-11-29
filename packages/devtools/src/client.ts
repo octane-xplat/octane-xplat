@@ -54,6 +54,8 @@ export interface DevtoolsConnection {
 }
 
 export interface ConnectDevtoolsOptions {
+  /** Tabs a desktop window can raise in response to app shortcuts. */
+  desktopTabs?: readonly string[]
   /** Overrides the socket factory — the macOS JSC host has no global
    *  `WebSocket`, so native panels inject their transport here. */
   socket?: (url: string) => DevSocket | undefined
@@ -118,6 +120,7 @@ export function connectDevtools(
           version: 1,
           instanceId: record.instanceId,
           token: record.devtoolsToken,
+          ...(options.desktopTabs ? { desktopTabs: options.desktopTabs } : {}),
         }),
       )
     }

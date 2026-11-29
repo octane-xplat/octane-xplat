@@ -22,7 +22,7 @@ export interface DevtoolsPanelPlugin {
 }
 
 export const DEVTOOLS_PANEL_ID = /^[a-z][a-z0-9-]{0,31}$/
-export const DEVTOOLS_BUILTIN_TABS = new Set(['sessions', 'actions', 'logs'])
+export const DEVTOOLS_BUILTIN_TABS = new Set(['sessions', 'actions', 'elements', 'logs'])
 
 export function defineDevtoolsPanel(plugin: DevtoolsPanelPlugin): DevtoolsPanelPlugin {
   if (!DEVTOOLS_PANEL_ID.test(plugin.id)) {

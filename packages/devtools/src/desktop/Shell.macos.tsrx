@@ -132,6 +132,7 @@ export function Shell(props: DevtoolsShellProps) @{
             socket={nwDevSocket}
             plugins={panelPlugins}
             initialTab={props.initialTab}
+            onPresent={props.onPresent}
           />
         </VStack>
       </>

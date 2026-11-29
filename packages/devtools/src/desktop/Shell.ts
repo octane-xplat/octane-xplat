@@ -5,6 +5,7 @@ export interface DevtoolsShellProps {
   preferredRoot: string | null
   /** Tab to show on mount (DEVTOOLS_SELFTEST_TAB). */
   initialTab?: string
+  onPresent?: () => void
   /** Toggle the main window's level (keep-on-top); absent → no toggle shown. */
   onKeepOnTop?: (onTop: boolean) => void
   /** Main-window title updates: `devtools` until a server is targeted. */

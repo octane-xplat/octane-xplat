@@ -584,3 +584,57 @@ func TestDevServerChannelShutdown(t *testing.T) {
 		}
 	}
 }
+
+func TestAppShortcutTargetsItsSessionAndSurvivesDesktopStartup(t *testing.T) {
+	server, _, _ := devServerFixture(t, nil)
+	// Keep this a protocol test. The real window is covered by the macOS smoke check.
+	server.launchingDevtools = true
+	grant := server.appGrant(devTarget{ID: "web", Kind: "web"})
+	const origin = "http://localhost:5173"
+	server.apps.allowOrigin("web", origin)
+
+	register := func(instance string) (*websocket.Conn, any) {
+		ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+		defer cancel()
+		socket, _, err := websocket.Dial(ctx, grant.Socket, &websocket.DialOptions{HTTPHeader: http.Header{"Origin": []string{origin}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = socket.CloseNow() })
+		registry := devChannelRegistry(instance, devChannelRef{ID: devtoolsShortcutChannel, Version: 1})
+		sendSocketFrame(t, socket, devAppHello{Protocol: grant.Protocol, Version: grant.Version, InstanceID: grant.InstanceID, TargetID: grant.TargetID, Token: grant.Token, Registry: registry})
+		return socket, appSocketRead(t, socket)["sessionId"]
+	}
+	_, other := register("other")
+	app, session := register("selected")
+	if session == nil || session == other {
+		t.Fatal("expected separate app sessions")
+	}
+
+	web := panelDial(t, server, panelHello(server, server.record.DevtoolsToken), origin)
+	if appSocketRead(t, web)["type"] != "ready" {
+		t.Fatal("web panel failed to connect")
+	}
+	send := func(tab string) {
+		sendSocketFrame(t, app, map[string]any{"type": "channel", "channel": devtoolsShortcutChannel, "to": "panels", "data": map[string]string{"tab": tab}})
+	}
+	check := func(panel *websocket.Conn, tab string) {
+		t.Helper()
+		frame := appSocketRead(t, panel)
+		if payload, ok := frame["data"].(map[string]any); !ok || payload["tab"] != tab || frame["session"] != session {
+			t.Fatal("shortcut did not retain the source session", frame)
+		}
+	}
+	send("actions")
+	check(web, "actions")
+
+	hello := panelHello(server, server.record.DevtoolsToken)
+	hello.DesktopTabs = []string{"actions", "managed-dev"}
+	desktop := panelDial(t, server, hello)
+	if appSocketRead(t, desktop)["type"] != "ready" {
+		t.Fatal("desktop panel failed to connect")
+	}
+	check(desktop, "actions")
+	send("managed-dev")
+	check(desktop, "managed-dev")
+}

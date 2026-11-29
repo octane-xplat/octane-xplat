@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -31,10 +32,11 @@ func TestDevtoolsHostBackendFollowsParentPipe(t *testing.T) {
 	write("backend.mjs", `import { writeFileSync } from "node:fs";
 const grant = JSON.parse(process.env.XPLAT_DEV_BACKEND);
 if (grant.protocol !== "octane-devtools-backend" || grant.targetId !== "external" ||
-    process.env.XPLAT_DEV_APP_BRIDGE || !/^ws:\/\/127\.0\.0\.1:\d+\/backend$/.test(grant.socket)) process.exit(42);
+    process.env.XPLAT_DEV_APP_BRIDGE || process.env.XPLAT_EXTERNAL_DEV_GRANT_FILE || !/^ws:\/\/127\.0\.0\.1:\d+\/backend$/.test(grant.socket)) process.exit(42);
 writeFileSync("backend-started", "yes");
 setInterval(() => {}, 1000);`)
 
+	grantFile := filepath.Join(t.TempDir(), "app.json")
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
@@ -43,7 +45,8 @@ setInterval(() => {}, 1000);`)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, exe, "-test.run=^TestDevtoolsBackendFixture$")
 	cmd.Env = append(os.Environ(), "XPLAT_TEST_EXTERNAL_BACKEND=1", "XPLAT_TEST_PROJECT="+app,
-		"XPLAT_DEV_CACHE="+cache, "XPLAT_DEV_BACKEND=stale", "XPLAT_DEV_APP_BRIDGE=stale")
+		"XPLAT_DEV_CACHE="+cache, "XPLAT_DEV_BACKEND=stale", "XPLAT_DEV_APP_BRIDGE=stale",
+		"XPLAT_EXTERNAL_DEV_GRANT_FILE="+grantFile, `XPLAT_EXTERNAL_DEV_APP_ORIGINS=["http://localhost:5173"]`)
 	lease, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -75,6 +78,15 @@ wait:
 			t.Fatal("backend did not start", ctx.Err())
 		case <-tick.C:
 		}
+	}
+	data, err := os.ReadFile(grantFile)
+	var grant struct {
+		Protocol string
+		TargetID string
+		Token    string
+	}
+	if err != nil || json.Unmarshal(data, &grant) != nil || grant.Protocol != "octane-app-debug" || grant.TargetID != "external" || len(grant.Token) != 64 {
+		t.Fatal("external web host did not publish its app grant", err)
 	}
 	discovery := filepath.Join(cache, "dev-servers-v1", "*", "server.json")
 	if records, err := filepath.Glob(discovery); err != nil || len(records) != 1 {

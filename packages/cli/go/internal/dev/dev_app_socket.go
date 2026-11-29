@@ -1,6 +1,7 @@
 package dev
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -10,6 +11,7 @@ import (
 	"github.com/octane-xplat/octane-xplat/packages/cli/go/internal/osfs"
 	"net/http"
 	"net/url"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -110,9 +112,10 @@ type devBackendPeer struct {
 }
 
 type devPanelPeer struct {
-	id     string
-	conn   *websocket.Conn
-	writer *devSocketWriter
+	desktopTabs []string
+	id          string
+	conn        *websocket.Conn
+	writer      *devSocketWriter
 }
 
 type devAppHub struct {
@@ -311,6 +314,10 @@ func (server *devServer) appSocket(w http.ResponseWriter, r *http.Request) {
 				_ = conn.Close(websocket.StatusPolicyViolation, "invalid app channel frame")
 				return
 			}
+			if message.Channel == devtoolsShortcutChannel {
+				server.presentDevtools(peer, r.Header.Get("Origin"), message.To, message.Data)
+				continue
+			}
 			if failure := hub.deliverFromApp(peer, message.Channel, message.To, message.Data); failure != nil {
 				peer.writer.send(failure)
 			}
@@ -340,7 +347,10 @@ func (server *devServer) appSocket(w http.ResponseWriter, r *http.Request) {
 		}
 		// Out-of-order async announcements must not roll the registry backward.
 		if message.Registry.Revision >= peer.registry.Revision {
-			changed := devChannelsChanged(peer.registry.Channels, message.Registry.Channels)
+			changed := devChannelsChanged(peer.registry.Channels, message.Registry.Channels) ||
+				!slices.EqualFunc(peer.registry.Actions, message.Registry.Actions, func(a, b json.RawMessage) bool {
+					return bytes.Equal(a, b)
+				})
 			peer.registry = message.Registry
 			if changed {
 				hub.emitSessionsLocked(peer.target)

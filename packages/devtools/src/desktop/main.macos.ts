@@ -31,11 +31,16 @@ runMacOSApp(
     size: { width: 420, height: 720 },
     terminateAfterLastWindowClosed: true,
   },
-  ({ window, root }) => {
+  ({ app, window, root }) => {
     window.contentMinSize = { width: 380, height: 360 }
     root.render(Shell as never, {
       preferredRoot: PREFERRED_ROOT,
       initialTab: SELFTEST_TAB,
+      onPresent: () => {
+        if (window.miniaturized) window.deminiaturize(null)
+        window.makeKeyAndOrderFront(null)
+        app.activateIgnoringOtherApps(true)
+      },
       onKeepOnTop: (onTop: boolean) => {
         // NSFloatingWindowLevel (3) above NSNormalWindowLevel (0).
         const level = onTop ? 3 : 0

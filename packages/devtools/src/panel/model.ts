@@ -18,6 +18,17 @@ import type { DevSocket } from '../types.ts'
 
 export type DevSocketFactory = (url: string) => DevSocket | undefined
 
+export interface SelectedElement {
+  tag: string
+  id: string
+  classes: string[]
+  path: string
+}
+
+export type DevtoolsShortcut =
+  | { tab: 'actions' | 'managed-dev'; session: string }
+  | { tab: 'elements'; session: string; element: SelectedElement }
+
 export interface LogLine {
   level: string
   line: string
@@ -48,7 +59,12 @@ export class PanelModel {
   private logs: LogLine[] = []
   private requestCounter = 0
 
-  connect(record: DevtoolsServerRecord, socket?: DevSocketFactory) {
+  connect(
+    record: DevtoolsServerRecord,
+    socket?: DevSocketFactory,
+    onShortcut?: (shortcut: DevtoolsShortcut) => void,
+    desktopTabs?: readonly string[],
+  ) {
     this.dispose()
     this.requests.clear()
     this.runs.clear()
@@ -62,7 +78,7 @@ export class PanelModel {
     this.logTarget$.set(null)
     this.motionRates$.set(new Map())
 
-    const conn = connectDevtools(record, socket ? { socket } : {})
+    const conn = connectDevtools(record, { socket, desktopTabs })
 
     this.conn = conn
 
@@ -88,6 +104,12 @@ export class PanelModel {
     })
 
     conn.subscribe((message) => {
+      if (message.channel === 'xplat-devtools-shortcut' && message.from === 'app') {
+        const shortcut = parseShortcut(message.session, message.data)
+
+        if (shortcut) onShortcut?.(shortcut)
+      }
+
       if (
         message.channel === 'xplat-motion' &&
         message.from === 'app' &&
@@ -99,10 +121,15 @@ export class PanelModel {
         this.motionRates$.set(rates)
       }
 
-      if (message.channel === 'xplat-actions' && isOutcome(message.data)) {
+      if (
+        message.from === 'app' &&
+        message.channel === 'xplat-actions' &&
+        isOutcome(message.data)
+      ) {
         const actionId = this.requests.get(message.data.outcome.requestId)
 
-        if (actionId) {
+        if (actionId?.startsWith(message.session + ':')) {
+          this.requests.delete(message.data.outcome.requestId)
           this.runs.set(actionId, message.data.outcome)
           this.runs$.set(new Map(this.runs))
         }
@@ -139,18 +166,19 @@ export class PanelModel {
     )
   }
 
-  invoke(session: SessionSnapshot, actionId: string) {
+  invoke(session: SessionSnapshot, actionId: string, input: Record<string, unknown> = {}) {
     const requestId = nextRequestId(++this.requestCounter)
-
-    this.requests.set(requestId, actionId)
-    this.runs.set(actionId, { status: 'running' })
-    this.runs$.set(new Map(this.runs))
-    this.conn?.sendToApp('xplat-actions', session.sessionId, {
+    const key = actionRunKey(session, actionId)
+    const sent = this.conn?.sendToApp('xplat-actions', session.sessionId, {
       type: 'invoke',
       requestId,
       actionId,
-      input: {},
+      input,
     })
+
+    if (sent) this.requests.set(requestId, key)
+    this.runs.set(key, sent ? { status: 'running' } : { status: 'unavailable' })
+    this.runs$.set(new Map(this.runs))
   }
 
   clearLogs() {
@@ -213,4 +241,32 @@ function isMotionState(value: unknown): value is { type: 'state'; rate: number }
     value.rate > 0 &&
     value.rate <= 1
   )
+}
+
+export function actionRunKey(session: SessionSnapshot, actionId: string): string {
+  return session.sessionId + ':' + actionId
+}
+
+function parseShortcut(session: string, data: unknown): DevtoolsShortcut | undefined {
+  if (!data || typeof data !== 'object' || !('tab' in data)) return
+  if (data.tab === 'actions' || data.tab === 'managed-dev') return { tab: data.tab, session }
+  if (data.tab !== 'elements' || !('element' in data)) return
+
+  const element = data.element
+  if (!element || typeof element !== 'object') return
+  if (!('tag' in element) || typeof element.tag !== 'string') return
+  if (!('id' in element) || typeof element.id !== 'string') return
+  if (!('path' in element) || typeof element.path !== 'string') return
+  if (!('classes' in element) || !Array.isArray(element.classes)) return
+
+  return {
+    tab: 'elements',
+    session,
+    element: {
+      tag: element.tag,
+      id: element.id,
+      path: element.path,
+      classes: element.classes.filter((name): name is string => typeof name === 'string'),
+    },
+  }
 }

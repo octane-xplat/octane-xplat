@@ -11,12 +11,10 @@ import (
 	"github.com/octane-xplat/octane-xplat/packages/cli/go/internal/osfs"
 	"github.com/octane-xplat/octane-xplat/packages/cli/go/internal/proc"
 	"github.com/octane-xplat/octane-xplat/packages/cli/go/internal/project"
-	"github.com/octane-xplat/octane-xplat/packages/cli/go/internal/service"
 	"io"
 	"os"
 	"path/filepath"
 	"runtime"
-	"time"
 )
 
 // hostGOOS is a variable so tests can exercise the unsupported-host branch.
@@ -67,15 +65,7 @@ func Command(ctx context.Context, values map[string]any) error {
 	if !buildPanels {
 		return launchReleasedApp(ctx, projectPath)
 	}
-	worker, err := project.Worker(projectPath)
-	if err != nil {
-		return err
-	}
-	// No project-output lock: every write lands in native-owned per-run
-	// directories (the worker's resource/service dir and a unique compiler
-	// profile), so devtools must coexist with a live `xplat dev` in this app.
-	_, err = service.RunWorker(ctx, projectPath, worker, "devtools-desktop", "macos", map[string]any{"target": "macos"}, 5*time.Minute, proc.ForegroundInput(ctx), os.Stdout, os.Stderr)
-	return err
+	return dev.LaunchDevtoolsDesktop(ctx, projectPath)
 }
 
 func hostBackend(parent context.Context, root, entry string) error {

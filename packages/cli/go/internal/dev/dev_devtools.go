@@ -17,6 +17,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -389,10 +390,11 @@ type devBackendHello struct {
 }
 
 type devPanelHello struct {
-	Protocol   string `json:"protocol"`
-	Version    int    `json:"version"`
-	InstanceID string `json:"instanceId"`
-	Token      string `json:"token"`
+	DesktopTabs []string `json:"desktopTabs,omitempty"`
+	Protocol    string   `json:"protocol"`
+	Version     int      `json:"version"`
+	InstanceID  string   `json:"instanceId"`
+	Token       string   `json:"token"`
 }
 
 // The backend grant is per-target Node-engine proof: it reaches the engine
@@ -628,6 +630,9 @@ func (server *devServer) devtoolsSocket(w http.ResponseWriter, r *http.Request) 
 	hub.panelSeq++
 	id := fmt.Sprintf("panel_%d", hub.panelSeq)
 	peer := &devPanelPeer{id: id, conn: conn, writer: writer}
+	if len(origins) == 0 && len(hello.DesktopTabs) <= 64 {
+		peer.desktopTabs = hello.DesktopTabs
+	}
 	hub.panels[id] = peer
 	hub.pendingSockets--
 	pending = false
@@ -636,6 +641,13 @@ func (server *devServer) devtoolsSocket(w http.ResponseWriter, r *http.Request) 
 	// ready is enqueued under the lock so it stays the first frame the new
 	// panel sees even while other traffic is being routed.
 	writer.send(devChannelFrame(map[string]any{"type": "ready", "panel": id, "sessions": sessions, "backends": backends}))
+	presentation := server.pendingShortcut
+	if presentation.tab != "" && (len(peer.desktopTabs) == 0 || slices.Contains(peer.desktopTabs, presentation.tab)) {
+		writer.send(presentation.frame)
+		if len(peer.desktopTabs) != 0 {
+			server.pendingShortcut = devtoolsPresentation{}
+		}
+	}
 	hub.mu.Unlock()
 	defer func() {
 		hub.mu.Lock()

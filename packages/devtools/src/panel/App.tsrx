@@ -12,6 +12,7 @@ import {
   Popover,
   ScrollableArea,
   Text,
+  TextInput,
   VStack,
   View,
   type ScrollableAreaHandle,
@@ -19,7 +20,13 @@ import {
 
 import type { DevtoolsServerRecord, SessionSnapshot } from '../client.ts'
 import type { DevSocket } from '../types.ts'
-import { PanelModel, type ActionRun, type LogLine } from './model'
+import {
+  actionRunKey,
+  PanelModel,
+  type ActionRun,
+  type LogLine,
+  type SelectedElement,
+} from './model'
 import { resolveDevtoolsPanelPlugins, type DevtoolsPanelPlugin } from './plugin.ts'
 
 export interface DevtoolsPanelProps {
@@ -31,11 +38,13 @@ export interface DevtoolsPanelProps {
   plugins?: readonly DevtoolsPanelPlugin[]
   /** Tab to show on mount; ignored when it names no known tab. */
   initialTab?: string
+  onPresent?: () => void
 }
 
 const TABS = [
   { id: 'sessions', label: 'Sessions' },
   { id: 'actions', label: 'Actions' },
+  { id: 'elements', label: 'Elements' },
   { id: 'logs', label: 'Logs' },
 ] as const
 
@@ -106,10 +115,32 @@ function SessionRow(props: { session: SessionSnapshot; model: PanelModel }) @{
 function ActionRow(props: {
   action: NonNullable<SessionSnapshot['actions']>[number]
   run: ActionRun | undefined
-  onRun: () => void
+  onRun: (input: Record<string, unknown>) => void
 }) @{
   const action = props.action
   const run = props.run
+  const [input, setInput] = useState('{}')
+  const [inputError, setInputError] = useState(false)
+  const takesInput = Object.keys(action.input?.fields ?? {}).length > 0
+
+  const runAction = () => {
+    if (!takesInput) {
+      props.onRun({})
+      return
+    }
+
+    try {
+      const value: unknown = JSON.parse(input)
+      if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        setInputError(true)
+        return
+      }
+      props.onRun(Object.fromEntries(Object.entries(value)))
+      setInputError(false)
+    } catch {
+      setInputError(true)
+    }
+  }
 
   <>
     <HStack className="dt-row">
@@ -123,11 +154,23 @@ function ActionRow(props: {
             className="dt-run"
             label={run?.status === 'running' ? '…' : 'Run'}
             isDisabled={run?.status === 'running'}
-            onPress={props.onRun}
+            onPress={runAction}
           />
         }
       </HStack>
     </HStack>
+    @if (takesInput) {
+      <>
+        <TextInput
+          accessibilityLabel={`JSON arguments for ${action.title ?? action.id}`}
+          value={input}
+          onChange={setInput}
+        />
+        @if (inputError) {
+          <Text className="dt-meta">Enter arguments as a JSON object.</Text>
+        }
+      </>
+    }
     @if (run && run.status !== 'running') {
       <VStack className={['dt-outcome', `dt-outcome-${run.status}`]}>
         <Text className="dt-outcome-status">{run.status}</Text>
@@ -164,11 +207,26 @@ export function App(props: DevtoolsPanelProps) @{
     tabs.some((item) => item.id === props.initialTab) ? props.initialTab! : 'sessions',
   )
   const [connectionVersion, setConnectionVersion] = useState(0)
+  const [actionSession, setActionSession] = useState<string | null>(null)
+  const [selectedElement, setSelectedElement] = useState<SelectedElement | null>(null)
 
   const scrollRef = useRef<ScrollableAreaHandle | null>(null)
 
   useEffect(() => {
-    model.current.connect(props.record, props.socket)
+    setActionSession(null)
+    setSelectedElement(null)
+    model.current.connect(
+      props.record,
+      props.socket,
+      (shortcut) => {
+        if (!tabs.some((item) => item.id === shortcut.tab)) return
+        setTab(shortcut.tab)
+        if (shortcut.tab === 'actions') setActionSession(shortcut.session)
+        if (shortcut.tab === 'elements') setSelectedElement(shortcut.element)
+        props.onPresent?.()
+      },
+      props.onPresent ? tabs.map((item) => item.id) : undefined,
+    )
     setConnectionVersion((version) => version + 1)
     return () => model.current.dispose()
   }, [props.record.instanceId, props.socket])
@@ -190,7 +248,12 @@ export function App(props: DevtoolsPanelProps) @{
   }, [logs.length, tab])
 
   const badge = connState === 'live' ? `live — ${panel ?? ''}` : connState
-  const withActions = sessions.filter((session) => session.actions?.length)
+  const withActions = sessions.filter(
+    (session) =>
+      session.state === 'ready' &&
+      session.actions?.length &&
+      (actionSession === null || session.sessionId === actionSession),
+  )
   const pluginTab = plugins.current.find((plugin) => plugin.id === tab)
   const connection = model.current.connection
 
@@ -200,7 +263,10 @@ export function App(props: DevtoolsPanelProps) @{
         @for (const item of tabs; key item.id) {
           <Pressable
             className={['dt-tab', tab === item.id && 'dt-tab-active']}
-            onPress={() => setTab(item.id)}
+            onPress={() => {
+              if (item.id === 'actions') setActionSession(null)
+              setTab(item.id)
+            }}
           >
             <Text className="dt-tab-label">{item.label}</Text>
           </Pressable>
@@ -213,7 +279,11 @@ export function App(props: DevtoolsPanelProps) @{
       <VStack className="dt-plugin-host">
         @if (connection) {
           // Plugins bind their subscriptions to the connection they mount with.
-          <pluginTab.Panel key={connectionVersion} connection={connection} state={connState} />
+          <pluginTab.Panel
+            key={connectionVersion}
+            connection={connection}
+            state={connState}
+          />
         }
       </VStack>
     } @else {
@@ -241,11 +311,35 @@ export function App(props: DevtoolsPanelProps) @{
                 </HStack>
               }
             </>
+          } @else if (tab === 'elements') {
+            @if (selectedElement) {
+              <VStack className="dt-outcome">
+                <Text className="dt-name">{selectedElement.tag}</Text>
+                <Text className="dt-meta">{selectedElement.path}</Text>
+                @if (selectedElement.id) {
+                  <Text className="dt-meta">{`ID: ${selectedElement.id}`}</Text>
+                }
+                @if (selectedElement.classes.length) {
+                  <Text className="dt-meta">{`Classes: ${selectedElement.classes.join(' ')}`}</Text>
+                }
+              </VStack>
+            } @else {
+              <Text className="dt-empty">
+                Press Alt+Shift in the app and click an element.
+              </Text>
+            }
           } @else if (tab === 'actions') {
             <>
+              @if (actionSession !== null) {
+                <Text className={['dt-heading', 'dt-heading-first']}>
+                  Run dev action
+                </Text>
+              }
               @if (!withActions.length) {
                 <Text className="dt-empty">
-                  No session declares dev actions.
+                  {actionSession === null
+                    ? 'No session declares dev actions.'
+                    : 'No dev actions are available in this app instance.'}
                 </Text>
               }
               @for (const session of withActions; key session.sessionId) {
@@ -256,8 +350,10 @@ export function App(props: DevtoolsPanelProps) @{
                   @for (const action of session.actions ?? []; key action.id) {
                     <ActionRow
                       action={action}
-                      run={runs.get(action.id)}
-                      onRun={() => model.current.invoke(session, action.id)}
+                      run={runs.get(actionRunKey(session, action.id))}
+                      onRun={(input) =>
+                        model.current.invoke(session, action.id, input)
+                      }
                     />
                   }
                 </>

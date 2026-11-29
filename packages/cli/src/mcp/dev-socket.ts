@@ -1,9 +1,10 @@
 import type { IncomingMessage } from 'node:http'
-import type { ResolvedConfig, ViteDevServer } from 'vite'
+import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite'
 import { createRequire } from 'node:module'
 import { realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { installDevtoolsShortcuts } from './devtools-shortcuts.web.ts'
 import { createDevStackResolver } from './dev-stack.ts'
 import { installDevInspector } from '../dev-inspector.web.ts'
 import { inspectDOM } from './inspection/dom.web.ts'
@@ -19,6 +20,8 @@ type DevBackend = {
   close(): void
 } | null
 
+const SHORTCUTS_MODULE = 'virtual:xplat-devtools-shortcuts'
+const SHORTCUTS_URL = '/@id/__x00__' + SHORTCUTS_MODULE
 const DEV_LOG_CHANNEL = 'xplat-logs'
 const DEV_LOG_RECENT_MAX = 256
 
@@ -42,7 +45,10 @@ async function loadDevBackend(project: string): Promise<DevBackend> {
 
 // Explicit Go foreground dev owns this channel. Only an app/target credential
 // enters generated code; it cannot authenticate the CLI's private HTTP API.
-export function nativeDevSocketPlugin({ deviceRelay = false }: { deviceRelay?: boolean } = {}) {
+export function nativeDevSocketPlugin({
+  deviceRelay = false,
+  browserShortcuts = false,
+}: { deviceRelay?: boolean; browserShortcuts?: boolean } = {}): Plugin | null {
   const source = process.env.XPLAT_DEV_APP_BRIDGE
 
   if (!source) {
@@ -84,6 +90,7 @@ export function nativeDevSocketPlugin({ deviceRelay = false }: { deviceRelay?: b
     throw new Error('Invalid native app bridge identity')
   }
 
+  let projectRoot = process.cwd()
   let pending = 0
   let blocked = false
   let windowAt = 0
@@ -102,6 +109,7 @@ export function nativeDevSocketPlugin({ deviceRelay = false }: { deviceRelay?: b
 
   return {
     configResolved(config: ResolvedConfig) {
+      projectRoot = config.root
       if (deviceRelay) {
         // A project catch-all must not intercept the reserved app channel.
         const others = Object.entries(config.server.proxy ?? {}).filter(
@@ -111,8 +119,32 @@ export function nativeDevSocketPlugin({ deviceRelay = false }: { deviceRelay?: b
         config.server.proxy = { [relayPattern]: relayProxy, ...Object.fromEntries(others) }
       }
     },
+    resolveId(id: string) {
+      if (browserShortcuts && id === SHORTCUTS_MODULE) return '\0' + id
+    },
+    async load(id) {
+      if (!browserShortcuts || id !== '\0' + SHORTCUTS_MODULE) return
+      // Resolve the runtime from the app so it shares the app's registry.
+      const specifier = '@octane-xplat/platform/dev-actions'
+      const runtime = await this.resolve(specifier, join(projectRoot, 'index.html'))
+      let entry = runtime?.id
+      if (!entry) {
+        try {
+          const require = createRequire(join(projectRoot, 'package.json'))
+          const toolchain = createRequire(require.resolve('octane-xplat/package.json'))
+          const devtools = createRequire(toolchain.resolve('@octane-xplat/devtools/package.json'))
+          entry = devtools.resolve(specifier)
+        } catch {
+          return ''
+        }
+      }
+      return `import { registerDevChannel } from ${JSON.stringify(entry)}; const dispose = (${installDevtoolsShortcuts.toString()})(registerDevChannel); if (dispose) import.meta.hot?.dispose(dispose);`
+    },
     transformIndexHtml() {
       return [
+        ...(browserShortcuts
+          ? [{ tag: 'script', attrs: { type: 'module', src: SHORTCUTS_URL } }]
+          : []),
         {
           tag: 'script',
           attrs: { type: 'module' },

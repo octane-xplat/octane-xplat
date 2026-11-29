@@ -74,6 +74,10 @@ type devServer struct {
 	finalized      chan struct{}
 	serveError     error
 	closeError     error
+
+	// Protected by apps.mu.
+	pendingShortcut   devtoolsPresentation
+	launchingDevtools bool
 }
 
 // Starting this service is an explicit foreground-dev operation. No client

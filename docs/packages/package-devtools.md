@@ -34,6 +34,18 @@ Run the command again after editing a panel. Each build has its own URL and
 stays available until the development session ends. For the built-in browser
 tabs, open `/devtools/app/` on the running dev server.
 
+## Open DevTools from the app
+
+In a local browser app running under `xplat dev web`, press **Alt+Shift** to
+choose the element under your next click. Press **Escape** to cancel. Press
+**Alt+Shift+L** to open the actions registered in that browser tab.
+**Alt+Shift+K** opens **Managed Dev** in projects that provide that panel.
+
+On macOS, the shortcut opens the project's DevTools window or brings it
+forward. Automatic opening uses the same project toolchain as
+`xplat devtools --build-panels`. On other hosts, an open DevTools browser
+panel can receive the selection.
+
 ## Slow down motion in a running app
 
 Open **Sessions**, choose the gear beside your app, and set **Motion speed** to **Slow (0.25×)**. A 300 ms transition takes about 1.2 seconds, and delays tied to the animation slow down with it. Choose **Normal (1×)** to restore full speed.
