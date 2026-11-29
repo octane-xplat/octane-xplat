@@ -3,6 +3,7 @@
   min-height: 34px;
   flex-wrap: wrap;
   column-gap: 16px;
+  padding-block: 6px;
 }
 
 .preview-control {
@@ -21,6 +22,6 @@
 .preview-frame {
   display: block;
   border: 0;
-  outline: 1px solid #d4d4d4;
+  outline: 1px solid var(--dt-color-border-control);
   margin-inline: auto;
 }

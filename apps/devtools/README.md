@@ -1,4 +1,7 @@
-# Develop the DevTools UI
+# Test the DevTools UI
+
+Use the browser workspace to exercise the shared DevTools panel with simulated
+sessions, repeatable log traffic, and editable fixtures.
 
 After installing the repository dependencies, start the browser preview from
 the repository root and open the loopback URL Vite prints.
@@ -10,21 +13,21 @@ bun run turbo run dev:web --filter=@octane-xplat/devtools-desktop
 Once Turbo has prepared the workspace, `bun run dev:web` from `apps/devtools`
 starts Vite directly.
 
-The panel runs in a 420 × 720 iframe that matches the initial macOS content area.
-Simulation controls sit above the frame.
+The panel starts with two simulated apps in a 420 × 720 frame, the initial macOS
+content size. Use the toolbar above it to run these checks.
 
-The preview starts with two simulated app sessions. Open **Actions** and run
-**Refresh catalog**, then turn on **Fail actions** and run it again to see the
-error state. **Logs** starts with sample history, including warnings and
-stack traces, and streams a new entry each second. **Tweaks** and
-**Styles** start with unsaved edits. Their Save and Revert controls change the
-fixture in memory. **Reset scenario** restores the starting state.
+| Area | What to try |
+| --- | --- |
+| Sessions | Choose **Connected · 24 sessions** to see duplicate names, long labels, and sessions that are starting or disconnected. Open **Session settings** on a ready session to change its motion speed, and open **Diagnostics** to see the backends. |
+| Actions | Run **Refresh catalog**, configure **Seed demo inventory**, or enable **Fail actions** to see an error. To interrupt a run, enable **Delay actions (5 s)**, start an action, then click **Drop connection**. The action reports the lost connection. Click **Reconnect** to restore the simulated targets. |
+| Logs | Open **Logs**, set **Log stream** to **100 rows / second**, and scroll back while new rows arrive. Try searching for `error` or jumping back to the latest rows. Pause the stream and click **Add 1,000 log rows** to test a repeatable burst. |
+| Elements | Click **Inspect sample element** to open the Elements tab with a populated selection. |
+| Tweaks and Styles | Both tabs start with unsaved edits. Edit values and try saving or reverting them. The fixture stores changes in memory. |
+| Layout and connection states | Choose a viewport size to resize the panel. Choose **Connected without targets**, **Connecting**, or **Disconnected** to see those states. |
 
-Use **Simulated connection** to switch between connected, empty, connecting,
-and disconnected states. The preview uses the shared
-[panel source](../../packages/devtools/src/panel/App.tsrx) and loads the
-contributed tabs from this app's dependencies. Vite hot-updates the panel
-when you edit its components or styles.
+**Reset scenario** restores the original controls, panel state, and fixture data.
+Vite hot-updates the [shared panel](../../packages/devtools/src/panel/App.tsrx)
+as you edit its components or styles.
 
 For AppKit or a real app connection, run the macOS DevTools app and start the
 target app's `xplat dev` session in a separate terminal.

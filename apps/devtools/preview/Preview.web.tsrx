@@ -3,33 +3,46 @@ import { Button } from '@octane-xplat/ui'
 import '@octane-xplat/devtools/panel'
 import { devtoolsWindowSize } from '../../../packages/devtools/src/desktop/window-size.ts'
 import { useRef, useState } from 'octane'
-import type { Scenario } from './hub.ts'
+import {
+  defaultSettings,
+  logRates,
+  scenarioHasTargets,
+  scenarios,
+  type PreviewMessage,
+  type PreviewSettings,
+} from './settings.ts'
+
 import './preview.css'
 
-const scenarios: Record<Scenario, string> = {
-  live: 'Connected',
-  empty: 'Connected without targets',
-  connecting: 'Connecting',
-  closed: 'Disconnected',
-}
+const viewports = [
+  { id: 'desktop', ...devtoolsWindowSize },
+  { id: 'compact', width: 320, height: 480 },
+  { id: 'wide', width: 760, height: 720 },
+]
 
 export function Preview() @{
-  const [scenario, setScenario] = useState<Scenario>('live')
-  const [failActions, setFailActions] = useState(false)
+  const [settings, setSettings] = useState(defaultSettings)
+  const [viewport, setViewport] = useState(viewports[0])
   const frame = useRef<HTMLIFrameElement | null>(null)
 
-  const send = (scenario: Scenario, failActions: boolean, reset = false) => {
-    frame.current?.contentWindow?.postMessage(
-      { type: 'devtools-preview', scenario, failActions, reset },
-      window.location.origin,
-    )
+  const send = (message: PreviewMessage) => {
+    frame.current?.contentWindow?.postMessage(message, window.location.origin)
+  }
+
+  const change = (patch: Partial<PreviewSettings>) => {
+    const next = { ...settings, ...patch }
+
+    setSettings(next)
+    send({ type: 'settings', settings: next })
   }
 
   const reset = () => {
-    send('live', false, true)
-    setScenario('live')
-    setFailActions(false)
+    setSettings(defaultSettings)
+    setViewport(viewports[0])
+    send({ type: 'settings', settings: defaultSettings, reset: true })
   }
+
+  const hasTargets = scenarioHasTargets(settings.scenario)
 
   <div className="dt-shell">
     <header className="dt-header preview-controls">
@@ -37,40 +50,91 @@ export function Preview() @{
         Simulated connection
         <select
           className="dt-select"
-          value={scenario}
+          value={settings.scenario}
           onChange={(event) => {
-            const value = event.currentTarget.value
+            const scenario = scenarios.find(({ value }) => value === event.currentTarget.value)
 
-            if (
-              value === 'live' ||
-              value === 'empty' ||
-              value === 'connecting' ||
-              value === 'closed'
-            ) {
-              setScenario(value)
-              send(value, failActions)
+            if (scenario) {
+              change({ scenario: scenario.value })
             }
           }}
         >
-          @for (const [value, label] of Object.entries(scenarios); key value) {
+          @for (const { value, label } of scenarios; key value) {
             <option {value}>{label}</option>
+          }
+        </select>
+      </label>
+      <label className="preview-control">
+        Viewport
+        <select
+          className="dt-select"
+          value={viewport.id}
+          onChange={(event) => {
+            const next = viewports.find(({ id }) => id === event.currentTarget.value)
+
+            if (next) {
+              setViewport(next)
+            }
+          }}
+        >
+          @for (const { id, width, height } of viewports; key id) {
+            <option value={id}>{`${width} × ${height}`}</option>
+          }
+        </select>
+      </label>
+      <label className="preview-control">
+        Log stream
+        <select
+          className="dt-select"
+          value={String(settings.logsPerSecond)}
+          onChange={(event) => {
+            const rate = logRates.find(({ value }) => String(value) === event.currentTarget.value)
+
+            if (rate) {
+              change({ logsPerSecond: rate.value })
+            }
+          }}
+        >
+          @for (const { value, label } of logRates; key value) {
+            <option value={String(value)}>{label}</option>
           }
         </select>
       </label>
       <label className="preview-control">
         <input
           type="checkbox"
-          checked={failActions}
-          onChange={(event) => {
-            const checked = event.currentTarget.checked
-
-            send(scenario, checked)
-            setFailActions(checked)
-          }}
+          checked={settings.slowActions}
+          onChange={(event) => change({ slowActions: event.currentTarget.checked })}
+        />
+        Delay actions (5 s)
+      </label>
+      <label className="preview-control">
+        <input
+          type="checkbox"
+          checked={settings.failActions}
+          onChange={(event) => change({ failActions: event.currentTarget.checked })}
         />
         Fail actions
       </label>
-      <Button label="Reset scenario" icon="devtools-rotate-clockwise" onPress={reset} />
+      <Button
+        label="Add 1,000 log rows"
+        size="sm"
+        isDisabled={!hasTargets}
+        onPress={() => send({ type: 'burst' })}
+      />
+      <Button
+        label="Inspect sample element"
+        size="sm"
+        isDisabled={!hasTargets}
+        onPress={() => send({ type: 'inspect' })}
+      />
+      <Button
+        label="Drop connection"
+        size="sm"
+        isDisabled={!hasTargets}
+        onPress={() => send({ type: 'drop' })}
+      />
+      <Button label="Reset scenario" size="sm" icon="devtools-rotate-clockwise" onPress={reset} />
     </header>
     <main className="preview-panel">
       <iframe
@@ -78,9 +142,9 @@ export function Preview() @{
         className="preview-frame"
         title="DevTools desktop viewport"
         src="./panel.html"
-        width={devtoolsWindowSize.width}
-        height={devtoolsWindowSize.height}
-        onLoad={() => send(scenario, failActions)}
+        width={viewport.width}
+        height={viewport.height}
+        onLoad={() => send({ type: 'settings', settings })}
       />
     </main>
   </div>

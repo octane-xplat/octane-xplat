@@ -1,13 +1,18 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
 import { App, ProjectBar } from '@octane-xplat/devtools/panel'
-import { useEffect, useMemo, useState } from 'octane'
+import { useEffect, useLazyRef, useMemo, useState } from 'octane'
 import plugins from 'virtual:octane-devtools-panels'
-import { createPreviewHub, previewRecord, type Scenario } from './hub.ts'
+import { createPreviewHub, previewRecord } from './hub.ts'
+import { defaultSettings, parsePreviewMessage } from './settings.ts'
 
 export function Panel() @{
-  const [scenario, setScenario] = useState<Scenario>('live')
-  const [hub, setHub] = useState(createPreviewHub)
-  const socket = useMemo(() => hub.socketFor(scenario), [hub, scenario])
+  const hub = useLazyRef(createPreviewHub)
+  const [{ scenario, revision }, setConnection] = useState({
+    scenario: defaultSettings.scenario,
+    revision: 0,
+  })
+
+  const socket = useMemo(() => hub.current.socketFor(scenario), [scenario, revision])
 
   useEffect(() => {
     const receive = (event: MessageEvent) => {
@@ -15,37 +20,37 @@ export function Panel() @{
         return
       }
 
-      const { data } = event
+      const message = parsePreviewMessage(event.data)
 
-      if (data?.type !== 'devtools-preview' || typeof data.failActions !== 'boolean') {
+      if (!message) {
         return
       }
 
-      const scenario: unknown = data.scenario
-
-      if (
-        scenario !== 'live' &&
-        scenario !== 'empty' &&
-        scenario !== 'connecting' &&
-        scenario !== 'closed'
-      ) {
+      if (message.type !== 'settings') {
+        hub.current.run(message.type)
         return
       }
 
-      if (data.reset === true) {
-        setHub(createPreviewHub())
-      } else {
-        hub.setActionFailure(data.failActions)
+      if (message.reset) {
+        hub.current = createPreviewHub()
       }
 
-      setScenario(scenario)
+      hub.current.configure(message.settings)
+      setConnection((current) => {
+        const scenario = message.settings.scenario
+        const revision = current.revision + Number(!!message.reset)
+
+        return current.scenario === scenario && current.revision === revision
+          ? current
+          : { scenario, revision }
+      })
     }
 
     window.addEventListener('message', receive)
     return () => window.removeEventListener('message', receive)
-  }, [hub])
+  }, [])
 
-  <div className="dt-shell">
+  <div key={revision} className="dt-shell">
     <ProjectBar path={previewRecord.appRoot} />
     <App record={previewRecord} {socket} {plugins} />
   </div>

@@ -8,13 +8,20 @@ import type {
 
 import type { PanelToServer } from '@octane-xplat/tweaks/protocol'
 import type { PanelInboundFrame } from '../../../packages/devtools/src/types.ts'
-import { createTweaksFixture } from './tweaks.ts'
+import {
+  defaultSettings,
+  scenarioHasTargets,
+  type PreviewCommand,
+  type PreviewSettings,
+  type Scenario,
+} from './settings.ts'
 
-export type Scenario = 'live' | 'empty' | 'connecting' | 'closed'
+import { createTweaksFixture } from './tweaks.ts'
 
 export type PreviewHub = {
   socketFor(scenario: Scenario): DevSocketFactory
-  setActionFailure(value: boolean): void
+  configure(settings: PreviewSettings): void
+  run(command: PreviewCommand): void
 }
 
 export const previewRecord: DevtoolsServerRecord = {
@@ -64,6 +71,31 @@ const backends: BackendRef[] = [
   { channel: 'tweaks', targetId: 'web' },
 ]
 
+const platforms = ['web', 'macos', 'ios', 'android', 'linux', 'windows']
+const crowdedSessions: SessionSnapshot[] = [
+  ...sessions,
+  ...Array.from({ length: 22 }, (_, index): SessionSnapshot => {
+    const platform = platforms[index % platforms.length]
+    const sessionId = `demo-${String(index + 1).padStart(2, '0')}`
+    const state = index % 7 === 0 ? 'disconnected' : index % 5 === 0 ? 'starting' : 'ready'
+
+    return {
+      ...sessions[0],
+      sessionId,
+      targetId: platform,
+      appInstanceId: sessionId,
+      platform,
+      appLabel:
+        platform === 'macos'
+          ? 'Demo desktop'
+          : 'Demo storefront with a long application name for layout checks',
+      state,
+      readiness: state,
+      disconnectedAt: state === 'disconnected' ? startedAt : '',
+    }
+  }),
+]
+
 type PanelRequest =
   | { type?: never; protocol: 'octane-devtools' }
   | { type: 'channel'; channel: 'xplat-logs'; targetId: 'engine'; data: { type: 'subscribe' } }
@@ -84,11 +116,19 @@ type PanelRequest =
 export function createPreviewHub(): PreviewHub {
   const tweaks = createTweaksFixture(previewRecord.appRoot)
   const motionRates = new Map<string, number>()
-  let failActions = false
+  let settings = defaultSettings
   let logNumber = 0
+  let active:
+    | {
+        emit(frame: PanelInboundFrame): void
+        emitLogs(count: number): void
+        close(): void
+      }
+    | undefined
 
   function socketFor(scenario: Scenario): DevSocketFactory {
     return () => {
+      const hasTargets = scenarioHasTargets(scenario)
       let logTimer: ReturnType<typeof setInterval> | undefined
       const actionTimers = new Set<ReturnType<typeof setTimeout>>()
 
@@ -98,7 +138,11 @@ export function createPreviewHub(): PreviewHub {
         }
       }
 
-      const emitLogs = (count = 1) => {
+      const emitLogs = (count: number) => {
+        if (count === 0) {
+          return
+        }
+
         emit({
           type: 'channel',
           from: 'backend',
@@ -131,15 +175,19 @@ export function createPreviewHub(): PreviewHub {
         }
 
         if (!frame.type && frame.protocol === 'octane-devtools') {
+          if (hasTargets) {
+            active = controls
+          }
+
           emit({
             type: 'ready',
             panel: 'preview',
-            sessions: scenario === 'live' ? sessions : [],
-            backends: scenario === 'live' ? backends : [],
+            sessions: scenario === 'crowded' ? crowdedSessions : hasTargets ? sessions : [],
+            backends: hasTargets ? backends : [],
           })
         }
 
-        if (frame.type !== 'channel' || scenario !== 'live') {
+        if (frame.type !== 'channel' || !hasTargets) {
           return
         }
 
@@ -147,33 +195,39 @@ export function createPreviewHub(): PreviewHub {
           case 'xplat-logs':
             if (frame.data.type === 'subscribe' && logTimer === undefined) {
               emitLogs(295)
-              logTimer = setInterval(emitLogs, 1000)
+              logTimer = setInterval(() => emitLogs(settings.logsPerSecond), 1000)
             }
 
             break
           case 'xplat-actions': {
-            const failed = failActions
-            const timer = setTimeout(() => {
-              actionTimers.delete(timer)
-              emit({
-                type: 'channel',
-                channel: frame.channel,
-                from: 'app',
-                session: frame.session,
-                data: {
-                  type: 'outcome',
-                  outcome: {
-                    requestId: frame.data.requestId,
-                    ...(failed
-                      ? { status: 'failed', error: { message: 'Simulated catalog refresh failed' } }
-                      : {
-                          status: 'succeeded',
-                          result: { items: frame.data.input.count ?? 24, target: frame.session },
-                        }),
+            const failed = settings.failActions
+            const timer = setTimeout(
+              () => {
+                actionTimers.delete(timer)
+                emit({
+                  type: 'channel',
+                  channel: frame.channel,
+                  from: 'app',
+                  session: frame.session,
+                  data: {
+                    type: 'outcome',
+                    outcome: {
+                      requestId: frame.data.requestId,
+                      ...(failed
+                        ? {
+                            status: 'failed',
+                            error: { message: 'Simulated catalog refresh failed' },
+                          }
+                        : {
+                            status: 'succeeded',
+                            result: { items: frame.data.input.count ?? 24, target: frame.session },
+                          }),
+                    },
                   },
-                },
-              })
-            }, 300)
+                })
+              },
+              settings.slowActions ? 5000 : 300,
+            )
 
             actionTimers.add(timer)
             break
@@ -225,6 +279,10 @@ export function createPreviewHub(): PreviewHub {
           }
 
           socket.readyState = 3
+          if (active === controls) {
+            active = undefined
+          }
+
           clearInterval(logTimer)
           for (const timer of actionTimers) {
             clearTimeout(timer)
@@ -234,6 +292,8 @@ export function createPreviewHub(): PreviewHub {
           socket.onclose?.({ code: 1000, reason: 'Preview connection closed' })
         },
       }
+
+      const controls = { emit, emitLogs, close: socket.close }
 
       queueMicrotask(() => {
         if (socket.readyState !== 0 || scenario === 'connecting') {
@@ -255,8 +315,36 @@ export function createPreviewHub(): PreviewHub {
 
   return {
     socketFor,
-    setActionFailure(value: boolean) {
-      failActions = value
+    configure(next) {
+      settings = next
+    },
+    run(command) {
+      switch (command) {
+        case 'burst':
+          active?.emitLogs(1000)
+          break
+        case 'inspect':
+          active?.emit({
+            type: 'channel',
+            channel: 'xplat-devtools-shortcut',
+            from: 'app',
+            session: 'web',
+            data: {
+              tab: 'elements',
+              element: {
+                tag: 'button',
+                id: 'add-to-cart',
+                classes: ['catalog-card__action', 'button--primary'],
+                path: 'main > section#catalog > article.catalog-card > footer > button#add-to-cart',
+              },
+            },
+          })
+
+          break
+        case 'drop':
+          active?.close()
+          break
+      }
     },
   }
 }
