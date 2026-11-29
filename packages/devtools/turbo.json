@@ -10,6 +10,9 @@
 			"outputs": ["dist/**", "types/**"]
 		},
 		// The host test and Go dev server both serve the built panel bundle.
-		"test": { "dependsOn": ["build"] }
+		"test": {
+			"dependsOn": ["build"],
+			"inputs": ["$TURBO_DEFAULT$", "../tweaks/src/devtools/panel.css", "../../apps/devtools/preview/preview.css"]
+		}
 	}
 }

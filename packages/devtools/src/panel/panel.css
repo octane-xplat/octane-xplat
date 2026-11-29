@@ -221,6 +221,14 @@ body {
 .dt-pick-name { font-weight: 600; font-size: 13px; }
 .dt-pick-path { color: var(--dt-color-text-subtle); font-size: 11px; }
 
+.dt-session-popover {
+  background-color: var(--dt-color-surface);
+  color: var(--dt-color-text);
+  border-width: 1px;
+  border-color: var(--dt-color-border-control);
+  border-radius: 6px;
+}
+
 .dt-session-settings {
   padding: 12px;
   gap: 8px;

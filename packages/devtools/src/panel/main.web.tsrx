@@ -3,7 +3,7 @@
 // /devtools/servers from the hosting dev server, keep the selected record,
 // and let App own the connection. Served under /devtools/app/ by `xplat dev`.
 import { createRoot, useEffect, useState } from 'octane'
-import { IconButton } from '@octane-xplat/ui'
+import { applyThemeClasses, IconButton } from '@octane-xplat/ui'
 import { ProjectBar } from './ProjectBar.tsrx'
 import { App } from './App.tsrx'
 import type { ListedDevtoolsServer } from '../record.ts'
@@ -91,4 +91,5 @@ function Picker() {
   )
 }
 
+applyThemeClasses(document.documentElement)
 createRoot(document.getElementById('root')!).render(<Picker />)

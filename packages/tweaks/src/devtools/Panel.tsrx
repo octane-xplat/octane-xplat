@@ -18,6 +18,7 @@ import {
   Text,
   TextInput,
   Tooltip,
+  useTheme,
   View,
   VStack,
   type TextInputHandle,
@@ -99,6 +100,8 @@ function Action(props: {
   anchor?: { current: any }
   onPress: () => void
 }) @{
+  const { token } = useTheme()
+
   return (
     <Tooltip
       className={['panel-action', props.iconOnly && 'panel-action--icon', props.className]}
@@ -130,13 +133,13 @@ function Action(props: {
                 icon={props.icon}
                 size={16}
                 color={
-                  props.disabled
-                    ? '#98a2b3'
-                    : props.primary
-                      ? '#ffffff'
+                  props.primary
+                    ? token('--color-background-surface')
+                    : props.disabled
+                      ? token('--color-icon-disabled')
                       : props.active
-                        ? '#2563eb'
-                        : '#667085'
+                        ? token('--color-text-accent')
+                        : token('--color-icon-secondary')
                 }
               />
             ) : null}

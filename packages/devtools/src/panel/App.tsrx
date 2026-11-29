@@ -19,6 +19,7 @@ import {
   TextInput,
   TabList,
   Tab,
+  useTheme,
   VStack,
   View,
   type ScrollableAreaHandle,
@@ -93,6 +94,7 @@ function SessionRow(props: {
   model: PanelModel
   showInstance: boolean
 }) @{
+  const { token } = useTheme()
   const session = props.session
   const platform = devtoolsPlatform(session.platform)
   const pending = session.state === 'starting' || session.state === 'connecting'
@@ -138,7 +140,11 @@ function SessionRow(props: {
               @if (pending) {
                 <Spinner size="xsm" />
               } @else {
-                <Icon name="devtools-alert-triangle" color="#925817" size={16} />
+                <Icon
+                  name="devtools-alert-triangle"
+                  color={token('--color-text-yellow')}
+                  size={16}
+                />
               }
             </View>
           }
@@ -159,6 +165,7 @@ function SessionRow(props: {
     <Popover
       anchor={anchor}
       open={open}
+      className="dt-session-popover"
       onDismiss={() => setOpen(false)}
       placement="bottom"
       alignment="end"
@@ -380,6 +387,7 @@ function LogRow(props: {
 }
 
 export function App(props: DevtoolsPanelProps) @{
+  const { token } = useTheme()
   const model = useLazyRef(() => new PanelModel())
   const plugins = useLazyRef(() => resolveDevtoolsPanelPlugins(props.plugins ?? []))
   const tabs = [
@@ -560,7 +568,11 @@ export function App(props: DevtoolsPanelProps) @{
         @if (connState === 'connecting') {
           <Spinner size="xsm" />
         } @else {
-          <Icon name="devtools-alert-triangle" color="#9b2824" size={16} />
+          <Icon
+            name="devtools-alert-triangle"
+            color={token('--color-text-red')}
+            size={16}
+          />
         }
         <Text className="dt-connection-message" accessibilityLiveRegion="polite">
           {connState === 'connecting'
