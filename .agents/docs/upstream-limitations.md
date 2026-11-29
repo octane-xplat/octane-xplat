@@ -246,6 +246,25 @@ source, rather than restoring a dependency patch. Nested styled Span trees
 still require flattening by the text-owner layer; source ownership does not
 establish additional device qualification.
 
+## @nativescript/core: Android switch-role descriptions cache the on/off prefix (9.1.3)
+
+On Android, Core's accessibility delegate reads the current checked state for
+any view assigned `AccessibilityRole.Switch`. The separate description builder
+can reuse cached text before it looks at the state, leaving an OFF prefix on a
+checked node even when the label and hint are unchanged. UI Automator reproduced
+the contradiction on both Xplat Switch and a plain Core `GridLayout` on Android
+15. A stock Core `Switch` already exposes its checked state and a stable,
+state-free description.
+
+The [shipped Core patch](../../packages/cli/patches/@nativescript__core@9.1.3.patch)
+includes the assigned role's checked value in the cache key and keeps Core's
+localized prefix. Xplat's Android Switch passes checked through Core's
+single-value accessibility state and disables the native view through
+`isEnabled`. The delegate then exposes checked and enabled independently.
+Retest the tree and touch behavior when upgrading Core. Remove the cache hunk
+once the adopted Core refreshes the prefix on switch state and role changes.
+UI Automator verifies the node fields. TalkBack speech requires a separate check.
+
 ## @nativescript/core: TabViewItem.view is single-assignment (9.1.3)
 
 Source evidence in `@nativescript/core` 9.1.3

@@ -5,11 +5,12 @@ import { useState, useContext } from 'octane'
 import type { SwitchProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
 import { prepareUIHost, applyUIHostModifiers } from '../../internal/platform/ui-host-props'
-import { nativeAccessibilityRole, nativeAccessibilityState } from '../../internal/accessibility/native-accessibility'
+import { nativeAccessibilityRole } from '../../internal/accessibility/native-accessibility'
 
 import { FieldContext, useFieldControlProps } from './field-context'
 import { FormLayoutContext } from './form-layout-context'
 import { NativeToggleField } from './NativeToggleField.tsrx'
+import { switchAccessibilityState } from './switch-accessibility'
 
 /** One state/action owner for track, label and keyboard activation. */
 function SwitchControl(inputProps: SwitchProps & { standalone?: boolean }) @{
@@ -66,7 +67,9 @@ function SwitchControl(inputProps: SwitchProps & { standalone?: boolean }) @{
         : ''
 
   <masonview
-    ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+    ref={(v: any) =>
+      void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))
+    }
     id={props.id}
     testID={props.testID ?? ''}
     className="vx-switch-row"
@@ -88,7 +91,7 @@ function SwitchControl(inputProps: SwitchProps & { standalone?: boolean }) @{
       props.accessibilityLabel ?? props.ariaLabel ?? props.fieldLabel ?? props.label
     }
     accessibilityHint={props.accessibilityHint}
-    accessibilityState={nativeAccessibilityState({
+    accessibilityState={switchAccessibilityState({
       checked,
       disabled: props.isDisabled,
       readOnly: props.isReadOnly,

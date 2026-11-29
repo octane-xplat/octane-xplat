@@ -1,3 +1,38 @@
+diff --git a/application/helpers.android.js b/application/helpers.android.js
+index c9cb0aa..e25c55e 100644
+--- a/application/helpers.android.js
++++ b/application/helpers.android.js
+@@ -45,15 +45,19 @@ export function applyContentDescription(view /* View */, forceUpdate) {
+     const cls = `applyContentDescription(${view})`;
+     const titleValue = view['title'];
+     const textValue = view['text'];
+-    if (!forceUpdate && view._androidContentDescriptionUpdated === false && textValue === view['_lastText'] && titleValue === view['_lastTitle']) {
++    // An assigned switch role contributes a localized on/off prefix.
++    const switchChecked = view.accessibilityRole === AccessibilityRole.Switch
++        ? view.accessibilityState === AccessibilityState.Checked
++        : undefined;
++    if (!forceUpdate && view._androidContentDescriptionUpdated === false && textValue === view['_lastText'] && titleValue === view['_lastTitle'] && switchChecked === view['_lastSwitchChecked']) {
+         // prevent updating this too much
+         return androidView.getContentDescription();
+     }
+     const contentDescriptionBuilder = new Array();
+     // Workaround: TalkBack won't read the checked state for fake Switch.
+-    if (view.accessibilityRole === AccessibilityRole.Switch) {
++    if (switchChecked !== undefined) {
+         const androidSwitch = new android.widget.Switch(getApplicationContext());
+-        if (view.accessibilityState === AccessibilityState.Checked) {
++        if (switchChecked) {
+             contentDescriptionBuilder.push(androidSwitch.getTextOn());
+         }
+         else {
+@@ -109,6 +113,7 @@ export function applyContentDescription(view /* View */, forceUpdate) {
+     }
+     view['_lastTitle'] = titleValue;
+     view['_lastText'] = textValue;
++    view['_lastSwitchChecked'] = switchChecked;
+     view._androidContentDescriptionUpdated = false;
+     return contentDescription;
+ }
 diff --git a/css/css-tree-parser.js b/css/css-tree-parser.js
 index ee888000bf860ec2a376926f05b64cb5999c3b4f..6098f60b5281ca64c9255b16642046f25266af0d 100644
 --- a/css/css-tree-parser.js

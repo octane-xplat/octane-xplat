@@ -209,6 +209,31 @@ describe('native boolean inputs', () => {
     root.unmount()
   })
 
+  it('Switch keeps its checked state independently of whether Android enables the host', () => {
+    const { container, root } = setup()
+    const change = vi.fn()
+    const props = { onChange: change }
+
+    root.render(Switch, { ...props, value: true })
+    const host = findNative(container, 'masonview', undefined, 'switch')
+    expect(host.props).toMatchObject({ accessibilityState: 'checked', isEnabled: true })
+
+    root.render(Switch, { ...props, value: true, isDisabled: true })
+    expect(host.props).toMatchObject({ accessibilityState: 'checked', isEnabled: false })
+    expect(() => container.dispatchEvent(host, 'tap', {})).toThrow('no "tap" listener')
+
+    root.render(Switch, { ...props, value: false, isDisabled: true })
+    expect(host.props).toMatchObject({ accessibilityState: 'unchecked', isEnabled: false })
+    expect(() => container.dispatchEvent(host, 'tap', {})).toThrow('no "tap" listener')
+    expect(change).not.toHaveBeenCalled()
+
+    root.render(Switch, { ...props, value: false })
+    expect(host.props).toMatchObject({ accessibilityState: 'unchecked', isEnabled: true })
+    container.dispatchEvent(host, 'tap', {})
+    expect(change).toHaveBeenCalledExactlyOnceWith(true)
+    root.unmount()
+  })
+
   it('Checkbox seeds defaultValue and toggles internally', () => {
     const { container, root } = setup()
     const change = vi.fn()
