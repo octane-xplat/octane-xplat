@@ -18,6 +18,12 @@ export type { ClassValue } from 'octane/jsx-runtime'
  *  or an inline CSS string. Static styles belong in `className`. */
 export type StyleProp = string | CSSProperties
 
+/** Options for a component whose existing host can be clipped to a smooth curve. */
+export interface CornerSurfaceProps {
+  /** A curved clip in logical pixels. Supported on web, iOS, Android, and macOS. */
+  corners?: CornerOptions
+}
+
 /** Any value Octane can render — the React `ReactNode` analogue (elements,
  *  text, lists, conditionally omitted content). Opaque to consumers. */
 export type Renderable = unknown
@@ -258,7 +264,7 @@ export interface GridResponsiveColumns {
 }
 
 /** Props for the Grid layout container. */
-export interface GridProps extends AccessibilityProps {
+export interface GridProps extends AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -285,7 +291,7 @@ export interface GridProps extends AccessibilityProps {
  *  Implemented through `LayoutChildProps` `colSpan`/`rowSpan`; `'full'` needs
  *  the grid's declared column count (a `Grid`-parented child on web uses
  *  `grid-column: 1 / -1`). */
-export interface GridSpanProps extends AccessibilityProps {
+export interface GridSpanProps extends AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -385,7 +391,7 @@ export interface StackSizeProps {
  *  @see HStackProps and VStackProps for the axis-locked presets,
  *  StackItemProps for per-child overrides, AbsoluteProps for overlap. */
 export interface StackProps
-  extends GestureHostProps, StackPaddingProps, StackSizeProps, AccessibilityProps, TestIDProps {
+  extends GestureHostProps, StackPaddingProps, StackSizeProps, AccessibilityProps, TestIDProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -444,7 +450,7 @@ export type StackItemSize = 'static' | 'fill'
  *  </Stack>
  *  ```
  *  @see StackProps */
-export interface StackItemProps extends GestureHostProps, AccessibilityProps {
+export interface StackItemProps extends GestureHostProps, AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -524,7 +530,7 @@ export interface VStackProps extends Omit<StackProps, 'direction' | 'hAlign' | '
  * ```
  * @see StackProps for flow layout, GridProps for tracks.
  */
-export interface AbsoluteProps extends AccessibilityProps {
+export interface AbsoluteProps extends AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -632,7 +638,7 @@ export interface LiquidGlassContainerProps extends LayoutChildProps {
  * ```
  * @see StackProps
  */
-export interface SpacerProps {
+export interface SpacerProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -709,9 +715,7 @@ export interface AccessibilityProps {
  * @see StackProps for flow layout, AccessibilityProps, LayoutChildProps.
  */
 export interface ViewProps
-  extends GestureHostProps, LayoutChildProps, FlexContainerProps, AccessibilityProps, TestIDProps {
-  /** An exact curved clip on this host, in logical pixels. Supported on web, iOS, Android, and macOS. */
-  corners?: CornerOptions
+  extends GestureHostProps, LayoutChildProps, FlexContainerProps, AccessibilityProps, TestIDProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -733,7 +737,7 @@ export interface ViewProps
 /** The `Row` leaf's contract — the same layout/flex prop set as `View`. `Row` itself is not exported on the public barrel; use `HStack` (or `Stack` with `direction="horizontal"`) for horizontal flow. Exported for wrappers that forward to the leaf.
  */
 export interface RowProps
-  extends GestureHostProps, LayoutChildProps, FlexContainerProps, AccessibilityProps, TestIDProps {
+  extends GestureHostProps, LayoutChildProps, FlexContainerProps, AccessibilityProps, TestIDProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -925,7 +929,7 @@ export interface RichTextSpanProps {
  * @see ButtonProps, PanNotification.
  */
 export interface PressableProps
-  extends GestureHostProps, LayoutChildProps, FlexContainerProps, TestIDProps {
+  extends GestureHostProps, LayoutChildProps, FlexContainerProps, TestIDProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -1081,7 +1085,7 @@ export interface FieldControlProps {
  * ```
  * @see FieldControlProps for the field vocabulary, TextAreaProps for multi-line, SearchInputProps for search.
  */
-export interface TextInputProps extends FieldControlProps, TestIDProps {
+export interface TextInputProps extends FieldControlProps, TestIDProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -1178,7 +1182,7 @@ export interface TextAreaProps extends Omit<TextInputProps, 'hasClear' | 'onClea
  * <SearchInput placeholder="Search…" value={query} onChange={setQuery} onSubmit={runSearch} />
  * ```
  * @see TextInputProps. */
-export interface SearchInputProps extends FieldControlProps, TestIDProps {
+export interface SearchInputProps extends FieldControlProps, TestIDProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -2115,7 +2119,7 @@ export interface ScrollableAreaHandle {
  * @see VirtualListProps for keyed virtualized content, useScrollableArea for the hook form.
  */
 export interface ScrollableAreaProps
-  extends LayoutChildProps, AccessibilityProps, RefreshProps, TestIDProps {
+  extends LayoutChildProps, AccessibilityProps, RefreshProps, TestIDProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -2545,7 +2549,7 @@ export interface ImageProps extends LayoutChildProps {
  * </Screen>
  * ```
  */
-export interface ScreenProps {
+export interface ScreenProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -2581,7 +2585,7 @@ export type SafeAreaEdge = 'top' | 'right' | 'bottom' | 'left'
  * ```
  * @see KeyboardAvoidingProps, useSafeAreaInsets.
  */
-export interface SafeAreaProps {
+export interface SafeAreaProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -2673,7 +2677,7 @@ export interface UseKeyboardInsetOptions {
  * ```
  * @see PlatformSwitchProps.
  */
-export interface SwitchProps extends FieldControlProps, TestIDProps {
+export interface SwitchProps extends FieldControlProps, TestIDProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -2835,7 +2839,7 @@ export type CircularProgressIndicatorProps = PlatformWidgetProps<ActivityIndicat
  * ```
  * @see ProgressBarProps for task progress.
  */
-export interface MeterProps {
+export interface MeterProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -2895,7 +2899,7 @@ export interface SliderMark {
  *  draw scalar/range tracks, marks and readouts; GTK and web have maintained
  *  runtime checks. Tooltip readouts follow Tooltip's hover/focus contract on
  *  desktop hosts. */
-export interface SliderProps extends FieldControlProps {
+export interface SliderProps extends FieldControlProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -2973,7 +2977,7 @@ export interface ColorBaseProps {
 }
 
 /** Small color chip — `color` accepts the shared hex forms. */
-export interface ColorSwatchProps extends ColorBaseProps {
+export interface ColorSwatchProps extends ColorBaseProps, CornerSurfaceProps {
   /** Swatch fill color. */
   color: string
   /** Swatch edge size in DIPs. */
@@ -7812,8 +7816,6 @@ export type Elevation = 'none' | 'low' | 'med' | 'high'
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive' | (string & {})
 
 interface ButtonBaseProps extends Omit<PressableProps, 'disabled'> {
-  /** An exact curved clip on this host, in logical pixels. Supported on web, iOS, Android, and macOS. */
-  corners?: CornerOptions
   /** Synchronous effect before navigation and pressAction. preventDefault skips
    *  both; thrown errors follow the renderer path, not onActionError. */
   onPress?: (event: ActivationEvent) => void
@@ -8046,7 +8048,7 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
  * ```
  * @see CheckboxGroupProps (`CheckboxList`) for multi-choice lists.
  */
-export interface CheckboxProps extends FieldControlProps, TestIDProps {
+export interface CheckboxProps extends FieldControlProps, TestIDProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -8110,7 +8112,7 @@ export interface RadioOption {
  * ```
  * @see SegmentedControlProps, SelectProps (`Selector`).
  */
-export interface RadioGroupProps extends FieldControlProps {
+export interface RadioGroupProps extends FieldControlProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -8187,7 +8189,7 @@ export interface RadioListItemProps {
  * ```
  * @see RadioGroupProps (`RadioList`).
  */
-export interface SegmentedControlProps extends FieldControlProps {
+export interface SegmentedControlProps extends FieldControlProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -8222,7 +8224,7 @@ export interface SegmentedControlProps extends FieldControlProps {
 /** `SegmentedControlItem` — one segment inside a `SegmentedControl`
  *  (Astryx child part). `icon` leads the label; `isLabelHidden` renders an
  *  icon-only segment while `label` stays the accessible name. */
-export interface SegmentedControlItemProps {
+export interface SegmentedControlItemProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -8720,7 +8722,7 @@ export type BadgeVariant =
 
 /** Badge — small status/category pill. `label` is the pill text; `children`
  *  win when both are set (Astryx `Badge`). */
-export interface BadgeProps {
+export interface BadgeProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -8750,7 +8752,7 @@ export interface BadgeProps {
  * <Divider />
  * ```
  */
-export interface SeparatorProps {
+export interface SeparatorProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -8782,7 +8784,7 @@ export interface SeparatorProps {
  * <Skeleton width={120} height={16} />
  * ```
  */
-export interface SkeletonProps {
+export interface SkeletonProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -8820,7 +8822,7 @@ export interface SkeletonProps {
 export type AvatarSize = 'xsm' | 'sm' | 'md' | 'lg' | 'xl' | number
 
 /** Props for the Avatar component. */
-export interface AvatarProps {
+export interface AvatarProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -8861,7 +8863,7 @@ export interface AvatarProps {
  * ```
  * @see AvatarProps.
  */
-export interface AvatarGroupProps {
+export interface AvatarGroupProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -8888,7 +8890,7 @@ export type AvatarStatusDotVariant = StatusDotVariant
 /** AvatarStatusDot — the status dot part that overlays an `Avatar` (Astryx
  *  `AvatarStatusDot`, also exposed as `Avatar status`). `label` is the
  *  accessible status name. */
-export interface AvatarStatusDotProps {
+export interface AvatarStatusDotProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -8910,7 +8912,7 @@ export interface AvatarStatusDotProps {
 /** AvatarGroupOverflow — the `+N` counter part inside `AvatarGroup` (Astryx).
  *  `count` is the number of hidden members; `label` overrides the rendered
  *  text (`+{count}` default). */
-export interface AvatarGroupOverflowProps {
+export interface AvatarGroupOverflowProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -8946,7 +8948,7 @@ export interface AvatarGroupOverflowProps {
  * ```
  * @see FieldControlProps — standalone controls carry the same vocabulary inline.
  */
-export interface FormFieldProps extends FieldControlProps {
+export interface FormFieldProps extends FieldControlProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -9013,7 +9015,7 @@ export interface FieldLabelProps {
 
 /** `FieldStatus` — a standalone status message (Astryx part): the severity
  *  glyph plus message text, for fields that own their chrome. */
-export interface FieldStatusComponentProps {
+export interface FieldStatusComponentProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -9048,7 +9050,7 @@ export interface FieldStatusComponentProps {
  * ```
  * @see FormFieldProps (`Field`).
  */
-export interface FieldGroupProps {
+export interface FieldGroupProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -9146,7 +9148,7 @@ export interface ItemComponent {
  * <NumberInput label="Quantity" value={qty} onValueChange={setQty} min={0} max={99} step={1} />
  * ```
  */
-export interface InputNumberProps extends FieldControlProps {
+export interface InputNumberProps extends FieldControlProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -9269,7 +9271,7 @@ export type SelectVariant = 'input' | 'ghost'
  * ```
  * @see SelectOption, MultiSelectorProps — `MultiSelector` is the multi-select preset.
  */
-export interface SelectBaseProps extends FieldControlProps {
+export interface SelectBaseProps extends FieldControlProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -9757,7 +9759,7 @@ export type TokenSize = FieldControlSize
  * ```
  * @see TokenizerProps — a field of editable tokens.
  */
-export interface TokenProps {
+export interface TokenProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -10980,7 +10982,7 @@ export interface TreeProps<T extends TreeListNode = TreeListNode> {
  * ```
  * @see BannerProps, EmptyProps.
  */
-export interface AlertProps {
+export interface AlertProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -11020,9 +11022,7 @@ export interface AlertProps {
  * </Card>
  * ```
  */
-export interface CardProps {
-  /** An exact curved clip on this host, in logical pixels. Supported on web, iOS, Android, and macOS. */
-  corners?: CornerOptions
+export interface CardProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -11068,7 +11068,7 @@ export interface CardProps {
  * <Chip selected={active} onSelect={toggle} onRemove={clear}>{tag}</Chip>
  * ```
  */
-export interface ChipProps {
+export interface ChipProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -11104,7 +11104,7 @@ export interface ChipProps {
  * <Kbd>⌘K</Kbd>
  * ```
  */
-export interface KbdProps {
+export interface KbdProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -11135,7 +11135,7 @@ export interface KbdProps {
  * </EmptyState>
  * ```
  */
-export interface EmptyProps {
+export interface EmptyProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -11177,7 +11177,7 @@ export type BannerStatus = 'info' | 'success' | 'warning' | 'error'
 
 /** Props for the Banner component. Caller body content uses block flow; the
  * notice header and dismiss affordance keep their component-owned layout. */
-export interface BannerProps {
+export interface BannerProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -12564,7 +12564,7 @@ export interface LinkProviderProps {
  * <NavIcon icon="xplat-search" />
  * ```
  */
-export interface NavIconProps extends LayoutChildProps {
+export interface NavIconProps extends LayoutChildProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -12603,7 +12603,7 @@ export type ToolbarVariant = 'transparent' | 'section' | 'muted'
  * ```
  * @see ToolbarSize, ToolbarVariant.
  */
-export interface ToolbarProps extends LayoutChildProps {
+export interface ToolbarProps extends LayoutChildProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -13980,7 +13980,7 @@ export interface ButtonGroupContextValue {
  * ```
  * @see ButtonGroupContextValue, ButtonGroupOrientation.
  */
-export interface ButtonGroupProps {
+export interface ButtonGroupProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -14043,7 +14043,7 @@ export interface ToggleButtonProps extends Omit<
   value?: string
 }
 
-interface ToggleButtonGroupBaseProps {
+interface ToggleButtonGroupBaseProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -14119,7 +14119,7 @@ export type ToggleButtonGroupProps = ToggleButtonGroupSingleProps | ToggleButton
  * ```
  * @see SelectableCardProps, CardProps.
  */
-export interface ClickableCardProps {
+export interface ClickableCardProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -14173,7 +14173,7 @@ export interface ClickableCardProps {
  * ```
  * @see ClickableCardProps.
  */
-export interface SelectableCardProps {
+export interface SelectableCardProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -15472,7 +15472,7 @@ export interface SyntaxThemeOverride {
  * ```
  * @see CodeTokenizer, SyntaxThemeOverride.
  */
-export interface CodeBlockProps {
+export interface CodeBlockProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -15580,7 +15580,7 @@ export type ProgressBarVariant = keyof ProgressBarVariantMap
  * ```
  * @see MeterProps for a static gauge, ProgressGroupProps.
  */
-export interface ProgressBarProps {
+export interface ProgressBarProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -15656,7 +15656,7 @@ export type StatusDotVariant = keyof StatusDotVariantMap
  * <StatusDot variant="success" label="Operational" />
  * ```
  */
-export interface StatusDotProps {
+export interface StatusDotProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -15977,7 +15977,7 @@ export interface MetadataListItemProps {
  * <Thumbnail src={file.preview} label={file.name} onPress={open} onRemove={remove} />
  * ```
  */
-export interface ThumbnailProps {
+export interface ThumbnailProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -16331,7 +16331,7 @@ export type CenterAxis = 'both' | 'horizontal' | 'vertical'
  * ```
  * @see StackProps.
  */
-export interface CenterProps extends StackPaddingProps, StackSizeProps, AccessibilityProps {
+export interface CenterProps extends StackPaddingProps, StackSizeProps, AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -16374,7 +16374,7 @@ export type SectionDividerSide = 'top' | 'bottom' | 'start' | 'end'
  * ```
  * @see SectionVariant, SectionDividerSide.
  */
-export interface SectionProps extends StackPaddingProps, StackSizeProps, AccessibilityProps {
+export interface SectionProps extends StackPaddingProps, StackSizeProps, AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -16436,7 +16436,7 @@ export type LayoutRole =
  * ```
  * @see LayoutHeaderProps, LayoutContentProps.
  */
-export interface LayoutProps extends AccessibilityProps {
+export interface LayoutProps extends AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -16495,7 +16495,7 @@ export interface LayoutProps extends AccessibilityProps {
  * ```
  * @see LayoutProps.
  */
-export interface LayoutHeaderProps extends StackSizeProps, AccessibilityProps {
+export interface LayoutHeaderProps extends StackSizeProps, AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -16542,7 +16542,7 @@ export interface LayoutHeaderProps extends StackSizeProps, AccessibilityProps {
  * ```
  * @see LayoutProps.
  */
-export interface LayoutContentProps extends StackSizeProps, AccessibilityProps {
+export interface LayoutContentProps extends StackSizeProps, AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -16578,7 +16578,7 @@ export interface LayoutContentProps extends StackSizeProps, AccessibilityProps {
  *  actions/status; `hasDivider` paints a block-start hairline (falls back to
  *  the parent Layout's `defaultHasDividers`). Padding resolves like
  *  `LayoutHeader` (outer channel on boundary edges). */
-export interface LayoutFooterProps extends StackSizeProps, AccessibilityProps {
+export interface LayoutFooterProps extends StackSizeProps, AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -16609,7 +16609,7 @@ export interface LayoutFooterProps extends StackSizeProps, AccessibilityProps {
  *  slots (Astryx). `hasDivider` paints the edge facing the content lane;
  *  `resizable` accepts the `useResizable` handle's `props` bag so an adjacent
  *  `ResizeHandle` drives `width`. */
-export interface LayoutPanelProps extends StackSizeProps, AccessibilityProps {
+export interface LayoutPanelProps extends StackSizeProps, AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -16754,7 +16754,7 @@ export type AspectRatioFit = 'cover' | 'contain' | 'center'
  * </AspectRatio>
  * ```
  */
-export interface AspectRatioProps extends AccessibilityProps {
+export interface AspectRatioProps extends AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -16811,7 +16811,7 @@ export type FormOptionality = 'optional' | 'required'
  * ```
  * @see FormLayoutDirection, FormFieldProps (`Field`).
  */
-export interface FormLayoutProps extends AccessibilityProps {
+export interface FormLayoutProps extends AccessibilityProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -16855,7 +16855,7 @@ export type InputGroupSize = 'sm' | 'md' | 'lg'
  * ```
  * @see InputGroupTextProps.
  */
-export interface InputGroupProps extends FieldControlProps {
+export interface InputGroupProps extends FieldControlProps, CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
@@ -16885,7 +16885,7 @@ export interface InputGroupProps extends FieldControlProps {
  *
  * @see InputGroupProps — renders a prefix/suffix segment inside it.
  */
-export interface InputGroupTextProps {
+export interface InputGroupTextProps extends CornerSurfaceProps {
   /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */

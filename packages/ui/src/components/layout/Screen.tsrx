@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { ScreenProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -23,6 +24,8 @@ import { useCallback, useRef } from 'octane'
  * @see ScreenProps, SafeAreaProps.
  */
 export function Screen(props: ScreenProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   // A stable ref identity keeps the renderer from re-invoking it per render;
   // the view-identity guard still covers swaps, and null detaches on unmount —
   // attachTapToBlur's returned cleanup owns the iOS ref-counted recognizer.
@@ -46,9 +49,9 @@ export function Screen(props: ScreenProps): unknown @{
   >
     <masonview
       iosIgnoreSafeArea={true}
-      className={['vx-screen-content', props.className]}
+      className={[cornerSurface.className, 'vx-screen-content', props.className]}
       style={mergeStyle({ display: 'flex' }, props.style)}
-      ref={bindTapBlur}
+      ref={cornerSurface.withRef(bindTapBlur)}
     >
       {props.children}
     </masonview>

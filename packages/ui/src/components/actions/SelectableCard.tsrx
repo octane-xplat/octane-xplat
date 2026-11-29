@@ -9,6 +9,7 @@ import { Pressable } from './Pressable.tsrx'
  */
 export function SelectableCard(props: SelectableCardProps): unknown @{
   <Pressable
+    corners={props.corners}
     id={props.id}
     className={[
       'vx-card',

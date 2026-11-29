@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import type { TokenProps } from '../../props'
 import { cx } from '@octane-xplat/lib'
@@ -26,6 +27,7 @@ const TOKEN_COLORS: Record<string, Record<'light' | 'dark', [string, string]>> =
 /** Token — inline entity chip. macOS leaf: `href` routes through
  *  router.navigateUrl like Link; chrome is inlined (no CSS layer). */
 export function Token(props: TokenProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
   const scheme = useThemeScheme()
   const icon =
     props.icon == null ? null : typeof props.icon === 'string' ? (
@@ -56,6 +58,7 @@ export function Token(props: TokenProps): unknown @{
       {props.endContent}
       @if (props.onRemove != null) {
         <Pressable
+        corners={props.corners}
           className="vx-token-remove"
           disabled={props.isDisabled}
           onPress={() => props.onRemove?.()}
@@ -110,8 +113,9 @@ export function Token(props: TokenProps): unknown @{
 
   return (
     <masonview
+      ref={cornerSurface.ref}
       id={props.id}
-      className={classes}
+      className={[cornerSurface.className, classes]}
       style={mergeStyle({ display: 'flex' }, tokenStyle)}
       accessibilityLabel={props.isLabelHidden ? props.label : undefined}
       accessibilityHint={props.description}

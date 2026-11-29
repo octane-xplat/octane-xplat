@@ -1,5 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
-import { useCornerHost } from '@octane-xplat/smooth-corners/host'
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { styleRecord } from '../../internal/layout/style-merge'
 import type { View } from '@nativescript/core'
 import { TextSlot } from '../forms/text-slot.tsrx'
@@ -10,7 +10,7 @@ import { prepareUIHost, applyUIHostModifiers } from '../../internal/platform/ui-
 /** Card — native slots and explicit padding edges override the theme inset.
  * Windows shorthand setters otherwise lose to class-derived edge values. */
 export function Card(props: CardProps): unknown @{
-  useCornerHost(props.corners)
+  useCornerSurface(props.corners)
 
   <masonview
     ref={(v: View | null) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}

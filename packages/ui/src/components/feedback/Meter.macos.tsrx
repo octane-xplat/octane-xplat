@@ -1,9 +1,12 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { MeterProps } from '../../props'
 import { meterRange } from './meter-math'
 
 export function Meter(props: MeterProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const min = props.minValue ?? 0
   const max = props.maxValue ?? props.max ?? 100
   const { min: rangeMin, max: rangeMax, value } = meterRange(props.value, min, max)
@@ -17,8 +20,9 @@ export function Meter(props: MeterProps): unknown @{
   // needs a drawing path; this leaf does not paint measured progress.
 
   <masonview
+    ref={cornerSurface.ref}
     id={props.id}
-    className={['vx-meter', props.className]}
+    className={[cornerSurface.className, 'vx-meter', props.className]}
     style={mergeStyle(
       {
         display: 'flex',

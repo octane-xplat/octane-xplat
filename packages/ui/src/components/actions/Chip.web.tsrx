@@ -8,6 +8,7 @@ import type { JSX } from 'octane/jsx-runtime'
  *  optional ✕ remove affordance. */
 export function Chip(props: ChipProps): JSX.Element @{
   <Pressable
+    corners={props.corners}
     id={props.id}
     className={[
       'vx-chip',

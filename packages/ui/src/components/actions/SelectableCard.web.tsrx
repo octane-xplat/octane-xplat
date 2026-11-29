@@ -1,10 +1,14 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { SelectableCardProps } from '../../props'
 import { styleRecord } from '../../internal/layout/style-merge'
 import type { JSX } from 'octane/jsx-runtime'
 
 export function SelectableCard(props: SelectableCardProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <button
+    ref={cornerSurface.ref}
     id={props.id}
     type="button"
     role="checkbox"
@@ -12,6 +16,7 @@ export function SelectableCard(props: SelectableCardProps): JSX.Element @{
     aria-label={props.label}
     disabled={props.isDisabled}
     className={[
+      cornerSurface.className,
       'vx-card',
       'vx-selectable-card',
       `vx-card--${props.variant ?? 'default'}`,

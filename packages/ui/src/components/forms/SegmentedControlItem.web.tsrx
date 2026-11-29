@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useContext } from 'octane'
 import type { SegmentedControlItemProps } from '../../props'
 import { applyWebProps } from '../../internal/platform/platformProps.web'
@@ -8,13 +9,15 @@ import type { JSX } from 'octane/jsx-runtime'
 /** `SegmentedControlItem` — one segment inside a `SegmentedControl`
  *  (Astryx child part). Reads selected state from the group context. */
 export function SegmentedControlItem(props: SegmentedControlItemProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const ctx = useContext(SegmentedControlContext)
   const selected = typeof ctx?.selected === 'string' && ctx.selected === props.value
   const disabled = Boolean(ctx?.isDisabled || props.isDisabled)
   const blocked = disabled || ctx?.isReadOnly
 
   <div
-    ref={(e: any) => applyWebProps(e, props.web)}
+    ref={cornerSurface.withRef((e: any) => applyWebProps(e, props.web))}
     id={props.id}
     role="radio"
     aria-checked={selected}
@@ -22,6 +25,7 @@ export function SegmentedControlItem(props: SegmentedControlItemProps): JSX.Elem
     aria-label={props.isLabelHidden ? props.label : undefined}
     tabIndex={disabled ? undefined : 0}
     className={[
+      cornerSurface.className,
       'vx-segment',
       selected && 'vx-segment--on',
       disabled && 'vx-segment--disabled',

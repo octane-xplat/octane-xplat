@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import { useInteractionHost } from '../../gestures/host.macos.tsrx'
 import { InteractionScopeProvider } from '../../gestures/context.tsrx'
@@ -35,9 +36,12 @@ import {
 import { gridTrackListToCss } from '../collections/grid-tracks'
 
 export function Grid(props: GridProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <masonview
+    ref={cornerSurface.ref}
     id={props.id}
-    className={props.className}
+    className={[cornerSurface.className, props.className]}
     style={mergeStyle(
       {
         display: 'grid',
@@ -62,6 +66,8 @@ export function Grid(props: GridProps): unknown @{
  *  resolution as the other targets; `isScrollable` hosts the flow in a
  *  scrollview. Overlapping children belong in `Absolute`. */
 export function Stack(props: StackProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners, Boolean(props.isScrollable))
+
   const bindInput = useInteractionHost({ ...props, viewport: Boolean(props.isScrollable) })
   const layout = resolveStackLayout(props)
   const sizingStyle = {
@@ -92,8 +98,8 @@ export function Stack(props: StackProps): unknown @{
   @if (layout.scrollable) {
     <scrollview
       id={props.id}
-      ref={forwardedRef}
-      className={['vx-stack', 'vx-stack--scroll', props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-stack', 'vx-stack--scroll', props.className]}
       style={{ ...sizingStyle, ...styleRecord(props.style) }}
       orientation={layout.flexDirection === 'row' ? 'horizontal' : 'vertical'}
       accessible={props.accessible}
@@ -124,8 +130,8 @@ export function Stack(props: StackProps): unknown @{
   } @else {
     <masonview
       id={props.id}
-      ref={forwardedRef}
-      className={['vx-stack', props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-stack', props.className]}
       style={mergeStyle(
         {
           flexDirection: layout.flexDirection,
@@ -152,6 +158,8 @@ export function Stack(props: StackProps): unknown @{
 }
 
 export function StackItem(props: StackItemProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners, Boolean(props.isScrollable))
+
   const bindInput = useInteractionHost({ ...props, viewport: Boolean(props.isScrollable) })
   const itemStyle = stackItemStyle(props)
 
@@ -172,8 +180,8 @@ export function StackItem(props: StackItemProps): unknown @{
   @if (props.isScrollable) {
     <scrollview
       id={props.id}
-      ref={forwardedRef}
-      className={['vx-stackitem', props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-stackitem', props.className]}
       style={{ ...itemStyle, ...styleRecord(props.style) }}
       orientation="vertical"
       accessible={props.accessible}
@@ -193,8 +201,8 @@ export function StackItem(props: StackItemProps): unknown @{
   } @else {
     <masonview
       id={props.id}
-      ref={forwardedRef}
-      className={['vx-stackitem', props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-stackitem', props.className]}
       style={{ ...itemStyle, ...styleRecord(props.style) }}
       accessible={props.accessible}
       accessibilityLabel={props.accessibilityLabel}
@@ -212,14 +220,24 @@ export function StackItem(props: StackItemProps): unknown @{
 }
 
 export function Absolute(props: AbsoluteProps): unknown @{
-  <masonview id={props.id} className={['vx-absolute', props.className]} style={props.style}>
+  const cornerSurface = useCornerSurface(props.corners)
+
+  <masonview
+    ref={cornerSurface.ref}
+    id={props.id}
+    className={[cornerSurface.className, 'vx-absolute', props.className]}
+    style={props.style}
+  >
     {props.children}
   </masonview>
 }
 
 export function Spacer(props: SpacerProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <masonview
-    className={['vx-spacer vx-spacer--fill', props.className]}
+    ref={cornerSurface.ref}
+    className={[cornerSurface.className, 'vx-spacer vx-spacer--fill', props.className]}
     style={mergeStyle({ display: 'flex' }, props.style)}
   />
 }
@@ -230,6 +248,8 @@ export function Spacer(props: SpacerProps): unknown @{
  *  alignment, and no-divider collapse have no AppKit analog (the middle
  *  lane is centered/constrained instead). */
 export function Layout(props: LayoutProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const parentPads = useContext(LayoutPaddingContext)
   const parentDivider = useContext(LayoutDividerContext)
   const isFill = (props.height ?? 'fill') === 'fill'
@@ -271,8 +291,8 @@ export function Layout(props: LayoutProps): unknown @{
       <LayoutDividerProvider value={dividerValue}>
         <masonview
           id={props.id}
-          ref={forwardedRef}
-          className={['vx-layout', props.className]}
+          ref={cornerSurface.withRef(forwardedRef)}
+          className={[cornerSurface.className, 'vx-layout', props.className]}
           style={mergeStyle(
             { display: 'flex', flexDirection: 'column', ...(isFill ? { flexGrow: 1 } : {}) },
             styleRecord(props.style),
@@ -311,6 +331,8 @@ export function Layout(props: LayoutProps): unknown @{
 
 /** Astryx LayoutHeader — `Layout`'s header region on the AppKit host. */
 export function LayoutHeader(props: LayoutHeaderProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const pads = useContext(LayoutPaddingContext)
   const dividerCtx = useContext(LayoutDividerContext)
   const hasDivider = props.hasDivider ?? dividerCtx?.defaultHasDividers ?? false
@@ -329,8 +351,8 @@ export function LayoutHeader(props: LayoutHeaderProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={forwardedRef}
-    className={['vx-layout-header', hasDivider && 'vx-layout-header--divided', props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-layout-header', hasDivider && 'vx-layout-header--divided', props.className]}
     style={mergeStyle(
       {
         display: 'flex',
@@ -366,6 +388,8 @@ export function LayoutHeader(props: LayoutHeaderProps): unknown @{
 /** Astryx LayoutContent — `Layout`'s scrollable content region on the
  *  AppKit host; `isScrollable` hosts children in a scrollview. */
 export function LayoutContent(props: LayoutContentProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners, props.isScrollable !== false)
+
   const slots = useContext(LayoutSlotsContext)
   const pads = useContext(LayoutPaddingContext)
   const pad = props.padding != null ? spacingPx(props.padding) : undefined
@@ -397,8 +421,8 @@ export function LayoutContent(props: LayoutContentProps): unknown @{
   @if (props.isScrollable !== false) {
     <scrollview
       id={props.id}
-      ref={forwardedRef}
-      className={['vx-layout-content', 'vx-layout-content--scroll', props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-layout-content', 'vx-layout-content--scroll', props.className]}
       style={mergeStyle(sizeStyle, styleRecord(props.style))}
       orientation="vertical"
       accessibilityLabel={props.accessibilityLabel ?? props.label}
@@ -412,8 +436,8 @@ export function LayoutContent(props: LayoutContentProps): unknown @{
   } @else {
     <masonview
       id={props.id}
-      ref={forwardedRef}
-      className={['vx-layout-content', props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-layout-content', props.className]}
       style={mergeStyle(
         { display: 'flex', flexDirection: 'column', ...sizeStyle, ...padStyle },
         styleRecord(props.style),
@@ -430,6 +454,8 @@ export function LayoutContent(props: LayoutContentProps): unknown @{
 /** Astryx LayoutFooter — AppKit leaf: outer shell owns divider+sizing,
  *  inner box owns the resolved padding channels. */
 export function LayoutFooter(props: LayoutFooterProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const pads = useContext(LayoutPaddingContext)
   const dividerCtx = useContext(LayoutDividerContext)
   const hasDivider = props.hasDivider ?? dividerCtx?.defaultHasDividers ?? false
@@ -447,8 +473,8 @@ export function LayoutFooter(props: LayoutFooterProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={forwardedRef}
-    className={['vx-layout-footer', hasDivider && 'vx-layout-footer--divided', props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-layout-footer', hasDivider && 'vx-layout-footer--divided', props.className]}
     style={mergeStyle(
       {
         display: 'flex',
@@ -483,6 +509,8 @@ export function LayoutFooter(props: LayoutFooterProps): unknown @{
 /** Astryx LayoutPanel — AppKit leaf: fixed-width side column; divider is a
  *  class hook the native stylesheet resolves on the content-facing edge. */
 export function LayoutPanel(props: LayoutPanelProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const area = props.area ?? useContext(LayoutAreaContext) ?? 'start'
   const size = props.resizable?._size ?? props.width
   const pads = useContext(LayoutPaddingContext)
@@ -500,8 +528,9 @@ export function LayoutPanel(props: LayoutPanelProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     className={[
+      cornerSurface.className,
       'vx-layout-panel',
       `vx-layout-panel--${area}`,
       props.hasDivider && 'vx-layout-panel--divided',

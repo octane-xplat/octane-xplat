@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import 'octane/signals'
 import { useCallback, useContext, useEffect, useRef } from 'octane'
 import type { View } from '@nativescript/core'
@@ -16,6 +17,8 @@ import { SegmentedControlContext } from './option-list-contexts'
  *  (Astryx child part). Reads selected state from the group context;
  *  standalone renders a presentational segment. */
 export function SegmentedControlItem(props: SegmentedControlItemProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const ctx = useContext(SegmentedControlContext)
   const selected = typeof ctx?.selected === 'string' && ctx.selected === props.value
   const disabled = Boolean(ctx?.isDisabled || props.isDisabled)
@@ -34,9 +37,10 @@ export function SegmentedControlItem(props: SegmentedControlItemProps): unknown 
   useEffect(() => group?.restore(), [group, selected, disabled, props.value])
 
   <masonview
-    ref={bindSegment}
+    ref={cornerSurface.withRef(bindSegment)}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-segment',
       selected && 'vx-segment--on',
       disabled && 'vx-segment--disabled',

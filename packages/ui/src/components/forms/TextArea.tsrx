@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useContext, useImperativeHandle, useEffect, useRef, useState } from 'octane'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { styleRecord } from '../../internal/layout/style-merge'
@@ -20,6 +21,8 @@ import { Icon } from '../media/Icon.tsrx'
  * content and maxRows caps that growth. Platform helpers use native line
  * metrics and remove old generated constraints when sizing props change. */
 function TextAreaControl(inputProps: TextAreaProps) @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const el = useRef<any>(null)
   const submitOnReturn = props.returnKeyType === 'done' || props.returnKeyType === 'send'
@@ -60,7 +63,9 @@ function TextAreaControl(inputProps: TextAreaProps) @{
   )
 
   <masonview
+    ref={cornerSurface.ref}
     className={[
+      cornerSurface.className,
       'vx-textarea-shell',
       props.status && `vx-textarea-shell--status-${props.status.type}`,
       props.isDisabled && 'vx-textarea-shell--disabled',

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useState } from 'octane'
 import type { ToggleButtonProps, ToggleButtonGroupProps } from '../../props'
 import { useToggleButtonGroup, ToggleButtonGroupProvider } from './toggle-button-group-context'
@@ -80,6 +81,8 @@ export function ToggleButton(props: ToggleButtonProps): JSX.Element @{
 }
 
 export function ToggleButtonGroup(props: ToggleButtonGroupProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const type = props.type ?? 'single'
   const selected = new Set(
     Array.isArray(props.value) ? props.value : props.value == null ? [] : [props.value],
@@ -107,10 +110,12 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): JSX.Element @{
     value={{ selectedValues: selected, toggle, size: props.size, isDisabled: props.isDisabled }}
   >
     <div
+      ref={cornerSurface.ref}
       id={props.id}
       role="group"
       aria-label={props.label}
       className={[
+        cornerSurface.className,
         'vx-toggle-button-group',
         `vx-button-group--${props.orientation ?? 'horizontal'}`,
         props.className,

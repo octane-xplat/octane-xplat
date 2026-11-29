@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { descriptorChildren } from 'octane'
 import type { AvatarGroupProps, AvatarGroupOverflowProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -10,6 +11,8 @@ import type { JSX } from 'octane/jsx-runtime'
 /** AvatarGroupOverflow — the `+N` counter part (Astryx). `label` overrides
  *  the rendered text. */
 export function AvatarGroupOverflow(props: AvatarGroupOverflowProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const size =
     typeof props.size === 'number'
       ? props.size
@@ -18,9 +21,9 @@ export function AvatarGroupOverflow(props: AvatarGroupOverflowProps): JSX.Elemen
         ] ?? 32)
 
   <div
-    ref={(e: any) => applyEscapeProps(e, props)}
+    ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
     id={props.id}
-    className={['vx-avatar-overflow', props.className]}
+    className={[cornerSurface.className, 'vx-avatar-overflow', props.className]}
     style={{
       width: size,
       height: size,
@@ -36,6 +39,8 @@ export function AvatarGroupOverflow(props: AvatarGroupOverflowProps): JSX.Elemen
  *  a `+N` avatar; an explicit `AvatarGroupOverflow` child renders instead
  *  when supplied. Overlap is one-third of `size`. */
 function AvatarGroupImpl(props: AvatarGroupProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const size = props.size ?? 32
   const children = isChildrenBlock(props.children) ? [] : toChildArray(props.children)
   const hasOverflowChild = children.some((c: any) => c?.type === AvatarGroupOverflow)
@@ -48,9 +53,9 @@ function AvatarGroupImpl(props: AvatarGroupProps): JSX.Element @{
   const itemStyle = (i: number) => (i === 0 ? undefined : { marginLeft: -size / 3 })
 
   <div
-    ref={(e: any) => applyEscapeProps(e, props)}
+    ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
     id={props.id}
-    className={['vx-avatar-group', props.className]}
+    className={[cornerSurface.className, 'vx-avatar-group', props.className]}
     style={props.style}
   >
     {isChildrenBlock(props.children)

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { JSX } from 'octane/jsx-runtime'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import { useMemo, useContext } from 'octane'
@@ -56,6 +57,8 @@ function supportsInternalContentWidthAlignment(width: SizeValue | undefined): bo
  *  ancestor's published container padding (bleed) and the inner box resets
  *  it for descendants — the same escape/reset split `Section` uses. */
 export function Layout(props: LayoutProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const isFill = (props.height ?? 'fill') === 'fill'
   const resolvedContent = props.content ?? props.children
   const hasHeader = props.header != null
@@ -103,8 +106,8 @@ export function Layout(props: LayoutProps): JSX.Element @{
     <LayoutSlotsProvider value={slots}>
       <div
         id={props.id}
-        ref={forwardedRef}
-        className={['vx-layout', isFill ? 'vx-layout--fill' : 'vx-layout--auto', props.className]}
+        ref={cornerSurface.withRef(forwardedRef)}
+        className={[cornerSurface.className, 'vx-layout', isFill ? 'vx-layout--fill' : 'vx-layout--auto', props.className]}
         style={props.style}
         role={props.accessibilityRole}
         aria-label={props.accessibilityLabel}
@@ -165,6 +168,8 @@ export function Layout(props: LayoutProps): JSX.Element @{
  *  children. `data-divider` drives the content region's no-divider padding
  *  collapse in CSS. */
 export function LayoutHeader(props: LayoutHeaderProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const dividerCtx = useContext(LayoutDividerContext)
   const resolvedHasDivider = props.hasDivider ?? dividerCtx?.defaultHasDividers ?? false
 
@@ -196,8 +201,9 @@ export function LayoutHeader(props: LayoutHeaderProps): JSX.Element @{
 
   <div
     id={props.id}
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     className={[
+      cornerSurface.className,
       'vx-layout-header',
       resolvedHasDivider && 'vx-layout-header--divided',
       props.className,
@@ -228,6 +234,8 @@ export function LayoutHeader(props: LayoutHeaderProps): JSX.Element @{
  *  inner otherwise, explicit `padding`/`0` last via inline vars. The
  *  `--align-*` classes add the `contentWidth` alignment gutter. */
 export function LayoutContent(props: LayoutContentProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners, props.isScrollable !== false)
+
   const { hasHeader, hasFooter, hasStart, hasEnd } = useContext(LayoutSlotsContext)
   const explicit = props.padding != null
   const isZero = props.padding === 0
@@ -272,8 +280,9 @@ export function LayoutContent(props: LayoutContentProps): JSX.Element @{
 
   <div
     id={props.id}
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     className={[
+      cornerSurface.className,
       'vx-layout-content',
       props.isScrollable !== false && 'vx-layout-content--scroll',
       !hasStart && !explicit && 'vx-layout-content--nostart',
@@ -298,6 +307,8 @@ export function LayoutContent(props: LayoutContentProps): JSX.Element @{
  *  block-start hairline (falls back to the parent's `defaultHasDividers`);
  *  the inner box owns padding resolved through `--vx-lf-pad-*`. */
 export function LayoutFooter(props: LayoutFooterProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const dividerCtx = useContext(LayoutDividerContext)
   const resolvedHasDivider = props.hasDivider ?? dividerCtx?.defaultHasDividers ?? false
 
@@ -325,8 +336,9 @@ export function LayoutFooter(props: LayoutFooterProps): JSX.Element @{
 
   <div
     id={props.id}
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     className={[
+      cornerSurface.className,
       'vx-layout-footer',
       resolvedHasDivider && 'vx-layout-footer--divided',
       props.className,
@@ -355,6 +367,8 @@ export function LayoutFooter(props: LayoutFooterProps): JSX.Element @{
  *  auto-detected from the slot context. `resizable` takes the
  *  `useResizable` props bag so a `ResizeHandle` drives `width`. */
 export function LayoutPanel(props: LayoutPanelProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners, props.isScrollable !== false)
+
   const area = props.area ?? useContext(LayoutAreaContext) ?? 'start'
   const size = props.resizable?._size ?? props.width
 
@@ -371,8 +385,9 @@ export function LayoutPanel(props: LayoutPanelProps): JSX.Element @{
 
   <div
     id={props.id}
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     className={[
+      cornerSurface.className,
       'vx-layout-panel',
       `vx-layout-panel--${area}`,
       props.hasDivider && 'vx-layout-panel--divided',

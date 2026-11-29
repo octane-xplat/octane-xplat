@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
 import { useInteractionHost } from '../../gestures/host.web.tsrx'
@@ -9,6 +10,8 @@ import { layoutChildProps } from './layout-child.web'
 import type { JSX } from 'octane/jsx-runtime'
 
 export function Row(props: RowProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const bindInput = useInteractionHost(props)
 
   const forwardedRef = useMemo(
@@ -28,8 +31,8 @@ export function Row(props: RowProps): JSX.Element @{
   <div
     id={props.id}
     data-testid={props.testID}
-    ref={forwardedRef}
-    className={['vx-row', props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-row', props.className]}
     {...layoutChildProps(props, props.style)}
     role={props.accessibilityRole}
     aria-label={props.accessibilityLabel}

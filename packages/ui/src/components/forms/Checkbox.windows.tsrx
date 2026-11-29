@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import 'octane/signals'
 import { useCallback, useContext, useEffect, useRef, useState } from 'octane'
 import type { View } from '@nativescript/core'
@@ -15,6 +16,8 @@ import './Checkbox.windows.css'
 
 /** Shared indicator and label, with WinUI owning focus and TogglePattern. */
 export function Checkbox(inputProps: CheckboxProps): unknown @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const inField = useContext(FieldContext) != null
   const [internal, setInternal] = useState(props.defaultValue ?? false)
@@ -69,9 +72,10 @@ export function Checkbox(inputProps: CheckboxProps): unknown @{
   // As in Switch, foreign WinUI input needs finite measured bounds and a local position.
   const row = (
     <masonview
-      ref={bindRow}
+      ref={cornerSurface.withRef(bindRow)}
       id={props.id}
       className={[
+        cornerSurface.className,
         'vx-checkbox-row',
         indicatorScope,
         checked && 'vx-checkbox--on',

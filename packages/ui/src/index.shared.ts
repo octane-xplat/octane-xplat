@@ -1141,6 +1141,7 @@ export type {
   TextInputProps,
   TextProps,
   TestIDProps,
+  CornerSurfaceProps,
   ViewProps,
 } from './props'
 

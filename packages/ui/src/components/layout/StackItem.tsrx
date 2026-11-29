@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { styleRecord } from '../../internal/layout/style-merge'
 import { useContext, useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -18,6 +19,8 @@ import { stackItemStyle } from './stack-layout'
  *  cross-axis alignment inside a `Stack`. `isScrollable` hosts the content
  *  in a ScrollView on native (NS layouts can't scroll their own overflow). */
 export function StackItem(props: StackItemProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners, Boolean(props.isScrollable))
+
   const scopes = useContext(InteractionScopeContext)
   const bindInput = useInteractionHost({ ...props, viewport: Boolean(props.isScrollable) })
   const itemStyle = stackItemStyle(props)
@@ -39,8 +42,8 @@ export function StackItem(props: StackItemProps): unknown @{
   @if (props.isScrollable) {
     <scrollview
       id={props.id}
-      ref={forwardedRef}
-      className={['vx-stackitem', props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-stackitem', props.className]}
       style={{ ...itemStyle, ...styleRecord(props.style) }}
       orientation="vertical"
       accessible={props.accessible}
@@ -58,8 +61,8 @@ export function StackItem(props: StackItemProps): unknown @{
   } @else {
     <masonview
       id={props.id}
-      ref={forwardedRef}
-      className={['vx-stackitem', props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-stackitem', props.className]}
       style={{ ...itemStyle, ...styleRecord(props.style) }}
       accessible={props.accessible}
       accessibilityLabel={props.accessibilityLabel}

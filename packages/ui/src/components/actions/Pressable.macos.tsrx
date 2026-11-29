@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { PressableProps } from '../../props'
 import { useInteractionHost } from '../../gestures/host.macos.tsrx'
 import { pressOptions } from '../../gestures/semantic-press'
@@ -9,6 +10,8 @@ import { layoutChildProps } from '../layout/layout-child'
 const semanticAction = () => {}
 
 export function Pressable(props: PressableProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const bindInput = useInteractionHost({
     ...props,
     gestures: props.disabled ? undefined : props.gestures,
@@ -18,12 +21,12 @@ export function Pressable(props: PressableProps): unknown @{
   })
 
   <masonview
-    ref={refList(bindInput, props.ref)}
+    ref={cornerSurface.withRef(refList(bindInput, props.ref))}
     {...layoutChildProps(props, props.style)}
     id={props.id}
     testID={props.testID}
     accessible={props.accessible}
-    className={['vx-pressable', props.className]}
+    className={[cornerSurface.className, 'vx-pressable', props.className]}
     disabled={props.disabled}
     onTap={props.disabled ? undefined : semanticAction}
     onDoubleTap={props.disabled || !props.onDoublePress ? undefined : semanticAction}

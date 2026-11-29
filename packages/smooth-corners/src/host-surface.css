@@ -1,5 +1,9 @@
 /* While an exact path owns the host, do not intersect it with the theme's radii. */
 .vx-corner-host {
   border-radius: 0 !important;
+}
+
+/* A scroll viewport still owns how and when it scrolls. */
+.vx-corner-host:not(.vx-corner-viewport) {
   overflow: hidden !important;
 }

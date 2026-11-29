@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { KbdProps } from '../../props'
 import { TextSlot } from '../forms/text-slot.tsrx'
 const aliases: Record<string, string> = {
@@ -26,6 +27,8 @@ const aliases: Record<string, string> = {
 
 /** Kbd — key glyph; `keys="mod+k"` renders one cap per chord segment. */
 export function Kbd(props: KbdProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const caps =
     props.keys != null
       ? props.keys
@@ -33,7 +36,12 @@ export function Kbd(props: KbdProps): unknown @{
           .map((k: string) => aliases[k.trim().toLowerCase()] ?? k.trim().toUpperCase())
       : null
 
-  <masonview id={props.id} className={['vx-kbd-group', props.className]} style={props.style}>
+  <masonview
+    ref={cornerSurface.ref}
+    id={props.id}
+    className={[cornerSurface.className, 'vx-kbd-group', props.className]}
+    style={props.style}
+  >
     {caps ? (
       caps.map((cap: string, i: number) => <label key={i} className="vx-kbd" text={cap} />)
     ) : (

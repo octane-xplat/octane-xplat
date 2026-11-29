@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { NSView } from '@octane-xplat/platform/macos'
 import { useEffect, useRef, useState } from 'octane'
 import type { SegmentedControlProps } from '../../props'
@@ -12,6 +13,8 @@ import { useDirection } from '../../internal/platform/internationalization'
 
 /** Self-drawn AppKit selection track; options and child items share state. */
 export function SegmentedControl(inputProps: SegmentedControlProps): unknown @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const [internal, setInternal] = useState(props.defaultValue)
   const current = props.value ?? internal
@@ -55,11 +58,12 @@ export function SegmentedControl(inputProps: SegmentedControlProps): unknown @{
 
   <AppKitSegmentedProvider value={ctx}>
     <masonview
-      ref={(view: NSView | null) => {
+      ref={cornerSurface.withRef((view: NSView | null) => {
         root.current = view
-      }}
+      })}
       id={props.id}
       className={[
+        cornerSurface.className,
         'vx-segmented',
         props.layout === 'fill' && 'vx-segmented--fill',
         props.isDisabled && 'vx-segmented--disabled',

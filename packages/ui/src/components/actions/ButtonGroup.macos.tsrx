@@ -1,9 +1,12 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { ButtonGroupProps } from '../../props'
 import { ButtonGroupProvider } from './button-group-context'
 import { SizeProvider, useSize } from '../layout/size-context'
 export function ButtonGroup(props: ButtonGroupProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const orientation = props.orientation ?? 'horizontal'
   const size = useSize(props.size, 'md')
   const value = { orientation, isDisabled: !!props.isDisabled, size, position: 'only' as const }
@@ -11,8 +14,9 @@ export function ButtonGroup(props: ButtonGroupProps): unknown @{
   <ButtonGroupProvider value={value}>
     <SizeProvider value={size}>
       <masonview
+        ref={cornerSurface.ref}
         id={props.id}
-        className={['vx-button-group', `vx-button-group--${orientation}`, props.className]}
+        className={[cornerSurface.className, 'vx-button-group', `vx-button-group--${orientation}`, props.className]}
         style={mergeStyle({ display: 'flex' }, props.style)}
         accessible={true}
         accessibilityLabel={props.label}

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useContext, useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -15,6 +16,8 @@ import {
 import { layoutChildProps } from './layout-child'
 
 export function Row(props: RowProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const scopes = useContext(InteractionScopeContext)
   const bindInput = useInteractionHost(props)
   const forwardedRef = useMemo(
@@ -34,8 +37,8 @@ export function Row(props: RowProps): unknown @{
   <masonview
     id={props.id}
     testID={props.testID ?? ''}
-    ref={forwardedRef}
-    className={['vx-row', props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-row', props.className]}
     {...layoutChildProps(props, mergeStyle({ display: 'flex' }, props.style))}
     accessible={props.accessible}
     accessibilityLabel={props.accessibilityLabel}

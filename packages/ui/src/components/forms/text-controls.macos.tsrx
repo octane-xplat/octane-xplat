@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { appKitTextChange } from '../../internal/platform/appkit-events.macos'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useContext, useImperativeHandle, useMemo, useRef, useState } from 'octane'
@@ -159,12 +160,16 @@ function useAppKitTextEntry<T extends NSView>(props: TextInputProps, multiline =
 }
 
 function TextInputControl(inputProps: TextInputProps) @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const entry = useAppKitTextEntry<NSTextField>(props)
   const { el, value, isBlocked } = entry
 
   <masonview
+    ref={cornerSurface.ref}
     className={[
+      cornerSurface.className,
       'vx-input-shell',
       'vx-input-shell--appkit',
       props.inInputGroup && 'vx-input-shell--ingroup',
@@ -238,12 +243,15 @@ function TextInputControl(inputProps: TextInputProps) @{
 }
 
 function TextAreaControl(inputProps: TextAreaProps) @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const entry = useAppKitTextEntry<NSTextView>(props, true)
   const { el, value, isBlocked } = entry
 
   <masonview
-    className="vx-textarea-shell vx-textarea-shell--appkit"
+    ref={cornerSurface.ref}
+    className={[cornerSurface.className, 'vx-textarea-shell vx-textarea-shell--appkit']}
     style={{ display: 'flex', flexDirection: 'column' }}
   >
     <textview

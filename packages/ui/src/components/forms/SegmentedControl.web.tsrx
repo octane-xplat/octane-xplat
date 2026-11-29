@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useState } from 'octane'
 import type { SegmentedControlProps } from '../../props'
 import { applyWebProps } from '../../internal/platform/platformProps.web'
@@ -10,6 +11,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  selected (`--on`). Options come from `options` or `SegmentedControlItem`
  *  children; `layout="fill"` stretches segments to the full width. */
 export function SegmentedControl(inputProps: SegmentedControlProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const [internal, setInternal] = useState(props.defaultValue)
   const current = props.value ?? internal
@@ -35,7 +38,7 @@ export function SegmentedControl(inputProps: SegmentedControlProps): JSX.Element
   }
 
   <div
-    ref={(e: any) => applyWebProps(e, props.web)}
+    ref={cornerSurface.withRef((e: any) => applyWebProps(e, props.web))}
     id={props.id}
     role="radiogroup"
     aria-label={props.ariaLabel}
@@ -48,6 +51,7 @@ export function SegmentedControl(inputProps: SegmentedControlProps): JSX.Element
     aria-required={(props.isRequired && !props.isOptional) || undefined}
     aria-invalid={props.status?.type === 'error' || undefined}
     className={[
+      cornerSurface.className,
       'vx-segmented',
       props.layout === 'fill' ? 'vx-segmented--fill' : undefined,
       props.isDisabled ? 'vx-segmented--disabled' : undefined,

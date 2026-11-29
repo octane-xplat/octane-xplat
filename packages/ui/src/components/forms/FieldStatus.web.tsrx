@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { FieldStatusComponentProps } from '../../props'
 import { applyWebProps } from '../../internal/platform/platformProps.web'
 import { STATUS_ICON_PATHS } from '../../theme/status-icons'
@@ -7,13 +8,16 @@ import type { JSX } from 'octane/jsx-runtime'
 /** `FieldStatus` — standalone status message (Astryx part): severity glyph
  *  plus message, used where a field owns its chrome. */
 export function FieldStatus(props: FieldStatusComponentProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const variant = props.variant ?? 'detached'
 
   <div
-    ref={(e: any) => applyWebProps(e, props.web)}
+    ref={cornerSurface.withRef((e: any) => applyWebProps(e, props.web))}
     id={props.id}
     role="status"
     className={[
+      cornerSurface.className,
       'vx-fieldstatus',
       `vx-fieldstatus--${props.type}`,
       `vx-fieldstatus--${variant}`,

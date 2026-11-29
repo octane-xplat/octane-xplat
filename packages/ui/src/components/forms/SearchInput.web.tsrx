@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useRef, useImperativeHandle, useState } from 'octane'
 import type { SearchInputProps } from '../../props'
 import { Icon } from '../media/Icon.web.tsrx'
@@ -11,6 +12,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  own ::-webkit-search-cancel-button is hidden — same pixels as native).
  *  `value`/`onChange` for controlled, `defaultValue` for uncontrolled. */
 export function SearchInput(props: SearchInputProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const hostRef = useRef<any>(null)
   const [internal, setInternal] = useState(props.defaultValue ?? '')
   const value = props.value ?? internal
@@ -48,9 +51,10 @@ export function SearchInput(props: SearchInputProps): JSX.Element @{
   )
 
   <div
-    ref={(el: any) => applyWebProps(el, props.web)}
+    ref={cornerSurface.withRef((el: any) => applyWebProps(el, props.web))}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-search',
       props.isDisabled ? 'vx-search--disabled' : undefined,
       props.isReadOnly ? 'vx-search--readonly' : undefined,

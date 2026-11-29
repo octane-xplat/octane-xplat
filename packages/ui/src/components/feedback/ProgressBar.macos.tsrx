@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { ProgressBarProps } from '../../props'
 import { useThemeScheme } from '../../theme/theme-scheme.macos'
@@ -9,6 +10,8 @@ const clamp = (value: number, min: number, max: number) => Math.min(Math.max(val
 /** AppKit progress uses the renderer keyframe path for unknown progress;
  * reduced-motion rules retain a steady fill. Native playback is unqualified. */
 export function ProgressBar(props: ProgressBarProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const scheme = useThemeScheme()
   const max = Math.max(props.max ?? 100, 1e-9)
   const isIndeterminate = props.isIndeterminate ?? false
@@ -26,9 +29,9 @@ export function ProgressBar(props: ProgressBarProps): unknown @{
   const showHead = !isLabelHidden || (!isIndeterminate && hasValueLabel)
 
   <masonview
-    ref={props.ref}
+    ref={cornerSurface.withRef(props.ref)}
     id={props.id}
-    className={['vx-progressbar', `vx-progressbar--${variant}`, props.className]}
+    className={[cornerSurface.className, 'vx-progressbar', `vx-progressbar--${variant}`, props.className]}
     style={mergeStyle(
       { display: 'flex', flexDirection: 'column', ...(isDisabled ? { opacity: 0.38 } : {}) },
       props.style,

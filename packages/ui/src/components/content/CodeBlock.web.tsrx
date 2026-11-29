@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useEffect, useMemo, useRef, useState } from 'octane'
 import { styleRecord } from '../../internal/layout/style-merge'
 import type { CodeBlockProps } from '../../props'
@@ -72,6 +73,8 @@ function CodeLine(props: {
  *  DOM text + painting through ::highlight); every other path — and any
  *  engine without the API, including WebKit — renders styled spans. */
 export function CodeBlock(props: CodeBlockProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const language = props.language ?? 'plaintext'
   const hasLanguageLabel = props.hasLanguageLabel ?? true
   const hasLineNumbers = props.hasLineNumbers ?? false
@@ -172,15 +175,16 @@ export function CodeBlock(props: CodeBlockProps): JSX.Element @{
   }
 
   <div
-    ref={(e: any) => {
+    ref={cornerSurface.withRef((e: any) => {
       rootRef.current = e
       applyEscapeProps(e, props)
       if (e && props.syntaxTheme) {
         applySyntaxTheme(e, props.syntaxTheme)
       }
-    }}
+    })}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-codeblock',
       `vx-codeblock--${container}`,
       `vx-codeblock--${size}`,

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { AbsoluteProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
 import { prepareUIHost, applyUIHostModifiers } from '../../internal/platform/ui-host-props'
@@ -10,10 +11,12 @@ import { nativeAccessibilityRole, nativeAccessibilityState } from '../../interna
  * @see AbsoluteProps.
  */
 export function Absolute(props: AbsoluteProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <masonview
     id={props.id}
-    ref={(view: any) => void (prepareUIHost(view), applyEscapeProps(view, props), applyUIHostModifiers(view, props))}
-    className={['vx-absolute', props.className]}
+    ref={cornerSurface.withRef((view: any) => void (prepareUIHost(view), applyEscapeProps(view, props), applyUIHostModifiers(view, props)))}
+    className={[cornerSurface.className, 'vx-absolute', props.className]}
     style={props.style}
     accessible={props.accessible}
     accessibilityLabel={props.accessibilityLabel}

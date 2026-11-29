@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import 'octane/signals'
 import { useCallback, useContext, useEffect, useRef, useState } from 'octane'
 import type { View } from '@nativescript/core'
@@ -13,6 +14,8 @@ import './Switch.windows.css'
 
 /** Shared track and thumb, with WinUI owning keyboard input and TogglePattern. */
 export function Switch(inputProps: SwitchProps): unknown @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const inField = useContext(FieldContext) != null
   const [internal, setInternal] = useState(props.defaultValue ?? false)
@@ -68,9 +71,10 @@ export function Switch(inputProps: SwitchProps): unknown @{
   // Use measured dimensions and a local position, which the renderer's default would override in CSS.
   const track = (
     <masonview
-      ref={bindTrack}
+      ref={cornerSurface.withRef(bindTrack)}
       id={props.id}
       className={[
+        cornerSurface.className,
         'vx-switch',
         checked && 'vx-switch--on',
         props.isDisabled && 'vx-switch--disabled',

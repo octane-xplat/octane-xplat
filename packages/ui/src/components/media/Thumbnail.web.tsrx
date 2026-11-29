@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useLinkedState } from 'octane'
 import { useImageMode } from './use-image-mode.web.tsrx'
 import type { ThumbnailProps } from '../../props'
@@ -21,6 +22,8 @@ let warnedMissingName = false
  *  `alt` is explicitly decorative; a missing one dev-warns unless `label`
  *  (or web aria attrs) names the group. */
 export function Thumbnail(props: ThumbnailProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const isLoading = props.isLoading ?? false
   const isDisabled = props.isDisabled ?? false
   const showRemoveOn = props.showRemoveOn ?? 'hover'
@@ -102,11 +105,12 @@ export function Thumbnail(props: ThumbnailProps): JSX.Element @{
 
   const group = interactive ? (
     <div
-      ref={(e: any) => applyEscapeProps(e, props)}
+      ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
       id={props.id}
       role="button"
       tabIndex={0}
       className={[
+        cornerSurface.className,
         'vx-thumbnail',
         isDisabled && 'vx-thumbnail--disabled',
         isLoading && 'vx-thumbnail--loading',
@@ -130,9 +134,10 @@ export function Thumbnail(props: ThumbnailProps): JSX.Element @{
     </div>
   ) : (
     <div
-      ref={(e: any) => applyEscapeProps(e, props)}
+      ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
       id={props.id}
       className={[
+        cornerSurface.className,
         'vx-thumbnail',
         isDisabled && 'vx-thumbnail--disabled',
         isLoading && 'vx-thumbnail--loading',

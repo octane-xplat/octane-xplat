@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { styleRecord } from '../../internal/layout/style-merge'
 import { useMemo, useRef } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -17,6 +18,8 @@ import { InteractionScopeProvider } from '../../gestures/context.tsrx'
  *  silently dropped. Column flex matches View's shape (and the web div);
  *  tap/longPress are gesture events, they attach to any view. */
 export function Pressable(props: PressableProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const bindInput = useInteractionHost({ ...props, press: pressOptions(props) })
   const host = useRef<object | null>(null)
   const forwardedRef = useMemo(
@@ -35,14 +38,14 @@ export function Pressable(props: PressableProps): unknown @{
   )
 
   <masonview
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     id={props.id}
     testID={props.testID ?? ''}
     {...layoutChildProps(props, {
       ...styleRecord(props.style),
       ...(props.hitSlop ? { margin: -props.hitSlop, padding: props.hitSlop } : {}),
     })}
-    className={['vx-pressable', props.className]}
+    className={[cornerSurface.className, 'vx-pressable', props.className]}
     isEnabled={!props.disabled}
     accessible={props.accessible ?? Boolean(props.onPress)}
     accessibilityLabel={props.accessibilityLabel}

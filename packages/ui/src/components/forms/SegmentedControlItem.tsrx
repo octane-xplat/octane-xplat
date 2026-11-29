@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useContext } from 'octane'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { SegmentedControlItemProps } from '../../props'
@@ -11,15 +12,18 @@ import { SegmentedControlContext } from './option-list-contexts'
 /** `SegmentedControlItem` — one segment inside a `SegmentedControl`
  *  (Astryx child part). Reads selected state from the group context. */
 export function SegmentedControlItem(props: SegmentedControlItemProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const ctx = useContext(SegmentedControlContext)
   const selected = typeof ctx?.selected === 'string' && ctx.selected === props.value
   const disabled = Boolean(ctx?.isDisabled || props.isDisabled)
   const blocked = disabled || ctx?.isReadOnly
 
   <masonview
-    ref={(e: any) => void (prepareUIHost(e), applyEscapeProps(e, props), applyUIHostModifiers(e, props))}
+    ref={cornerSurface.withRef((e: any) => void (prepareUIHost(e), applyEscapeProps(e, props), applyUIHostModifiers(e, props)))}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-segment',
       'vx-segment--native',
       props.isLabelHidden && 'vx-segment--icon-only',

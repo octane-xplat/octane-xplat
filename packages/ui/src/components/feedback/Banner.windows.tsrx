@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useState } from 'octane'
 import type { BannerProps } from '../../props'
 import { mergeStyle } from '../../internal/layout/style-merge'
@@ -20,6 +21,8 @@ const statusIcon: Record<string, string> = {
 /** Banner — shared notice content with native Windows action peers for
  * dismissal and the optional details toggle. */
 export function Banner(props: BannerProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const [dismissed, setDismissed, getDismissed] = useState(false)
 
   if (dismissed) {
@@ -50,9 +53,10 @@ export function Banner(props: BannerProps): unknown @{
   }
 
   <masonview
-    ref={(view: any) => void (prepareUIHost(view), applyEscapeProps(view, props), applyUIHostModifiers(view, props))}
+    ref={cornerSurface.withRef((view: any) => void (prepareUIHost(view), applyEscapeProps(view, props), applyUIHostModifiers(view, props)))}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-banner',
       'vx-banner-windows',
       `vx-banner--${status}`,

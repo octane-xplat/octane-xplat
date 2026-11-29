@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useMemo, useRef } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
 import type { TokenProps } from '../../props'
@@ -12,6 +13,7 @@ import type { JSX } from 'octane/jsx-runtime'
  *  siblings (a <button> inside an <a> is invalid HTML) and delegates clicks
  *  on the rest of the chip to the link, including ⌘/Ctrl-click new-tab. */
 export function Token(props: TokenProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
   const rootRef = useRef<HTMLElement | null>(null)
   const linkRef = useRef<HTMLAnchorElement | null>(null)
 
@@ -93,10 +95,10 @@ export function Token(props: TokenProps): JSX.Element @{
     if (props.onRemove == null) {
       return (
         <a
-          ref={forwardedRef}
+          ref={cornerSurface.withRef(forwardedRef)}
           id={props.id}
           href={props.isDisabled ? undefined : props.href}
-          className={classes}
+          className={[cornerSurface.className, classes]}
           style={props.style}
           aria-disabled={props.isDisabled || undefined}
           onClick={props.isDisabled ? (e: any) => e.preventDefault() : undefined}
@@ -111,9 +113,9 @@ export function Token(props: TokenProps): JSX.Element @{
 
     return (
       <span
-        ref={forwardedRef}
+        ref={cornerSurface.withRef(forwardedRef)}
         id={props.id}
-        className={classes}
+        className={[cornerSurface.className, classes]}
         style={props.style}
         onClick={delegateToLink}
         onMouseUp={(e: any) => {
@@ -155,9 +157,9 @@ export function Token(props: TokenProps): JSX.Element @{
 
     return (
       <span
-        ref={forwardedRef}
+        ref={cornerSurface.withRef(forwardedRef)}
         id={props.id}
-        className={classes}
+        className={[cornerSurface.className, classes]}
         style={props.style}
         onClick={props.isDisabled ? undefined : delegateToButton}
         {...sharedProps}
@@ -178,7 +180,7 @@ export function Token(props: TokenProps): JSX.Element @{
   }
 
   return (
-    <span ref={forwardedRef} id={props.id} className={classes} style={props.style} {...sharedProps}>
+    <span ref={cornerSurface.withRef(forwardedRef)} id={props.id} className={[cornerSurface.className, classes]} style={props.style} {...sharedProps}>
       {icon}
       {labelEl}
       {props.endContent}

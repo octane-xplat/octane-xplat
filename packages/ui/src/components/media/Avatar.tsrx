@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import type {
   AvatarProps,
@@ -26,9 +27,13 @@ const initials = (name: string) => {
 
 /** AvatarStatusDot — status dot overlay part (Astryx). */
 export function AvatarStatusDot(props: AvatarStatusDotProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <masonview
+    ref={cornerSurface.ref}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-avatar-status',
       `vx-statusdot--${props.variant ?? 'neutral'}`,
       props.className,
@@ -40,15 +45,17 @@ export function AvatarStatusDot(props: AvatarStatusDotProps): unknown @{
 
 /** Identity avatar — image or initials with optional status affordance. */
 export function Avatar(props: AvatarProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const size = px(props.size)
   const box = { width: size, height: size, borderRadius: size / 2 }
   const label = props.alt ?? props.name
   const fb = props.fallback ?? (props.name ? initials(props.name) : '')
 
   <masonview
-    ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+    ref={cornerSurface.withRef((v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props)))}
     id={props.id}
-    className={['vx-avatar', props.className]}
+    className={[cornerSurface.className, 'vx-avatar', props.className]}
     style={mergeStyle({ display: 'flex' }, { ...styleRecord(props.style), ...box })}
     accessibilityLabel={label}
   >

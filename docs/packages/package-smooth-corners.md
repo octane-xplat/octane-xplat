@@ -8,8 +8,8 @@ iOS, Android, and experimental macOS AppKit.
 
 [Generated API reference](https://octane-xplat.goddardai.org/api-smooth-corners).
 
-Use the [primitive `corners` prop](../app/primitives.md#shape-the-corners-of-a-view-button-or-card)
-when the entire view, button, or card should clip to its curve.
+Use the [primitive `corners` prop](../app/primitives.md#shape-the-corners-of-a-ui-primitive)
+when an existing UI surface should clip to its curve.
 
 ```tsx
 import { Button } from '@octane-xplat/ui'

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useContext, useRef, useState } from 'octane'
 import type { InputNumberProps, TextInputHandle } from '../../props'
@@ -13,6 +14,8 @@ import { Pressable } from '../actions/Pressable.tsrx'
 /** One numeric owner supplies both the editor and the optional actions.
  * TextInput reconciles rejected edits without replacing its native editor. */
 function InputNumberControl(inputProps: InputNumberProps): unknown @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const editor = useRef<TextInputHandle | null>(null)
   const [internal, setInternal] = useState(props.defaultValue)
@@ -66,8 +69,9 @@ function InputNumberControl(inputProps: InputNumberProps): unknown @{
   }
 
   <masonview
-    ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+    ref={cornerSurface.withRef((v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props)))}
     className={[
+      cornerSurface.className,
       'vx-inputnumber',
       'vx-inputnumber--native',
       props.isDisabled && 'vx-inputnumber--disabled',

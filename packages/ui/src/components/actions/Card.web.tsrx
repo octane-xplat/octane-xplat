@@ -1,7 +1,7 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
 import { useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
-import { useCornerHost } from '@octane-xplat/smooth-corners/host'
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { CardProps } from '../../props'
 import { styleRecord } from '../../internal/layout/style-merge'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -9,21 +9,21 @@ import type { JSX } from 'octane/jsx-runtime'
 
 /** Card — container with optional header/footer slots. */
 export function Card(props: CardProps): JSX.Element @{
-  const cornerRef = useCornerHost(props.corners)
+  const cornerSurface = useCornerSurface(props.corners)
   const ref = useMemo(
     () =>
       refList((host: object | null) => {
         applyEscapeProps(host, props)
-      }, cornerRef),
-    [cornerRef, props.web],
+      }),
+    [props.web],
   )
 
   <div
-    ref={ref}
+    ref={cornerSurface.withRef(ref)}
     id={props.id}
     className={[
       'vx-card',
-      props.corners !== undefined && 'vx-corner-host',
+      cornerSurface.className,
       props.variant && `vx-card--${props.variant}`,
       props.elevation && `vx-card--elev-${props.elevation}`,
       props.className,

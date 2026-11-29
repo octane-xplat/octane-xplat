@@ -32,6 +32,7 @@ export function SelectView(props: SelectViewProps): unknown @{
 
   <>
     <Pressable
+      corners={props.corners}
       ref={(view: any) => {
         anchor.current = view
       }}

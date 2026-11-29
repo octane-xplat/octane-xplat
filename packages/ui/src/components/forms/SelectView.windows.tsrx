@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import 'octane/signals'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useMeasure$ } from '../layout/useMeasure.tsrx'
@@ -12,6 +13,8 @@ import './select-control.windows'
 /** Single finite selection uses genuine WinUI ComboBox/option peers. Other
  * presentations retain the shared view and its existing qualification limits. */
 export function SelectView(props: SelectViewProps): unknown @{
+  useCornerSurface(props.corners)
+
   const measured = useMeasure$()
   const CheckInd = useIndicator('check') ?? CheckIndicator
   const busy = Boolean(props.isLoading || props.pending)

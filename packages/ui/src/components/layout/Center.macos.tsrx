@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import { useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -10,6 +11,8 @@ import { spacingPx } from './stack-layout'
 /** Center — row-direction flex centering on main/cross/both axes.
  *  `isInline` is inert on AppKit (containers are always block-level). */
 export function Center(props: CenterProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const axis = props.axis ?? 'both'
   const pad = spacingPx(props.padding)
 
@@ -25,8 +28,8 @@ export function Center(props: CenterProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={forwardedRef}
-    className={['vx-center', props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-center', props.className]}
     style={mergeStyle(
       {
         flexDirection: 'row',

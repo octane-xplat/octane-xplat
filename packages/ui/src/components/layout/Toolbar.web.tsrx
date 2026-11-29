@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useRef } from 'octane'
 import type { ToolbarProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -13,6 +14,8 @@ const SIZE_MIN: Record<string, number> = { sm: 28, md: 32, lg: 36 }
  *  end slots and roving-tabindex arrow navigation across the focusable
  *  children. Outer chrome paints the variant and divider edges. */
 export function Toolbar(props: ToolbarProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const size = props.size ?? 'md'
   const gapPx = (props.gap ?? 1) * 4
   const orientation = props.orientation ?? 'horizontal'
@@ -37,7 +40,9 @@ export function Toolbar(props: ToolbarProps): JSX.Element @{
 
   <SizeProvider value={size}>
     <div
+      ref={cornerSurface.ref}
       className={[
+        cornerSurface.className,
         'vx-toolbar',
         'vx-toolbar--' + variant,
         'vx-toolbar--' + size,

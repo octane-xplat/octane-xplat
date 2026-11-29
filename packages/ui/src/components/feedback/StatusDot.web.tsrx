@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { StatusDotProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
 import { Tooltip } from '../overlays/Tooltip.web.tsrx'
@@ -10,13 +11,16 @@ import type { JSX } from 'octane/jsx-runtime'
  *  paints in the variant's on-color inside an aria-hidden span; `isPulsing`
  *  animates (reduced-motion users get the still dot). */
 export function StatusDot(props: StatusDotProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const dot = (
     <span
-      ref={(e: any) => applyEscapeProps(e, props)}
+      ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
       id={props.id}
       role="img"
       aria-label={props.label}
       className={[
+        cornerSurface.className,
         'vx-statusdot',
         `vx-statusdot--${props.variant}`,
         props.isPulsing && 'vx-statusdot--pulse',

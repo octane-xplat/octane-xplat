@@ -44,8 +44,8 @@ Compare spacing, wrapping and interactions at representative sizes. Use the
 app's CSS checker for early feedback and file a bug with the smallest example
 that reproduces a renderer difference.
 
-For a curved clip on a `View`, `Button`, or `Card`, use the shared
-[`corners` prop](https://octane-xplat.goddardai.org/primitives#shape-the-corners-of-a-view-button-or-card).
+For a curved clip on a styled primitive, use the shared
+[`corners` prop](https://octane-xplat.goddardai.org/primitives#shape-the-corners-of-a-ui-primitive).
 Use the dedicated SmoothCorners component when content or a shadow should
 extend past the curve.
 

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'octane'
 import type { RadioGroupProps } from '../../props'
 import type { NSView, NSWindow } from '@octane-xplat/platform/macos'
@@ -13,6 +14,8 @@ import { useDirection } from '../../internal/platform/internationalization'
 
 /** Options and child parts share selection and Field ownership on AppKit. */
 export function RadioGroup(inputProps: RadioGroupProps): unknown @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const { props, inField } = useFieldControl(inputProps)
   const generatedID = useId()
   const controlID = props.id ?? generatedID
@@ -148,9 +151,10 @@ export function RadioGroup(inputProps: RadioGroupProps): unknown @{
       <AppKitRadioViewsProvider value={views.current}>
         <masonview
           id={controlID}
-          ref={bind}
+          ref={cornerSurface.withRef(bind)}
           {...keyboardProps}
           className={[
+            cornerSurface.className,
             'vx-radio-group',
             'vx-radio-group--appkit',
             props.horizontal && 'vx-radio-group--row',

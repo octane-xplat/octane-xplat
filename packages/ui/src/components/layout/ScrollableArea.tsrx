@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useInteractionHost } from '../../gestures/host.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useMemo, useEffect, useImperativeHandle, useRef } from 'octane'
@@ -91,6 +92,8 @@ const a11y = (props: ScrollableAreaProps) => ({
  *  self-drawn indicator strip; refresh.ts owns the gesture. Only the
  *  block axis pulls. */
 function ScrollableAreaRefreshable(props: ScrollableAreaProps) @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const bindInput = useInteractionHost({ viewport: true })
   const cfg = useRef<RefreshConfig>({})
 
@@ -141,13 +144,13 @@ function ScrollableAreaRefreshable(props: ScrollableAreaProps) @{
   )
 
   <masonview
-    ref={(v: any) => {
+    ref={cornerSurface.withRef((v: any) => {
       if (v?.ios) {
         v.ios.clipsToBounds = true
       }
-    }}
+    })}
     {...layoutChildProps(props, mergeStyle({ display: 'grid' }, viewportStyle(props)))}
-    className={['vx-refresh-wrap', props.className]}
+    className={[cornerSurface.className, 'vx-refresh-wrap', props.className]}
   >
     <scrollview
       ref={forwardedRef}
@@ -193,6 +196,8 @@ export function ScrollableArea(props: ScrollableAreaProps): unknown @{
 }
 
 function ScrollableAreaCore(props: ScrollableAreaProps) @{
+  const cornerSurface = useCornerSurface(props.corners, true)
+
   const bindInput = useInteractionHost({ viewport: true })
   const bindInlineInput = useInteractionHost({ viewport: true })
   const axis = props.axis ?? 'block'
@@ -216,11 +221,11 @@ function ScrollableAreaCore(props: ScrollableAreaProps) @{
   )
 
   <scrollview
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     id={props.id}
     testID={props.testID ?? ''}
     {...layoutChildProps(props, viewportStyle(props))}
-    className={['vx-scrollable', props.className]}
+    className={[cornerSurface.className, 'vx-scrollable', props.className]}
     orientation={both ? 'vertical' : horizontal ? 'horizontal' : 'vertical'}
     {...a11y(props)}
   >

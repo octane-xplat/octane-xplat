@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useMemo, useContext } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -16,6 +17,8 @@ import { FormLayoutContext, FormLayoutProvider } from './form-layout-context'
  *  label-beside-control row (per-field label width; the web grid's shared
  *  label column has no native analog). */
 export function FormLayout(props: FormLayoutProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const parent = useContext(FormLayoutContext)
   const direction = props.direction ?? 'vertical'
   const defaultOptionality = props.defaultOptionality ?? parent.defaultOptionality
@@ -34,8 +37,8 @@ export function FormLayout(props: FormLayoutProps): unknown @{
   <FormLayoutProvider value={value}>
     <masonview
       id={props.id}
-      ref={forwardedRef}
-      className={['vx-formlayout', `vx-formlayout--${direction}`, props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-formlayout', `vx-formlayout--${direction}`, props.className]}
       style={mergeStyle(
         direction === 'horizontal'
           ? { display: 'grid', gridAutoFlow: 'column', gridAutoColumns: '1fr' }

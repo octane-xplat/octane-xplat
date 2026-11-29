@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { KbdProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
 import type { JSX } from 'octane/jsx-runtime'
@@ -39,11 +40,13 @@ function keyCaps(keys: string): string[] {
  *  chord segment; `children` render verbatim when `keys` is unset
  *  (Astryx `Kbd`). */
 export function Kbd(props: KbdProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   @if (props.keys != null) {
     <span
-      ref={(e: any) => applyEscapeProps(e, props)}
+      ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
       id={props.id}
-      className={['vx-kbd-group', props.className]}
+      className={[cornerSurface.className, 'vx-kbd-group', props.className]}
       style={props.style}
     >
       {keyCaps(props.keys).map((cap, i) => (
@@ -54,9 +57,9 @@ export function Kbd(props: KbdProps): JSX.Element @{
     </span>
   } @else {
     <kbd
-      ref={(e: any) => applyEscapeProps(e, props)}
+      ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
       id={props.id}
-      className={['vx-kbd', props.className]}
+      className={[cornerSurface.className, 'vx-kbd', props.className]}
       style={props.style}
     >
       {props.children}

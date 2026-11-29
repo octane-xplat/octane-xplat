@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import 'octane/signals'
 import { styleRecord } from '../../internal/layout/style-merge'
 import { useMemo, useRef } from 'octane'
@@ -21,6 +22,8 @@ import { dispatchWindowsActivation } from '../../gestures/input.windows'
  * focus and native activation provenance. Pointer eligibility belongs to the
  * shared owner; native Click retains keyboard and virtual activation. */
 export function Pressable(props: PressableProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const measured = useMeasure$()
   const disabled = Boolean(props.disabled || props.accessibilityState?.disabled)
   const bindInput = useInteractionHost({ ...props, press: pressOptions(props) })
@@ -68,14 +71,14 @@ export function Pressable(props: PressableProps): unknown @{
   }
 
   <masonview
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     id={props.id}
     testID={props.testID ?? ''}
     {...layoutChildProps(props, {
       ...styleRecord(props.style),
       ...(props.hitSlop ? { margin: -props.hitSlop, padding: props.hitSlop } : {}),
     })}
-    className={['vx-pressable', props.className]}
+    className={[cornerSurface.className, 'vx-pressable', props.className]}
   >
     {props.children}
     // Native hosts must be literal tags; a string-valued component variable

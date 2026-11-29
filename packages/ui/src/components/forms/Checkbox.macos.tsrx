@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { NSView } from '@octane-xplat/platform/macos'
 import { useCallback, useId, useRef, useState } from 'octane'
 import type { CheckboxProps } from '../../props'
@@ -8,6 +9,8 @@ import { FormField } from './FormField.macos.tsrx'
 import { CheckboxIndicator } from './CheckboxIndicator.macos.tsrx'
 
 export function Checkbox(inputProps: CheckboxProps): unknown @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const { props, inField } = useFieldControl(inputProps)
   const generatedID = useId()
   const controlID = props.id ?? generatedID
@@ -59,7 +62,8 @@ export function Checkbox(inputProps: CheckboxProps): unknown @{
   }
 
   <masonview
-    className={['vx-checkbox-field--appkit', props.className]}
+    ref={cornerSurface.ref}
+    className={[cornerSurface.className, 'vx-checkbox-field--appkit', props.className]}
     style={mergeStyle(props.width != null ? { width: props.width } : {}, props.style)}
   >
     <masonview

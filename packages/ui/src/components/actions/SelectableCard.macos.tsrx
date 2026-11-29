@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { NSView } from '@octane-xplat/platform/macos'
 import type { SelectableCardProps } from '../../props'
 import { styleRecord } from '../../internal/layout/style-merge'
@@ -7,6 +8,8 @@ import { appKitHost } from '../../internal/platform/host-bridge'
 import { TextSlot } from '../forms/text-slot.tsrx'
 
 export function SelectableCard(props: SelectableCardProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const view = useRef<NSView | null>(null)
   const release = useRef<(() => void) | null>(null)
   const bind = useCallback((target: NSView | null) => {
@@ -51,9 +54,10 @@ export function SelectableCard(props: SelectableCardProps): unknown @{
   }, [props.isDisabled])
 
   <masonview
-    ref={bind}
+    ref={cornerSurface.withRef(bind)}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-pressable',
       'vx-card',
       'vx-selectable-card',

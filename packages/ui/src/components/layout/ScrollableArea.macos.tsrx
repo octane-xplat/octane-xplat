@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { NSScrollView } from '@octane-xplat/platform/macos'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'octane'
@@ -41,6 +42,8 @@ function scrollableAreaHandle(
 /** AppKit viewport. Pull-to-refresh remains unsupported; apps own a refresh
  * action outside the scrolling content. */
 export function ScrollableArea(props: ScrollableAreaProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners, true)
+
   const area = useScrollableArea({ axis: props.axis })
   const direction = useDirection(),
     liveDirection = useRef(direction)
@@ -71,7 +74,7 @@ export function ScrollableArea(props: ScrollableAreaProps): unknown @{
   const contentProps = area.getContentProps()
 
   <scrollview
-    ref={viewportProps.ref}
+    ref={cornerSurface.withRef(viewportProps.ref)}
     onScroll={viewportProps.onScroll}
     onLayoutChanged={viewportProps.onLayoutChanged}
     orientation={viewportProps.orientation}
@@ -89,7 +92,7 @@ export function ScrollableArea(props: ScrollableAreaProps): unknown @{
     )}
     id={props.id}
     testID={props.testID}
-    className={['vx-scrollable', props.className]}
+    className={[cornerSurface.className, 'vx-scrollable', props.className]}
     accessible={props.accessible}
     accessibilityLabel={props.accessibilityLabel ?? props.label}
     accessibilityHint={props.accessibilityHint}

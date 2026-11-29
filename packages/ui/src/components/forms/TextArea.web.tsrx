@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useImperativeHandle, useLayoutEffect, useRef, useState, useId } from 'octane'
 import { normStyle } from '../layout/layout-child.web'
 import type { TextAreaProps } from '../../props'
@@ -16,6 +17,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  — tsrx infers them from the closure's reads otherwise, and `props.value`
  *  (the thing that changes the height) isn't read inside. */
 export function TextArea(inputProps: TextAreaProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const { inField } = useFieldControl(inputProps)
   const generatedId = useId()
   const controlId = inputProps.id ?? generatedId
@@ -116,7 +119,9 @@ export function TextArea(inputProps: TextAreaProps): JSX.Element @{
 
   const shell = (
     <div
+      ref={cornerSurface.ref}
       className={[
+        cornerSurface.className,
         'vx-textarea-shell',
         props.status && `vx-textarea-shell--status-${props.status.type}`,
         props.isDisabled && 'vx-textarea-shell--disabled',

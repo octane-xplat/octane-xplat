@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import { useContext, useImperativeHandle, useEffect, useRef, useState } from 'octane'
 import type { TextInputProps } from '../../props'
@@ -22,6 +23,8 @@ import { FormField } from './FormField.tsrx'
  *  Android selection survives controlled writes (see text-write). The editor
  *  has a stable host key so optional leading content cannot replace it. */
 function TextInputControl(inputProps: TextInputProps) @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const el = useRef<any>(null)
   const [internal, setInternal] = useState(props.defaultValue ?? '')
@@ -66,7 +69,9 @@ function TextInputControl(inputProps: TextInputProps) @{
   )
 
   <masonview
+    ref={cornerSurface.ref}
     className={[
+      cornerSurface.className,
       'vx-input-shell',
       'vx-input-shell--sized',
       `vx-input-shell--size-${props.size}`,

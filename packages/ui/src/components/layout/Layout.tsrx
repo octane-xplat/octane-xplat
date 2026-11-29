@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import { useMemo, useContext } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -34,6 +35,8 @@ import {
  *  alignment (the middle lane is centered/constrained instead) and the
  *  no-divider block padding collapse (a `:has()` rule). */
 export function Layout(props: LayoutProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const parentPads = useContext(LayoutPaddingContext)
   const parentDivider = useContext(LayoutDividerContext)
   const isFill = (props.height ?? 'fill') === 'fill'
@@ -75,8 +78,8 @@ export function Layout(props: LayoutProps): unknown @{
       <LayoutDividerProvider value={dividerValue}>
         <masonview
           id={props.id}
-          ref={forwardedRef}
-          className={['vx-layout', props.className]}
+          ref={cornerSurface.withRef(forwardedRef)}
+          className={[cornerSurface.className, 'vx-layout', props.className]}
           style={mergeStyle(
             { display: 'flex', ...(isFill ? { flexGrow: 1 } : {}) },
             styleRecord(props.style),
@@ -123,6 +126,8 @@ export function Layout(props: LayoutProps): unknown @{
  *  overrides last). The `--divided` class paints the hairline through the
  *  shared chrome rule. */
 export function LayoutHeader(props: LayoutHeaderProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const pads = useContext(LayoutPaddingContext)
   const dividerCtx = useContext(LayoutDividerContext)
   const hasDivider = props.hasDivider ?? dividerCtx?.defaultHasDividers ?? false
@@ -141,8 +146,8 @@ export function LayoutHeader(props: LayoutHeaderProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={forwardedRef}
-    className={['vx-layout-header', hasDivider && 'vx-layout-header--divided', props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-layout-header', hasDivider && 'vx-layout-header--divided', props.className]}
     style={mergeStyle(
       {
         display: 'flex',
@@ -183,6 +188,8 @@ export function LayoutHeader(props: LayoutHeaderProps): unknown @{
  *  overrides all four. `isScrollable` hosts children in a scrollview —
  *  masonview can't scroll its own overflow. */
 export function LayoutContent(props: LayoutContentProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners, props.isScrollable !== false)
+
   const slots = useContext(LayoutSlotsContext)
   const pads = useContext(LayoutPaddingContext)
   const pad = props.padding != null ? spacingPx(props.padding) : undefined
@@ -214,8 +221,8 @@ export function LayoutContent(props: LayoutContentProps): unknown @{
   @if (props.isScrollable !== false) {
     <scrollview
       id={props.id}
-      ref={forwardedRef}
-      className={['vx-layout-content', 'vx-layout-content--scroll', props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-layout-content', 'vx-layout-content--scroll', props.className]}
       style={mergeStyle(sizeStyle, styleRecord(props.style))}
       orientation="vertical"
       accessible={props.accessible}
@@ -233,8 +240,8 @@ export function LayoutContent(props: LayoutContentProps): unknown @{
   } @else {
     <masonview
       id={props.id}
-      ref={forwardedRef}
-      className={['vx-layout-content', props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-layout-content', props.className]}
       style={mergeStyle({ display: 'flex', ...sizeStyle, ...padStyle }, styleRecord(props.style))}
       accessible={props.accessible}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
@@ -252,6 +259,8 @@ export function LayoutContent(props: LayoutContentProps): unknown @{
 /** Astryx LayoutFooter — native leaf: outer shell owns divider+sizing,
  *  inner box owns the resolved padding channels. */
 export function LayoutFooter(props: LayoutFooterProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const pads = useContext(LayoutPaddingContext)
   const dividerCtx = useContext(LayoutDividerContext)
   const hasDivider = props.hasDivider ?? dividerCtx?.defaultHasDividers ?? false
@@ -269,8 +278,8 @@ export function LayoutFooter(props: LayoutFooterProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={forwardedRef}
-    className={['vx-layout-footer', hasDivider && 'vx-layout-footer--divided', props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-layout-footer', hasDivider && 'vx-layout-footer--divided', props.className]}
     style={mergeStyle(
       {
         display: 'flex',
@@ -303,6 +312,8 @@ export function LayoutFooter(props: LayoutFooterProps): unknown @{
 /** Astryx LayoutPanel — native leaf: fixed-width side column; divider is a
  *  class hook the native stylesheet resolves on the content-facing edge. */
 export function LayoutPanel(props: LayoutPanelProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const area = props.area ?? useContext(LayoutAreaContext) ?? 'start'
   const size = props.resizable?._size ?? props.width
   const pads = useContext(LayoutPaddingContext)
@@ -320,8 +331,9 @@ export function LayoutPanel(props: LayoutPanelProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     className={[
+      cornerSurface.className,
       'vx-layout-panel',
       `vx-layout-panel--${area}`,
       props.hasDivider && 'vx-layout-panel--divided',

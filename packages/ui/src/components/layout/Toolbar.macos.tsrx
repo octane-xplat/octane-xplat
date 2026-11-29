@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { ToolbarProps } from '../../props'
 import { useLayoutEffect, useMemo, useRef } from 'octane'
@@ -11,6 +12,8 @@ const SIZE_MIN: Record<string, number> = { sm: 28, md: 32, lg: 36 }
 
 /** Named action region with stable slots and manual AppKit action focus. */
 export function Toolbar(props: ToolbarProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const size = props.size ?? 'md'
   const gapPx = (props.gap ?? 1) * 4
   const vertical = props.orientation === 'vertical'
@@ -37,9 +40,10 @@ export function Toolbar(props: ToolbarProps): unknown @{
   <SizeProvider value={size}>
     <masonview
       id={props.id}
-      ref={focus.bind}
+      ref={cornerSurface.withRef(focus.bind)}
       {...keyboardProps}
       className={[
+        cornerSurface.className,
         'vx-toolbar',
         'vx-toolbar--' + (props.variant ?? 'transparent'),
         'vx-toolbar--' + size,

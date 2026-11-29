@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useState } from 'octane'
 import type { InputNumberProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -13,6 +14,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  adds a reset affordance. `hasNumberSteppers` gates the buttons
  *  (default shown). */
 export function InputNumber(props: InputNumberProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const { size } = useFieldControlProps(props)
   const [internal, setInternal] = useState(props.defaultValue)
   const controlled = props.value !== undefined
@@ -54,12 +57,13 @@ export function InputNumber(props: InputNumberProps): JSX.Element @{
   const display = value == null ? '' : props.formatValue ? props.formatValue(value) : String(value)
 
   <div
-    ref={(e: any) => applyEscapeProps(e, props)}
+    ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
     id={props.id}
     aria-disabled={props.isDisabled || undefined}
     aria-readonly={props.isReadOnly || undefined}
     aria-busy={props.isLoading || undefined}
     className={[
+      cornerSurface.className,
       'vx-inputnumber',
       props.isDisabled ? 'vx-inputnumber--disabled' : undefined,
       props.isReadOnly ? 'vx-inputnumber--readonly' : undefined,

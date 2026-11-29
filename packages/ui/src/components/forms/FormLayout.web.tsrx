@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useMemo, useContext } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
 import type { FormLayoutProps } from '../../props'
@@ -13,6 +14,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  `Field` renders `display:contents` under this mode so its label/body
  *  become grid items; collapses to a column under 480px (CSS). */
 export function FormLayout(props: FormLayoutProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const parent = useContext(FormLayoutContext)
   const direction = props.direction ?? 'vertical'
   const defaultOptionality = props.defaultOptionality ?? parent.defaultOptionality
@@ -32,8 +35,8 @@ export function FormLayout(props: FormLayoutProps): JSX.Element @{
   <FormLayoutProvider value={value}>
     <div
       id={props.id}
-      ref={forwardedRef}
-      className={['vx-formlayout', `vx-formlayout--${direction}`, props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-formlayout', `vx-formlayout--${direction}`, props.className]}
       style={props.style}
       role={props.accessibilityRole}
       aria-label={props.accessibilityLabel}

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import { useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -13,6 +14,8 @@ import { spacingPx } from './stack-layout'
  *  (`axis="horizontal"`), the cross axis (`"vertical"`), or `both`.
  *  `isInline` is web-only (native containers are always block-level). */
 export function Center(props: CenterProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const axis = props.axis ?? 'both'
 
   const forwardedRef = useMemo(
@@ -27,8 +30,8 @@ export function Center(props: CenterProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={forwardedRef}
-    className={['vx-center', props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-center', props.className]}
     style={mergeStyle(
       {
         justifyContent: axis === 'vertical' ? 'flex-start' : undefined,

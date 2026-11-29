@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useState, useContext } from 'octane'
 import type { CheckboxProps } from '../../props'
@@ -13,6 +14,8 @@ import { useIndicator } from '../feedback/use-indicator.tsrx'
 import { NativeToggleField } from './NativeToggleField.tsrx'
 
 function CheckboxControl(inputProps: CheckboxProps & { standalone?: boolean }) @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const form = useContext(FormLayoutContext)
   const [internal, setInternal] = useState(props.defaultValue ?? false)
@@ -68,10 +71,11 @@ function CheckboxControl(inputProps: CheckboxProps & { standalone?: boolean }) @
         : ''
 
   <masonview
-    ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+    ref={cornerSurface.withRef((v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props)))}
     id={props.id}
     testID={props.testID ?? ''}
     className={[
+      cornerSurface.className,
       'vx-checkbox-row',
       indicatorScope,
       checked && 'vx-checkbox--on',

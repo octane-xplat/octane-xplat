@@ -17,10 +17,15 @@ Two tiers coexist:
 
 ## Clipping an existing UI host
 
-`View`, `Button`, and `Card` take the same `CornerOptions` through the
-`corners` prop. This opt-in clips the existing host and its children. Keep the
-layout host and activation target in place. The default component styling
-returns when the prop is removed.
+Use `CornerSurfaceProps` for a primitive with a paintable UI surface and bind
+`useCornerSurface` on the element that receives the primitive's style and
+class. Forward the prop when a component delegates that surface to another
+primitive, as `Button` does to `Pressable`. Keep the layout host, public ref,
+and activation target in place. Pass the scrollable flag for a viewport to
+preserve scrolling. The default styling returns when the prop is removed.
+
+NativeScript label, image, and other foreign hosts require their own clipping
+integration. A surrounding `View` can own the clip today.
 
 The host bindings share the browser path generator between DOM and AppKit
 Core Graphics. The mobile binding uses Mason's setter. Primitive clipping

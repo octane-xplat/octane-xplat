@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useEffect, useRef } from 'octane'
 import type { ButtonGroupProps } from '../../props'
 import { ButtonGroupProvider } from './button-group-context'
@@ -6,6 +7,8 @@ import { SizeProvider, useSize } from '../layout/size-context'
 import type { JSX } from 'octane/jsx-runtime'
 
 export function ButtonGroup(props: ButtonGroupProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const orientation = props.orientation ?? 'horizontal'
   const size = useSize(props.size, 'md')
   const groupRef = useRef<any>(null)
@@ -82,11 +85,11 @@ export function ButtonGroup(props: ButtonGroupProps): JSX.Element @{
   <ButtonGroupProvider value={value}>
     <SizeProvider value={size}>
       <div
-        ref={(node: any) => (groupRef.current = node)}
+        ref={cornerSurface.withRef((node: any) => (groupRef.current = node))}
         id={props.id}
         role="group"
         aria-label={props.label}
-        className={['vx-button-group', `vx-button-group--${orientation}`, props.className]}
+        className={[cornerSurface.className, 'vx-button-group', `vx-button-group--${orientation}`, props.className]}
         style={props.style}
         onKeyDown={onKeyDown}
       >

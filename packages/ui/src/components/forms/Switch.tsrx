@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useState, useContext } from 'octane'
 import type { SwitchProps } from '../../props'
@@ -12,6 +13,8 @@ import { NativeToggleField } from './NativeToggleField.tsrx'
 
 /** One state/action owner for track, label and keyboard activation. */
 function SwitchControl(inputProps: SwitchProps & { standalone?: boolean }) @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const form = useContext(FormLayoutContext)
   const [internal, setInternal] = useState(props.defaultValue ?? false)
@@ -96,7 +99,9 @@ function SwitchControl(inputProps: SwitchProps & { standalone?: boolean }) @{
     onTap={isBlocked ? undefined : toggle}
   >
     <masonview
+      ref={cornerSurface.ref}
       className={[
+        cornerSurface.className,
         'vx-switch',
         checked && 'vx-switch--on',
         props.isDisabled && 'vx-switch--disabled',

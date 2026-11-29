@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useMemo, useEffect, useImperativeHandle, useRef } from 'octane'
 import { styleRecord } from '../../internal/layout/style-merge'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -92,6 +93,8 @@ function scrollableAreaHandle(viewport: { current: HTMLElement | null }): Scroll
  *  relative wrapper hosts the scroller plus the self-drawn indicator
  *  strip; refresh.web.ts owns the gesture. Only the block axis pulls. */
 function ScrollableAreaRefreshable(props: ScrollableAreaProps) @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const area = useScrollableArea<HTMLDivElement>({
     axis: props.axis,
     overscroll: props.overscroll,
@@ -155,8 +158,9 @@ function ScrollableAreaRefreshable(props: ScrollableAreaProps) @{
   const contentStyle = typeof content.style === 'object' ? content.style : undefined
 
   <div
+    ref={cornerSurface.ref}
     {...layoutChildProps(props, { ...styleRecord(props.style) })}
-    className={['vx-refresh-wrap', props.className]}
+    className={[cornerSurface.className, 'vx-refresh-wrap', props.className]}
   >
     <div
       ref={(el: any) => {
@@ -211,6 +215,8 @@ export function ScrollableArea(props: ScrollableAreaProps): JSX.Element @{
 }
 
 function ScrollableAreaCore(props: ScrollableAreaProps) @{
+  const cornerSurface = useCornerSurface(props.corners, true)
+
   const area = useScrollableArea<HTMLDivElement>({
     axis: props.axis,
     overscroll: props.overscroll,
@@ -241,10 +247,10 @@ function ScrollableAreaCore(props: ScrollableAreaProps) @{
 
   <div
     {...viewport}
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     id={props.id}
     data-testid={props.testID}
-    className={['vx-scrollable', props.className]}
+    className={[cornerSurface.className, 'vx-scrollable', props.className]}
     style={{
       ...viewportStyle,
       ...outer.style,

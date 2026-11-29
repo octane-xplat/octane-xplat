@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useEffect, useState, useId } from 'octane'
 import { cx } from '@octane-xplat/lib'
 import type { SwitchProps } from '../../props'
@@ -14,6 +15,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  (UISwitch/MaterialSwitch) lives in `ui/ios` + `ui/android`. Inside a
  *  FormField the field owns label/description/status. */
 export function Switch(inputProps: SwitchProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const { props, inField } = useFieldControl(inputProps)
   const [internal, setInternal] = useState(props.defaultValue ?? false)
   const checked = props.value ?? internal
@@ -125,7 +128,9 @@ export function Switch(inputProps: SwitchProps): JSX.Element @{
     ) : null
 
   <div
+    ref={cornerSurface.ref}
     className={[
+      cornerSurface.className,
       'vx-switch-field',
       `vx-switch-field--size-${size}`,
       checked && 'vx-switch-field--on',

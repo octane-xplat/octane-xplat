@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useEffect, useRef, useState } from 'octane'
 import type { ThumbnailProps } from '../../props'
@@ -22,6 +23,8 @@ let warnedMissingName = false
  *  placeholder (NS Image's isLoading→false with no imageSource). On touch
  *  targets the remove button is always visible — there is no hover state. */
 export function Thumbnail(props: ThumbnailProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const isLoading = props.isLoading ?? false
   const isDisabled = props.isDisabled ?? false
   const [failed, setFailed] = useState(false)
@@ -118,9 +121,9 @@ export function Thumbnail(props: ThumbnailProps): unknown @{
 
   const content = (
     <masonview
-      ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+      ref={cornerSurface.withRef((v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props)))}
       id={props.id}
-      className={['vx-thumbnail', props.className]}
+      className={[cornerSurface.className, 'vx-thumbnail', props.className]}
       style={mergeStyle(
         mergeStyle({ display: 'grid' }, { width: SIZE, height: SIZE }),
         props.style,

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import type { AvatarGroupProps, AvatarGroupOverflowProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -10,6 +11,8 @@ import { Avatar } from './Avatar.tsrx'
  *  a `+N` avatar. Overlap is one-third of `size`, applied per-item so it
  *  works identically without relying on sibling CSS selectors. */
 export function AvatarGroup(props: AvatarGroupProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const size = props.size ?? 32
   const children = typeof props.children === 'function' ? [] : toChildArray(props.children)
   const shown = props.max != null ? children.slice(0, props.max) : children
@@ -17,9 +20,9 @@ export function AvatarGroup(props: AvatarGroupProps): unknown @{
   const itemStyle = (i: number) => (i === 0 ? undefined : { marginLeft: -size / 3 })
 
   <masonview
-    ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+    ref={cornerSurface.withRef((v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props)))}
     id={props.id}
-    className={['vx-avatar-group', props.className]}
+    className={[cornerSurface.className, 'vx-avatar-group', props.className]}
     style={mergeStyle({ display: 'flex' }, props.style)}
   >
     {typeof props.children === 'function'
@@ -45,11 +48,14 @@ export function AvatarGroup(props: AvatarGroupProps): unknown @{
 
 /** AvatarGroupOverflow — the `+N` counter part (Astryx). */
 export function AvatarGroupOverflow(props: AvatarGroupOverflowProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const size = typeof props.size === 'number' ? props.size : 32
 
   <masonview
+    ref={cornerSurface.ref}
     id={props.id}
-    className={['vx-avatar-overflow', props.className]}
+    className={[cornerSurface.className, 'vx-avatar-overflow', props.className]}
     style={mergeStyle(
       { width: size, height: size, borderRadius: size / 2 },
       styleRecord(props.style),

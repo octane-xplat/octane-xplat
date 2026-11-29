@@ -1,10 +1,13 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { MeterProps } from '../../props'
 import { meterRange } from './meter-math'
 import type { JSX } from 'octane/jsx-runtime'
 
 export function Meter(props: MeterProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const min = props.minValue ?? 0
   const max = props.maxValue ?? props.max ?? 100
   const { min: rangeMin, max: rangeMax, value, ratio } = meterRange(props.value, min, max)
@@ -23,8 +26,9 @@ export function Meter(props: MeterProps): JSX.Element @{
   }
 
   <div
+    ref={cornerSurface.ref}
     id={props.id}
-    className={['vx-meter', props.className]}
+    className={[cornerSurface.className, 'vx-meter', props.className]}
     style={mergeStyle(
       { display: 'grid', placeItems: 'center', position: 'relative', width: size, height: size },
       props.style,

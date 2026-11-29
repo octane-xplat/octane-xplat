@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { NSView } from '@octane-xplat/platform/macos'
 import { useCallback, useContext, useEffect, useId, useRef, useState } from 'octane'
 import type { SliderProps } from '../../props'
@@ -143,6 +144,8 @@ interface SliderDrag {
 }
 
 function SliderControl(inputProps: SliderProps & { controlID: string }) @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const limits = sliderLimits(props)
   const [internal, setInternal] = useState<SliderValue>(props.defaultValue ?? limits.min)
@@ -323,8 +326,9 @@ function SliderControl(inputProps: SliderProps & { controlID: string }) @{
   }
 
   <masonview
+    ref={cornerSurface.ref}
     id={props.controlID}
-    className={['vx-slider-block', props.className]}
+    className={[cornerSurface.className, 'vx-slider-block', props.className]}
     style={props.style}
   >
     {props.valueDisplay === 'text' ? (

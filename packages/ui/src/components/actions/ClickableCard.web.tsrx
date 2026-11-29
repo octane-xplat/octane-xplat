@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { ClickableCardProps } from '../../props'
 import { styleRecord } from '../../internal/layout/style-merge'
 import { cx } from '@octane-xplat/lib'
@@ -6,6 +7,8 @@ import { sanitizeUrl } from '../../routing/safe-url'
 import type { JSX } from 'octane/jsx-runtime'
 
 export function ClickableCard(props: ClickableCardProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const className = cx(
     'vx-card',
     'vx-clickable-card',
@@ -25,12 +28,13 @@ export function ClickableCard(props: ClickableCardProps): JSX.Element @{
 
   @if (props.href && !props.isDisabled) {
     <a
+      ref={cornerSurface.ref}
       id={props.id}
       href={sanitizeUrl(props.href) ?? undefined}
       target={props.target}
       rel={props.target === '_blank' ? 'noreferrer' : undefined}
       aria-label={props.label}
-      className={className}
+      className={[cornerSurface.className, className]}
       style={style}
       onClick={props.onPress}
     >
@@ -38,11 +42,12 @@ export function ClickableCard(props: ClickableCardProps): JSX.Element @{
     </a>
   } @else {
     <button
+      ref={cornerSurface.ref}
       id={props.id}
       type="button"
       aria-label={props.label}
       disabled={props.isDisabled}
-      className={className}
+      className={[cornerSurface.className, className]}
       style={style}
       onClick={props.onPress}
     >

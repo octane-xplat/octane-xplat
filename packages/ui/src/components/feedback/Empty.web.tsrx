@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { EmptyProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
 import { Icon } from '../media/Icon.web.tsrx'
@@ -8,10 +9,12 @@ import type { JSX } from 'octane/jsx-runtime'
  *  (Astryx `EmptyState`). `isCompact` tightens the rhythm via the
  *  `vx-empty--compact` class hook. */
 export function Empty(props: EmptyProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <div
-    ref={(e: any) => applyEscapeProps(e, props)}
+    ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
     id={props.id}
-    className={['vx-empty', props.isCompact && 'vx-empty--compact', props.className]}
+    className={[cornerSurface.className, 'vx-empty', props.isCompact && 'vx-empty--compact', props.className]}
     style={props.style}
   >
     {props.icon ? (

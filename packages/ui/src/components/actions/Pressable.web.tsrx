@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useMemo } from 'octane'
 import { styleRecord } from '../../internal/layout/style-merge'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -28,6 +29,8 @@ export interface PressableInternalProps extends PressableProps {
 }
 
 export function Pressable(props: PressableProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const internal = props as PressableInternalProps
   const asButton = internal._nativeButton === true
   const asAnchor = internal._nativeAnchor === true
@@ -55,7 +58,7 @@ export function Pressable(props: PressableProps): JSX.Element @{
   )
 
   <Tag
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     type={asButton ? (internal._buttonType ?? 'button') : undefined}
     name={asButton ? internal._buttonName : undefined}
     value={asButton ? internal._buttonValue : undefined}
@@ -70,7 +73,7 @@ export function Pressable(props: PressableProps): JSX.Element @{
     disabled={asButton && props.disabled ? true : undefined}
     id={props.id}
     data-testid={props.testID}
-    className={['vx-pressable', props.className]}
+    className={[cornerSurface.className, 'vx-pressable', props.className]}
     {...layoutChildProps(props, {
       ...styleRecord(props.style),
       ...(props.hitSlop ? { margin: -props.hitSlop, padding: props.hitSlop } : {}),

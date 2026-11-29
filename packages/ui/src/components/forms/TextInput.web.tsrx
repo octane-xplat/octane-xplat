@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useImperativeHandle, useRef, useState, useId } from 'octane'
 import { normStyle } from '../layout/layout-child.web'
 import type { TextInputProps } from '../../props'
@@ -10,6 +11,8 @@ import { STATUS_ICON_PATHS } from '../../theme/status-icons'
 import type { JSX } from 'octane/jsx-runtime'
 
 export function TextInput(props: TextInputProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const { inField } = useFieldControl(props)
   const generatedId = useId()
   const controlId = props.id ?? generatedId
@@ -101,7 +104,9 @@ export function TextInput(props: TextInputProps): JSX.Element @{
   // and the <label for> → input focus link). Inside a field, render bare.
   const shell = (
     <div
+      ref={cornerSurface.ref}
       className={[
+        cornerSurface.className,
         'vx-input-shell',
         'vx-input-shell--sized',
         `vx-input-shell--size-${fieldProps.size}`,

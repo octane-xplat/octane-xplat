@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { SeparatorProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
 import type { JSX } from 'octane/jsx-runtime'
@@ -7,8 +8,10 @@ import type { JSX } from 'octane/jsx-runtime'
  *  the axis; `variant` the stroke weight; `label` centers text between two
  *  rule segments; `isFullBleed` escapes the parent's inline padding. */
 export function Separator(props: SeparatorProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
   const vertical = props.orientation === 'vertical'
   const classes = [
+    cornerSurface.className,
     'vx-separator',
     vertical ? 'vx-separator--v' : 'vx-separator--h',
     props.variant === 'strong' && 'vx-separator--strong',
@@ -18,7 +21,7 @@ export function Separator(props: SeparatorProps): JSX.Element @{
 
   @if (props.label != null) {
     <div
-      ref={(e: any) => applyEscapeProps(e, props)}
+      ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
       id={props.id}
       role="separator"
       aria-orientation={vertical ? 'vertical' : 'horizontal'}
@@ -31,7 +34,7 @@ export function Separator(props: SeparatorProps): JSX.Element @{
     </div>
   } @else {
     <div
-      ref={(e: any) => applyEscapeProps(e, props)}
+      ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
       id={props.id}
       role="separator"
       aria-orientation={vertical ? 'vertical' : 'horizontal'}

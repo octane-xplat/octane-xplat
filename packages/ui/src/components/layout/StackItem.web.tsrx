@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useInteractionHost } from '../../gestures/host.web.tsrx'
 import { InteractionScopeProvider } from '../../gestures/context.tsrx'
 import type { StackItemProps } from '../../props'
@@ -14,6 +15,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  cross-axis alignment inside a `Stack`. Carries the flex `min-*: 0`
  *  reset so `size="fill" isScrollable` is a complete scroll region. */
 export function StackItem(props: StackItemProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners, Boolean(props.isScrollable))
+
   const bindInput = useInteractionHost({ ...props, viewport: Boolean(props.isScrollable) })
   const Tag: any = props.as ?? 'div'
 
@@ -34,8 +37,9 @@ export function StackItem(props: StackItemProps): JSX.Element @{
 
   <Tag
     id={props.id}
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     className={[
+      cornerSurface.className,
       'vx-stackitem',
       props.isScrollable ? 'vx-stackitem--scroll' : undefined,
       props.className,

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useState } from 'octane'
 import type { BannerProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -19,6 +20,8 @@ const statusIcon: Record<string, string> = {
  *  toggle unless `collapsible={false}`. `variant="floating"` detaches the
  *  strip visually via the `vx-banner--floating` class hook. */
 export function Banner(props: BannerProps): JSX.Element | null @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const [dismissed, setDismissed] = useState(false)
 
   if (dismissed) {
@@ -38,9 +41,10 @@ export function Banner(props: BannerProps): JSX.Element | null @{
   }
 
   <div
-    ref={(e: any) => applyEscapeProps(e, props)}
+    ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-banner',
       'vx-banner--web',
       `vx-banner--${status}`,

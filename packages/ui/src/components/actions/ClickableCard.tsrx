@@ -28,6 +28,7 @@ export function ClickableCard(props: ClickableCardProps): unknown @{
   }
 
   <Pressable
+    corners={props.corners}
     id={props.id}
     className={[
       'vx-card',

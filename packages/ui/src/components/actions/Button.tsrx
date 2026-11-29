@@ -1,8 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
-import { useCornerHost } from '@octane-xplat/smooth-corners/host'
-import { useMemo } from 'octane'
 import { Utils } from '@nativescript/core'
-import { refList } from '../../internal/accessibility/ref-list'
 import { TextSlot } from '../forms/text-slot.tsrx'
 import type { ButtonProps } from '../../props'
 import { Pressable } from './Pressable.tsrx'
@@ -24,12 +21,6 @@ import { useButtonAction } from './use-button-action.tsrx'
  *  Inside a ButtonGroup the group supplies size/disabled and a position
  *  class for the connected edge treatment. */
 export function Button(props: ButtonProps): unknown @{
-  const cornerRef = useCornerHost(props.corners)
-  const ref = useMemo(
-    () => (cornerRef ? refList(cornerRef, props.ref) : props.ref),
-    [cornerRef, props.ref],
-  )
-
   const group = useButtonGroup()
   const inputGroup = useInputGroup()
   const groupDisabled = Boolean(group?.isDisabled || inputGroup?.isDisabled)
@@ -80,7 +71,6 @@ export function Button(props: ButtonProps): unknown @{
 
   <Pressable
     {...props}
-    ref={ref}
     disabled={isDisabled}
     onDoublePress={disabled ? undefined : props.onDoublePress}
     onLongPress={disabled ? undefined : props.onLongPress}
@@ -92,7 +82,6 @@ export function Button(props: ButtonProps): unknown @{
     onPress={runPress}
     className={[
       'vx-button',
-      props.corners !== undefined && 'vx-corner-host',
       `vx-button--${props.variant ?? 'secondary'}`,
       size && `vx-button--size-${size}`,
       !group &&

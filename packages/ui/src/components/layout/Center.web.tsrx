@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useMemo } from 'octane'
 import { styleRecord } from '../../internal/layout/style-merge'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -12,6 +13,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  (`axis="horizontal"` → justify-content), the cross axis (`"vertical"`
  *  → align-items), or `both`. `isInline` renders `inline-flex`. */
 export function Center(props: CenterProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const axis = props.axis ?? 'both'
   const pad = (v: number | undefined) => (v === undefined ? undefined : v)
   const pInlineStart = pad(
@@ -35,8 +38,8 @@ export function Center(props: CenterProps): JSX.Element @{
 
   <div
     id={props.id}
-    ref={forwardedRef}
-    className={['vx-center', props.isInline ? 'vx-center--inline' : undefined, props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-center', props.isInline ? 'vx-center--inline' : undefined, props.className]}
     style={{
       display: props.isInline ? 'inline-flex' : 'flex',
       flexDirection: 'row',

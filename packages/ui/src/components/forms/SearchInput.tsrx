@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useContext, useImperativeHandle, useEffect, useRef, useState } from 'octane'
 import type { SearchInputProps } from '../../props'
@@ -18,6 +19,8 @@ import { Pressable } from '../actions/Pressable.tsrx'
  *  selection (same path as TextInput); `defaultValue` seeds uncontrolled
  *  use. `returnKeyType` is fixed 'search' — the normalized chrome. */
 function SearchInputControl(inputProps: SearchInputProps) @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const el = useRef<any>(null)
   const [internal, setInternal] = useState(props.defaultValue ?? '')
@@ -59,7 +62,9 @@ function SearchInputControl(inputProps: SearchInputProps) @{
   )
 
   <masonview
+    ref={cornerSurface.ref}
     className={[
+      cornerSurface.className,
       'vx-search',
       props.isDisabled && 'vx-search--disabled',
       props.isReadOnly && 'vx-search--readonly',

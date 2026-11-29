@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { ThumbnailProps } from '../../props'
 import { Icon } from './Icon.macos.tsrx'
@@ -14,6 +15,8 @@ const SIZE = 40
  *  placeholder fallback). Remove button follows the same hover contract —
  *  the renderer's NSTrackingArea drives it. */
 export function Thumbnail(props: ThumbnailProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const isLoading = props.isLoading ?? false
   const isDisabled = props.isDisabled ?? false
   const hasImage = props.src != null && props.src !== ''
@@ -83,8 +86,9 @@ export function Thumbnail(props: ThumbnailProps): unknown @{
 
   const content = (
     <masonview
+      ref={cornerSurface.ref}
       id={props.id}
-      className={['vx-thumbnail', props.className]}
+      className={[cornerSurface.className, 'vx-thumbnail', props.className]}
       style={mergeStyle(
         mergeStyle({ display: 'grid' }, { width: SIZE, height: SIZE }),
         props.style,

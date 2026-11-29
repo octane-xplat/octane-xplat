@@ -7,6 +7,7 @@ import { Pressable } from './Pressable.macos.tsrx'
  *  optional ✕ remove affordance. */
 export function Chip(props: ChipProps): unknown @{
   <Pressable
+    corners={props.corners}
     id={props.id}
     className={[
       'vx-chip',

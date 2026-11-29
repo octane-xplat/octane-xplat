@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useMemo } from 'octane'
 import { styleRecord } from '../../internal/layout/style-merge'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -14,6 +15,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  mapped to main/cross axes, spacing-step gap/padding. Children that need
  *  to overlap belong in `Absolute` instead. */
 export function Stack(props: StackProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners, Boolean(props.isScrollable))
+
   const bindInput = useInteractionHost({ ...props, viewport: Boolean(props.isScrollable) })
   const layout = resolveStackLayout(props)
   const Tag: any = props.as ?? 'div'
@@ -36,8 +39,8 @@ export function Stack(props: StackProps): JSX.Element @{
   <Tag
     id={props.id}
     data-testid={props.testID}
-    ref={forwardedRef}
-    className={['vx-stack', props.isScrollable ? 'vx-stack--scroll' : undefined, props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-stack', props.isScrollable ? 'vx-stack--scroll' : undefined, props.className]}
     style={{
       flexDirection: layout.flexDirection,
       justifyContent: layout.justifyContent,

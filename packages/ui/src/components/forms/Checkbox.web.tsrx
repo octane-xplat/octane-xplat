@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useEffect, useState, useId } from 'octane'
 import { cx } from '@octane-xplat/lib'
 import type { CheckboxProps } from '../../props'
@@ -16,6 +17,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  `indeterminate` property carries the mixed state. Inside a FormField the
  *  field owns label/description/status, so the control renders bare. */
 export function Checkbox(inputProps: CheckboxProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const { props, inField } = useFieldControl(inputProps)
   const [internal, setInternal] = useState(props.defaultValue ?? false)
   const resolved = props.value ?? internal
@@ -100,7 +103,9 @@ export function Checkbox(inputProps: CheckboxProps): JSX.Element @{
   }, [ownChrome, props.status?.message, props.status?.type])
 
   <div
+    ref={cornerSurface.ref}
     className={[
+      cornerSurface.className,
       'vx-checkbox-input',
       props.size && `vx-checkbox-input--size-${props.size}`,
       props.isDisabled && 'vx-checkbox-input--disabled',

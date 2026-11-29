@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { ToolbarProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -12,6 +13,8 @@ const SIZE_MIN: Record<string, number> = { sm: 28, md: 32, lg: 36 }
  *  end slots. Native leaf: the same slot layout minus keyboard roving
  *  (pointer platforms carry the composite-widget arrow navigation). */
 export function Toolbar(props: ToolbarProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const size = props.size ?? 'md'
   const gapPx = (props.gap ?? 1) * 4
   const vertical = props.orientation === 'vertical'
@@ -21,8 +24,9 @@ export function Toolbar(props: ToolbarProps): unknown @{
   <SizeProvider value={size}>
     <masonview
       id={props.id}
-      ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+      ref={cornerSurface.withRef((v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props)))}
       className={[
+        cornerSurface.className,
         'vx-toolbar',
         'vx-toolbar--' + (props.variant ?? 'transparent'),
         'vx-toolbar--' + size,

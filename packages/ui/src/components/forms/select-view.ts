@@ -1,5 +1,5 @@
 import type { ResolvedFieldControlProps } from './field-context'
-import type { PopoverPlacement, SelectOption } from '../../props'
+import type { CornerSurfaceProps, PopoverPlacement, SelectOption } from '../../props'
 import type { SelectOptionGroup } from './select-options'
 
 /** Internal presentation contract for the Select container/view split.
@@ -22,7 +22,7 @@ import type { SelectOptionGroup } from './select-options'
  *  directly from source; when the planned visual-test suite lands, it can
  *  mount this same boundary for the resolved visual-state matrix without
  *  a public export. */
-export interface SelectViewProps extends ResolvedFieldControlProps {
+export interface SelectViewProps extends ResolvedFieldControlProps, CornerSurfaceProps {
   testID?: string
   className?: any
   style?: any

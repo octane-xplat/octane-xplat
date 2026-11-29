@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { FieldGroupProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -6,10 +7,12 @@ import { prepareUIHost, applyUIHostModifiers } from '../../internal/platform/ui-
 
 /** FieldGroup — labeled group of related fields. */
 export function FieldGroup(props: FieldGroupProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <masonview
-    ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+    ref={cornerSurface.withRef((v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props)))}
     id={props.id}
-    className={['vx-fieldgroup', props.className]}
+    className={[cornerSurface.className, 'vx-fieldgroup', props.className]}
     style={mergeStyle({ display: 'flex' }, props.style)}
     accessibilityRole="group"
     accessibilityLabel={props.label}

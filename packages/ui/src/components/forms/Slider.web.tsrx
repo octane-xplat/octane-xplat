@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import 'octane/signals'
 import { useEffect, useRef, useState } from 'octane'
 import type { SliderProps } from '../../props'
@@ -18,6 +19,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  renders the readout when `valueDisplay` asks for it. Drag anywhere on
  *  the widget adjusts by delta. */
 export function Slider(inputProps: SliderProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const host = useRef<HTMLElement | null>(null)
   const measure = useMeasure$()
@@ -163,6 +166,7 @@ export function Slider(inputProps: SliderProps): JSX.Element @{
       aria-label={props.ariaLabel}
       aria-labelledby={props.ariaLabelledBy}
       className={[
+        cornerSurface.className,
         'vx-slider',
         isRange && 'vx-slider--range',
         disabled && 'vx-slider--disabled',
@@ -170,13 +174,13 @@ export function Slider(inputProps: SliderProps): JSX.Element @{
         props.className,
       ]}
       style={props.style}
-      ref={(el: any) => {
+      ref={cornerSurface.withRef((el: any) => {
         host.current = el
         input.ref(el)
         measure.ref(el)
         tooltip.interactionRef(el)
         applyWebProps(el, props.web)
-      }}
+      })}
     >
       <div className="vx-slider-track" aria-hidden="true" />
       <div

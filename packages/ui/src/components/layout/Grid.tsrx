@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import type { GridProps, GridSpanProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -15,6 +16,8 @@ let warnedAboutGap = false
  * @see GridProps for the track grammar, diagnostics, and an example; LayoutChildProps for placement.
  */
 export function Grid(props: GridProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const deprecatedGap = (props as GridProps & { gap?: number | string }).gap
 
   if (deprecatedGap != null && !warnedAboutGap) {
@@ -40,10 +43,10 @@ export function Grid(props: GridProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={(view: any) => {
+    ref={cornerSurface.withRef((view: any) => {
       void (prepareUIHost(view), applyEscapeProps(view, props), applyUIHostModifiers(view, props))
-    }}
-    className={['vx-grid', props.className]}
+    })}
+    className={[cornerSurface.className, 'vx-grid', props.className]}
     style={mergeStyle(
       {
         display: 'grid',
@@ -68,9 +71,12 @@ export function Grid(props: GridProps): unknown @{
 /** GridSpan — spanning Grid child (Astryx); passes through col/row span as
  *  child placement metadata. */
 export function GridSpan(props: GridSpanProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <masonview
+    ref={cornerSurface.ref}
     id={props.id}
-    className={['vx-gridspan', props.className]}
+    className={[cornerSurface.className, 'vx-gridspan', props.className]}
     style={{
       ...styleRecord(props.style),
       gridColumn:

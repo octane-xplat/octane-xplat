@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { EmptyProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -7,10 +8,12 @@ import { Icon } from '../media/Icon.tsrx'
 
 /** Empty — empty-state block: icon + title + description + actions. */
 export function Empty(props: EmptyProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <masonview
-    ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+    ref={cornerSurface.withRef((v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props)))}
     id={props.id}
-    className={['vx-empty', props.isCompact && 'vx-empty--compact', props.className]}
+    className={[cornerSurface.className, 'vx-empty', props.isCompact && 'vx-empty--compact', props.className]}
     style={mergeStyle({ display: 'flex' }, props.style)}
   >
     {props.icon ? (

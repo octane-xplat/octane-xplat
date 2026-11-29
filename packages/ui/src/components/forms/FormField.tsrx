@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import { useContext, useId, useRef } from 'octane'
 import type { FormFieldProps } from '../../props'
@@ -16,6 +17,8 @@ import { nativeFieldStatusVariant } from './field-status-variant'
  *  native label width is per field because the web grid's shared auto column
  *  has no native analog. Form-wide optionality suppresses redundant markers. */
 export function FormField(props: FormFieldProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const generatedControlId = useId()
   const fieldRef = useRef<any>(null)
   const form = useContext(FormLayoutContext)
@@ -135,12 +138,12 @@ export function FormField(props: FormFieldProps): unknown @{
   }
 
   <masonview
-    ref={(view: any) => {
+    ref={cornerSurface.withRef((view: any) => {
       fieldRef.current = view
       void (prepareUIHost(view), applyEscapeProps(view, props), applyUIHostModifiers(view, props))
-    }}
+    })}
     id={props.id}
-    className={[rootClass, isHorizontalLabels && 'vx-field--hl']}
+    className={[cornerSurface.className, rootClass, isHorizontalLabels && 'vx-field--hl']}
     style={mergeStyle(
       { display: 'flex', flexDirection: isHorizontalLabels ? 'row' : 'column' },
       fieldStyle,

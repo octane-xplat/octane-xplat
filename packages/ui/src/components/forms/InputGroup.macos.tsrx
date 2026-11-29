@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useMemo, useId } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -12,6 +13,8 @@ import { SizeProvider, useSize } from '../layout/size-context'
 /** InputGroup — labeled joined input surface; members flatten their own
  *  chrome via `useInputGroup()`. */
 export function InputGroup(props: InputGroupProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const groupId = useId()
   const size = useSize(props.size, 'md')
   const group = { isDisabled: props.isDisabled, size }
@@ -47,8 +50,9 @@ export function InputGroup(props: InputGroupProps): unknown @{
     <InputGroupProvider value={group}>
       <SizeProvider value={size}>
         <masonview
-          ref={forwardedRef}
+          ref={cornerSurface.withRef(forwardedRef)}
           className={[
+            cornerSurface.className,
             'vx-inputgroup',
             props.isDisabled && 'vx-inputgroup--disabled',
             props.status && `vx-inputgroup--status-${props.status.type}`,
@@ -65,6 +69,8 @@ export function InputGroup(props: InputGroupProps): unknown @{
 }
 
 export function InputGroupText(props: InputGroupTextProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const forwardedRef = useMemo(
     () =>
       refList((v: any) => {
@@ -77,8 +83,8 @@ export function InputGroupText(props: InputGroupTextProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={forwardedRef}
-    className={['vx-inputgroup-text', props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-inputgroup-text', props.className]}
     style={mergeStyle(
       { justifyContent: 'center', alignItems: 'center' },
       mergeStyle({ display: 'flex' }, props.style),

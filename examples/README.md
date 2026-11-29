@@ -42,7 +42,7 @@ with the code or runner they exercise; they are not instructional walkthroughs.
 | [`sharing/`](sharing/) | [Share text and URLs](../docs/platform/platform-services.md#share-text-and-urls) |
 | [`startup/`](startup/) | [Splash screen](../docs/packages/package-splash-screen.md) |
 | [`storage/`](storage/) | [Local storage](../docs/app/local-storage.md) |
-| [`styling/`](styling/) | [Shape the corners of a view, button, or card](../docs/app/primitives.md#shape-the-corners-of-a-view-button-or-card) |
+| [`styling/`](styling/) | [Shape the corners of a UI primitive](../docs/app/primitives.md#shape-the-corners-of-a-ui-primitive) |
 | [`tables/`](tables/) | [Interactive tables](../docs/packages/package-table.md) |
 | [`text/`](text/) | [Balance lines in a heading](../docs/app/components.md#balance-lines-in-a-short-heading) and [measure text with Pretext](../docs/packages/package-pretext.md) |
 | [`updates/`](updates/) | [App updates](../docs/app/updates.md) |

@@ -6,7 +6,7 @@ Related APIs: @octane-xplat/smooth-corners, SmoothCorners, CornerOptions, Smooth
 
 ## Starting point
 
-For clipping a primitive in place, see [primitive corners](../../../docs/app/primitives.md#shape-the-corners-of-a-view-button-or-card).
+For clipping a primitive in place, see [primitive corners](../../../docs/app/primitives.md#shape-the-corners-of-a-ui-primitive).
 
 A configured Xplat app uses a supported web, mobile Mason, or AppKit host. Native Windows and GTK have no supported adapters. The developer needs a shared curve with independently controlled descendant clipping. Pixel parity, OS input and accessibility require their own qualification; native mask reads are not substitutes.
 

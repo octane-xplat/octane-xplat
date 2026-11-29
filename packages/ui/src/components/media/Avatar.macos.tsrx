@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import type { AvatarProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -9,6 +10,8 @@ import { Image } from './Image.macos.tsrx'
  *  `size` sets the square + border-radius inline so the circle is identical
  *  across targets. */
 export function Avatar(props: AvatarProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const size =
     typeof props.size === 'number'
       ? props.size
@@ -19,9 +22,9 @@ export function Avatar(props: AvatarProps): unknown @{
   const box = { width: size, height: size, borderRadius: size / 2 }
 
   <masonview
-    ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+    ref={cornerSurface.withRef((v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props)))}
     id={props.id}
-    className={['vx-avatar', props.className]}
+    className={[cornerSurface.className, 'vx-avatar', props.className]}
     style={mergeStyle({ display: 'flex' }, { ...styleRecord(props.style), ...box })}
     accessibilityLabel={props.alt}
   >

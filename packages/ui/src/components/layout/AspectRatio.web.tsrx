@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -11,6 +12,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  consumers can override; the `vx-aspectratio-fit-*` classes drive how the
  *  fill wrapper + media children cover/contain/center inside it). */
 export function AspectRatio(props: AspectRatioProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const fit = props.fit ?? 'cover'
   const ellipse = props.shape === 'ellipse'
 
@@ -27,8 +30,9 @@ export function AspectRatio(props: AspectRatioProps): JSX.Element @{
 
   <div
     id={props.id}
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     className={[
+      cornerSurface.className,
       'vx-aspectratio',
       `vx-aspectratio-fit-${fit}`,
       ellipse ? 'vx-aspectratio--ellipse' : undefined,

@@ -1,14 +1,17 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { AbsoluteProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
 import type { JSX } from 'octane/jsx-runtime'
 
 export function Absolute(props: AbsoluteProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <div
     id={props.id}
-    className={['vx-absolute', props.className]}
+    className={[cornerSurface.className, 'vx-absolute', props.className]}
     style={props.style}
-    ref={(el: any) => applyEscapeProps(el, props)}
+    ref={cornerSurface.withRef((el: any) => applyEscapeProps(el, props))}
     role={props.accessibilityRole}
     aria-label={props.accessibilityLabel}
     aria-hidden={props.accessible === false ? true : undefined}

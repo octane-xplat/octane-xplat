@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -16,6 +17,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  structure is inert, so the outer/inner split is forward-compatible
  *  rather than dead code. */
 export function Section(props: SectionProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const variant = props.variant ?? 'section'
   const dividers = new Set(props.dividers ?? [])
   const padding = spacingPx(props.padding) ?? 16
@@ -37,8 +40,8 @@ export function Section(props: SectionProps): JSX.Element @{
 
   <div
     id={props.id}
-    ref={forwardedRef}
-    className={['vx-section', `vx-section--${variant}`, props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-section', `vx-section--${variant}`, props.className]}
     style={mergeStyle(
       {
         marginInlineStart: 'calc(-1 * var(--container-padding-inline-start, 0px))',

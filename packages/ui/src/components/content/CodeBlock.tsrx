@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import type { PercentLengthType } from '@nativescript/core'
 import { useMemo, useState } from 'octane'
@@ -75,6 +76,8 @@ function NativeCodeLine(props: {
  *  vertical ScrollView; unwrapped long lines clip rather than scroll
  *  horizontally (documented limitation — NS ScrollView is single-axis). */
 export function CodeBlock(props: CodeBlockProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const scheme = useColorScheme()
   const language = props.language ?? 'plaintext'
   const hasLanguageLabel = props.hasLanguageLabel ?? true
@@ -230,9 +233,10 @@ export function CodeBlock(props: CodeBlockProps): unknown @{
   )
 
   <masonview
-    ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+    ref={cornerSurface.withRef((v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props)))}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-codeblock',
       `vx-codeblock--${container}`,
       `vx-codeblock--${size}`,

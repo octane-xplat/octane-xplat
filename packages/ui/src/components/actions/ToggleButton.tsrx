@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useState } from 'octane'
 import type { ToggleButtonProps, ToggleButtonGroupProps } from '../../props'
@@ -64,6 +65,8 @@ export function ToggleButton(props: ToggleButtonProps): unknown @{
  * @see ToggleButtonGroupProps.
  */
 export function ToggleButtonGroup(props: ToggleButtonGroupProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const type = props.type ?? 'single'
   const controlled = props.value
   const selected = new Set(
@@ -97,8 +100,10 @@ export function ToggleButtonGroup(props: ToggleButtonGroupProps): unknown @{
 
   <ToggleButtonGroupProvider value={context}>
     <masonview
+      ref={cornerSurface.ref}
       id={props.id}
       className={[
+        cornerSurface.className,
         'vx-toggle-button-group',
         `vx-button-group--${props.orientation ?? 'horizontal'}`,
         props.className,

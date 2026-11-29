@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import { useContext, useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -20,6 +21,8 @@ import { resolveStackLayout } from './stack-layout'
  *  `isScrollable` hosts the flow inside a ScrollView — NS layouts can't
  *  scroll their own overflow. */
 export function Stack(props: StackProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners, Boolean(props.isScrollable))
+
   const scopes = useContext(InteractionScopeContext)
   const bindInput = useInteractionHost({ ...props, viewport: Boolean(props.isScrollable) })
   const layout = resolveStackLayout(props)
@@ -53,8 +56,8 @@ export function Stack(props: StackProps): unknown @{
     <scrollview
       id={props.id}
       testID={props.testID ?? ''}
-      ref={forwardedRef}
-      className={['vx-stack', 'vx-stack--scroll', props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-stack', 'vx-stack--scroll', props.className]}
       style={{ ...sizingStyle, ...styleRecord(props.style) }}
       orientation={layout.flexDirection === 'row' ? 'horizontal' : 'vertical'}
       accessible={props.accessible}
@@ -84,8 +87,8 @@ export function Stack(props: StackProps): unknown @{
     <masonview
       id={props.id}
       testID={props.testID ?? ''}
-      ref={forwardedRef}
-      className={['vx-stack', props.className]}
+      ref={cornerSurface.withRef(forwardedRef)}
+      className={[cornerSurface.className, 'vx-stack', props.className]}
       style={mergeStyle(
         {
           flexDirection: layout.flexDirection,

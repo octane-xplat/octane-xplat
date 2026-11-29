@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useContext, useId } from 'octane'
 import type { FormFieldProps } from '../../props'
@@ -13,6 +14,9 @@ import { Pressable } from '../actions/Pressable.macos.tsrx'
 /** Shared field wrapper for labels, descriptions, and validation status.
  *  Mirrors the other platform leaves' FormLayout integration. */
 export function FormField(props: FormFieldProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
+
   const generatedControlId = useId()
   const form = useContext(FormLayoutContext)
   const isHorizontalLabels = form.direction === 'horizontal-labels'
@@ -103,9 +107,9 @@ export function FormField(props: FormFieldProps): unknown @{
 
   @if (isHorizontalLabels) {
     <masonview
-      ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+      ref={cornerSurface.withRef((v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props)))}
       id={props.id}
-      className={[rootClass, 'vx-field--hl']}
+      className={[cornerSurface.className, rootClass, 'vx-field--hl']}
       style={mergeStyle({ flexDirection: 'row' }, mergeStyle({ display: 'flex' }, fieldStyle))}
     >
       <masonview
@@ -125,9 +129,9 @@ export function FormField(props: FormFieldProps): unknown @{
     </masonview>
   } @else {
     <masonview
-      ref={(v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))}
+      ref={cornerSurface.withRef((v: any) => void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props)))}
       id={props.id}
-      className={rootClass}
+      className={[cornerSurface.className, rootClass]}
       style={mergeStyle({ display: 'flex', flexDirection: 'column' }, fieldStyle)}
     >
       {labelNode}

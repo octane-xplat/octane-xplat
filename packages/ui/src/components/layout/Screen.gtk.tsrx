@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { ScreenProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -19,6 +20,8 @@ import { prepareUIHost, applyUIHostModifiers } from '../../internal/platform/ui-
  * @see ScreenProps, SafeAreaProps.
  */
 export function Screen(props: ScreenProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <masonview
     className="vx-screen-shell"
     id={props.id}
@@ -26,7 +29,8 @@ export function Screen(props: ScreenProps): unknown @{
     style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}
   >
     <masonview
-      className={['vx-screen-content', props.className]}
+      ref={cornerSurface.ref}
+      className={[cornerSurface.className, 'vx-screen-content', props.className]}
       style={mergeStyle({ display: 'flex', flexDirection: 'column', flexGrow: 1 }, props.style)}
     >
       {props.children}

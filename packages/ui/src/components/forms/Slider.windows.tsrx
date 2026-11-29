@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import 'octane/signals'
 import { useCallback, useEffect, useRef, useState } from 'octane'
 import type { View } from '@nativescript/core'
@@ -24,6 +25,8 @@ import './Slider.windows.css'
 
 /** Shared drawing and delta-based pan; transparent WinUI peers own keyboard and RangeValue. */
 export function Slider(inputProps: SliderProps): unknown @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const { props, inField } = useFieldControl(inputProps)
   const bounds = sliderBounds(props)
   const { min, max, step } = bounds
@@ -148,8 +151,9 @@ export function Slider(inputProps: SliderProps): unknown @{
 
   const body = (
     <masonview
+      ref={cornerSurface.ref}
       id={props.id}
-      className={['vx-slider-body-windows', props.className]}
+      className={[cornerSurface.className, 'vx-slider-body-windows', props.className]}
       style={mergeStyle({ display: 'flex' }, props.style)}
     >
       @if (props.valueDisplay === 'tooltip') {

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { NSTextField, NSView, NSWindow } from '@octane-xplat/platform/macos'
 import './SelectView.macos.css'
 import { appKitTextChange } from '../../internal/platform/appkit-events.macos'
@@ -125,6 +126,8 @@ function SelectOptionRow(input: {
 /** Select presentation — resolved finite-list state in, user intents out.
  *  Internal only; consumers use `Select`. */
 export function SelectView(props: SelectViewProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const translate = useTranslator()
   const anchor = useRef<NSView | null>(null)
   const search = useRef<NSTextField | null>(null)
@@ -426,11 +429,12 @@ export function SelectView(props: SelectViewProps): unknown @{
 
   <>
     <masonview
-      ref={anchor}
+      ref={cornerSurface.withRef(anchor)}
       {...triggerKeys}
       id={props.id}
       testID={props.testID}
       className={[
+        cornerSurface.className,
         'vx-pressable',
         'vx-select-trigger',
         'vx-select-trigger--appkit',

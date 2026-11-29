@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useCallback, useEffect, useRef, useState } from 'octane'
 import type { View } from '@nativescript/core'
@@ -16,6 +17,8 @@ import { RadioListProvider } from './option-list-contexts'
  *  `horizontal`). Options come from the `options` prop or `RadioListItem`
  *  children (Astryx child part). */
 export function RadioGroup(inputProps: RadioGroupProps): unknown @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const [internal, setInternal] = useState(props.defaultValue)
   const current = props.value ?? internal
@@ -61,9 +64,10 @@ export function RadioGroup(inputProps: RadioGroupProps): unknown @{
   }
 
   <masonview
-    ref={bindRoot}
+    ref={cornerSurface.withRef(bindRoot)}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-radio-group',
       props.horizontal && 'vx-radio-group--row',
       props.isDisabled && 'vx-radio-group--disabled',

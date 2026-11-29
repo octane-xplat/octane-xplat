@@ -1,4 +1,4 @@
-import { Button, Card, Text, View } from '@octane-xplat/ui'
+import { Badge, Button, Card, Stack, Text } from '@octane-xplat/ui'
 
 export function TripActions(props: { save: () => void }) {
   return (
@@ -7,14 +7,15 @@ export function TripActions(props: { save: () => void }) {
       <Text>Weekend in Kyoto</Text>
 
       {/* 2. Use the same curve on an existing view or control. */}
-      <View corners={12} style={{ backgroundColor: '#dbeafe', padding: 8 }}>
+      <Stack corners={12} gap={2} style={{ backgroundColor: '#dbeafe', padding: 8 }}>
+        <Badge corners={8}>Draft</Badge>
         <Button
           corners={{ radius: 10, curve: 'squircle', smoothing: 0.6 }}
           label="Save trip"
           variant="primary"
           onPress={props.save}
         />
-      </View>
+      </Stack>
     </Card>
   )
 }

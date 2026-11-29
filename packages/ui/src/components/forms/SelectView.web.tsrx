@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import 'octane/signals'
 import { useTranslator } from '../../internal/platform/internationalization'
 import { useEffect, useId, useRef } from 'octane'
@@ -15,6 +16,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  Owns trigger/option focus, keyboard navigation, and type-ahead matching;
  *  internal only — consumers use `Select`. */
 export function SelectView(props: SelectViewProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const translate = useTranslator()
   const anchor = useRef<HTMLDivElement | null>(null)
   const search = useRef<HTMLInputElement | null>(null)
@@ -202,13 +205,14 @@ export function SelectView(props: SelectViewProps): JSX.Element @{
 
   <>
     <div
-      ref={(element: any) => {
+      ref={cornerSurface.withRef((element: any) => {
         anchor.current = element
-      }}
+      })}
       id={props.id}
       role={!props.searchable || props.isReadOnly ? 'combobox' : 'button'}
       tabIndex={props.isDisabled && !props.disabledMessage ? -1 : 0}
       className={[
+        cornerSurface.className,
         'vx-select-trigger',
         props.variant === 'ghost' && 'vx-select--ghost',
         props.isDisabled && 'vx-select--disabled',

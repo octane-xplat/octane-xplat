@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import type { PercentLengthType } from '@nativescript/core'
 import { useMemo, useState } from 'octane'
@@ -15,6 +16,8 @@ import { syntaxColor } from '../../markdown/code-tokenizer'
  *  mono line unless the token map supplies a concrete override (documented
  *  coverage gap: fine-grained syntax colors are web/mobile only). */
 export function CodeBlock(props: CodeBlockProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const scheme = getColorScheme()
   const language = props.language ?? 'plaintext'
   const hasLanguageLabel = props.hasLanguageLabel ?? true
@@ -104,8 +107,9 @@ export function CodeBlock(props: CodeBlockProps): unknown @{
   )
 
   <masonview
+    ref={cornerSurface.ref}
     id={props.id}
-    className={['vx-codeblock', `vx-codeblock--${container}`, props.className]}
+    className={[cornerSurface.className, 'vx-codeblock', `vx-codeblock--${container}`, props.className]}
     style={mergeStyle(
       { flexDirection: 'column' },
       mergeStyle({ display: 'flex' }, { flexDirection: 'column', ...styleRecord(props.style) }),

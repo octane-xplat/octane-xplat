@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { NSView } from '@octane-xplat/platform/macos'
 import { useCallback, useId, useRef, useState } from 'octane'
 import type { SwitchProps } from '../../props'
@@ -11,6 +12,8 @@ import { ActivityIndicator } from '../feedback/ActivityIndicator.macos.tsrx'
 import { AppKitLabelPress } from '../actions/label-press.macos.tsrx'
 
 export function Switch(inputProps: SwitchProps): unknown @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const { props, inField } = useFieldControl(inputProps)
   const generatedID = useId()
   const controlID = props.id ?? generatedID
@@ -119,7 +122,8 @@ export function Switch(inputProps: SwitchProps): unknown @{
   }
 
   <masonview
-    className={['vx-switch-field--appkit', props.className]}
+    ref={cornerSurface.ref}
+    className={[cornerSurface.className, 'vx-switch-field--appkit', props.className]}
     style={mergeStyle(props.width != null ? { width: props.width } : {}, props.style)}
   >
     <masonview

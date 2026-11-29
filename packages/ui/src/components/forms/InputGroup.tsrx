@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useMemo, useId } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -19,6 +20,8 @@ import { SizeProvider, useSize } from '../layout/size-context'
  *  GTK's group role and maps to NativeScript's available role vocabulary.
  *  Member controls share label/help/state, without sharing a control ID. */
 export function InputGroup(props: InputGroupProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const fieldProps = useFieldControlProps(props)
   const groupId = useId()
   const size = useSize(fieldProps.size, 'md')
@@ -60,8 +63,9 @@ export function InputGroup(props: InputGroupProps): unknown @{
     <InputGroupProvider value={group}>
       <SizeProvider value={size}>
         <masonview
-          ref={forwardedRef}
+          ref={cornerSurface.withRef(forwardedRef)}
           className={[
+            cornerSurface.className,
             'vx-inputgroup',
             fieldProps.isDisabled && 'vx-inputgroup--disabled',
             fieldProps.status && `vx-inputgroup--status-${fieldProps.status.type}`,
@@ -88,6 +92,8 @@ export function InputGroup(props: InputGroupProps): unknown @{
 /** InputGroupText — a prefix/suffix segment inside an InputGroup. String
  *  children render as a label; components render as-is. */
 export function InputGroupText(props: InputGroupTextProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const forwardedRef = useMemo(
     () =>
       refList((v: any) => {
@@ -100,8 +106,8 @@ export function InputGroupText(props: InputGroupTextProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={forwardedRef}
-    className={['vx-inputgroup-text', props.className]}
+    ref={cornerSurface.withRef(forwardedRef)}
+    className={[cornerSurface.className, 'vx-inputgroup-text', props.className]}
     style={mergeStyle({ display: 'flex' }, props.style)}
   >
     <TextSlot>{props.children}</TextSlot>

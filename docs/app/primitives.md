@@ -120,37 +120,68 @@ export function Choices() {
 .choices { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 ```
 
-## Shape the corners of a view, button, or card
+## Shape the corners of a UI primitive
 
 Add `corners={24}` to clip a component and its contents to a smooth curve.
 The radius is measured in logical pixels, so it uses the same units as a
 numeric width. Pass an object to choose another curve. This works on web,
-iOS, Android, and macOS.
+iOS, Android, and macOS on styled containers, controls, and feedback
+surfaces such as `Stack`, `Card`, `Button`, `TextInput`, and `Badge`.
 
 ```tsx
-import { Button, Card, View } from '@octane-xplat/ui'
+import { Badge, Button, Card, Stack } from '@octane-xplat/ui'
 
 export function TripActions(props: { save: () => void }) {
   return (
     <Card corners={24} variant="muted" padding={4}>
-      <View corners={12} style={{ backgroundColor: '#dbeafe', padding: 8 }}>
+      <Stack corners={12} gap={2} style={{ backgroundColor: '#dbeafe', padding: 8 }}>
+        <Badge corners={8}>Draft</Badge>
         <Button
           corners={{ radius: 10, curve: 'squircle', smoothing: 0.6 }}
           label="Save trip"
           variant="primary"
           onPress={props.save}
         />
-      </View>
+      </Stack>
     </Card>
   )
 }
 ```
 
-Removing `corners` restores the component's regular border radius and
-overflow. The clip can cut off outer effects such as a CSS shadow or a focus
-outline. Use [SmoothCorners](../packages/package-smooth-corners.md#shape-a-panel)
-when a panel needs an inside border that follows the curve, visible overflow,
-or a separate shadow. Native Windows and GTK reject the primitive prop.
+Built-in scrollable surfaces keep scrolling inside the curve. Omitting `corners`
+restores the usual border radius and overflow. Native Windows and GTK reject
+the prop.
+
+```tsx
+import { Stack, Text } from '@octane-xplat/ui'
+
+export function SavedTrips() {
+  return (
+    <Stack corners={16} isScrollable height={48} padding={2} style={{ backgroundColor: '#dbeafe' }}>
+      <Text>Kyoto</Text>
+      <Text>Osaka</Text>
+      <Text>Nara</Text>
+    </Stack>
+  )
+}
+```
+
+The clip can cut off outer paint such as a shadow. Use a shaped `View` around
+content that owns its own rendering, such as an image or native widget. Use
+[SmoothCorners](../packages/package-smooth-corners.md#shape-a-panel) for a
+panel with an inside border that follows the curve or a separate shadow.
+
+```tsx
+import { Image, View } from '@octane-xplat/ui'
+
+export function TripPhoto(props: { src: string }) {
+  return (
+    <View corners={16} style={{ width: 144, height: 96 }}>
+      <Image src={props.src} style={{ width: 144, height: 96 }} />
+    </View>
+  )
+}
+```
 
 [See the complete example](../../examples/styling/primitive-corners.tsrx).
 

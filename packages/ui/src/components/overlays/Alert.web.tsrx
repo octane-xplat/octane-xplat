@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { AlertProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
 import { Icon } from '../media/Icon.web.tsrx'
@@ -7,12 +8,14 @@ import type { JSX } from 'octane/jsx-runtime'
 /** Alert — status callout. `tone` picks a class modifier; error gets
  *  role=alert, the rest role=status. */
 export function Alert(props: AlertProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const tone = props.tone ?? 'info'
 
   <div
-    ref={(e: any) => applyEscapeProps(e, props)}
+    ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
     id={props.id}
-    className={['vx-alert', 'vx-alert--' + tone, props.className]}
+    className={[cornerSurface.className, 'vx-alert', 'vx-alert--' + tone, props.className]}
     style={props.style}
     role={tone === 'error' ? 'alert' : 'status'}
   >

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useCallback, useEffect, useRef, useState } from 'octane'
 import type { View } from '@nativescript/core'
@@ -16,6 +17,8 @@ import { SegmentedControlProvider } from './option-list-contexts'
  *  selected (`--on`). Options come from `options` or `SegmentedControlItem`
  *  children; `layout="fill"` stretches segments to the full width. */
 export function SegmentedControl(inputProps: SegmentedControlProps): unknown @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const [internal, setInternal] = useState(props.defaultValue)
   const current = props.value ?? internal
@@ -61,9 +64,10 @@ export function SegmentedControl(inputProps: SegmentedControlProps): unknown @{
   }
 
   <masonview
-    ref={bindRoot}
+    ref={cornerSurface.withRef(bindRoot)}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-segmented',
       props.layout === 'fill' && 'vx-segmented--fill',
       props.isDisabled && 'vx-segmented--disabled',

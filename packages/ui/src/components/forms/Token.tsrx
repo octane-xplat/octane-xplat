@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -14,6 +15,7 @@ import { Pressable } from '../actions/Pressable.tsrx'
 /** Token — inline entity chip. Native leaf: a chip row; `onClick`/`href`
  *  (opens the URL) make it pressable, `onRemove` adds the ✕ affordance. */
 export function Token(props: TokenProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
   const icon =
     props.icon == null ? null : typeof props.icon === 'string' ? (
       <Icon name={props.icon} size={14} />
@@ -44,6 +46,7 @@ export function Token(props: TokenProps): unknown @{
       {props.endContent}
       @if (props.onRemove != null) {
         <Pressable
+        corners={props.corners}
           className="vx-token-remove"
           disabled={props.isDisabled}
           onPress={() => props.onRemove?.()}
@@ -98,9 +101,9 @@ export function Token(props: TokenProps): unknown @{
 
   return (
     <masonview
-      ref={forwardedRef}
+      ref={cornerSurface.withRef(forwardedRef)}
       id={props.id}
-      className={classes}
+      className={[cornerSurface.className, classes]}
       style={mergeStyle({ display: 'flex' }, props.style)}
       accessibilityLabel={props.isLabelHidden ? props.label : undefined}
       accessibilityHint={props.description}

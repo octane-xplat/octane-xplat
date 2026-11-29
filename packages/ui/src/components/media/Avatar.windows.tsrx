@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { View as NativeView } from '@nativescript/core'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import type {
@@ -31,9 +32,13 @@ function initials(name: string): string {
 
 /** Status dot positioned on the avatar's end edge. */
 export function AvatarStatusDot(props: AvatarStatusDotProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <masonview
+    ref={cornerSurface.ref}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-avatar-status',
       `vx-statusdot--${props.variant ?? 'neutral'}`,
       props.className,
@@ -45,15 +50,17 @@ export function AvatarStatusDot(props: AvatarStatusDotProps): unknown @{
 
 /** Circular Windows image with named initials when no source is supplied. */
 export function Avatar(props: AvatarProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const size = px(props.size)
   const box = { width: size, height: size, borderRadius: size / 2 }
   const label = props.alt ?? props.name
   const fallback = props.fallback ?? (props.name ? initials(props.name) : '')
 
   <masonview
-    ref={(view: NativeView | null) => void (prepareUIHost(view), applyEscapeProps(view, props), applyUIHostModifiers(view, props))}
+    ref={cornerSurface.withRef((view: NativeView | null) => void (prepareUIHost(view), applyEscapeProps(view, props), applyUIHostModifiers(view, props)))}
     id={props.id}
-    className={['vx-avatar', props.className]}
+    className={[cornerSurface.className, 'vx-avatar', props.className]}
     style={mergeStyle(
       { display: 'flex', position: 'relative' },
       { ...styleRecord(props.style), ...box },

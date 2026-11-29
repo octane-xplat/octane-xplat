@@ -1,6 +1,6 @@
-### Clip a view, button, or card to smooth corners
+### Give UI primitives smooth corners
 
-Give a UI primitive a smooth outline and keep its contents inside the curve on web, iOS, Android, and macOS.
+Use the same `corners` prop on views, stacks, cards, buttons, badges, form controls, and other styled surfaces on web, iOS, Android, and macOS.
 
 ```tsx
 import { Button } from '@octane-xplat/ui'
@@ -10,4 +10,4 @@ export function SaveButton(props: { save: () => void }) {
 }
 ```
 
-[Shape the corners of a view, button, or card](https://octane-xplat.goddardai.org/primitives#shape-the-corners-of-a-view-button-or-card).
+[Shape the corners of a UI primitive](https://octane-xplat.goddardai.org/primitives#shape-the-corners-of-a-ui-primitive).

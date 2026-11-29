@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useCallback, useContext, useId, useRef, useState } from 'octane'
 import type { InputNumberProps, TextInputHandle } from '../../props'
@@ -21,6 +22,8 @@ type NumberRequest =
 function InputNumberControl(
   inputProps: InputNumberProps & { inputID: string; rootID?: string },
 ) @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const [internal, setInternal] = useState<number | null>(props.defaultValue ?? null)
   const controlled = props.value !== undefined
@@ -115,9 +118,10 @@ function InputNumberControl(
   }
 
   <masonview
-    ref={bind}
+    ref={cornerSurface.withRef(bind)}
     id={props.rootID}
     className={[
+      cornerSurface.className,
       'vx-inputnumber',
       props.isDisabled && 'vx-inputnumber--disabled',
       props.isReadOnly && 'vx-inputnumber--readonly',

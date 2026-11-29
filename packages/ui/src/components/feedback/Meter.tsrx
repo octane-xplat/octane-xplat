@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import type { MeterProps } from '../../props'
 import { cx } from '@octane-xplat/lib'
@@ -35,6 +36,8 @@ function ringSvg(
  * @see MeterProps; ProgressBarProps for operations.
  */
 export function Meter(props: MeterProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const min = props.minValue ?? 0
   const max = props.maxValue ?? props.max ?? 100
   const { max: rangeMax, value, ratio } = meterRange(props.value, min, max)
@@ -44,8 +47,9 @@ export function Meter(props: MeterProps): unknown @{
   const trackColor = props.trackColor ?? '#e1ecf7'
 
   <masonview
+    ref={cornerSurface.ref}
     id={props.id}
-    className={['vx-meter', props.className]}
+    className={[cornerSurface.className, 'vx-meter', props.className]}
     style={mergeStyle(
       { display: 'grid' },
       { width: size, height: size, ...styleRecord(props.style) },

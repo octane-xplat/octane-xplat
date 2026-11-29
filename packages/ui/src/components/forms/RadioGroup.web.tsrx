@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useState } from 'octane'
 import type { RadioGroupProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
@@ -12,6 +13,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  `horizontal`). Options come from the `options` prop or `RadioListItem`
  *  children (Astryx child part); both share the radiogroup contract. */
 export function RadioGroup(inputProps: RadioGroupProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const [internal, setInternal] = useState(props.defaultValue)
   const current = props.value ?? internal
@@ -34,7 +37,7 @@ export function RadioGroup(inputProps: RadioGroupProps): JSX.Element @{
   }
 
   <div
-    ref={(e: any) => applyEscapeProps(e, props)}
+    ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
     id={props.id}
     role="radiogroup"
     aria-label={props.ariaLabel}
@@ -47,6 +50,7 @@ export function RadioGroup(inputProps: RadioGroupProps): JSX.Element @{
     aria-required={(props.isRequired && !props.isOptional) || undefined}
     aria-invalid={props.status?.type === 'error' || undefined}
     className={[
+      cornerSurface.className,
       'vx-radio-group',
       props.horizontal ? 'vx-radio-group--row' : undefined,
       props.isDisabled ? 'vx-radio-group--disabled' : undefined,

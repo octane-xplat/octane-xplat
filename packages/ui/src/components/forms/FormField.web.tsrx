@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useContext, useEffect, useId } from 'octane'
 import { styleRecord } from '../../internal/layout/style-merge'
 import type { FormFieldProps } from '../../props'
@@ -14,6 +15,8 @@ import type { JSX } from 'octane/jsx-runtime'
  *  place labels and controls in shared columns. Form-wide optionality hides
  *  redundant markers while controls retain their required accessibility state. */
 export function FormField(props: FormFieldProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const generatedControlId = useId()
   const form = useContext(FormLayoutContext)
   const isHorizontalLabels = form.direction === 'horizontal-labels'
@@ -151,9 +154,9 @@ export function FormField(props: FormFieldProps): JSX.Element @{
 
   @if (isHorizontalLabels) {
     <div
-      ref={(e: any) => applyEscapeProps(e, props)}
+      ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
       id={props.id}
-      className={[...rootClass, 'vx-field--hl']}
+      className={[cornerSurface.className, ...rootClass, 'vx-field--hl']}
       style={fieldStyle}
     >
       <div className="vx-field-hl-label">{labelNode}</div>
@@ -165,9 +168,9 @@ export function FormField(props: FormFieldProps): JSX.Element @{
     </div>
   } @else {
     <div
-      ref={(e: any) => applyEscapeProps(e, props)}
+      ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
       id={props.id}
-      className={rootClass}
+      className={[cornerSurface.className, rootClass]}
       style={fieldStyle}
     >
       {descriptionNode != null ? (

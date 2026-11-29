@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import 'octane/signals'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useMemo, useCallback, useContext, useEffect, useRef, useState } from 'octane'
@@ -18,6 +19,8 @@ import { NativeToggleField } from './NativeToggleField.tsrx'
 
 /** One retained field owns scalar/range state and the drawn track. */
 function SliderControl(inputProps: SliderProps) @{
+  const cornerSurface = useCornerSurface(inputProps.corners)
+
   const props = useFieldControlProps(inputProps)
   const min = props.min ?? props.minValue ?? 0
   const max = props.max ?? props.maxValue ?? 100
@@ -151,8 +154,9 @@ function SliderControl(inputProps: SliderProps) @{
 
   <masonview
     id={props.id}
-    ref={inputRef}
+    ref={cornerSurface.withRef(inputRef)}
     className={[
+      cornerSurface.className,
       'vx-slider',
       'vx-slider--native',
       isRange && 'vx-slider--range',

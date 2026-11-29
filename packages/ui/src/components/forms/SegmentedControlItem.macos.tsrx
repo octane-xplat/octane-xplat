@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { NSView } from '@octane-xplat/platform/macos'
 import { useContext, useEffect, useRef } from 'octane'
 import type { SegmentedControlItemProps } from '../../props'
@@ -7,6 +8,8 @@ import { AppKitSegmentedContext } from '../actions/segmented-control-context.mac
 
 /** Self-drawn AppKit segment with selection and scoped keyboard registration. */
 export function SegmentedControlItem(props: SegmentedControlItemProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const ctx = useContext(AppKitSegmentedContext)
   const selected = ctx?.selected === props.value
   const disabled = Boolean(ctx?.isDisabled || props.isDisabled)
@@ -35,11 +38,12 @@ export function SegmentedControlItem(props: SegmentedControlItemProps): unknown 
   }, [ctx?.segments])
 
   <masonview
-    ref={(element: NSView | null) => {
+    ref={cornerSurface.withRef((element: NSView | null) => {
       view.current = element
-    }}
+    })}
     id={props.id}
     className={[
+      cornerSurface.className,
       'vx-segment',
       selected && 'vx-segment--on',
       disabled && 'vx-segment--disabled',

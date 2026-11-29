@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import { useMemo, useEffect, useRef } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -20,6 +21,8 @@ const INDETERMINATE_MS = 1200
  *  Indeterminate mode loops a 40%-wide fill via `view.animate` (the NS CSS
  *  engine has no keyframes), measured from the track's laid-out width. */
 export function ProgressBar(props: ProgressBarProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const scheme = useColorScheme()
   const max = Math.max(props.max ?? 100, 1e-9)
   const isIndeterminate = props.isIndeterminate ?? false
@@ -106,9 +109,9 @@ export function ProgressBar(props: ProgressBarProps): unknown @{
   )
 
   <masonview
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     id={props.id}
-    className={['vx-progressbar', `vx-progressbar--${variant}`, props.className]}
+    className={[cornerSurface.className, 'vx-progressbar', `vx-progressbar--${variant}`, props.className]}
     style={mergeStyle(
       { display: 'flex' },
       { ...(isDisabled ? { opacity: 0.38 } : {}), ...styleRecord(props.style) },

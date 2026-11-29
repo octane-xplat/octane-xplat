@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { styleRecord } from '../../internal/layout/style-merge'
 import { useMemo } from 'octane'
 import { refList } from '../../internal/accessibility/ref-list'
@@ -11,6 +12,8 @@ import { spacingPx } from '../layout/stack-layout'
  *  Single wrapper on AppKit (the web leaf's container-padding escape is a
  *  CSS-var mechanism with no AppKit analog). */
 export function Section(props: SectionProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const variant = props.variant ?? 'section'
   const dividers = new Set(props.dividers ?? [])
   const padding = spacingPx(props.padding) ?? 16
@@ -27,8 +30,9 @@ export function Section(props: SectionProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={forwardedRef}
+    ref={cornerSurface.withRef(forwardedRef)}
     className={[
+      cornerSurface.className,
       'vx-section',
       `vx-section--${variant}`,
       dividers.has('top') && 'vx-section--divider-top',

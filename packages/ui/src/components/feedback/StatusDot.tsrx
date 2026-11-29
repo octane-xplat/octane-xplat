@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import { useEffect, useRef } from 'octane'
 import type { StatusDotProps } from '../../props'
@@ -16,6 +17,8 @@ import { Tooltip } from '../overlays/Tooltip.tsrx'
  *  keyframes in the NS engine). `tooltip` wraps the shared Tooltip — a no-op
  *  on touch targets by Tooltip's own contract. */
 export function StatusDot(props: StatusDotProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const scheme = useColorScheme()
   const dot = useRef<any>(null)
   const pulsing = props.isPulsing ?? false
@@ -61,12 +64,12 @@ export function StatusDot(props: StatusDotProps): unknown @{
 
   const view = (
     <masonview
-      ref={(v: any) => {
+      ref={cornerSurface.withRef((v: any) => {
         dot.current = v
         void (prepareUIHost(v), applyEscapeProps(v, props), applyUIHostModifiers(v, props))
-      }}
+      })}
       id={props.id}
-      className={['vx-statusdot', `vx-statusdot--${props.variant}`, props.className]}
+      className={[cornerSurface.className, 'vx-statusdot', `vx-statusdot--${props.variant}`, props.className]}
       style={mergeStyle(
         { display: 'flex' },
         {

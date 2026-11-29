@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import 'octane/signals'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import { useMemo } from 'octane'
@@ -12,6 +13,8 @@ import { useMeasure$ } from './useMeasure.macos.tsrx'
  *  NativeScript leaf. `contain`/`center` center the child; media-level
  *  letterboxing belongs to the child's own sizing. */
 export function AspectRatio(props: AspectRatioProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const { ref, bounds$ } = useMeasure$()
   const bounds = bounds$.get()
   const fit = props.fit ?? 'cover'
@@ -25,8 +28,9 @@ export function AspectRatio(props: AspectRatioProps): unknown @{
 
   <masonview
     id={props.id}
-    ref={hostRef}
+    ref={cornerSurface.withRef(hostRef)}
     className={[
+      cornerSurface.className,
       'vx-aspectratio',
       `vx-aspectratio-fit-${fit}`,
       ellipse && 'vx-aspectratio--ellipse',

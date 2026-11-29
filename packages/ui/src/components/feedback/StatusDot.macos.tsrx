@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle, styleRecord } from '../../internal/layout/style-merge'
 import { useEffect, useRef } from 'octane'
 import type { StatusDotProps } from '../../props'
@@ -10,6 +11,8 @@ import { isRenderable } from '../../internal/rendering/is-renderable'
  *  a steady dot here (documented). Variant colors come from the scheme
  *  palette mirror since the host has no CSS layer. */
 export function StatusDot(props: StatusDotProps): unknown @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const dot = useRef<any>(null)
   const scheme = getColorScheme()
 
@@ -45,11 +48,11 @@ export function StatusDot(props: StatusDotProps): unknown @{
   }, [props.isPulsing])
 
   <masonview
-    ref={(v: any) => {
+    ref={cornerSurface.withRef((v: any) => {
       dot.current = v
-    }}
+    })}
     id={props.id}
-    className={['vx-statusdot', `vx-statusdot--${props.variant}`, props.className]}
+    className={[cornerSurface.className, 'vx-statusdot', `vx-statusdot--${props.variant}`, props.className]}
     style={mergeStyle(
       { display: 'flex' },
       {

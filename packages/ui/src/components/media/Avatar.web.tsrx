@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type {
   AvatarProps,
   AvatarSize,
@@ -28,10 +29,12 @@ function initials(name: string): string {
 
 /** AvatarStatusDot — status dot overlay part for `Avatar` (Astryx). */
 export function AvatarStatusDot(props: AvatarStatusDotProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   <span
-    ref={(e: any) => applyEscapeProps(e, props)}
+    ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
     id={props.id}
-    className={['vx-avatar-status', `vx-statusdot--${props.variant ?? 'neutral'}`, props.className]}
+    className={[cornerSurface.className, 'vx-avatar-status', `vx-statusdot--${props.variant ?? 'neutral'}`, props.className]}
     style={props.style}
     role="img"
     aria-label={props.label ?? props.variant ?? 'status'}
@@ -42,14 +45,16 @@ export function AvatarStatusDot(props: AvatarStatusDotProps): JSX.Element @{
  *  (Astryx `Avatar`). `name` derives initials + the accessible name;
  *  `status` mounts an `AvatarStatusDot` on the end edge. */
 export function Avatar(props: AvatarProps): JSX.Element @{
+  const cornerSurface = useCornerSurface(props.corners)
+
   const size = sizePx(props.size)
   const box = { width: size, height: size, borderRadius: size / 2 }
   const label = props.alt ?? props.name
 
   <div
-    ref={(e: any) => applyEscapeProps(e, props)}
+    ref={cornerSurface.withRef((e: any) => applyEscapeProps(e, props))}
     id={props.id}
-    className={['vx-avatar', props.className]}
+    className={[cornerSurface.className, 'vx-avatar', props.className]}
     style={{ ...styleRecord(props.style), ...box }}
     role="img"
     aria-label={label}
