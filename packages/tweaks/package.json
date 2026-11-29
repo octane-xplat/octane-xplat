@@ -60,6 +60,7 @@
 	},
 	"scripts": {
 		"build": "bun run typegen && tsc --runExternalCode -p tsconfig.vite.build.json",
+		"prepack": "bun run build",
 		"typegen": "tsc --runExternalCode -p tsconfig.types.json",
 		"typecheck": "node ../../scripts/typecheck.ts",
 		"test": "node --test test/*.test.mts test/vite/*.test.mts"
