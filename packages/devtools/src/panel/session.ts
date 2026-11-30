@@ -4,13 +4,9 @@ export function selectPanelSession(
   sessions: readonly SessionSnapshot[],
   selectedId: string | null,
 ): SessionSnapshot | undefined {
-  if (selectedId !== null) {
-    return sessions.find((session) => session.sessionId === selectedId && session.state === 'ready')
-  }
-
-  const ready = sessions.filter((session) => session.state === 'ready')
-
-  return ready.length === 1 ? ready[0] : undefined
+  return sessions.find(
+    (session) => session.state === 'ready' && (selectedId === null || session.sessionId === selectedId),
+  )
 }
 
 export function scopePanelConnection(

@@ -23,9 +23,10 @@ function session(sessionId: string, targetId: string): SessionSnapshot {
 const web = session('web', 'frontend')
 const other = session('other', 'other-target')
 
-test('multiple ready sessions require a choice and a lost selection never switches apps', () => {
+test('the first ready session is the default and a lost selection never switches apps', () => {
   assert.equal(selectPanelSession([web], null), web)
-  assert.equal(selectPanelSession([web, other], null), undefined)
+  assert.equal(selectPanelSession([web, other], null), web)
+  assert.equal(selectPanelSession([{ ...web, state: 'starting' }, other], null), other)
   assert.equal(selectPanelSession([web, other], other.sessionId), other)
   assert.equal(selectPanelSession([web], other.sessionId), undefined)
   assert.equal(

@@ -13,6 +13,7 @@ import {
   HStack,
   Icon,
   IconButton,
+  isNative,
   Tooltip,
   Pressable,
   ScrollableArea,
@@ -93,6 +94,18 @@ function readLogAnchor(
   }
 }
 
+function SessionPlatformIcon(props: { platform: string; size: number }) @{
+  const { mode } = useTheme()
+  // AppKit renders the SVG as an image, so it needs its tint before CSS applies.
+  const nativeTint = mode === 'dark' ? '#ffffff' : '#1a1a1a'
+  <Icon
+    name={devtoolsPlatform(props.platform)?.icon ?? 'devtools-devices'}
+    className="dt-session-platform-icon"
+    color={isNative ? nativeTint : undefined}
+    size={props.size}
+  />
+}
+
 function SessionRow(props: { session: SessionSnapshot; showInstance: boolean }) @{
   const { token } = useTheme()
   const session = props.session
@@ -112,9 +125,7 @@ function SessionRow(props: { session: SessionSnapshot; showInstance: boolean }) 
       }
     </VStack>
     <HStack className="dt-platform">
-      @if (platform) {
-        <Icon name={platform.icon} size={15} />
-      }
+      <SessionPlatformIcon platform={session.platform} size={15} />
       <Text className="dt-meta">{platform?.label ?? session.platform}</Text>
     </HStack>
     <HStack className="dt-right">
@@ -162,16 +173,24 @@ function SessionPicker(props: {
 
     return `${app} · ${platform}${duplicate ? ` · ${session.sessionId.slice(0, 8)}` : ''}`
   }
+  const selectedLabel = props.selected ? label(props.selected) : undefined
+  const platformIcon = @if (props.selected) {
+    <SessionPlatformIcon platform={props.selected.platform} size={20} />
+  }
 
   @if (onlySession) {
-    <Text className="dt-project-name" maxLines={1}>
-      {label(onlySession)}
-    </Text>
+    <HStack className="dt-session-heading">
+      {platformIcon}
+      <Text className="dt-project-name" maxLines={1}>
+        {selectedLabel}
+      </Text>
+    </HStack>
   } @else {
     <DropdownMenu
       button={{
-        label: props.selected ? label(props.selected) : 'Choose a session',
-        accessibilityLabel: 'App session',
+        label: selectedLabel ?? 'Choose a session',
+        accessibilityLabel: selectedLabel ? `App session: ${selectedLabel}` : 'App session',
+        icon: platformIcon,
         className: ['dt-session-trigger', open && 'dt-session-trigger--open'],
         variant: 'ghost',
         size: 'sm',
@@ -511,6 +530,11 @@ export function App(props: DevtoolsPanelProps) @{
   const connection = model.current.connection
   const sessionTarget = session?.targetId
   const activeSessionId = session?.sessionId
+  useEffect(() => {
+    if (activeSessionId && sessionId === null) {
+      setSessionId((selected) => selected ?? activeSessionId)
+    }
+  }, [activeSessionId, sessionId])
   const pluginConnection = useMemo(
     () =>
       connection && activeSessionId && sessionTarget

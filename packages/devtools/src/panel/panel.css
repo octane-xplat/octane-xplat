@@ -7,6 +7,7 @@
 	--dt-color-surface-raised: #fafafa;
 	--dt-color-surface-hover: #f0f0f0;
 	--dt-color-text: #1a1a1a;
+	--dt-color-platform-icon: #1a1a1a;
 	--dt-color-text-secondary: #555555;
 	--dt-color-text-muted: #666666;
 	--dt-color-text-subtle: #999999;
@@ -41,6 +42,7 @@
 		--dt-color-surface-raised: #27272b;
 		--dt-color-surface-hover: #36363c;
 		--dt-color-text: #ededf0;
+		--dt-color-platform-icon: #ffffff;
 		--dt-color-text-secondary: #c5c5cb;
 		--dt-color-text-muted: #b7b7bf;
 		--dt-color-text-subtle: #a4a4ae;
@@ -276,6 +278,8 @@ body {
 .dt-platform { align-items: center; gap: 5px; }
 .dt-project-bar { min-height: 36px; background-color: var(--dt-color-surface-raised); align-items: center; gap: 3px; padding: 5px 9px; flex-shrink: 0; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }
 .dt-project-name { min-width: 0; font-weight: 600; }
+.dt-session-heading { min-width: 0; flex-shrink: 1; align-items: center; gap: 6px; }
+.dt-session-platform-icon { flex-shrink: 0; color: var(--dt-color-platform-icon); }
 .dt-session-trigger { min-width: 0; flex-shrink: 1; padding-left: 6px; padding-right: 6px; background-color: transparent; }
 .dt-session-trigger.dt-session-trigger--open { background-color: var(--dt-color-surface-hover); }
 @platform macos {

@@ -58,9 +58,9 @@ panel can receive the selection.
 Open the three-dot **Project actions** menu in the top bar to copy the
 project path or show the folder in Finder on macOS.
 
-If several apps are connected, use **Choose a session** in the top bar to
-pick the app you want to inspect. Use the same menu to switch apps. A lone
-app opens automatically. **Sessions** lists connected apps for troubleshooting.
+DevTools opens the first connected app in the session list. The top bar shows
+its platform icon and app name. Click the name to switch to another connected
+app. **Sessions** lists connected apps for troubleshooting.
 Its **Diagnostics** section and the **Logs** tab cover the development server.
 
 In **Actions**, click **Run** on an action for the selected app. If the action

@@ -1,7 +1,7 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
 import { expect, it, vi } from 'vitest'
 import { createRoot } from 'octane'
-import { connectDevtools } from '@octane-xplat/devtools/client'
+import { connectDevtools, type SessionSnapshot } from '@octane-xplat/devtools/client'
 import { App, type DevSocket, type DevtoolsServerRecord } from '@octane-xplat/devtools/panel'
 import { TweaksPanel, StylesPanel } from '../../../packages/tweaks/src/devtools/Panel.tsrx'
 
@@ -139,6 +139,27 @@ it('resubscribes the open editor when the shared panel gets a new socket', async
   const first = panelSocket()
   const second = panelSocket()
   const container = document.createElement('div')
+  const web: SessionSnapshot = {
+    sessionId: 'web',
+    targetId: 'web',
+    appInstanceId: 'web',
+    platform: 'web',
+    registryRevision: 0,
+    state: 'ready',
+    ownership: '',
+    origin: '',
+    readiness: 'ready',
+    connectedAt: '',
+    disconnectedAt: '',
+    channels: [],
+  }
+  const desktop = {
+    ...web,
+    sessionId: 'macos',
+    targetId: 'macos',
+    appInstanceId: 'macos',
+    platform: 'macos',
+  }
   const plugins = [
     { id: 'styles', title: 'Styles', Panel: StylesPanel },
     { id: 'tweaks', title: 'Tweaks', Panel: TweaksPanel },
@@ -151,7 +172,7 @@ it('resubscribes the open editor when the shared panel gets a new socket', async
   try {
     root.render(App, { record, socket: first.socket, plugins })
     await vi.waitFor(() => expect(first.isListening()).toBe(true))
-    first.emit(ready)
+    first.emit({ ...ready, sessions: [web, desktop] })
     await vi.waitFor(() => expect(first.sent.at(-1)?.data?.type).toBe('hello'))
 
     const tabs = container.querySelectorAll('.dt-nav-items [role="tab"]')
@@ -164,7 +185,10 @@ it('resubscribes the open editor when the shared panel gets a new socket', async
 
     root.render(App, { record, socket: second.socket, plugins, initialTab: 'sessions' })
     await vi.waitFor(() => expect(second.isListening()).toBe(true))
-    second.emit(ready)
+    second.emit({
+      ...ready,
+      sessions: [{ ...web, sessionId: 'new-web', appInstanceId: 'new-web' }, desktop],
+    })
     await vi.waitFor(() => expect(second.sent.at(-1)?.data?.type).toBe('hello'))
     expect(
       container
