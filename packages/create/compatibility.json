@@ -200,7 +200,7 @@
 			"group": "plugin"
 		},
 		"@octane-xplat/nativescript-mason-core": {
-			"version": "1.0.0-beta.14",
+			"version": "1.0.0-beta.15",
 			"group": "runtime"
 		},
 		"@octane-xplat/nativescript-masonkit": {
