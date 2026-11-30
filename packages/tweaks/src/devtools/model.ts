@@ -23,6 +23,7 @@ import type {
 export const HEX_COLOR_RE = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
 
 const CHANNEL = 'tweaks'
+const MOTION_CHANNEL = 'xplat-motion'
 
 /** The slice of the devtools connection the model needs — the full
  *  DevtoolsConnection satisfies it; tests fake only this surface. */
@@ -32,6 +33,7 @@ export type TweaksPanelPort = Pick<
   | 'sessions'
   | 'backends'
   | 'sendToBackend'
+  | 'sendToApp'
   | 'subscribe'
   | 'onSessions'
   | 'onBackends'
@@ -89,6 +91,8 @@ export class TweaksPanelModel {
   targetId: string | null = null
   backends: readonly BackendRef[] = []
   sessions: readonly SessionSnapshot[] = []
+  motionRate: number | undefined
+  private motionRequest = 0
   // The selected backend is currently listed — hello was sent for this
   // appearance, so a state reply is in flight or received.
   private backendSeen = false
@@ -138,6 +142,16 @@ export class TweaksPanelModel {
         ) {
           this.onMessage(message.data)
         }
+        if (
+          this.scope === 'tweaks' &&
+          message.channel === MOTION_CHANNEL &&
+          message.from === 'app' &&
+          message.session === this.motionSession?.sessionId &&
+          isMotionState(message.data)
+        ) {
+          this.motionRate = message.data.rate
+          this.notify()
+        }
       }),
       conn.onBackends((backends) => this.syncBackends(backends)),
       conn.onSessions((sessions) => {
@@ -158,6 +172,7 @@ export class TweaksPanelModel {
         }
 
         if (state === 'closed') {
+          this.motionRate = undefined
           this.failSave()
         }
 
@@ -181,6 +196,30 @@ export class TweaksPanelModel {
     }
 
     return this.gotState ? 'connected' : 'connecting'
+  }
+
+  get motionSession(): SessionSnapshot | undefined {
+    if (this.scope !== 'tweaks' || this.connState !== 'live') {
+      return
+    }
+
+    return this.sessions.find(
+      (session) =>
+        session.state === 'ready' &&
+        session.channels.some(({ id, version }) => id === MOTION_CHANNEL && version === 1),
+    )
+  }
+
+  requestMotionRate(sessionId: string, rate?: number) {
+    if (this.motionSession?.sessionId !== sessionId) {
+      return
+    }
+
+    this.conn.sendToApp(MOTION_CHANNEL, sessionId, {
+      type: rate === undefined ? 'get' : 'set',
+      requestId: `motion-${++this.motionRequest}`,
+      rate,
+    })
   }
 
   subscribe(listener: () => void): () => void {
@@ -284,14 +323,6 @@ export class TweaksPanelModel {
     }
 
     this.notify()
-  }
-
-  // Selector label: the target id plus the platform of a session on that
-  // target when one is known.
-  targetLabel(ref: BackendRef): string {
-    const session = this.sessions.find((s) => s.targetId === ref.targetId)
-
-    return session ? `${ref.targetId} — ${session.platform}` : ref.targetId
   }
 
   private hello() {
@@ -626,6 +657,19 @@ export class TweaksPanelModel {
 
     return [...groups].map(([group, entries]) => ({ group, entries }))
   }
+}
+
+function isMotionState(value: unknown): value is { type: 'state'; rate: number } {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    'type' in value &&
+    value.type === 'state' &&
+    'rate' in value &&
+    typeof value.rate === 'number' &&
+    value.rate > 0 &&
+    value.rate <= 1
+  )
 }
 
 export function validateForInput(input: TweakInput, value: TweakValue): boolean {

@@ -129,6 +129,14 @@ export function createPreviewHub(): PreviewHub {
   function socketFor(scenario: Scenario): DevSocketFactory {
     return () => {
       const hasTargets = scenarioHasTargets(scenario)
+      const availableSessions = {
+        live: sessions,
+        single: sessions.slice(0, 1),
+        crowded: crowdedSessions,
+        empty: [],
+        connecting: [],
+        closed: [],
+      }[scenario]
       let logTimer: ReturnType<typeof setInterval> | undefined
       const actionTimers = new Set<ReturnType<typeof setTimeout>>()
 
@@ -182,7 +190,7 @@ export function createPreviewHub(): PreviewHub {
           emit({
             type: 'ready',
             panel: 'preview',
-            sessions: scenario === 'crowded' ? crowdedSessions : hasTargets ? sessions : [],
+            sessions: availableSessions,
             backends: hasTargets ? backends : [],
           })
         }

@@ -48,6 +48,8 @@ import {
 import * as tabler from './icons'
 import './styles'
 
+const FRAMEWORK_GROUP = 'Framework'
+
 interface EditorViewState {
   targetId: string | null
   query: string
@@ -381,6 +383,8 @@ function TweakGroup(props: {
   entries: PanelEntry[]
   showTarget: boolean
   disabled: boolean
+  motionSessionId?: string
+  motionRate?: number
 }) @{
   const [open, setOpen] = useState(() => !props.view.collapsed.has(props.group))
   const dirty = props.entries.filter((e) => e.dirty).length
@@ -410,11 +414,40 @@ function TweakGroup(props: {
           <PanelTarget model={props.model} />
         }
       </HStack>
-      {open
-        ? props.entries.map((entry) => (
-            <TweakRow key={entry.id} model={props.model} entry={entry} disabled={props.disabled} />
-          ))
-        : null}
+      @if (open) {
+        <>
+          @if (props.motionSessionId) {
+            const sessionId = props.motionSessionId
+
+            <VStack className="panel-entry">
+              <HStack className="panel-row">
+                <Text className="panel-property-name" maxLines={1}>
+                  Slow animations
+                </Text>
+                <HStack className="panel-control">
+                  <DevtoolsSwitch
+                    accessibilityLabel="Slow animations"
+                    value={props.motionRate !== undefined && props.motionRate < 1}
+                    isDisabled={props.motionRate === undefined}
+                    onChange={(slow) =>
+                      props.model.requestMotionRate(sessionId, slow ? 0.25 : 1)
+                    }
+                  />
+                </HStack>
+                <View className="panel-action-slot" />
+              </HStack>
+            </VStack>
+          }
+          {props.entries.map((entry) => (
+            <TweakRow
+              key={entry.id}
+              model={props.model}
+              entry={entry}
+              disabled={props.disabled}
+            />
+          ))}
+        </>
+      }
     </VStack>
   )
 }
@@ -881,54 +914,22 @@ function PanelTarget(props: { model: TweaksPanelModel }) @{
   useStore(props.model.tick$)
 
   const model = props.model
-  const backends = model.backends
+  const backend = model.backends[0]
 
-  if (!backends.length) {
+  if (!backend) {
     return null
   }
 
-  const platform = (targetId: string) =>
-    devtoolsPlatform(
-      model.sessions.find((session) => session.targetId === targetId)?.platform ?? '',
-    )
+  const target = devtoolsPlatform(model.sessions[0]?.platform ?? '')
 
-  const onlyTarget = backends.length === 1 ? backends[0] : undefined
-
-  @if (onlyTarget) {
-    const target = platform(onlyTarget.targetId)
-
-    <HStack className="panel-target">
-      @if (target) {
-        <RegisteredIcon name={target.icon} size={12} />
-      }
-      <Text className="panel-note" maxLines={1}>
-        {target?.label ?? onlyTarget.targetId}
-      </Text>
-    </HStack>
-  } @else {
-    <Selector
-      id="target"
-      className="panel-server-select"
-      size="sm"
-      value={model.targetId ?? ''}
-      options={backends.map((backend) => {
-        const icon = platform(backend.targetId)?.icon
-
-        return {
-          value: backend.targetId,
-          label: model.targetLabel(backend),
-          icon: icon && <RegisteredIcon name={icon} size={12} />,
-        }
-      })}
-      accessibilityLabel="Tweaks backend"
-      isDisabled={model.saving}
-      onValueChange={(id: string | null) => {
-        if (id) {
-          model.select(id)
-        }
-      }}
-    />
-  }
+  <HStack className="panel-target">
+    @if (target) {
+      <RegisteredIcon name={target.icon} size={12} />
+    }
+    <Text className="panel-note" maxLines={1}>
+      {target?.label ?? backend.targetId}
+    </Text>
+  </HStack>
 }
 
 function PanelHeader(props: { model: TweaksPanelModel }) @{
@@ -1050,6 +1051,17 @@ function PanelContent(props: { model: TweaksPanelModel; view: EditorViewState })
 
   const disabled = !connected || snap.saving
   const groups = model.groupedEntries()
+  const motionSessionId = model.motionSession?.sessionId
+  if (motionSessionId && !groups.some(({ group }) => group === FRAMEWORK_GROUP)) {
+    groups.unshift({ group: FRAMEWORK_GROUP, entries: [] })
+  }
+
+  useEffect(() => {
+    if (motionSessionId) {
+      model.requestMotionRate(motionSessionId)
+    }
+  }, [model, motionSessionId])
+
   const styleGroups = model.groupedStyles()
   const bind = (key: string, input: TextInputHandle | null) => {
     if (input) {
@@ -1140,6 +1152,8 @@ function PanelContent(props: { model: TweaksPanelModel; view: EditorViewState })
                   entries={g.entries}
                   showTarget={index === 0 && connected}
                   disabled={disabled}
+                  motionSessionId={g.group === FRAMEWORK_GROUP ? motionSessionId : undefined}
+                  motionRate={g.group === FRAMEWORK_GROUP ? model.motionRate : undefined}
                 />
               ))}
             </VStack>
@@ -1299,7 +1313,7 @@ function EditorPanel(props: DevtoolsPanelPluginProps & { scope: EditorScope }) @
 }
 
 export function TweaksPanel(props: DevtoolsPanelPluginProps) @{
-  <EditorPanel connection={props.connection} state={props.state} scope="tweaks" />
+  <EditorPanel {...props} scope="tweaks" />
 }
 
 export function StylesPanel(props: DevtoolsPanelPluginProps) @{

@@ -33,6 +33,10 @@ class FakePort implements TweaksPanelPort {
     this.sent.push({ channel, targetId, data })
     return true
   }
+  sendToApp(channel: string, session: string, data: unknown) {
+    this.sent.push({ channel, targetId: session, data })
+    return true
+  }
   subscribe(l: (msg: never) => void) {
     this.channelListeners.add(l)
     return () => this.channelListeners.delete(l)
@@ -54,6 +58,11 @@ class FakePort implements TweaksPanelPort {
   emitBackend(targetId: string, data: unknown) {
     for (const l of this.channelListeners) {
       l({ channel: 'tweaks', from: 'backend', targetId, data })
+    }
+  }
+  emitMotion(session: string, rate: number) {
+    for (const l of this.channelListeners) {
+      l({ channel: 'xplat-motion', from: 'app', session, data: { type: 'state', rate } })
     }
   }
   setBackends(list: BackendRef[]) {
@@ -506,13 +515,11 @@ test('dispose cancels an in-progress pick on the selected target', () => {
   assert.deepEqual(lastSent(port)?.data, { type: 'pick', active: false })
 })
 
-test('target labels append the session platform when known', () => {
-  const { model, port } = setup()
-
-  assert.equal(model.targetLabel(T1), 'target-1')
+test('framework motion controls use the selected app without a tweaks backend', () => {
+  const { model, port } = setup([])
   port.setSessions([
     {
-      sessionId: 's1',
+      sessionId: 'selected',
       targetId: 'target-1',
       appInstanceId: 'a',
       platform: 'web',
@@ -523,11 +530,22 @@ test('target labels append the session platform when known', () => {
       readiness: '',
       connectedAt: '',
       disconnectedAt: '',
-      channels: [],
+      channels: [{ id: 'xplat-motion', version: 1 }],
     },
   ])
 
-  assert.equal(model.targetLabel(T1), 'target-1 — web')
+  assert.equal(model.motionSession?.sessionId, 'selected')
+  model.requestMotionRate('selected')
+  assert.deepEqual(lastSent(port), {
+    channel: 'xplat-motion',
+    targetId: 'selected',
+    data: { type: 'get', requestId: 'motion-1', rate: undefined },
+  })
+  port.emitMotion('another', 0.25)
+  assert.equal(model.motionRate, undefined)
+  port.emitMotion('selected', 0.25)
+  assert.equal(model.motionRate, 0.25)
+  assert.equal(model.snapshot().entries.length, 0)
 })
 
 test('editor models isolate mounted/unmounted changes and responses on one connection', () => {

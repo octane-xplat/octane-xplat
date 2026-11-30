@@ -11,7 +11,7 @@ export interface DevtoolsInspection {
 }
 
 export interface DevtoolsPanelPluginProps {
-  /** The App's live connectDevtools connection to the targeted dev server. */
+  /** Connection scoped to the selected app and its backend target. */
   connection: DevtoolsConnection
   /** Connection state, kept in props so a plugin does not re-subscribe. */
   state: 'connecting' | 'live' | 'closed'

@@ -25,6 +25,7 @@
 		"../src/panel/main.web.tsrx",
 		"../src/panel/model.ts",
 		"../src/panel/plugin.ts",
+		"../src/panel/session.ts",
 		"../src/panel/styles.ts",
 		"../src/record.ts",
 		"../src/types.ts",

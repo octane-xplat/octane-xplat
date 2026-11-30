@@ -3,7 +3,7 @@
 // connectDevtools session. The web build wraps this in a server picker; the
 // macOS app mounts one App per discovered record (the window is the picker).
 import './styles'
-import { useCallback, useEffect, useLazyRef, useRef, useState } from 'octane'
+import { useCallback, useEffect, useLazyRef, useMemo, useRef, useState } from 'octane'
 import { useStore } from '@octane-xplat/ui/data'
 import {
   Spinner,
@@ -29,7 +29,6 @@ import {
 import type { DevtoolsServerRecord, SessionSnapshot } from '../client.ts'
 import type { DevSocket } from '../types.ts'
 import { devtoolsPlatform } from './icons.ts'
-import { DevtoolsSwitch } from './DevtoolsSwitch.tsrx'
 import {
   bindLogCopy,
   isLogViewportAtEnd,
@@ -40,6 +39,7 @@ import {
 } from './log-scroll'
 
 import { actionRunKey, PanelModel, type ActionRun, type LogRecord } from './model'
+import { scopePanelConnection, selectPanelSession } from './session.ts'
 
 import {
   resolveDevtoolsPanelPlugins,
@@ -137,70 +137,55 @@ function SessionRow(props: { session: SessionSnapshot; showInstance: boolean }) 
   </HStack>
 }
 
-function MotionToggle(props: { model: PanelModel }) @{
-  const sessions = useStore(props.model.sessions$)
-  const rates = useStore(props.model.motionRates$)
-  const [selected, setSelected] = useState<string | null>(null)
-  const available = sessions.filter(
-    (session) =>
-      session.state === 'ready' &&
-      session.channels.some(({ id, version }) => id === 'xplat-motion' && version === 1),
-  )
+function SessionPicker(props: {
+  sessions: readonly SessionSnapshot[]
+  selected?: SessionSnapshot
+  onSelect: (id: string) => void
+}) @{
+  const label = (session: SessionSnapshot) => {
+    const app = session.appLabel || session.targetId
+    const platform = devtoolsPlatform(session.platform)?.label ?? session.platform
+    const duplicate = props.sessions.some(
+      (other) =>
+        other !== session &&
+        other.platform === session.platform &&
+        (other.appLabel || other.targetId) === app,
+    )
 
-  const session = available.find(({ sessionId }) => sessionId === selected) ?? available[0]
-  const rate = session && rates.get(session.sessionId)
-  const platformLabel = (item: SessionSnapshot) =>
-    devtoolsPlatform(item.platform)?.label ?? item.platform
-
-  const targetLabel = (item: SessionSnapshot) =>
-    available.filter(({ platform }) => platform === item.platform).length > 1
-      ? `${platformLabel(item)} · ${item.sessionId.slice(0, 8)}`
-      : platformLabel(item)
-
-  useEffect(() => {
-    if (session) {
-      props.model.requestMotionRate(session)
-    }
-  }, [session?.sessionId])
-
-  @if (session) {
-    <HStack className="dt-motion-toolbar">
-      <DevtoolsSwitch
-        label="Slow animations"
-        value={rate !== undefined && rate < 1}
-        isDisabled={rate === undefined}
-        onChange={(slow) => props.model.requestMotionRate(session, slow ? 0.25 : 1)}
-      />
-      @if (available.length > 1) {
-        <DropdownMenu
-          button={{ label: `For ${targetLabel(session)}`, size: 'sm', variant: 'ghost' }}
-          label="App to slow down"
-          alignment="end"
-          menuWidth={208}
-          menuClassName="dt-motion-menu"
-          items={[
-            {
-              type: 'radio-group',
-              key: 'target',
-              value: session.sessionId,
-              onValueChange: setSelected,
-              items: available.map((item) => ({
-                key: item.sessionId,
-                value: item.sessionId,
-                label: `${item.appLabel || item.targetId} · ${targetLabel(item)}`,
-              })),
-            },
-          ]}
-        />
-      }
-    </HStack>
+    return `${app} · ${platform}${duplicate ? ` · ${session.sessionId.slice(0, 8)}` : ''}`
   }
+
+  <HStack className="dt-toolbar">
+    <DropdownMenu
+      button={{
+        label: props.selected ? label(props.selected) : 'Choose a session',
+        accessibilityLabel: 'App session',
+        variant: 'ghost',
+        size: 'sm',
+      }}
+      label="App session"
+      menuClassName="dt-compact-menu dt-session-menu"
+      menuWidth={260}
+      items={[
+        {
+          type: 'radio-group',
+          key: 'session',
+          value: props.selected?.sessionId,
+          onValueChange: props.onSelect,
+          items: props.sessions.map((session) => ({
+            key: session.sessionId,
+            value: session.sessionId,
+            label: label(session),
+          })),
+        },
+      ]}
+    />
+  </HStack>
 }
 
 function ActionRow(props: {
   action: NonNullable<SessionSnapshot['actions']>[number]
   target: string
-  available: boolean
   run: ActionRun | undefined
   onRun: (input: Record<string, unknown>) => void
 }) @{
@@ -211,7 +196,7 @@ function ActionRow(props: {
   const [details, setDetails] = useState(false)
   const [values, setValues] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
-  const available = props.available && action.availability?.ready !== false
+  const available = action.availability?.ready !== false
   const running = run?.status === 'running'
   const failure = run?.error
   const errorMessage =
@@ -402,8 +387,11 @@ export function App(props: DevtoolsPanelProps) @{
   )
 
   const [connectionVersion, setConnectionVersion] = useState(0)
-  const [actionSession, setActionSession] = useState<string | null>(null)
-  const [inspection, setInspection] = useState<DevtoolsInspection | undefined>(undefined)
+  const [sessionId, setSessionId] = useState<string | null>(null)
+  const selectedSessionRef = useRef<string | null>(null)
+  const [inspection, setInspection] = useState<
+    { sessionId: string; value: DevtoolsInspection } | undefined
+  >(undefined)
   const [retry, setRetry] = useState(0)
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false)
 
@@ -432,12 +420,14 @@ export function App(props: DevtoolsPanelProps) @{
   }
 
   visibleTab.current = tab
+  selectedSessionRef.current = sessionId
 
   useEffect(() => {
     followLogs.current = false
     pendingLogAnchor.current = undefined
     pausedLogAnchor.current = undefined
-    setActionSession(null)
+    selectedSessionRef.current = null
+    setSessionId(null)
     setInspection(undefined)
     model.current.connect(
       props.record,
@@ -446,6 +436,15 @@ export function App(props: DevtoolsPanelProps) @{
         const destination = shortcut.tab === 'elements' ? 'styles' : shortcut.tab
 
         if (!tabs.some((item) => item.id === destination)) {
+          return
+        }
+
+        const session = selectPanelSession(
+          model.current.sessions$.getSnapshot(),
+          selectedSessionRef.current,
+        )
+        if (session?.sessionId !== shortcut.session) {
+          props.onPresent?.()
           return
         }
 
@@ -458,18 +457,11 @@ export function App(props: DevtoolsPanelProps) @{
         }
 
         setTab(destination)
-        if (shortcut.tab === 'actions') {
-          setActionSession(shortcut.session)
-        }
-
         if (shortcut.tab === 'elements') {
-          const session = model.current.sessions$
-            .getSnapshot()
-            .find(({ sessionId }) => sessionId === shortcut.session)
-
-          if (session) {
-            setInspection({ targetId: session.targetId, element: shortcut.element })
-          }
+          setInspection({
+            sessionId: session.sessionId,
+            value: { targetId: session.targetId, element: shortcut.element },
+          })
         }
 
         props.onPresent?.()
@@ -496,6 +488,20 @@ export function App(props: DevtoolsPanelProps) @{
 
   const connState = useStore(model.current.connState$)
   const sessions = useStore(model.current.sessions$)
+  const readySessions =
+    connState === 'live' ? sessions.filter((item) => item.state === 'ready') : []
+  const session = selectPanelSession(readySessions, sessionId)
+  const needsSession = readySessions.length > 0 && !session
+  const connection = model.current.connection
+  const sessionTarget = session?.targetId
+  const activeSessionId = session?.sessionId
+  const pluginConnection = useMemo(
+    () =>
+      connection && activeSessionId && sessionTarget
+        ? scopePanelConnection(connection, activeSessionId, sessionTarget)
+        : undefined,
+    [connection, activeSessionId, sessionTarget],
+  )
   const backends = useStore(model.current.backends$)
   const logs = useStore(model.current.logs$)
   const runs = useStore(model.current.runs$)
@@ -527,7 +533,7 @@ export function App(props: DevtoolsPanelProps) @{
     : undefined
 
   useEffect(() => {
-    if (tab === 'logs') {
+    if (tab === 'logs' && !needsSession) {
       const viewport = scrollRef.current?.native
       const stopWatching = observeLogViewport(viewport, updateLogEnd)
       const stopCopy = bindLogCopy(viewport, () => copyableLogs.current)
@@ -537,14 +543,14 @@ export function App(props: DevtoolsPanelProps) @{
         stopCopy()
       }
     }
-  }, [tab])
+  }, [tab, needsSession])
 
   useEffect(() => {
     const enteringLogs = tab === 'logs' && previousTab.current !== 'logs'
 
     previousTab.current = tab
 
-    if (tab === 'logs') {
+    if (tab === 'logs' && !needsSession) {
       const anchor = enteringLogs ? pausedLogAnchor.current : pendingLogAnchor.current
 
       if (anchor) {
@@ -562,15 +568,9 @@ export function App(props: DevtoolsPanelProps) @{
 
     followLogs.current = false
     pendingLogAnchor.current = undefined
-  }, [logs, tab, query])
-
-  const withActions = sessions.filter(
-    (session) =>
-      session.actions?.length && (actionSession === null || session.sessionId === actionSession),
-  )
+  }, [logs, tab, query, needsSession])
 
   const pluginTab = plugins.current.find((plugin) => plugin.id === tab)
-  const connection = model.current.connection
 
   const selectTab = (next: string) => {
     if (tab === 'logs' && next !== tab) {
@@ -582,11 +582,16 @@ export function App(props: DevtoolsPanelProps) @{
           : readLogAnchor(viewport, logRows.current)
     }
 
-    if (next === 'actions') {
-      setActionSession(null)
-    }
-
     setTab(next)
+  }
+
+  if (needsSession) {
+    return (
+      <VStack className="dt-root">
+        <SessionPicker sessions={readySessions} onSelect={setSessionId} />
+        <Text className="dt-empty">Choose an app session to open its DevTools.</Text>
+      </VStack>
+    )
   }
 
   <VStack className="dt-root">
@@ -621,6 +626,9 @@ export function App(props: DevtoolsPanelProps) @{
           />
         }
       </HStack>
+    }
+    @if (readySessions.length > 1 && session) {
+      <SessionPicker sessions={readySessions} selected={session} onSelect={setSessionId} />
     }
     <TabList
       className="dt-nav"
@@ -681,17 +689,20 @@ export function App(props: DevtoolsPanelProps) @{
         id={`dt-panel-${tab}`}
         web={{ role: 'tabpanel', 'aria-label': tabs.find((item) => item.id === tab)?.label }}
       >
-        @if (tab === 'tweaks' && connState === 'live') {
-          <MotionToggle model={model.current} />
-        }
-        @if (connection) {
-          // Plugins bind their subscriptions to the connection they mount with.
+        @if (pluginConnection && session) {
+          // Switch sessions by replacing the plugin and its subscriptions.
           <pluginTab.Panel
-            key={connectionVersion}
-            connection={connection}
+            key={`${connectionVersion}:${session.sessionId}`}
+            connection={pluginConnection}
             state={connState}
-            inspection={tab === 'styles' ? inspection : undefined}
+            inspection={
+              tab === 'styles' && inspection?.sessionId === session.sessionId
+                ? inspection.value
+                : undefined
+            }
           />
+        } @else if (connState === 'live') {
+          <Text className="dt-empty">No app sessions connected.</Text>
         }
       </VStack>
     } @else {
@@ -780,57 +791,29 @@ export function App(props: DevtoolsPanelProps) @{
                 }
               </>
             } @else if (tab === 'actions') {
-              <>
-                @if (actionSession !== null) {
-                  <Button
-                    className="dt-diagnostics"
-                    label="Show all actions"
-                    size="sm"
-                    variant="ghost"
-                    onPress={() => setActionSession(null)}
-                  />
-                }
-                @if (!withActions.length) {
-                  <Text className="dt-empty">
-                    {actionSession === null
-                      ? 'No session declares dev actions.'
-                      : 'No dev actions are available in this app instance.'}
-                  </Text>
-                }
-                @for (const session of withActions; key session.sessionId) {
-                  const platform = devtoolsPlatform(session.platform)
-                  const duplicate = withActions.some(
-                    (other) =>
-                      other !== session && other.platform === session.platform,
-                  )
+              @if (session && session.actions?.length) {
+                const target =
+                  devtoolsPlatform(session.platform)?.label ?? session.platform
 
-                  const target = `${platform?.label ?? session.platform}${duplicate ? ` · ${session.sessionId.slice(0, 8)}` : ''}`
-
-                  <VStack className="dt-action-group">
-                    <HStack className="dt-action-heading">
-                      @if (platform) {
-                        <Icon name={platform.icon} size={16} />
+                <VStack className="dt-action-group">
+                  @for (const action of session.actions; key action.id) {
+                    <ActionRow
+                      {action}
+                      {target}
+                      run={runs.get(actionRunKey(session.sessionId, action.id))}
+                      onRun={(input) =>
+                        model.current.invoke(session, action.id, input)
                       }
-                      <Text>{target}</Text>
-                    </HStack>
-                    @for (const action of session.actions ?? []; key action.id) {
-                      <ActionRow
-                        {action}
-                        {target}
-                        available={
-                          connState === 'live' && session.state === 'ready'
-                        }
-                        run={runs.get(
-                          actionRunKey(session.sessionId, action.id),
-                        )}
-                        onRun={(input) =>
-                          model.current.invoke(session, action.id, input)
-                        }
-                      />
-                    }
-                  </VStack>
-                }
-              </>
+                    />
+                  }
+                </VStack>
+              } @else {
+                <Text className="dt-empty">
+                  {session
+                    ? 'No dev actions are available in this app session.'
+                    : 'No app sessions connected.'}
+                </Text>
+              }
             } @else {
               <>
                 @if (!visibleLogs.length) {

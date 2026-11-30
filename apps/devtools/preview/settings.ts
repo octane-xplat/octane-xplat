@@ -1,5 +1,6 @@
 export const scenarios = [
   { value: 'live', label: 'Connected' },
+  { value: 'single', label: 'Connected · 1 session' },
   { value: 'crowded', label: 'Connected · 24 sessions' },
   { value: 'empty', label: 'Connected without targets' },
   { value: 'connecting', label: 'Connecting' },
@@ -34,7 +35,7 @@ export type PreviewMessage =
   | { type: PreviewCommand }
 
 export function scenarioHasTargets(scenario: Scenario): boolean {
-  return scenario === 'live' || scenario === 'crowded'
+  return scenario === 'live' || scenario === 'single' || scenario === 'crowded'
 }
 
 export function parsePreviewMessage(data: unknown): PreviewMessage | undefined {

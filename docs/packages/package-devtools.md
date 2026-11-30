@@ -45,6 +45,8 @@ its tag and ID alongside the component name when available. Expand the summary
 to see classes and the path through the page. **Alt+Shift+L** opens the actions
 registered in that browser tab.
 **Alt+Shift+K** opens **Managed Dev** in projects that provide that panel.
+If several app sessions are connected, choose the app in DevTools before
+using its shortcuts.
 
 On macOS, the shortcut opens the project's DevTools window or brings it
 forward. Automatic opening uses the same project toolchain as
@@ -56,11 +58,13 @@ panel can receive the selection.
 Open the three-dot **Project actions** menu beside the project name to copy
 its path or show the folder in Finder on macOS.
 
-**Sessions** lists running apps by name and platform. Open **Diagnostics**
-to inspect the backends connected to the development server. In **Actions**,
-find the target platform, then click **Run**. If an action takes inputs, click
-**Configure…** first. The result appears under the action in that session, and
-**Details** shows the returned data.
+If several apps are connected, use **Choose a session** to pick the app you
+want to inspect. Use the session menu above the tabs to switch apps. A lone
+app opens automatically. **Sessions** lists connected apps for troubleshooting.
+Its **Diagnostics** section and the **Logs** tab cover the development server.
+
+In **Actions**, click **Run** on an action for the selected app. If the action
+takes inputs, click **Configure…** first. **Details** shows the returned data.
 
 ## Find and copy logs
 
@@ -76,7 +80,9 @@ empty, click the down arrow to jump to the newest entry and resume following.
 
 ## Slow down motion in a running app
 
-Open **Tweaks** and turn on **Slow animations**. If several apps support motion control, choose the app next to the toggle. A 300 ms transition takes about 1.2 seconds, and delays tied to the animation slow down with it. Turn the toggle off to restore full speed.
+Open **Tweaks**, expand **Framework**, and turn on **Slow animations**. For the
+selected app, a 300 ms transition takes about 1.2 seconds, and delays tied to the
+animation slow down with it. Turn the toggle off to restore full speed.
 
 From the app directory, use the CLI to read or change the rate while `xplat dev` is running. If more than one app is connected, use `xplat session list --json` to find the `appInstanceId` and pass it as `--instance`. The set command returns the effective rate after the app confirms it.
 
@@ -170,11 +176,21 @@ export default defineDevtoolsPanel({
 
 The optional `icon` names a registered Octane UI glyph. The title remains the accessible name when the browser shows compact tabs.
 
-The panel component receives the shared `DevtoolsConnection` and the
-connection `state` (`'connecting' | 'live' | 'closed'`) as props. It sends
-to app-side backends with `connection.sendToBackend(channel, targetId,
-message)` and filters incoming frames through `connection.subscribe` —
-see `@octane-xplat/tweaks/devtools` for a complete panel.
+The panel component receives a `DevtoolsConnection` scoped to the selected
+app and its backend target, plus the connection `state`. DevTools remounts
+the panel when the selected app changes. Use the connection to read the
+active session or send a message to that app.
+
+```ts
+import type { DevtoolsPanelPluginProps } from '@octane-xplat/devtools/panel'
+
+function pingSelectedApp({ connection }: DevtoolsPanelPluginProps) {
+  const [session] = connection.sessions()
+  if (session) {
+    connection.sendToApp('example-status', session.sessionId, { type: 'ping' })
+  }
+}
+```
 
 A package can contribute several tabs by listing export subpaths in display
 order. Each module default-exports its own `defineDevtoolsPanel` result:

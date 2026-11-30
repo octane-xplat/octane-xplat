@@ -27,8 +27,6 @@
 .panel-spacer,
 .panel-disclosure { flex: 1; min-width: 0; }
 .panel-target { padding: 0 6px; min-width: 0; max-width: 136px; min-height: 24px; }
-.panel-server-select { width: 136px; min-width: 0; }
-.panel-server-select .vx-select-trigger { min-height: 24px; }
 /* Keep the document's intrinsic height out of the viewport's flex basis. */
 .panel-scroll { flex: 1; flex-basis: 0px; height: 0; min-height: 0; width: 100%; }
 .panel-content { width: 100%; padding: 10px; gap: 8px; flex-shrink: 0; }
