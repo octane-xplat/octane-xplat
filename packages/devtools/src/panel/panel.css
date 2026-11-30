@@ -280,5 +280,6 @@ body {
     align-items: center;
     justify-content: center;
   }
+  .dt-nav .dt-tab .vx-tab-hover { inset: 4px 3px 5px; border-radius: 5px; }
   .dt-nav .vx-tab-labelwrap { padding-bottom: 0; }
 }
