@@ -7,6 +7,7 @@ import { defaultSettings, parsePreviewMessage } from './settings.ts'
 
 export function Panel() @{
   const hub = useLazyRef(createPreviewHub)
+  const [pinned, setPinned] = useState(false)
   const [{ scenario, revision }, setConnection] = useState({
     scenario: defaultSettings.scenario,
     revision: 0,
@@ -33,6 +34,7 @@ export function Panel() @{
 
       if (message.reset) {
         hub.current = createPreviewHub()
+        setPinned(false)
       }
 
       hub.current.configure(message.settings)
@@ -50,12 +52,12 @@ export function Panel() @{
     return () => window.removeEventListener('message', receive)
   }, [])
 
-  <div key={revision} className="dt-shell">
+  <div key={revision} className="dt-shell" data-preview-pinned={String(pinned)}>
     <App
       record={previewRecord}
       {socket}
       {plugins}
-      projectBar={{ path: previewRecord.appRoot }}
+      projectBar={{ path: previewRecord.appRoot, onKeepOnTop: setPinned }}
     />
   </div>
 }
