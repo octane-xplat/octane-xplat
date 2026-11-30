@@ -26,7 +26,7 @@ describe('View styling', () => {
 
       const view = container.children[0]
 
-      expect(view.props.className).toEqual(['vx-view', ['actions', [false, 'extra']]])
+      expect(view.props.className).toEqual(['vx-view', undefined, ['actions', [false, 'extra']]])
       expect(view.props.style).toEqual({})
     } finally {
       root.unmount()
@@ -47,7 +47,7 @@ describe('View styling', () => {
       root.render(View, { className: 'actions', gap: 6 })
       expect(container.children[0].props.style).toEqual({ gap: 6 })
       root.render(View, {})
-      expect(container.children[0].props.className).toEqual(['vx-view', undefined])
+      expect(container.children[0].props.className).toEqual(['vx-view', undefined, undefined])
       expect(container.children[0].props.style).toEqual({})
     } finally {
       root.unmount()

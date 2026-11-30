@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { after, test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript-classic'
+import { compileWindowsCornerSurface } from './fixtures/windows-corner-surface.mts'
 
 const require = createRequire(import.meta.url)
 const runtimeUrl = pathToFileURL(require.resolve('octane/universal/native')).href
@@ -37,6 +38,7 @@ function compiled(name, source, imports = {}, template = true) {
 
   code = code.replace(/from\s*(['"])([^'"]+)\1/g, (match, quote, specifier) => {
     const target = specifier === 'octane' ? runtimeUrl :
+      specifier === '../../internal/layout/use-corner-surface.tsrx' ? cornerSurface :
       specifier === '@octane-xplat/lib/escape-props' || specifier.endsWith('/ui-host-props') || specifier.endsWith('/native-accessibility') ? support : imports[specifier]
 
     return target ? 'from ' + JSON.stringify(target) : match
@@ -54,6 +56,8 @@ function compiled(name, source, imports = {}, template = true) {
     }).outputText,
   )
 }
+
+const cornerSurface = compileWindowsCornerSurface(compiled)
 
 // Real compiler/runtime and field-context resolution; only drawing, geometry and OS events are stubbed.
 const support = moduleFile(
