@@ -81,6 +81,12 @@
 	width: 12px;
 	height: 12px;
 }
+.dt-root .dt-animated-switch .vx-switch {
+	justify-content: flex-start;
+}
+.dt-root .dt-animated-switch .vx-switch .vx-switch-thumb {
+	transform: translateX(var(--dt-switch-offset));
+}
 
 @platform web {
 	:root { color-scheme: light dark; }
@@ -88,6 +94,9 @@
 	.dt-root .vx-switch-wrapper .vx-switch { padding: 2px; }
 	.dt-root .vx-switch-wrapper .vx-switch.vx-switch--on .vx-switch-thumb {
 		transform: translateX(16px);
+	}
+	.dt-root .dt-animated-switch .vx-switch-wrapper .vx-switch .vx-switch-thumb {
+		transform: translateX(var(--dt-switch-offset));
 	}
 	.dt-root .vx-switch--disabled {
 		opacity: 1;

@@ -9,6 +9,7 @@
 export { devtoolsPlatform } from './icons.ts'
 
 export { ProjectBar } from './ProjectBar.tsrx'
+export { DevtoolsSwitch } from './DevtoolsSwitch.tsrx'
 export { App } from './App.tsrx'
 export type { DevtoolsPanelProps } from './App.tsrx'
 export { PanelModel } from './model'

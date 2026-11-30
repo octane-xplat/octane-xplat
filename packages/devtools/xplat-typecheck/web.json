@@ -17,6 +17,7 @@
 		"../src/macos/ws-frames.ts",
 		"../src/node.ts",
 		"../src/panel/App.tsrx",
+		"../src/panel/DevtoolsSwitch.tsrx",
 		"../src/panel/ProjectBar.tsrx",
 		"../src/panel/icons.ts",
 		"../src/panel/index.ts",

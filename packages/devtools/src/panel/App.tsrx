@@ -15,7 +15,6 @@ import {
   IconButton,
   Tooltip,
   Pressable,
-  Switch,
   ScrollableArea,
   Text,
   TextInput,
@@ -30,6 +29,7 @@ import {
 import type { DevtoolsServerRecord, SessionSnapshot } from '../client.ts'
 import type { DevSocket } from '../types.ts'
 import { devtoolsPlatform } from './icons.ts'
+import { DevtoolsSwitch } from './DevtoolsSwitch.tsrx'
 import {
   bindLogCopy,
   isLogViewportAtEnd,
@@ -165,8 +165,7 @@ function MotionToggle(props: { model: PanelModel }) @{
 
   @if (session) {
     <HStack className="dt-motion-toolbar">
-      <Switch
-        size="sm"
+      <DevtoolsSwitch
         label="Slow animations"
         value={rate !== undefined && rate < 1}
         isDisabled={rate === undefined}

@@ -13,7 +13,6 @@ import {
   ScrollableArea,
   Selector,
   Slider,
-  Switch,
   Text,
   TextInput,
   Tooltip,
@@ -40,6 +39,7 @@ import { EditorInputFrame } from './EditorInputFrame.tsrx'
 import { steppedNumber } from './numeric-input'
 import { Icon as RegisteredIcon } from '@octane-xplat/ui'
 import {
+  DevtoolsSwitch,
   devtoolsPlatform,
   observePanelViewport,
   panelScrollOffset,
@@ -291,8 +291,7 @@ function TweakRow(props: {
               />
             </>
           } @else if (e.input.type === 'boolean') {
-            <Switch
-              size="sm"
+            <DevtoolsSwitch
               value={Boolean(current)}
               onChange={(v: boolean) => model.set(e.id, v)}
               isDisabled={props.disabled}
