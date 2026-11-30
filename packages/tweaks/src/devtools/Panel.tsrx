@@ -1111,7 +1111,9 @@ function PanelContent(props: { model: TweaksPanelModel; view: EditorViewState })
         >
           {model.backends.length === 0 ? (
             <Text id="backends.empty" className="panel-note panel-empty">
-              No tweaks backend — run the app with `xplat dev`
+              {model.scope === 'styles'
+                ? 'Source style editing is unavailable for this app.'
+                : 'Source tweaks are unavailable for this app.'}
             </Text>
           ) : null}
           {connected && model.scope === 'tweaks' && snap.entries.length === 0 ? (
