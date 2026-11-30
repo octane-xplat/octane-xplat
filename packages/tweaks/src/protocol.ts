@@ -8,7 +8,7 @@ export const TWEAKS_PROTOCOL_VERSION = 5
 export type TweakValue = number | string | boolean
 
 export type TweakInput =
-  | { type: 'number'; min?: number; max?: number; step?: number } // panel shows slider when min & max given
+  | { type: 'number'; min?: number; max?: number; step?: number }
   | { type: 'boolean' }
   | { type: 'string' }
   | { type: 'color' } // hex string

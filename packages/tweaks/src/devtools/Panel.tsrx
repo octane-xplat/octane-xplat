@@ -11,7 +11,6 @@ import {
   Popover,
   Pressable,
   ScrollableArea,
-  Slider,
   Text,
   TextInput,
   Tooltip,
@@ -30,13 +29,11 @@ import type {
   SelectedElement,
 } from '@octane-xplat/devtools/panel'
 
-import type { EditorScope, PanelEntry, PanelStyleEntry, TweakInput } from '../protocol.ts'
+import type { EditorScope, PanelEntry, PanelStyleEntry } from '../protocol.ts'
 import { displayValue, HEX_COLOR_RE, TweaksPanelModel } from './model'
 
 import { usePanelContent } from './use-panel-content'
-import { EditorInputFrame } from './EditorInputFrame.tsrx'
-import { steppedNumber, type EditorKeyEvent } from './numeric-input'
-import { StepButtons, ValueChoices, ValueColor, ValueText } from './ValueEditors.tsrx'
+import { ValueChoices, ValueColor, ValueNumber, ValueText } from './ValueEditors.tsrx'
 import { StyleValueEditor } from './StyleValueEditor.tsrx'
 import { Icon as RegisteredIcon } from '@octane-xplat/ui'
 import {
@@ -169,77 +166,6 @@ function Action(props: {
   )
 }
 
-function TweakNumberField(props: {
-  input: Extract<TweakInput, { type: 'number' }>
-  value: number
-  label: string
-  disabled: boolean
-  compact: boolean
-  onValueChange: (value: number) => void
-}) @{
-  const [draft, setDraft] = useState<string | null>(null)
-  const { min, max, step } = props.input
-  const parse = (text: string) => {
-    const value = text.trim() === '' ? NaN : Number(text)
-
-    return Number.isFinite(value) ? value : undefined
-  }
-
-  const clamp = (value: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value))
-
-  const finish = () => {
-    if (draft !== null) {
-      const value = parse(draft)
-
-      if (value !== undefined) {
-        props.onValueChange(clamp(value))
-      }
-
-      setDraft(null)
-    }
-  }
-
-  const adjust = (event: EditorKeyEvent) => {
-    if (props.disabled) return
-    const current = draft === null ? props.value : (parse(draft) ?? props.value)
-    const next = steppedNumber(event, current, step)
-    if (next !== undefined) {
-      event.preventDefault()
-      setDraft(null)
-      props.onValueChange(clamp(next))
-    }
-  }
-
-  <EditorInputFrame
-    className={['panel-input-frame', props.compact && 'panel-number-exact']}
-    onKeyDown={adjust}
-  >
-    <TextInput
-      className="panel-field panel-number-field"
-      size="sm"
-      keyboardType="decimal"
-      value={draft ?? String(props.value)}
-      accessibilityLabel={props.label}
-      isDisabled={props.disabled}
-      web={{ min, max, step: step ?? 1 }}
-      onChange={(text) => {
-        const value = parse(text)
-
-        if (value === undefined || value !== clamp(value)) {
-          setDraft(text)
-          return
-        }
-
-        setDraft(null)
-        props.onValueChange(value)
-      }}
-      onBlur={finish}
-      onSubmit={finish}
-    />
-    <StepButtons label={props.label} disabled={props.disabled} onStep={(event) => adjust(event)} />
-  </EditorInputFrame>
-}
-
 function TweakRow(props: {
   model: TweaksPanelModel
   entry: PanelEntry
@@ -253,7 +179,6 @@ function TweakRow(props: {
   const [invalidColor, setInvalidColor] = useState<string | null>(null)
   const shown = invalidColor ?? String(current)
   const numeric = e.input.type === 'number' ? e.input : null
-  const slider = numeric?.min !== undefined && numeric.max !== undefined
 
   return (
     <VStack id={`row-${e.id}`} className={['panel-entry', e.dirty && 'panel-entry-dirty']}>
@@ -263,34 +188,15 @@ function TweakRow(props: {
         </Text>
         <HStack id={`control-${e.id}`} className="panel-control">
           @if (numeric) {
-            <>
-              @if (slider) {
-                <Slider
-                  className="panel-slider"
-                  size="sm"
-                  label={e.name}
-                  isLabelHidden
-                  value={Number(current)}
-                  min={numeric.min}
-                  max={numeric.max}
-                  step={numeric.step}
-                  disabled={props.disabled}
-                  onValueChange={(v: number | [number, number]) => {
-                    if (typeof v === 'number') {
-                      model.set(e.id, v)
-                    }
-                  }}
-                />
-              }
-              <TweakNumberField
-                input={numeric}
-                value={Number(current)}
-                label={slider ? `${e.name} value` : e.name}
-                disabled={props.disabled}
-                compact={slider}
-                onValueChange={(value) => model.set(e.id, value)}
-              />
-            </>
+            <ValueNumber
+              min={numeric.min}
+              max={numeric.max}
+              step={numeric.step}
+              value={Number(current)}
+              label={e.name}
+              disabled={props.disabled}
+              onValueChange={(value) => model.set(e.id, value)}
+            />
           } @else if (e.input.type === 'boolean') {
             <DevtoolsSwitch
               value={Boolean(current)}

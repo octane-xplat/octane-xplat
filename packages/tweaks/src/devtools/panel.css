@@ -51,7 +51,6 @@
   gap: 6px;
   align-items: center;
 }
-.panel-slider,
 .panel-control > .vx-field { flex: 1; min-width: 0; }
 .panel-control .vx-field-body { width: 100%; min-width: 0; }
 .panel-input-frame {
@@ -66,7 +65,6 @@
   border-radius: 6px;
   background-color: var(--dt-color-surface-raised);
 }
-.panel-number-exact { flex: none; width: 58px; }
 .panel-number-field { text-align: right; }
 .panel-input-frame--disabled { opacity: 0.6; }
 .panel-input-frame--invalid { border-color: var(--dt-color-error-text); }
@@ -161,7 +159,6 @@
 .panel-stepper { flex-shrink: 0; gap: 0; }
 .panel-stepper .vx-button { padding: 0; width: 20px; min-width: 20px; height: 12px; min-height: 12px; }
 .panel-stepper .vx-icon { width: 11px; height: 11px; }
-.panel-number-exact { width: 80px; }
 .panel-color-editor,
 .panel-compound-trigger,
 .panel-editor-line,
@@ -176,9 +173,7 @@
 .panel-editor-popover { width: 248px; background-color: var(--dt-color-surface-raised); border-width: 1px; border-color: var(--dt-color-border-control); border-radius: 6px; }
 .panel-editor-stack { padding: 6px; gap: 6px; }
 .panel-editor-header { align-items: center; justify-content: space-between; }
-.panel-editor-line > .panel-editor-line,
-.panel-editor-line > .vx-field,
-.panel-editor-line > .vx-slider { flex: 1; min-width: 0; }
+.panel-editor-line > .panel-editor-line { flex: 1; min-width: 0; }
 .panel-editor-part-label { width: 68px; flex-shrink: 0; font-size: 12px; }
 .panel-editor-options { height: 180px; width: 100%; }
 .panel-editor-option { display: flex; flex-direction: column; padding: 4px 6px; border-radius: 4px; }

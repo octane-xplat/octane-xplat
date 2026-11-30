@@ -8,7 +8,6 @@ import {
   Popover,
   Pressable,
   ScrollableArea,
-  Slider,
   Text,
   TextInput,
   View,
@@ -18,7 +17,7 @@ import {
 } from '@octane-xplat/ui'
 import { DevtoolsSwitch } from '@octane-xplat/devtools/panel'
 import { EditorInputFrame } from './EditorInputFrame.tsrx'
-import type { EditorKeyEvent } from './numeric-input'
+import { steppedNumber, type EditorKeyEvent } from './numeric-input'
 import { colorWithAlpha, parseColor, serializeEditedColor, stepStyleValue } from './style-values'
 import type { EditorToken, EditorTokenWrite } from '../protocol.ts'
 
@@ -50,7 +49,7 @@ function stepEvent(key: string): EditorKeyEvent {
   }
 }
 
-export function StepButtons(props: {
+function StepButtons(props: {
   label: string
   disabled?: boolean
   onStep(event: EditorKeyEvent): void
@@ -86,6 +85,75 @@ export function StepButtons(props: {
       onPress={(event) => step('ArrowDown', event.source)}
     />
   </VStack>
+}
+
+export function ValueNumber(props: {
+  min?: number
+  max?: number
+  step?: number
+  value: number
+  label: string
+  disabled?: boolean
+  onValueChange: (value: number) => void
+}) @{
+  const [draft, setDraft] = useState<string | null>(null)
+  const { min, max, step } = props
+  const parse = (text: string) => {
+    const value = text.trim() === '' ? NaN : Number(text)
+
+    return Number.isFinite(value) ? value : undefined
+  }
+
+  const clamp = (value: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value))
+
+  const finish = () => {
+    if (draft !== null) {
+      const value = parse(draft)
+
+      if (value !== undefined) {
+        props.onValueChange(clamp(value))
+      }
+
+      setDraft(null)
+    }
+  }
+
+  const adjust = (event: EditorKeyEvent) => {
+    if (props.disabled) return
+    const current = draft === null ? props.value : (parse(draft) ?? props.value)
+    const next = steppedNumber(event, current, step)
+    if (next !== undefined) {
+      event.preventDefault()
+      setDraft(null)
+      props.onValueChange(clamp(next))
+    }
+  }
+
+  <EditorInputFrame className="panel-input-frame" onKeyDown={adjust}>
+    <TextInput
+      className="panel-field panel-number-field"
+      size="sm"
+      keyboardType="decimal"
+      value={draft ?? String(props.value)}
+      accessibilityLabel={props.label}
+      isDisabled={props.disabled}
+      web={{ min, max, step: step ?? 1 }}
+      onChange={(text) => {
+        const value = parse(text)
+
+        if (value === undefined || value !== clamp(value)) {
+          setDraft(text)
+          return
+        }
+
+        setDraft(null)
+        props.onValueChange(value)
+      }}
+      onBlur={finish}
+      onSubmit={finish}
+    />
+    <StepButtons label={props.label} disabled={props.disabled} onStep={adjust} />
+  </EditorInputFrame>
 }
 
 export function ValueText(props: ValueProps & { property?: string }) @{
@@ -497,16 +565,13 @@ export function ValueColor(
         />
         <HStack className="panel-editor-line">
           <Text>Opacity</Text>
-          <Slider
+          <ValueNumber
             label="Opacity"
-            isLabelHidden
             min={0}
             max={100}
             step={1}
             value={Math.round(alpha * 100)}
-            onValueChange={(value) => {
-              if (typeof value === 'number') commit(opacity(value))
-            }}
+            onValueChange={(value) => commit(opacity(value))}
           />
         </HStack>
         @if (props.tokens?.length) {

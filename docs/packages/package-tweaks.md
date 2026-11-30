@@ -85,9 +85,9 @@ These actions leave pending changes in Styles untouched.
 
 Number fields support the up and down arrows and the stepper buttons. Hold
 **Alt** or **Option** for a half step, **Shift** for ten steps, or both for a
-tenth of a step. A bounded number also has a slider. Click a color swatch
-to open the picker and adjust opacity. Search a choice menu when it has
-more options than fit on screen.
+tenth of a step. Number fields respect the configured minimum and maximum.
+Click a color swatch to open the picker and enter an opacity from 0 to 100.
+Search a choice menu when it has more options than fit on screen.
 
 ## Edit styles
 
