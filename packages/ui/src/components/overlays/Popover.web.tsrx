@@ -24,8 +24,11 @@ function PopoverLayer(props: PopoverInternalProps & { anchorElement: any }) @{
     get active() {
       return !!props.open
     },
-    getFocusTarget: () =>
-      focusedInside.current ? (props.finalFocusRef?.current ?? props.anchorElement) : undefined,
+    // A tooltip can close because focus already moved to the next control.
+    get restoreFocus() {
+      return focusedInside.current
+    },
+    getFocusTarget: () => props.finalFocusRef?.current ?? props.anchorElement,
     dismiss: () => props.onDismiss?.(),
     get behavior() {
       return props.dismissOnEscape === false ? 'block' : 'close'
