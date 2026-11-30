@@ -640,7 +640,7 @@ export function App(props: DevtoolsPanelProps) @{
             placement="bottom"
             alignment="end"
             menuWidth={104}
-            menuClassName="dt-tab-overflow-menu"
+            menuClassName="dt-tab-overflow-menu dt-compact-menu"
             button={{
               label: 'More tabs',
               icon: 'devtools-dots',

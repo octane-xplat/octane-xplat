@@ -40,7 +40,8 @@ export function ProjectBar(props: ProjectBarProps) @{
       {name}
     </Text>
     <DropdownMenu
-      menuWidth={170}
+      menuWidth={140}
+      menuClassName="dt-compact-menu"
       alignment="start"
       button={{
         label: 'Project actions',
