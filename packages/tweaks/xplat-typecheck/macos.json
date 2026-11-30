@@ -3,10 +3,12 @@
 	"files": [
 		"../../cli/src/typecheck-globals/macos.d.ts",
 		"../../macos-appkit/src/host-globals.d.ts",
+		"../src/devtools/EditorInputFrame.macos.tsrx",
 		"../src/devtools/Panel.tsrx",
 		"../src/devtools/icons.ts",
 		"../src/devtools/index.ts",
 		"../src/devtools/model.ts",
+		"../src/devtools/numeric-input.ts",
 		"../src/devtools/styles-panel.ts",
 		"../src/devtools/styles.ts",
 		"../src/devtools/use-panel-content.macos.ts",

@@ -3,10 +3,12 @@
 	"files": [
 		"../src/client.ts",
 		"../src/dev.web.ts",
+		"../src/devtools/EditorInputFrame.tsrx",
 		"../src/devtools/Panel.tsrx",
 		"../src/devtools/icons.ts",
 		"../src/devtools/index.ts",
 		"../src/devtools/model.ts",
+		"../src/devtools/numeric-input.ts",
 		"../src/devtools/styles-panel.ts",
 		"../src/devtools/styles.ts",
 		"../src/devtools/use-panel-content.web.ts",

@@ -36,6 +36,8 @@ import type { EditorScope, PanelEntry, PanelStyleEntry, TweakInput } from '../pr
 import { displayValue, HEX_COLOR_RE, TweaksPanelModel } from './model'
 
 import { usePanelContent } from './use-panel-content'
+import { EditorInputFrame } from './EditorInputFrame.tsrx'
+import { steppedNumber } from './numeric-input'
 import { Icon as RegisteredIcon } from '@octane-xplat/ui'
 import {
   devtoolsPlatform,
@@ -195,7 +197,23 @@ function TweakNumberField(props: {
     }
   }
 
-  <HStack className={['panel-input-frame', props.compact && 'panel-number-exact']}>
+  <EditorInputFrame
+    className={['panel-input-frame', props.compact && 'panel-number-exact']}
+    onKeyDown={(event) => {
+      if (props.disabled) {
+        return
+      }
+
+      const current = draft === null ? props.value : (parse(draft) ?? props.value)
+      const next = steppedNumber(event, current, step)
+
+      if (next !== undefined) {
+        event.preventDefault()
+        setDraft(null)
+        props.onValueChange(clamp(next))
+      }
+    }}
+  >
     <TextInput
       className="panel-field panel-number-field"
       size="sm"
@@ -218,7 +236,7 @@ function TweakNumberField(props: {
       onBlur={finish}
       onSubmit={finish}
     />
-  </HStack>
+  </EditorInputFrame>
 }
 
 function TweakRow(props: {
@@ -707,7 +725,21 @@ function StylePropRow(props: {
         {key}
       </Text>
       <HStack className="panel-control">
-        <HStack className={['panel-input-frame', !editable && 'panel-input-frame--disabled']}>
+        <EditorInputFrame
+          className={['panel-input-frame', !editable && 'panel-input-frame--disabled']}
+          onKeyDown={(event) => {
+            if (!editable || typeof value !== 'number') {
+              return
+            }
+
+            const next = steppedNumber(event, value)
+
+            if (next !== undefined) {
+              event.preventDefault()
+              model.styleSet(site.id, props.path, String(next))
+            }
+          }}
+        >
           <TextInput
             ref={input}
             id={`style-input-${site.id}-${key}`}
@@ -719,34 +751,14 @@ function StylePropRow(props: {
             onChange={(v: string) => model.styleSet(site.id, props.path, v)}
             web={{
               onkeydown: (event: WebKeyEvent) => {
-                if (!editable) {
-                  return
-                }
-
-                if ((event.metaKey || event.ctrlKey) && event.key === 'Backspace') {
+                if (editable && (event.metaKey || event.ctrlKey) && event.key === 'Backspace') {
                   event.preventDefault()
                   model.styleDelete(site.id, props.path)
-                }
-
-                if (
-                  typeof prop?.value === 'number' &&
-                  (event.key === 'ArrowUp' || event.key === 'ArrowDown')
-                ) {
-                  event.preventDefault()
-                  model.styleSet(
-                    site.id,
-                    props.path,
-                    String(
-                      Number(value) +
-                        (event.key === 'ArrowUp' ? 1 : -1) *
-                          (event.shiftKey ? 10 : event.altKey ? 0.1 : 1),
-                    ),
-                  )
                 }
               },
             }}
           />
-        </HStack>
+        </EditorInputFrame>
       </HStack>
       {dynamic || !site.writable ? (
         <View className="panel-action-slot" />
