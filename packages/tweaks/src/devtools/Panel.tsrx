@@ -957,28 +957,37 @@ function PanelHeader(props: { model: TweaksPanelModel }) @{
 
 function ElementSummary(props: { element: SelectedElement }) @{
   const [expanded, setExpanded] = useState(false)
+  const { token } = useTheme()
   const element = props.element
+  const selector = element.id ? `${element.tag}#${element.id}` : element.tag
+  const identity = element.component ? `${element.component}, ${selector}` : selector
 
   <VStack className="panel-element">
-    <HStack className="panel-element-heading">
-      <VStack className="panel-element-identity">
-        @if (element.component) {
-          <Text className="panel-component-name" maxLines={1}>
-            {element.component}
+    <Pressable
+      className="panel-element-trigger"
+      corners={6}
+      accessibilityLabel={`Element details for ${identity}`}
+      accessibilityState={{ expanded }}
+      onPress={() => setExpanded(!expanded)}
+    >
+      <HStack className="panel-element-heading">
+        <VStack className="panel-element-identity">
+          @if (element.component) {
+            <Text className="panel-component-name" maxLines={1}>
+              {element.component}
+            </Text>
+          }
+          <Text className="panel-code" maxLines={1}>
+            {selector}
           </Text>
-        }
-        <Text className="panel-code" maxLines={1}>
-          {element.id ? `${element.tag}#${element.id}` : element.tag}
-        </Text>
-      </VStack>
-      <Action
-        label={expanded ? 'Collapse element details' : 'Expand element details'}
-        icon={expanded ? tabler.chevronDown : tabler.chevronRight}
-        iconOnly
-        {expanded}
-        onPress={() => setExpanded(!expanded)}
-      />
-    </HStack>
+        </VStack>
+        <Icon
+          icon={expanded ? tabler.chevronDown : tabler.chevronRight}
+          size={16}
+          color={token('--color-icon-secondary')}
+        />
+      </HStack>
+    </Pressable>
     @if (expanded) {
       <VStack className="panel-element-details">
         <Text className="panel-code">{`Tag: ${element.tag}`}</Text>
