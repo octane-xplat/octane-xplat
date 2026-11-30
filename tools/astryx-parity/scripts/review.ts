@@ -25,7 +25,9 @@ async function focus(page: Page) {
   return page.evaluate(() => {
     const element = document.activeElement
 
-    if (!element || element === document.body) return null
+    if (!element || element === document.body) {
+      return null
+    }
 
     return (
       element.getAttribute('aria-label') ??
@@ -80,7 +82,9 @@ async function selector(page: Page, baseUrl: string, record: RecordObservation) 
   record('selector', 'open-aria', (await listbox.count()) ? await listbox.ariaSnapshot() : null)
   const disabledVisible = await disabled.isVisible()
 
-  if (disabledVisible) await disabled.click({ force: true })
+  if (disabledVisible) {
+    await disabled.click({ force: true })
+  }
 
   await settle(page)
   record('selector', 'disabled-pointer', { disabledVisible, ...(await readSelection()) })
@@ -134,7 +138,9 @@ async function menu(page: Page, baseUrl: string, record: RecordObservation) {
   await settle(page)
   const submenu = page.getByRole('menuitem', { name: reviewMenu.submenu, exact: true })
 
-  if (await submenu.isVisible()) await submenu.focus()
+  if (await submenu.isVisible()) {
+    await submenu.focus()
+  }
 
   await page.keyboard.press('ArrowRight')
   await settle(page)

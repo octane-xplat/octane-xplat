@@ -140,7 +140,9 @@ function SelectorReview() {
         value={value}
         onValueChange={(next) => {
           window.__parity.events.push(`value:${next}`)
-          if (!keepValue) setValue(next)
+          if (!keepValue) {
+            setValue(next)
+          }
         }}
       />
       <output data-parity-key="review-value">{value}</output>

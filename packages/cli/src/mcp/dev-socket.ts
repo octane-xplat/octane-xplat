@@ -120,10 +120,14 @@ export function nativeDevSocketPlugin({
       }
     },
     resolveId(id: string) {
-      if (browserShortcuts && id === SHORTCUTS_MODULE) return '\0' + id
+      if (browserShortcuts && id === SHORTCUTS_MODULE) {
+        return '\0' + id
+      }
     },
     async load(id) {
-      if (!browserShortcuts || id !== '\0' + SHORTCUTS_MODULE) return
+      if (!browserShortcuts || id !== '\0' + SHORTCUTS_MODULE) {
+        return
+      }
       // Resolve the runtime from the app so it shares the app's registry.
       const specifier = '@octane-xplat/platform/dev-actions'
       const runtime = await this.resolve(specifier, join(projectRoot, 'index.html'))

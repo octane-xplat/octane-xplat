@@ -38,7 +38,9 @@ runMacOSApp(
       preferredRoot: PREFERRED_ROOT,
       initialTab: SELFTEST_TAB,
       onPresent: () => {
-        if (window.miniaturized) window.deminiaturize(null)
+        if (window.miniaturized) {
+          window.deminiaturize(null)
+        }
         window.makeKeyAndOrderFront(null)
         app.activateIgnoringOtherApps(true)
       },
