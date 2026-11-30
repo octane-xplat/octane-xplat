@@ -138,7 +138,8 @@
 	.panel-button:focus-visible { outline: 2px solid var(--dt-color-tab-active); outline-offset: 1px; }
 	.panel-input-frame:focus-within { border-color: var(--dt-color-tab-active); }
 	.panel-input-frame--invalid:focus-within { border-color: var(--dt-color-error-text); }
-	.panel-input-frame .vx-input-shell:focus-within { box-shadow: none; }
+	/* The outer frame owns the border, including the focus indicator. */
+	.panel-input-frame .vx-input-shell { box-shadow: none; }
 	.panel-number-field { appearance: textfield; font-variant-numeric: tabular-nums; }
 	.panel-number-field::-webkit-inner-spin-button,
 	.panel-number-field::-webkit-outer-spin-button { appearance: none; margin: 0; }
