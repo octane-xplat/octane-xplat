@@ -12,8 +12,8 @@ export interface ColorState {
   set: (hsb: Hsb) => void
   /** Commit a hex string — keeps the working hue when achromatic. */
   setHex: (hex: string) => void
-  /** Signal a committed change — calls onChangeEnd with the live hex. */
-  end: () => void
+  /** Commit the final gesture sample, or the live hex for other edits. */
+  end: (hsb?: Hsb) => void
 }
 
 /** Controlled/uncontrolled color state in HSB. Holds its own working copy so
@@ -55,7 +55,7 @@ export function useColorState(props: ColorValueProps, defaultValue?: string): Co
   // Hex commit path (ColorField): goes through hsbForValue so achromatic
   // input keeps the working hue.
   const setHex = (hex: string) => set(hsbForValue(live.current, hex))
-  const end = () => props.onChangeEnd?.(hsbToHex(live.current))
+  const end = (hsb?: Hsb) => props.onChangeEnd?.(hsbToHex(hsb ?? live.current))
 
   return { hsb, hex: hsbToHex(hsb), set, setHex, end }
 }

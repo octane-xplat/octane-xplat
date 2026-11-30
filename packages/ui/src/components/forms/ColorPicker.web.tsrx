@@ -35,11 +35,13 @@ export function ColorPicker(props: ColorPickerProps): JSX.Element {
         hsb={color.hsb}
         onHsb={color.set}
         onHsbEnd={color.end}
+        shouldSelectOnPress={props.shouldSelectOnPress}
         isDisabled={props.isDisabled}
         testID={props.testID ? `${props.testID}.hue` : undefined}
       />
       <div className="vx-color-picker-row">
         <ColorSwatch
+          corners={{ radius: 12, curve: 'arc' }}
           color={color.hex}
           testID={props.testID ? `${props.testID}.swatch` : undefined}
         />
@@ -52,7 +54,7 @@ export function ColorPicker(props: ColorPickerProps): JSX.Element {
               color.setHex(hex)
             }
           }}
-          onChangeEnd={color.end}
+          onChangeEnd={() => color.end()}
         />
       </div>
     </div>

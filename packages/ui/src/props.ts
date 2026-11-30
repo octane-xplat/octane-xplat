@@ -2987,7 +2987,7 @@ export interface ColorSwatchProps extends ColorBaseProps, CornerSurfaceProps {
 /** 2D saturation/brightness area for the current hue. By default, dragging
  *  adjusts the value from its position at gesture start. */
 export interface ColorAreaProps extends ColorValueProps, ColorBaseProps {
-  /** Select the saturation and brightness under the pointer on press and follow it while dragging. */
+  /** Select the saturation and brightness on pointer down and follow the pointer while dragging. */
   shouldSelectOnPress?: boolean
 }
 
@@ -3008,7 +3008,7 @@ export interface ColorFieldProps extends ColorValueProps, ColorBaseProps {
  *  ColorSwatch and ColorField. React Aria's children-composition picker is
  *  deferred. */
 export interface ColorPickerProps extends ColorValueProps, ColorBaseProps {
-  /** Select the saturation and brightness under the pointer in the color area. */
+  /** Select at the pointer on pointer down in the color area and hue strip. */
   shouldSelectOnPress?: boolean
 }
 

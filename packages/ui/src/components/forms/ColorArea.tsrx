@@ -6,7 +6,7 @@ import type { ColorAreaProps } from '../../props'
 import type { ColorAreaViewProps } from '../../internal-props'
 import { refList } from '../../internal/accessibility/ref-list'
 import { useMeasure$ } from '../layout/useMeasure.tsrx'
-import { useColorAreaPan } from './use-color-area-pan.tsrx'
+import { useColorPan } from './use-color-pan.tsrx'
 import { applyNativeProps } from '../../internal/platform/platformProps'
 import { nativeAccessibilityRole } from '../../internal/accessibility/native-accessibility'
 import { LinearGradient } from '../media/LinearGradient.tsrx'
@@ -58,7 +58,7 @@ export function ColorAreaView(props: ColorAreaViewProps): unknown @{
   const h = measuredBounds?.height ?? 0
   const { s, b } = props.hsb
 
-  const input = useColorAreaPan(props, targetSize)
+  const input = useColorPan(props, 'area', targetSize)
 
   const inputRef = useMemo(() => refList(bindHost, input.ref), [bindHost, input.ref])
 

@@ -6,8 +6,7 @@ import type { ColorSliderProps } from '../../props'
 import type { ColorSliderViewProps } from '../../internal-props'
 import { refList } from '../../internal/accessibility/ref-list'
 import { useMeasure$ } from '../layout/useMeasure.tsrx'
-import { useControlPan } from '../../gestures/control.tsrx'
-import type { ControlPanNotification } from '../../gestures/control-types'
+import { useColorPan } from './use-color-pan.tsrx'
 import { applyNativeProps } from '../../internal/platform/platformProps'
 import { nativeAccessibilityRole } from '../../internal/accessibility/native-accessibility'
 import { LinearGradient } from '../media/LinearGradient.tsrx'
@@ -19,13 +18,11 @@ const THUMB = 20
 const HUE_STOPS = ['#ff0000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff', '#ff0000']
 
 /** Internal hue slider view — 7-stop rainbow track, thumb filled with the
- *  current hue. Drag adjusts hue by delta (no tap-to-position v1). */
+ *  current hue. By default, drag adjusts the hue by delta. */
 export function ColorSliderView(props: ColorSliderViewProps): unknown @{
   const measure = useMeasure$()
   const measuredBounds = measure.bounds$.get()
-  const drag = useRef<number | null>(null)
   const host = useRef<any>(null)
-  const lastTarget = useRef<any>(null)
   const adjust = (dir: number) => {
     if (props.isDisabled) {
       return
@@ -54,7 +51,7 @@ export function ColorSliderView(props: ColorSliderViewProps): unknown @{
   // the same source controls.macos uses, and it keeps pan working before
   // the first layoutChanged arrives.
   const targetSize = () => {
-    const size = lastTarget.current?.getActualSize?.()
+    const size = host.current?.getActualSize?.()
 
     return size && size.width > 0 ? size : measuredBounds
   }
@@ -62,38 +59,7 @@ export function ColorSliderView(props: ColorSliderViewProps): unknown @{
   const w = measuredBounds?.width ?? 0
   const hue = props.hsb.h
 
-  const input = useControlPan(
-    { axis: 'x', enabled: !props.isDisabled },
-    (e: ControlPanNotification) => {
-      if (props.isDisabled && e.phase !== 'finish') {
-        return
-      }
-
-      if (e.phase === 'start') {
-        lastTarget.current = host.current
-        drag.current = hue
-        return
-      }
-
-      if (e.phase === 'update') {
-        const size = targetSize()
-
-        if (drag.current == null || !size || !(size.width > 0)) {
-          return
-        }
-
-        const h = Math.min(360, Math.max(0, drag.current + (e.translation.x / size.width) * 360))
-
-        props.onHsb({ ...props.hsb, h })
-      } else {
-        if (drag.current != null) {
-          props.onHsbEnd()
-        }
-
-        drag.current = null
-      }
-    },
-  )
+  const input = useColorPan(props, 'hue', targetSize)
 
   const inputRef = useMemo(() => refList(bindHost, input.ref), [bindHost, input.ref])
 

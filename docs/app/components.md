@@ -709,8 +709,9 @@ values are hex strings: output is lowercase `'#rrggbb'`; input also accepts
 `'#rgb'`, any case, and a missing `'#'`. `ColorArea` and `ColorSlider` work
 standalone, `ColorSwatch` renders a small chip, and `ColorField` edits the
 hex text directly (commit on submit/blur; invalid input restores the value).
-Set `shouldSelectOnPress` on a picker or a standalone color area to select the
-point under the pointer when you click or tap, then follow it as you drag.
+Set `shouldSelectOnPress` on a picker to update the color as soon as you press
+on its color area or hue strip. A standalone `ColorArea` accepts the same flag.
+The color follows the pointer as you drag and commits when you release it.
 
 ```tsx
 import { useState } from 'octane'

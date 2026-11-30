@@ -281,7 +281,6 @@ export function ValueChoices(
             <HStack className="panel-editor-line">
               @if (option.swatch) {
                 <View
-                  corners={3}
                   className="panel-color-swatch"
                   style={{ backgroundColor: option.swatch }}
                 />
@@ -569,7 +568,6 @@ export function ValueColor(
       onPress={() => (open ? close() : setOpen(true))}
     >
       <View
-        corners={3}
         className="panel-color-swatch"
         style={{
           backgroundColor: shownHex

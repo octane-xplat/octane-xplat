@@ -108,7 +108,7 @@ it('area keyboard steps saturation and brightness', () => {
   expect(end).toHaveBeenCalledWith('#ff0303')
 })
 
-it('point selection commits a click and tracks the pointer on later drags', () => {
+it('point selection previews on pointer down and commits on release', () => {
   const change = vi.fn()
   const end = vi.fn()
   const { host } = mount(ColorArea, {
@@ -118,16 +118,10 @@ it('point selection commits a click and tracks the pointer on later drags', () =
     onChangeEnd: end,
   })
   const area = host.querySelector('[role="slider"]')!
-  Object.defineProperties(area, {
-    offsetWidth: { value: 100 },
-    offsetHeight: { value: 100 },
-  })
-
-  pan(area, [
-    [30, 40, 'began'],
-    [30, 40, 'ended'],
-  ])
-  act(() => area.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true })))
+  pan(area, [[30, 40, 'began']])
+  expect(change).toHaveBeenCalledExactlyOnceWith('#996b6b')
+  expect(end).not.toHaveBeenCalled()
+  pan(area, [[30, 40, 'ended']])
   expect(end).toHaveBeenCalledExactlyOnceWith('#996b6b')
 
   pan(area, [
@@ -137,6 +131,19 @@ it('point selection commits a click and tracks the pointer on later drags', () =
   ])
   expect(change).toHaveBeenLastCalledWith('#bf3030')
   expect(end).toHaveBeenLastCalledWith('#bf3030')
+})
+
+it('a point-selecting picker previews the hue on pointer down', () => {
+  const change = vi.fn()
+  const end = vi.fn()
+  const { host } = mount(ColorPicker, { shouldSelectOnPress: true, onChange: change, onChangeEnd: end })
+  const hue = host.querySelectorAll('[role="slider"]')[1]!
+
+  pan(hue, [[50, 10, 'began']])
+  expect(change).toHaveBeenCalledExactlyOnceWith('#00ffff')
+  expect(end).not.toHaveBeenCalled()
+  pan(hue, [[50, 10, 'ended']])
+  expect(end).toHaveBeenCalledExactlyOnceWith('#00ffff')
 })
 
 it('hue slider keyboard steps 1° and Shift steps 10°', () => {

@@ -68,7 +68,7 @@
 .panel-number-field { text-align: right; }
 .panel-input-frame--disabled { opacity: 0.6; }
 .panel-input-frame--invalid { border-color: var(--dt-color-error-text); }
-.panel-color-swatch { width: 12px; height: 12px; border-width: 1px; border-color: var(--dt-color-border-control); flex-shrink: 0; }
+.panel-color-swatch { width: 12px; height: 12px; border-width: 1px; border-color: var(--dt-color-border-control); border-radius: 6px; flex-shrink: 0; }
 .panel-field {
   min-width: 0;
   font-size: 12px;

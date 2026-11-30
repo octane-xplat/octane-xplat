@@ -49,7 +49,7 @@ export interface LinearGradientProps {
 export interface ColorAreaViewProps {
   hsb: Hsb
   onHsb: (hsb: Hsb) => void
-  onHsbEnd: () => void
+  onHsbEnd: (hsb?: Hsb) => void
   shouldSelectOnPress?: boolean
   isDisabled?: boolean
   id?: string

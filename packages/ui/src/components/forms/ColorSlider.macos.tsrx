@@ -6,8 +6,7 @@ import type { ColorSliderProps } from '../../props'
 import type { ColorSliderViewProps } from '../../internal-props'
 import { refList } from '../../internal/accessibility/ref-list'
 import { useMeasure$ } from '../layout/useMeasure.tsrx'
-import { useControlPan } from '../../gestures/control.tsrx'
-import type { ControlPanNotification } from '../../gestures/control-types'
+import { useColorPan } from './use-color-pan.tsrx'
 import { useKeyboard } from '../../internal/keyboard/use-keyboard.macos'
 import { nativeAccessibilityRole } from '../../internal/accessibility/native-accessibility'
 import { LinearGradient } from '../media/LinearGradient.tsrx'
@@ -18,11 +17,10 @@ const THUMB = 20
 const HUE_STOPS = ['#ff0000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff', '#ff0000']
 
 /** Internal hue slider — 7-stop track, thumb filled with the current hue.
- *  Drag is delta-based (no tap-to-position v1); arrows step 1° (Shift 10°),
+ *  By default, drag adjusts the hue by delta. Arrows step 1° (Shift 10°),
  *  assistive increment/decrement steps 10°. */
 export function ColorSliderView(props: ColorSliderViewProps): unknown @{
   const measure = useMeasure$()
-  const drag = useRef<number | null>(null)
   const host = useRef<any>(null)
   const latest = useRef(props)
 
@@ -46,37 +44,7 @@ export function ColorSliderView(props: ColorSliderViewProps): unknown @{
     }
   }
 
-  const input = useControlPan(
-    { axis: 'x', enabled: !props.isDisabled },
-    (e: ControlPanNotification) => {
-      if (props.isDisabled && e.phase !== 'finish') {
-        return
-      }
-
-      if (e.phase === 'start') {
-        drag.current = hue
-        focusHost()
-        return
-      }
-
-      if (e.phase === 'update') {
-        if (drag.current == null || !w) {
-          return
-        }
-
-        props.onHsb({
-          ...props.hsb,
-          h: Math.min(360, Math.max(0, drag.current + (e.translation.x / w) * 360)),
-        })
-      } else {
-        if (drag.current != null) {
-          props.onHsbEnd()
-        }
-
-        drag.current = null
-      }
-    },
-  )
+  const input = useColorPan(props, 'hue', () => ({ width: w, height: 0 }), focusHost)
 
   // Committed adjustment shared by arrow keys and assistive actions — reads
   // the latest props so retained handlers never replay a stale hsb.

@@ -6,7 +6,7 @@ import type { ColorAreaProps } from '../../props'
 import type { ColorAreaViewProps } from '../../internal-props'
 import { refList } from '../../internal/accessibility/ref-list'
 import { useMeasure$ } from '../layout/useMeasure.tsrx'
-import { useColorAreaPan } from './use-color-area-pan.tsrx'
+import { useColorPan } from './use-color-pan.tsrx'
 import { useKeyboard } from '../../internal/keyboard/use-keyboard.macos'
 import { nativeAccessibilityRole } from '../../internal/accessibility/native-accessibility'
 import { LinearGradient } from '../media/LinearGradient.tsrx'
@@ -45,7 +45,7 @@ export function ColorAreaView(props: ColorAreaViewProps): unknown @{
     }
   }
 
-  const input = useColorAreaPan(props, () => ({ width: w, height: h }), focusHost)
+  const input = useColorPan(props, 'area', () => ({ width: w, height: h }), focusHost)
 
   // Committed adjustment shared by arrow keys and assistive actions — reads
   // the latest props so retained handlers never replay a stale hsb.

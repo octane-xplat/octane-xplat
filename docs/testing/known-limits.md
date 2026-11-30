@@ -132,8 +132,9 @@ web builds. `ui/nativescript` is plumbing (root-layout helpers), not components.
 
 `ColorArea`/`ColorSlider` drags adjust from the starting value by default.
 The [color controls guide](../app/components.md#color-controls) shows how to
-enable selection at the pointer for the color area. `ColorSlider` supports only
-`channel="hue"`; there is no alpha channel, and `ColorPicker` is a fixed composite (React Aria's
+enable selection at the pointer for a picker or standalone color area.
+`ColorSlider` supports only `channel="hue"`; there is no alpha channel, and
+`ColorPicker` is a fixed composite (React Aria's
 children-composition picker is deferred). Values are hex `'#rrggbb'` only —
 no `'rgba'`/`hsl` input. Runtime-verified targets: web
 (Chromium probe — computed gradient styles), iOS (simulator probe —

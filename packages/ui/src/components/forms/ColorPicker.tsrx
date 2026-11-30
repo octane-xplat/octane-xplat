@@ -33,11 +33,16 @@ export function ColorPicker(props: ColorPickerProps): unknown @{
       hsb={color.hsb}
       onHsb={color.set}
       onHsbEnd={color.end}
+      shouldSelectOnPress={props.shouldSelectOnPress}
       isDisabled={props.isDisabled}
       testID={props.testID ? `${props.testID}.hue` : undefined}
     />
     <masonview className="vx-color-picker-row" style={mergeStyle({ display: 'flex' })}>
-      <ColorSwatch color={color.hex} testID={props.testID ? `${props.testID}.swatch` : undefined} />
+      <ColorSwatch
+        corners={{ radius: 12, curve: 'arc' }}
+        color={color.hex}
+        testID={props.testID ? `${props.testID}.swatch` : undefined}
+      />
       <ColorField
         value={color.hex}
         isDisabled={props.isDisabled}
@@ -47,7 +52,7 @@ export function ColorPicker(props: ColorPickerProps): unknown @{
             color.setHex(hex)
           }
         }}
-        onChangeEnd={color.end}
+        onChangeEnd={() => color.end()}
       />
     </masonview>
   </masonview>

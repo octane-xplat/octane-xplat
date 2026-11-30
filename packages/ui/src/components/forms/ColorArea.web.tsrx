@@ -3,7 +3,7 @@ import 'octane/signals'
 import type { ColorAreaProps } from '../../props'
 import type { ColorAreaViewProps } from '../../internal-props'
 import { useMeasure$ } from '../layout/useMeasure.web.tsrx'
-import { useColorAreaPan } from './use-color-area-pan.tsrx'
+import { useColorPan } from './use-color-pan.tsrx'
 import { applyWebProps } from '../../internal/platform/platformProps.web'
 import { LinearGradient } from '../media/LinearGradient.tsrx'
 import { hsbToHex } from '../../theme/color'
@@ -58,7 +58,7 @@ export function ColorAreaView(props: ColorAreaViewProps): JSX.Element {
     props.onHsbEnd()
   }
 
-  const input = useColorAreaPan(props, () => ({ width: w, height: h }))
+  const input = useColorPan(props, 'area', () => ({ width: w, height: h }))
 
   const thumbX = Math.min(Math.max(s * w, 0), Math.max(w, 0))
   const thumbY = Math.min(Math.max((1 - b) * h, 0), Math.max(h, 0))
