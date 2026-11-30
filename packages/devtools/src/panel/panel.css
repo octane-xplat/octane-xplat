@@ -15,6 +15,8 @@
 	--dt-color-text-timestamp: #bbbbbb;
 	--dt-color-border: #e3e3e3;
 	--dt-color-border-control: #d4d4d4;
+	--dt-color-switch-off-track: rgba(10, 19, 23, 0.2);
+	--dt-color-switch-off-thumb: #ffffff;
 	--dt-color-switch-disabled-track: #d8dce2;
 	--dt-color-switch-disabled-on-track: #b6c2d3;
 	--dt-color-switch-disabled-thumb: #626d7b;
@@ -47,6 +49,8 @@
 		--dt-color-text-timestamp: #9898a4;
 		--dt-color-border: #414148;
 		--dt-color-border-control: #53535d;
+		--dt-color-switch-off-track: #626e82;
+		--dt-color-switch-off-thumb: #edf2fa;
 		--dt-color-switch-disabled-track: #9badc7;
 		--dt-color-switch-disabled-on-track: #a9c4e8;
 		--dt-color-switch-disabled-thumb: #303c4d;
@@ -78,6 +82,12 @@
 	}
 	.dt-root .vx-switch--disabled .vx-switch-thumb {
 		background-color: var(--dt-color-switch-disabled-thumb);
+	}
+	.dt-root .vx-switch:not(.vx-switch--on, .vx-switch--disabled) {
+		background-color: var(--dt-color-switch-off-track);
+	}
+	.dt-root .vx-switch:not(.vx-switch--on, .vx-switch--disabled) .vx-switch-thumb {
+		background-color: var(--dt-color-switch-off-thumb);
 	}
 }
 
