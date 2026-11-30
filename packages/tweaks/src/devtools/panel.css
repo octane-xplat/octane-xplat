@@ -75,6 +75,12 @@
   line-height: 16px;
   color: var(--dt-color-text);
 }
+.tweaks-panel .vx-input,
+.panel-editor-popover .vx-input,
+.panel-property-menu .vx-input {
+  flex-shrink: 1;
+  overflow: hidden;
+}
 .panel-input-frame > .vx-input-shell,
 .panel-input-frame > .vx-select,
 .panel-input-frame > .vx-select-trigger { flex: 1; min-width: 0; }
