@@ -90,7 +90,7 @@
 		"test:typecheck-envs": "node --test --test-concurrency=1 test/tsconfig-envs.test.mts test/platform-programs.test.mts",
 		"test:routes": "node --test --test-concurrency=2 test/route-*.test.mts",
 		"test:css-variables": "node --test test/native-css-variables.test.mts",
-		"test:css-platform": "node --test test/css-platform.test.mts test/css-layers.test.mts test/vite-inline-stylesheets.test.mts",
+		"test:css-platform": "node --test test/css-platform.test.mts test/css-layers.test.mts test/vite-inline-stylesheets.test.mts test/vite-safe-area-css.test.mts",
 		"test:updates": "node --test test/updates.test.mts",
 		"test:postcss-consumer": "node test/postcss-consumer.mts",
 		"typecheck": "tsc --runExternalCode -p tsconfig.json",

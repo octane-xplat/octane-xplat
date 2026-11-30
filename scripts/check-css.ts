@@ -9,8 +9,7 @@
 // re-run it on core upgrades).
 //
 // Platform blocks are filtered for each native target before auditing, and
-// web/desktop-renderer sheets are excluded. Legacy `xplat-web-only` blocks
-// are also stripped. Remaining declarations error unless
+// web/desktop-renderer sheets are excluded. Remaining declarations error unless
 // it's in DROPPED_INTENTIONAL below — the documented "native ignores this
 // on purpose" set.
 import { parsePlatformCss } from '../packages/cli/src/css-platform.ts'
@@ -29,7 +28,7 @@ const SUPPORTED = new Set(registry.properties)
 
 // Props NS drops that we still write for web — each entry must carry the
 // reason it's intentional, matching a shared-css idiom in tokens.css.
-// Anything else dropped is an ERROR: wrap it in xplat-web-only or fix it.
+// Anything else dropped is an ERROR: wrap it in @platform web or fix it.
 const DROPPED_INTENTIONAL = new Map(
   Object.entries({
     'border-style': 'native draws a solid border when width+color are set; style is web-only',
@@ -48,9 +47,6 @@ const DROPPED_INTENTIONAL = new Map(
 const isVendorPrefix = (p) => /^-(webkit|moz|o|ms)-/.test(p)
 // Custom properties resolve through var() on both targets.
 const isCustomProp = (p) => p.startsWith('--')
-
-const WEB_ONLY_BLOCK =
-  /\/\*\s*xplat-web-only:start[\s\S]*?\*\/[\s\S]*?\/\*\s*xplat-web-only:end[\s\S]*?\*\//g
 
 const cwd = process.cwd()
 // An explicit root bounds the audit to that tree — the fixture test passes its
@@ -74,12 +70,7 @@ for (const file of FILES) {
   }
 
   const rel = relative(root, file)
-  // Strip web-only blocks but preserve line count — reported line
-  // numbers must match the authored file.
-  const stripped = readFileSync(file, 'utf8').replace(WEB_ONLY_BLOCK, (m) =>
-    m.replace(/[^\n]/g, ' '),
-  )
-
+  const css = readFileSync(file, 'utf8')
   const seen = new Set()
   const targets = file.endsWith('.ios.css')
     ? ['ios']
@@ -90,7 +81,7 @@ for (const file of FILES) {
         : ['ios', 'android', 'windows']
 
   for (const target of targets) {
-    const ast = parsePlatformCss(stripped, target, rel)
+    const ast = parsePlatformCss(css, target, rel)
 
     ast.walkDecls((node) => {
       const prop = node.prop

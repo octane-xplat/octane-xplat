@@ -44,10 +44,7 @@ if (!VIRTUAL_LIST_BENCH_MODE) {
   void import('@octane-xplat/app/platform/paritysweep')
 }
 
-// Per-file css module imports — same shape as apps/harness/web/src/main.tsrx. Each
-// module passes the xplat-native-css transform (px→dip + xplat-web-only
-// strip); an @import'd chain inlines raw text and bypasses it — that's how
-// the slider's web-only translate() leaked onto native views.
+// Import CSS as modules so each file gets the per-file native unit rewrite.
 import '@octane-xplat/ui/theme/tokens.css'
 import '@octane-xplat/ui/theme/chrome.css'
 import '@octane-xplat/ui/theme/utilities.css'

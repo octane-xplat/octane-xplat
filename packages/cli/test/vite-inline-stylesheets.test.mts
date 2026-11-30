@@ -12,7 +12,7 @@ const dir = mkdtempSync(join(tmpdir(), 'xplat-inline-css-'))
 mkdirSync(join(dir, 'src'), { recursive: true })
 writeFileSync(
   join(dir, 'src', 'a.css'),
-  '@media (min-width: 300px) { .q { width: 10px } }\n@layer base { .a { width: 12px } }\n@platform macos { .m { width: 4px } }\n@platform gtk { .g { width: 6px } }\n@platform web { .w { width: 8px } }\n',
+  '@media (min-width: 300px) { .q { width: 10px } }\n@layer base { .a { width: 12px } }\n@platform macos { .m { width: 4px } }\n@platform gtk { .g { width: 6px } }\n@platform web { .w { position: fixed; width: 8px } }\n',
 )
 
 writeFileSync(join(dir, 'src', 'b.css'), '.b { padding: 2px 4px }\n')
@@ -33,6 +33,7 @@ writeFileSync(
 
 it('collects .css assets, processes them, and prepends one push line to the entry chunk', async () => {
   const out = join(dir, 'out')
+  const warnings = []
 
   await build({
     root: dir,
@@ -43,6 +44,7 @@ it('collects .css assets, processes them, and prepends one push line to the entr
       outDir: out,
       lib: { entry: 'src/entry.ts', formats: ['cjs'], fileName: 'main' },
       rollupOptions: { output: { codeSplitting: false } },
+      rolldownOptions: { onwarn: (warning) => warnings.push(warning.message) },
     },
   })
 
@@ -66,7 +68,8 @@ it('collects .css assets, processes them, and prepends one push line to the entr
 
   assert.ok(cssA.includes('width:4dip'), 'px→dip applied')
   assert.ok(cssA.includes('.m'), 'macos block kept')
-  assert.ok(!cssA.includes('.w {'), 'web block stripped')
+  assert.doesNotMatch(cssA, /\.w\b/, 'web block stripped')
+  assert.doesNotMatch(warnings.join('\n'), /position: fixed\/sticky/)
   assert.ok(cssA.includes('@layer'), 'cascade layer retained')
   assert.ok(cssA.includes('padding:2dip 4dip'), 'second sheet merged + processed')
 })

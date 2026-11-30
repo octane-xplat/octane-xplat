@@ -20,52 +20,53 @@
 	font-size: 16px;
 }
 
-/* xplat-web-only:start — document shell. The app owns the viewport; lists
+/* document shell. The app owns the viewport; lists
    and scroll boxes scroll inside it rather than the page scrolling. */
-html,
-body,
-#root {
-	height: 100%;
-}
+@platform web {
+	html,
+	body,
+	#root {
+		height: 100%;
+	}
 
-body {
-	margin: 0;
-	font-family: var(--font-sans);
-	background-color: var(--color-surface);
-	color: var(--color-text);
-	-webkit-font-smoothing: antialiased;
-}
+	body {
+		margin: 0;
+		font-family: var(--font-sans);
+		background-color: var(--color-surface);
+		color: var(--color-text);
+		-webkit-font-smoothing: antialiased;
+	}
 
-#root {
-	display: flex;
-	flex-direction: column;
-}
+	#root {
+		display: flex;
+		flex-direction: column;
+	}
 
-/* Harness scroll policy on top of the tokens.css normalization (.vx-app
-   is already a flex column): the app column scrolls when content outgrows
-   the pane — children never squash below their natural height under the
-   shared `* {flex-shrink:0}` default. Text renders <span>, so .scrollrow
-   needs a block display to paint row borders/padding. */
-.vx-app {
-	min-height: 0;
-	overflow-y: auto;
-	/* The app column is the page scroll boundary — chaining past it would
-	   hit the browser's overscroll (pull-to-refresh); nothing exists
-	   above the page on native either. */
-	overscroll-behavior: contain;
-}
+	/* Harness scroll policy on top of the tokens.css normalization (.vx-app
+	   is already a flex column): the app column scrolls when content outgrows
+	   the pane — children never squash below their natural height under the
+	   shared `* {flex-shrink:0}` default. Text renders <span>, so .scrollrow
+	   needs a block display to paint row borders/padding. */
+	.vx-app {
+		min-height: 0;
+		overflow-y: auto;
+		/* The app column is the page scroll boundary — chaining past it would
+		   hit the browser's overscroll (pull-to-refresh); nothing exists
+		   above the page on native either. */
+		overscroll-behavior: contain;
+	}
 
-.scrollrow {
-	display: block;
-}
+	.scrollrow {
+		display: block;
+	}
 
-/* Echoing multiline input verbatim: \n collapses inside <span> on web
-   (Label preserves it on native). pre-wrap is unsupported on native, so
-   this lives in the web-only block. */
-.multiline-echo {
-	white-space: pre-wrap;
+	/* Echoing multiline input verbatim: \n collapses inside <span> on web
+	   (Label preserves it on native). pre-wrap is unsupported on native, so
+	   this lives in the web-only block. */
+	.multiline-echo {
+		white-space: pre-wrap;
+	}
 }
-/* xplat-web-only:end */
 
 @platform macos {
 	.vx-app {
@@ -117,13 +118,13 @@ body {
 }
 
 /* RichText renders as an inline span on web; allow the fixture's fixed frame. */
-/* xplat-web-only:start */
-.parity-rich-text-root,
-.parity-link-root,
-.parity-navlink-root {
-	display: inline-block;
+@platform web {
+	.parity-rich-text-root,
+	.parity-link-root,
+	.parity-navlink-root {
+		display: inline-block;
+	}
 }
-/* xplat-web-only:end */
 
 .parity-label {
 	font-size: 10px;
@@ -480,191 +481,192 @@ body {
   color: var(--color-text-secondary);
 }
 
-/* xplat-web-only:start — browser canvas and pointer states. */
-.sink-shell {
-  background-color: var(--color-surface);
-  overflow: hidden;
+/* browser canvas and pointer states. */
+@platform web {
+	.sink-shell {
+	  background-color: var(--color-surface);
+	  overflow: hidden;
+	}
+
+	#app-tabs > .vx-tabpane {
+	  overflow-y: auto;
+	  overscroll-behavior: contain;
+	}
+
+	#app-tabs > .vx-tabbar {
+	  padding: 12px 32px 0;
+	  background-color: var(--color-surface);
+	}
+
+	#app-tabs > .vx-tabbar .vx-tabstrip {
+	  gap: 20px;
+	}
+
+	#app-tabs > .vx-tabbar .vx-tab {
+	  flex-direction: row;
+	  align-items: center;
+	  justify-content: center;
+	  gap: 6px;
+	  min-width: 80px;
+	  padding: 0 8px 12px;
+	  min-height: 44px;
+	}
+
+	#app-tabs > .vx-tabbar .vx-tab-labelwrap {
+	  padding-bottom: 0;
+	}
+
+	#app-tabs > .vx-tabbar .vx-tab-icon {
+	  margin-right: 0;
+	}
+
+	.sink-test {
+	  width: 100%;
+	  max-width: 1320px;
+	  margin: 0 auto;
+	  padding: 36px 32px;
+	}
+
+	.sink-test #test-scroll > .vx-scrollable-content {
+	  display: flex;
+	  flex-direction: column;
+	  gap: 24px;
+	}
+
+	.sink-home {
+	  flex: none;
+	  width: 100%;
+	  max-width: 1320px;
+	  margin: 0 auto;
+	  padding: 36px 32px;
+	  background-color: transparent;
+	  overflow: visible;
+	}
+
+	.home-workspace {
+	  display: grid;
+	  grid-template-columns: minmax(0, 1fr) 264px;
+	  align-items: start;
+	  flex: none;
+	}
+
+	.home-actions {
+	  overflow: visible;
+	}
+
+	.home-actions .vx-scrollable-content {
+	  overflow: visible;
+	}
+
+	.home-controls {
+	  display: grid;
+	  grid-template-columns: repeat(2, minmax(0, 1fr));
+	  align-items: stretch;
+	}
+
+	.home-card {
+	  min-width: 0;
+	}
+
+	.home-counter {
+	  background-color: var(--color-surface);
+	}
+
+	.home-inputs {
+	  grid-column: 1 / -1;
+	}
+
+	.home-items {
+	  position: sticky;
+	  top: 24px;
+	}
+
+	.home-items .list {
+	  flex: none;
+	  max-height: 360px;
+	}
+
+	.home-items .cell {
+	  display: block;
+	  padding: 14px 12px;
+	  font-size: 14px;
+	}
+
+	.home-items .cell:last-child {
+	  border-bottom-width: 0;
+	}
+
+	.home-card .btn,
+	#scheme-toggle {
+	  transition:
+	    border-color 120ms ease,
+	    background-color 120ms ease;
+	}
+
+	.home-card .btn-secondary:hover,
+	#scheme-toggle:hover {
+	  border-color: var(--color-border-strong);
+	  background-color: var(--color-surface-secondary);
+	}
+
+	.sink-shell .vx-pressable:focus-visible,
+	.sink-shell a:focus-visible,
+	#app-tabs > .vx-tabbar .vx-tab:focus-visible {
+	  outline: 2px solid var(--color-primary);
+	  outline-offset: 3px;
+	}
+
+	@media (max-width: 1100px) {
+	  .home-workspace {
+	    grid-template-columns: minmax(0, 1fr);
+	  }
+
+	  .home-items {
+	    position: static;
+	  }
+	}
+
+	@media (max-width: 640px) {
+	  .sink-test {
+	    padding: 24px 16px;
+	  }
+
+	  .sink-home {
+	    padding: 24px 16px;
+	    gap: 24px;
+	  }
+
+	  .home-title {
+	    font-size: 28px;
+	    line-height: 36px;
+	  }
+
+	  .home-header {
+	    align-items: flex-start;
+	  }
+
+	  .home-intro {
+	    max-width: 230px;
+	  }
+
+	  .home-controls {
+	    grid-template-columns: minmax(0, 1fr);
+	    gap: 16px;
+	  }
+
+	  .home-card {
+	    padding: 18px;
+	  }
+
+	  #app-tabs > .vx-tabbar {
+	    padding: 12px 16px 0;
+	  }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+	  .home-card .btn,
+	  #scheme-toggle {
+	    transition: none;
+	  }
+	}
 }
-
-#app-tabs > .vx-tabpane {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-#app-tabs > .vx-tabbar {
-  padding: 12px 32px 0;
-  background-color: var(--color-surface);
-}
-
-#app-tabs > .vx-tabbar .vx-tabstrip {
-  gap: 20px;
-}
-
-#app-tabs > .vx-tabbar .vx-tab {
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 80px;
-  padding: 0 8px 12px;
-  min-height: 44px;
-}
-
-#app-tabs > .vx-tabbar .vx-tab-labelwrap {
-  padding-bottom: 0;
-}
-
-#app-tabs > .vx-tabbar .vx-tab-icon {
-  margin-right: 0;
-}
-
-.sink-test {
-  width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 36px 32px;
-}
-
-.sink-test #test-scroll > .vx-scrollable-content {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.sink-home {
-  flex: none;
-  width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 36px 32px;
-  background-color: transparent;
-  overflow: visible;
-}
-
-.home-workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 264px;
-  align-items: start;
-  flex: none;
-}
-
-.home-actions {
-  overflow: visible;
-}
-
-.home-actions .vx-scrollable-content {
-  overflow: visible;
-}
-
-.home-controls {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-}
-
-.home-card {
-  min-width: 0;
-}
-
-.home-counter {
-  background-color: var(--color-surface);
-}
-
-.home-inputs {
-  grid-column: 1 / -1;
-}
-
-.home-items {
-  position: sticky;
-  top: 24px;
-}
-
-.home-items .list {
-  flex: none;
-  max-height: 360px;
-}
-
-.home-items .cell {
-  display: block;
-  padding: 14px 12px;
-  font-size: 14px;
-}
-
-.home-items .cell:last-child {
-  border-bottom-width: 0;
-}
-
-.home-card .btn,
-#scheme-toggle {
-  transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
-}
-
-.home-card .btn-secondary:hover,
-#scheme-toggle:hover {
-  border-color: var(--color-border-strong);
-  background-color: var(--color-surface-secondary);
-}
-
-.sink-shell .vx-pressable:focus-visible,
-.sink-shell a:focus-visible,
-#app-tabs > .vx-tabbar .vx-tab:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
-}
-
-@media (max-width: 1100px) {
-  .home-workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .home-items {
-    position: static;
-  }
-}
-
-@media (max-width: 640px) {
-  .sink-test {
-    padding: 24px 16px;
-  }
-
-  .sink-home {
-    padding: 24px 16px;
-    gap: 24px;
-  }
-
-  .home-title {
-    font-size: 28px;
-    line-height: 36px;
-  }
-
-  .home-header {
-    align-items: flex-start;
-  }
-
-  .home-intro {
-    max-width: 230px;
-  }
-
-  .home-controls {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-
-  .home-card {
-    padding: 18px;
-  }
-
-  #app-tabs > .vx-tabbar {
-    padding: 12px 16px 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-card .btn,
-  #scheme-toggle {
-    transition: none;
-  }
-}
-/* xplat-web-only:end */

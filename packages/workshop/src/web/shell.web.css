@@ -1,6 +1,5 @@
 /* Workshop shell — static chrome styles. The stage itself stays unstyled:
    workshop chrome never imposes layout on the component under development. */
-/* xplat-web-only:start */
 .xw-root {
 	--xw-surface: var(--color-surface, #ffffff);
 	--xw-canvas: var(--color-surface-secondary, #f5f5f5);
@@ -537,9 +536,7 @@
 	white-space: nowrap;
 }
 
-/* xplat-web-only:end */
 
-/* xplat-web-only:start */
 .xw-target-menu {
 	position: relative;
 }
@@ -571,16 +568,12 @@
 .xw-background-dark {
 	background: #202124;
 }
-/* xplat-web-only:end */
 
-/* xplat-web-only:start */
 .xw-unset {
 	flex: none;
 }
-/* xplat-web-only:end */
 
 /* Chrome fields use the same palette without setting form defaults in stories. */
-/* xplat-web-only:start */
 .xw-search,
 .xw-field input,
 .xw-field select,
@@ -722,4 +715,3 @@
 	}
 }
 /* No chrome animation: reduced-motion users get the same immediate state changes. */
-/* xplat-web-only:end */

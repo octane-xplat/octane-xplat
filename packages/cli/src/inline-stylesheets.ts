@@ -20,6 +20,7 @@ export function inlineStylesheets(destination: 'css-engine' | 'nativescript' = '
 
   return {
     name: 'xplat-inline-stylesheets',
+    enforce: 'pre',
     config() {
       if (destination === 'nativescript') {
         // The Vite CSS minifier rewrites min/max-width into range syntax.
@@ -27,37 +28,22 @@ export function inlineStylesheets(destination: 'css-engine' | 'nativescript' = '
         return { build: { cssMinify: false } }
       }
     },
-    // Per-file processing — identical to mobile: xplat-web-only strip,
-    // cascade layers retained, px→dip, letter-spacing em strip, divergence warns.
-    transform: {
-      order: 'pre',
-      handler(code, id) {
-        // Bamboo validates its complete sheet before the output adapter
-        // filters it — same skip as the mobile plugin.
-        if (id.split('?')[0].endsWith('virtual:bamboo.css')) {
-          return
-        }
+    // The preset registers css() first so diagnostics see only matching
+    // declarations. Both transforms run before Vite compiles the stylesheet.
+    transform(code, id) {
+      const [path, query] = id.split('?')
 
-        const [path, query] = id.split('?')
+      // Bamboo validates its complete sheet before output projection.
+      if (!path.endsWith('.css') || path.endsWith('virtual:bamboo.css')) {
+        return
+      }
 
-        if (!path.endsWith('.css')) {
-          return
-        }
+      // Skip data imports that Vite can turn into JavaScript wrappers.
+      if (cssWrapperQuery.test(id) || /(?:^|&)inline(?:&|$)/.test(query ?? '')) {
+        return
+      }
 
-        // `?raw`/`?inline`/`?url` ids arrive already converted to JS export
-        // modules — they are data imports, not stylesheets to process.
-        if (/(?:^|&)(raw|inline|url)(?:&|$)/.test(query ?? '')) {
-          return
-        }
-
-        // `?raw`/`?url` imports load as a JS wrapper (export default "..."),
-        // not stylesheet text — leave them to Vite.
-        if (cssWrapperQuery.test(id)) {
-          return
-        }
-
-        return processNativeCss(code, id, (m) => this.warn(m), { warned })
-      },
+      return processNativeCss(code, id, (m) => this.warn(m), { warned })
     },
     generateBundle: {
       order: 'post',

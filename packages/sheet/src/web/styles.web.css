@@ -1,4 +1,3 @@
-/* xplat-web-only:start */
 .xplat-web-sheet {
 	position: fixed;
 	inset: 0;
@@ -54,4 +53,3 @@
 		transition: none;
 	}
 }
-/* xplat-web-only:end */

@@ -104,7 +104,7 @@
 		--color-syntax-background: #161b22;
 	}
 
-	/* xplat-web-only:start — DOM normalization. NativeScript is the reference
+	/* DOM normalization. NativeScript is the reference
    box model: dip sizes are outer boxes, and a border paints from
    width+color alone. The DOM's UA stylesheet diverges on both counts, so
    normalize the deltas once instead of patching individual rules:
@@ -116,10 +116,11 @@
      phantom ~3px edges wherever a rule sets only one side's width.
    - <img> is a leaf, not inline text (no baseline descender gap).
    - .vx-app columns are flex like their native screen containers. */
-	/* Native has no scroll chaining — a ScrollView just bounces inside
-   itself because the parent is never a scroller. contain is the DOM
-   equivalent: scroll stays in the leaf it started in. */
-	/* xplat-web-only:end */
+	@platform web {
+		/* Native has no scroll chaining — a ScrollView just bounces inside
+	   itself because the parent is never a scroller. contain is the DOM
+	   equivalent: scroll stays in the leaf it started in. */
+	}
 
 	/* Shared normalization — NS FlexboxLayout defaults flex children to
    shrink:1 with NO min-content floor (its shrink pass clamps at
@@ -142,15 +143,12 @@
 	.vx-drawer-panel {
 		background-color: var(--color-surface);
 	}
-	/* xplat-web-only:start */
-	.vx-drawer-panel {
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+	@platform web {
+		.vx-drawer-panel {
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+		}
 	}
-	/* xplat-web-only:end */
 
-	/* xplat-web-only:start — Absolute's native leaf is absolutelayout; CSS
-   positioning is web-only (children position via left/top props) */
-	/* xplat-web-only:end */
 
 	/* web press feedback */
 	.vx-pressable:active {
@@ -161,24 +159,25 @@
 		opacity: 0.85;
 	}
 
-	/* xplat-web-only:start — overlays/toasts/popovers render through RootLayout
+	/* overlays/toasts/popovers render through RootLayout
    or showModal on native; these portal/positioning rules are web-only */
+	@platform web {
 
-	.vx-overlay-shade {
-		background-color: rgba(0, 0, 0, 0.4);
-	}
+		.vx-overlay-shade {
+			background-color: rgba(0, 0, 0, 0.4);
+		}
 
-	.vx-tooltip {
-		border-width: 1px;
-		border-color: var(--color-border);
-		border-radius: var(--radius-sm);
-		corner-shape: squircle;
-		background-color: var(--color-surface);
-		color: var(--color-text);
-		font-size: 12px;
-		line-height: 16px;
+		.vx-tooltip {
+			border-width: 1px;
+			border-color: var(--color-border);
+			border-radius: var(--radius-sm);
+			corner-shape: squircle;
+			background-color: var(--color-surface);
+			color: var(--color-text);
+			font-size: 12px;
+			line-height: 16px;
+		}
 	}
-	/* xplat-web-only:end */
 
 	/* Normalized OS-widget reset — TextInput/TextArea are real
    <input>/<textarea>/TextField/TextView; the leaves emit vx-input/
@@ -213,30 +212,27 @@
 			opacity: 0.5;
 		}
 	}
-	/* xplat-web-only:start — DOM-only reset: element UA chrome and the
+	/* DOM-only reset: element UA chrome and the
    focus outline (normalized to the same thin ring on both). */
-	.vx-input:focus,
-	.vx-textarea:focus {
-		outline: 1px solid var(--color-primary);
-		outline-offset: -1px;
+	@platform web {
+		.vx-input:focus,
+		.vx-textarea:focus {
+			outline: 1px solid var(--color-primary);
+			outline-offset: -1px;
+		}
+		/* Inside a bordered shell the shell's :focus-within ring is the focus
+	   indicator (Astryx inputWrapperStyles) — the leaf itself keeps none. */
+		.vx-input-shell .vx-input:focus,
+		.vx-textarea-shell .vx-textarea:focus {
+			outline: none;
+		}
 	}
-	/* Inside a bordered shell the shell's :focus-within ring is the focus
-   indicator (Astryx inputWrapperStyles) — the leaf itself keeps none. */
-	.vx-input-shell .vx-input:focus,
-	.vx-textarea-shell .vx-textarea:focus {
-		outline: none;
-	}
-	/* xplat-web-only:end */
 
 	/* auto-grow owns height — the manual resize handle has no native analog */
-	/* xplat-web-only:start */
-	/* xplat-web-only:end */
 
 	/* WebView chrome reset — the web leaf is a real <iframe>: strip the UA's
    inset border and the inline-element baseline gap. WKWebView and
    android.webkit.WebView ship chrome-free, so there is no native reset. */
-	/* xplat-web-only:start */
-	/* xplat-web-only:end */
 
 	/* Video — surface-hosted leaf: the engine surface fills the frame and the
    self-drawn transport layers stack on top in the same grid cell
@@ -261,38 +257,31 @@
 		font-size: 11px;
 	}
 
-	/* xplat-web-only:start — the <video> element is inline and overlays would
-   otherwise swallow pointer events; native layers are hit-transparent by
-   default, so none of this exists on NS. */
 
-	/* xplat-web-only:end */
+	@platform web {
+		/* Modal ROUTES (push presentation:'modal') — the URL stays underneath,
+	   so the overlay is a fixed layer over the shell rather than a dialog. */
 
-	/* xplat-web-only:start */
-	/* Modal ROUTES (push presentation:'modal') — the URL stays underneath,
-   so the overlay is a fixed layer over the shell rather than a dialog. */
+		.vx-modalroute-shade {
+			background: rgba(0, 0, 0, 0.4);
+		}
 
-	.vx-modalroute-shade {
-		background: rgba(0, 0, 0, 0.4);
+		.vx-modalroute-body {
+			color: var(--color-text);
+			background-color: var(--color-surface);
+		}
 	}
 
-	.vx-modalroute-body {
-		color: var(--color-text);
-		background-color: var(--color-surface);
-	}
-	/* xplat-web-only:end */
-
-	/* xplat-web-only:start — placeholder pseudos are DOM-only. Muted like
+	/* placeholder pseudos are DOM-only. Muted like
    real placeholder text, not currentColor (a full-opacity hint reads as
    a typed value); --placeholder-color is the per-field prop escape. */
-	input::placeholder,
-	textarea::placeholder {
-		color: var(--placeholder-color, var(--color-text-secondary));
+	@platform web {
+		input::placeholder,
+		textarea::placeholder {
+			color: var(--placeholder-color, var(--color-text-secondary));
+		}
 	}
-	/* xplat-web-only:end */
 
-	/* xplat-web-only:start — form controls don't inherit the body font in the
-   DOM (UA stylesheet wins); without this they render in the UA face. */
-	/* xplat-web-only:end */
 
 	/* Self-drawn spinner — the border ring is shared (native rotates the
    view via `animate`; DOM spins via the keyframes below). */
@@ -305,13 +294,6 @@
 	/* Pull-to-refresh — the overlay strip hosting the spinner. Its height is
    the default `refreshThreshold` (64px web / 64dip native); the leaf
    translates it in/out — reveal math lives in refresh.*.ts. */
-	/* xplat-web-only:start — the DOM leaf needs explicit clipping plus the
-   absolute overlay; native clips via the wrapper grid
-   (clipsToBounds/ViewGroup) and stacks children in one cell. */
-	/* xplat-web-only:end */
-	/* xplat-web-only:start — DOM needs an inline-block box + CSS animation;
-   the native leaf drives view.animate instead */
-	/* xplat-web-only:end */
 
 	/* Self-drawn switch — flex track + thumb. `--on` flips justify-content,
    which slides the thumb; identical geometry on web and native. */
@@ -329,8 +311,6 @@
 		border-radius: 9999px;
 		background-color: var(--color-surface);
 	}
-	/* xplat-web-only:start — the DOM host is a div; flex + cursor live here */
-	/* xplat-web-only:end */
 
 	/* Self-drawn slider — track, fill and thumbs share one control frame. */
 	.vx-slider--native .vx-slider-mark-label { width: 100%; text-align: center; font-size: 0.75em; color: var(--color-text-secondary); }
@@ -347,16 +327,7 @@
 		border-radius: 50%;
 		background-color: var(--color-primary);
 	}
-	/* xplat-web-only:start — absolute positioning is DOM-only; native grid
-   children center via vertical-align and pin via margin-left. */
-	/* xplat-web-only:end */
 
-	/* xplat-web-only:start — Pager's web leaf is a mandatory scroll-snap row:
-   one page per item at 100% host width so scrollLeft / clientWidth is a
-   clean page index. Native pages are sized by the widget itself, so the
-   whole block is DOM-only. Scrollbar hidden (native has none); contain
-   keeps the swipe from chaining to a parent scroller, matching .vx-scroll. */
-	/* xplat-web-only:end */
 
 	/* Phase-1 self-drawn components — functional geometry + token chrome only;
    visual design is the app's job. */
@@ -490,12 +461,13 @@
 	.vx-segment--disabled {
 		opacity: 0.5;
 	}
-	/* xplat-web-only:start — the DOM hosts are divs; flex + cursor live here */
-	.vx-segment:focus {
-		outline: 1px solid var(--color-primary);
-		outline-offset: -1px;
+	/* the DOM hosts are divs; flex + cursor live here */
+	@platform web {
+		.vx-segment:focus {
+			outline: 1px solid var(--color-primary);
+			outline-offset: -1px;
+		}
 	}
-	/* xplat-web-only:end */
 
 	/* SearchInput — chrome-reset field: bordered shell, leading glyph, the
    field owns the remaining width, self-drawn clear. The web leaf hides the
@@ -523,9 +495,6 @@
 	.vx-search--disabled {
 		opacity: 0.5;
 	}
-	/* xplat-web-only:start — the DOM host/field/buttons need display + the UA
-   reset; native's flexbox children carry these from the class already. */
-	/* xplat-web-only:end */
 
 	/* Anchored menus — panel + item rows (the Popover leaf positions it). */
 	.vx-menu {
@@ -545,11 +514,12 @@
 	.vx-menu-item--disabled {
 		opacity: 0.5;
 	}
-	/* xplat-web-only:start — hover affordance and cursor are DOM-only */
-	.vx-menu-item:hover {
-		background-color: var(--color-border);
+	/* hover affordance and cursor are DOM-only */
+	@platform web {
+		.vx-menu-item:hover {
+			background-color: var(--color-border);
+		}
 	}
-	/* xplat-web-only:end */
 
 	/* Badge — inline chip row. */
 	.vx-badge {
@@ -557,8 +527,6 @@
 		font-size: 12px;
 		line-height: 16px;
 	}
-	/* xplat-web-only:start — span is inline by default; needs inline-flex */
-	/* xplat-web-only:end */
 
 	/* Divider — hairline rule; --h spans width, --v spans height. */
 	.vx-separator--h {
@@ -579,8 +547,6 @@
 	.vx-avatar {
 		background-color: var(--color-border);
 	}
-	/* xplat-web-only:start — display:flex for the div-based flex classes */
-	/* xplat-web-only:end */
 
 	/* Phase-2 form field layer. */
 
@@ -621,308 +587,309 @@
 		color: var(--color-text-secondary);
 	}
 
-	/* xplat-web-only:start — Astryx field rhythm: unitless leading and the
+	/* Astryx field rhythm: unitless leading and the
 	   status box attached under the control. */
-	.vx-field-label {
-		line-height: 1.4286;
-	}
-	.vx-field-marker {
-		font-size: 12px;
-		line-height: 1.6667;
-	}
-	.vx-field-description {
-		line-height: 1.6667;
-	}
-	.vx-field--disabled .vx-field-label {
-		color: var(--color-text-disabled);
-	}
-	/* Astryx attached status: tucked half a control height under the input
-	   (which paints above it), as a tinted box with no border. */
-	.vx-field-status--attached {
-		position: relative;
-		z-index: -1;
-		margin-top: -16px;
-		padding: 24px 8px 8px;
-		line-height: 1.6667;
-		border-radius: 0 0 var(--radius-md) var(--radius-md);
-	}
-	.vx-field-status--attached.vx-field-status--error {
-		background-color: rgba(227, 25, 59, 0.2);
-	}
-	.vx-field-status--attached.vx-field-status--warning {
-		background-color: rgba(226, 164, 0, 0.2);
-	}
-	.vx-field-status--attached.vx-field-status--success {
-		background-color: rgba(11, 153, 31, 0.2);
-	}
-	.vx-input-shell {
-		position: relative;
-		padding-top: 4px;
-		padding-bottom: 4px;
-	}
-	/* Astryx inputWrapperStyles: hover paints a 2px
-   inset ring at 30% border-emphasized; :focus-within swaps the border to
-   accent and the ring to accent-muted (the leaf keeps no outline — see the
-   suppression below). Status shells keep their status border on focus and
-   answer hover with their own inset shadow tokens. */
-	.vx-input-shell,
-	.vx-textarea-shell {
-		transition-property: border-color, box-shadow;
-		transition-duration: var(--duration-fast, 125ms);
-		transition-timing-function: var(--ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
-	}
-	@media (hover: hover) {
-		.vx-input-shell:hover:not(:focus-within):not(.vx-input-shell--disabled),
-		.vx-textarea-shell:hover:not(:focus-within):not(.vx-textarea-shell--disabled) {
-			box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-border-strong) 30%, transparent);
+	@platform web {
+		.vx-field-label {
+			line-height: 1.4286;
 		}
-		.vx-input-shell--status-error:hover:not(:focus-within):not(.vx-input-shell--disabled),
-		.vx-textarea-shell--status-error:hover:not(:focus-within):not(.vx-textarea-shell--disabled) {
-			box-shadow: var(--shadow-inset-error, inset 0 0 0 2px rgba(227, 25, 59, 0.3));
+		.vx-field-marker {
+			font-size: 12px;
+			line-height: 1.6667;
 		}
-		.vx-input-shell--status-warning:hover:not(:focus-within):not(.vx-input-shell--disabled),
-		.vx-textarea-shell--status-warning:hover:not(:focus-within):not(.vx-textarea-shell--disabled) {
-			box-shadow: var(--shadow-inset-warning, inset 0 0 0 2px rgba(226, 164, 0, 0.3));
+		.vx-field-description {
+			line-height: 1.6667;
 		}
-		.vx-input-shell--status-success:hover:not(:focus-within):not(.vx-input-shell--disabled),
-		.vx-textarea-shell--status-success:hover:not(:focus-within):not(.vx-textarea-shell--disabled) {
-			box-shadow: var(--shadow-inset-success, inset 0 0 0 2px rgba(38, 167, 86, 0.3));
+		.vx-field--disabled .vx-field-label {
+			color: var(--color-text-disabled);
+		}
+		/* Astryx attached status: tucked half a control height under the input
+		   (which paints above it), as a tinted box with no border. */
+		.vx-field-status--attached {
+			position: relative;
+			z-index: -1;
+			margin-top: -16px;
+			padding: 24px 8px 8px;
+			line-height: 1.6667;
+			border-radius: 0 0 var(--radius-md) var(--radius-md);
+		}
+		.vx-field-status--attached.vx-field-status--error {
+			background-color: rgba(227, 25, 59, 0.2);
+		}
+		.vx-field-status--attached.vx-field-status--warning {
+			background-color: rgba(226, 164, 0, 0.2);
+		}
+		.vx-field-status--attached.vx-field-status--success {
+			background-color: rgba(11, 153, 31, 0.2);
+		}
+		.vx-input-shell {
+			position: relative;
+			padding-top: 4px;
+			padding-bottom: 4px;
+		}
+		/* Astryx inputWrapperStyles: hover paints a 2px
+	   inset ring at 30% border-emphasized; :focus-within swaps the border to
+	   accent and the ring to accent-muted (the leaf keeps no outline — see the
+	   suppression below). Status shells keep their status border on focus and
+	   answer hover with their own inset shadow tokens. */
+		.vx-input-shell,
+		.vx-textarea-shell {
+			transition-property: border-color, box-shadow;
+			transition-duration: var(--duration-fast, 125ms);
+			transition-timing-function: var(--ease-standard, cubic-bezier(0.24, 1, 0.4, 1));
+		}
+		@media (hover: hover) {
+			.vx-input-shell:hover:not(:focus-within):not(.vx-input-shell--disabled),
+			.vx-textarea-shell:hover:not(:focus-within):not(.vx-textarea-shell--disabled) {
+				box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-border-strong) 30%, transparent);
+			}
+			.vx-input-shell--status-error:hover:not(:focus-within):not(.vx-input-shell--disabled),
+			.vx-textarea-shell--status-error:hover:not(:focus-within):not(.vx-textarea-shell--disabled) {
+				box-shadow: var(--shadow-inset-error, inset 0 0 0 2px rgba(227, 25, 59, 0.3));
+			}
+			.vx-input-shell--status-warning:hover:not(:focus-within):not(.vx-input-shell--disabled),
+			.vx-textarea-shell--status-warning:hover:not(:focus-within):not(.vx-textarea-shell--disabled) {
+				box-shadow: var(--shadow-inset-warning, inset 0 0 0 2px rgba(226, 164, 0, 0.3));
+			}
+			.vx-input-shell--status-success:hover:not(:focus-within):not(.vx-input-shell--disabled),
+			.vx-textarea-shell--status-success:hover:not(:focus-within):not(.vx-textarea-shell--disabled) {
+				box-shadow: var(--shadow-inset-success, inset 0 0 0 2px rgba(38, 167, 86, 0.3));
+			}
+		}
+		.vx-input-shell:focus-within,
+		.vx-textarea-shell:focus-within {
+			border-color: var(--color-accent, var(--color-primary));
+			box-shadow: inset 0 0 0 2px var(--color-accent-muted, transparent);
+		}
+		.vx-input-shell--status-error:focus-within,
+		.vx-textarea-shell--status-error:focus-within {
+			border-color: var(--color-danger);
+		}
+		.vx-input-shell--status-warning:focus-within,
+		.vx-textarea-shell--status-warning:focus-within {
+			border-color: var(--color-warning);
+		}
+		.vx-input-shell--status-success:focus-within,
+		.vx-textarea-shell--status-success:focus-within {
+			border-color: var(--color-success);
+		}
+		.vx-input-status-icon {
+			display: flex;
+			font-size: 20px;
+			line-height: 1.5;
+			flex-shrink: 0;
+			width: 20px;
+			height: 20px;
+		}
+		.vx-input-shell--status-error .vx-input-status-icon {
+			color: var(--color-danger);
+		}
+		.vx-input-shell--status-warning .vx-input-status-icon {
+			color: var(--color-warning);
+		}
+		.vx-input-shell--status-success .vx-input-status-icon {
+			color: var(--color-success);
+		}
+		.vx-textarea-shell {
+			flex-direction: column;
+			align-items: stretch;
+		}
+		.vx-textarea-shell--status-error {
+			border-color: var(--color-danger);
+		}
+		.vx-textarea-shell--status-warning {
+			border-color: var(--color-warning);
+		}
+		.vx-textarea-shell--status-success {
+			border-color: var(--color-success);
+		}
+		.vx-textarea-shell--disabled {
+			opacity: 0.5;
+		}
+		.vx-textarea-shell--status-error .vx-input-status-icon {
+			color: var(--color-danger);
+		}
+		.vx-textarea-shell--status-warning .vx-input-status-icon {
+			color: var(--color-warning);
+		}
+		.vx-textarea-shell--status-success .vx-input-status-icon {
+			color: var(--color-success);
+		}
+		/* Astryx CheckboxInput: a hidden native input stretched over the drawn
+		   indicator, label column beside it, detached status below. */
+		.vx-checkbox-input {
+			display: block;
+		}
+		.vx-checkbox-container {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			gap: 8px;
+		}
+		.vx-checkbox-wrapper {
+			display: flex;
+			align-items: center;
+			position: relative;
+			flex-shrink: 0;
+			width: 24px;
+			height: 24px;
+		}
+		.vx-checkbox-native {
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			font: inherit;
+			color: inherit;
+			opacity: 0;
+			cursor: pointer;
+		}
+		.vx-checkbox-indicator-slot {
+			display: contents;
+		}
+		.vx-checkbox-text {
+			display: flex;
+			flex-direction: column;
+		}
+		/* Astryx FieldStatus "detached": a tinted box under the control with a
+		   leading 16px glyph. */
+		.vx-field-status--detached {
+			display: block;
+			margin-top: 4px;
+			padding: 8px;
+			border-width: 0;
+			border-radius: var(--radius-md);
+			line-height: 1.6667;
+		}
+		.vx-field-status--detached.vx-field-status--error {
+			background-color: rgba(227, 25, 59, 0.2);
+		}
+		.vx-field-status--detached.vx-field-status--warning {
+			background-color: rgba(226, 164, 0, 0.2);
+		}
+		.vx-field-status--detached.vx-field-status--success {
+			background-color: rgba(11, 153, 31, 0.2);
+		}
+		.vx-field-status-row {
+			display: flex;
+			gap: 4px;
+		}
+		.vx-field-status-icon-slot {
+			display: flex;
+			align-items: center;
+			width: 16px;
+			height: 20px;
+		}
+		.vx-field-status-icon {
+			display: flex;
+			width: 16px;
+			height: 16px;
+			font-size: 16px;
+			line-height: 1.6667;
+		}
+		/* Astryx Switch field: a hidden native switch input centred over the
+		   drawn track; on web the on-thumb slides by transform like Astryx. */
+		.vx-switch-field {
+			display: block;
+		}
+		.vx-switch-container {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			gap: 8px;
+		}
+		.vx-switch-container--label-hidden {
+			gap: 0;
+		}
+		.vx-switch-container--spread {
+			justify-content: space-between;
+		}
+		.vx-switch-wrapper {
+			display: flex;
+			align-items: center;
+			position: relative;
+			flex-shrink: 0;
+		}
+		.vx-switch-native {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			font: inherit;
+			color: inherit;
+			opacity: 0;
+			cursor: pointer;
+			transform: translate(-50%, -50%);
+		}
+		.vx-switch-wrapper .vx-switch {
+			padding: 4px;
+			justify-content: flex-start;
+			cursor: auto;
+		}
+		.vx-switch-wrapper .vx-switch-thumb {
+			transform: translateX(0);
+		}
+		.vx-switch-native:disabled,
+		.vx-checkbox-native:disabled {
+			cursor: default;
+		}
+		.vx-switch-wrapper .vx-switch--size-sm {
+			padding: 2px;
+		}
+		.vx-switch-wrapper .vx-switch--on .vx-switch-thumb {
+			transform: translateX(14px);
+		}
+		.vx-switch-wrapper .vx-switch--size-sm.vx-switch--on .vx-switch-thumb {
+			transform: translateX(12px);
+		}
+		.vx-switch-thumb {
+			display: flex;
+			align-items: center;
+		}
+		.vx-switch-text {
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			min-height: 24px;
+		}
+		.vx-switch-text--sm {
+			min-height: 20px;
+		}
+		.vx-checkbox-container--label-hidden {
+			gap: 0;
+		}
+		/* Astryx draws both marks and shows one: the check svg when checked,
+		   the bar when indeterminate. */
+		.vx-ind-checkmark {
+			display: none;
+			width: 14px;
+			height: 14px;
+		}
+		.vx-ind-checkmark--sm {
+			width: 12px;
+			height: 12px;
+		}
+		.vx-ind-checkbox--disabled:not(.vx-ind-checkbox--checked):not(.vx-ind-checkbox--indeterminate) {
+			background-color: rgba(5, 54, 89, 0.047);
+		}
+		.vx-ind-checkbox--checked .vx-ind-checkmark {
+			display: block;
+		}
+		.vx-ind-checkbox .vx-ind-dash {
+			display: none;
+			border-radius: 9999px;
+		}
+		.vx-ind-checkbox--indeterminate .vx-ind-dash {
+			display: block;
+		}
+		.vx-field-label--disabled {
+			color: var(--color-text-disabled);
 		}
 	}
-	.vx-input-shell:focus-within,
-	.vx-textarea-shell:focus-within {
-		border-color: var(--color-accent, var(--color-primary));
-		box-shadow: inset 0 0 0 2px var(--color-accent-muted, transparent);
-	}
-	.vx-input-shell--status-error:focus-within,
-	.vx-textarea-shell--status-error:focus-within {
-		border-color: var(--color-danger);
-	}
-	.vx-input-shell--status-warning:focus-within,
-	.vx-textarea-shell--status-warning:focus-within {
-		border-color: var(--color-warning);
-	}
-	.vx-input-shell--status-success:focus-within,
-	.vx-textarea-shell--status-success:focus-within {
-		border-color: var(--color-success);
-	}
-	.vx-input-status-icon {
-		display: flex;
-		font-size: 20px;
-		line-height: 1.5;
-		flex-shrink: 0;
-		width: 20px;
-		height: 20px;
-	}
-	.vx-input-shell--status-error .vx-input-status-icon {
-		color: var(--color-danger);
-	}
-	.vx-input-shell--status-warning .vx-input-status-icon {
-		color: var(--color-warning);
-	}
-	.vx-input-shell--status-success .vx-input-status-icon {
-		color: var(--color-success);
-	}
-	.vx-textarea-shell {
-		flex-direction: column;
-		align-items: stretch;
-	}
-	.vx-textarea-shell--status-error {
-		border-color: var(--color-danger);
-	}
-	.vx-textarea-shell--status-warning {
-		border-color: var(--color-warning);
-	}
-	.vx-textarea-shell--status-success {
-		border-color: var(--color-success);
-	}
-	.vx-textarea-shell--disabled {
-		opacity: 0.5;
-	}
-	.vx-textarea-shell--status-error .vx-input-status-icon {
-		color: var(--color-danger);
-	}
-	.vx-textarea-shell--status-warning .vx-input-status-icon {
-		color: var(--color-warning);
-	}
-	.vx-textarea-shell--status-success .vx-input-status-icon {
-		color: var(--color-success);
-	}
-	/* Astryx CheckboxInput: a hidden native input stretched over the drawn
-	   indicator, label column beside it, detached status below. */
-	.vx-checkbox-input {
-		display: block;
-	}
-	.vx-checkbox-container {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		gap: 8px;
-	}
-	.vx-checkbox-wrapper {
-		display: flex;
-		align-items: center;
-		position: relative;
-		flex-shrink: 0;
-		width: 24px;
-		height: 24px;
-	}
-	.vx-checkbox-native {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		margin: 0;
-		font: inherit;
-		color: inherit;
-		opacity: 0;
-		cursor: pointer;
-	}
-	.vx-checkbox-indicator-slot {
-		display: contents;
-	}
-	.vx-checkbox-text {
-		display: flex;
-		flex-direction: column;
-	}
-	/* Astryx FieldStatus "detached": a tinted box under the control with a
-	   leading 16px glyph. */
-	.vx-field-status--detached {
-		display: block;
-		margin-top: 4px;
-		padding: 8px;
-		border-width: 0;
-		border-radius: var(--radius-md);
-		line-height: 1.6667;
-	}
-	.vx-field-status--detached.vx-field-status--error {
-		background-color: rgba(227, 25, 59, 0.2);
-	}
-	.vx-field-status--detached.vx-field-status--warning {
-		background-color: rgba(226, 164, 0, 0.2);
-	}
-	.vx-field-status--detached.vx-field-status--success {
-		background-color: rgba(11, 153, 31, 0.2);
-	}
-	.vx-field-status-row {
-		display: flex;
-		gap: 4px;
-	}
-	.vx-field-status-icon-slot {
-		display: flex;
-		align-items: center;
-		width: 16px;
-		height: 20px;
-	}
-	.vx-field-status-icon {
-		display: flex;
-		width: 16px;
-		height: 16px;
-		font-size: 16px;
-		line-height: 1.6667;
-	}
-	/* Astryx Switch field: a hidden native switch input centred over the
-	   drawn track; on web the on-thumb slides by transform like Astryx. */
-	.vx-switch-field {
-		display: block;
-	}
-	.vx-switch-container {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		gap: 8px;
-	}
-	.vx-switch-container--label-hidden {
-		gap: 0;
-	}
-	.vx-switch-container--spread {
-		justify-content: space-between;
-	}
-	.vx-switch-wrapper {
-		display: flex;
-		align-items: center;
-		position: relative;
-		flex-shrink: 0;
-	}
-	.vx-switch-native {
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		width: 100%;
-		height: 100%;
-		margin: 0;
-		font: inherit;
-		color: inherit;
-		opacity: 0;
-		cursor: pointer;
-		transform: translate(-50%, -50%);
-	}
-	.vx-switch-wrapper .vx-switch {
-		padding: 4px;
-		justify-content: flex-start;
-		cursor: auto;
-	}
-	.vx-switch-wrapper .vx-switch-thumb {
-		transform: translateX(0);
-	}
-	.vx-switch-native:disabled,
-	.vx-checkbox-native:disabled {
-		cursor: default;
-	}
-	.vx-switch-wrapper .vx-switch--size-sm {
-		padding: 2px;
-	}
-	.vx-switch-wrapper .vx-switch--on .vx-switch-thumb {
-		transform: translateX(14px);
-	}
-	.vx-switch-wrapper .vx-switch--size-sm.vx-switch--on .vx-switch-thumb {
-		transform: translateX(12px);
-	}
-	.vx-switch-thumb {
-		display: flex;
-		align-items: center;
-	}
-	.vx-switch-text {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		min-height: 24px;
-	}
-	.vx-switch-text--sm {
-		min-height: 20px;
-	}
-	.vx-checkbox-container--label-hidden {
-		gap: 0;
-	}
-	/* Astryx draws both marks and shows one: the check svg when checked,
-	   the bar when indeterminate. */
-	.vx-ind-checkmark {
-		display: none;
-		width: 14px;
-		height: 14px;
-	}
-	.vx-ind-checkmark--sm {
-		width: 12px;
-		height: 12px;
-	}
-	.vx-ind-checkbox--disabled:not(.vx-ind-checkbox--checked):not(.vx-ind-checkbox--indeterminate) {
-		background-color: rgba(5, 54, 89, 0.047);
-	}
-	.vx-ind-checkbox--checked .vx-ind-checkmark {
-		display: block;
-	}
-	.vx-ind-checkbox .vx-ind-dash {
-		display: none;
-		border-radius: 9999px;
-	}
-	.vx-ind-checkbox--indeterminate .vx-ind-dash {
-		display: block;
-	}
-	.vx-field-label--disabled {
-		color: var(--color-text-disabled);
-	}
-	/* xplat-web-only:end */
 	.vx-field-status--detached {
 		border-top-color: var(--color-border);
 	}
@@ -998,20 +965,20 @@
 		color: var(--color-text);
 		padding: 2px 8px;
 	}
-	/* xplat-web-only:start */
-	.vx-token--interactive {
-		cursor: pointer;
+	@platform web {
+		.vx-token--interactive {
+			cursor: pointer;
+		}
+		.vx-typeahead-token {
+			position: absolute;
+		}
+		.vx-typeahead-endlane,
+		.vx-tokenizer-endlane {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+		}
 	}
-	.vx-typeahead-token {
-		position: absolute;
-	}
-	.vx-typeahead-endlane,
-	.vx-tokenizer-endlane {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-	}
-	/* xplat-web-only:end */
 	.vx-token--disabled,
 	.vx-typeahead--disabled,
 	.vx-tokenizer--disabled,
@@ -1095,11 +1062,12 @@
 	.vx-tokenizer-overflow {
 		margin-left: 4px;
 	}
-	/* xplat-web-only:start — native Tokenizer collapses hidden tokens directly. */
-	.vx-tokenizer--truncated .vx-tokenizer-token--hidden {
-		display: none;
+	/* native Tokenizer collapses hidden tokens directly. */
+	@platform web {
+		.vx-tokenizer--truncated .vx-tokenizer-token--hidden {
+			display: none;
+		}
 	}
-	/* xplat-web-only:end */
 	.vx-complex-selector-trigger--ghost {
 		border-width: 0;
 		background-color: transparent;
@@ -1234,11 +1202,12 @@
 		border-radius: var(--radius-sm);
 	}
 	.vx-daterangeinput-presets {
-		/* xplat-web-only:start — Native preset rails use the platform layout. */
-		border-right: 1px solid var(--color-border);
-		padding-right: 8px;
-		margin-right: 8px;
-		/* xplat-web-only:end */
+		/* Native preset rails use the platform layout. */
+		@platform web {
+			border-right: 1px solid var(--color-border);
+			padding-right: 8px;
+			margin-right: 8px;
+		}
 	}
 
 	.vx-timewheel-option {
@@ -1292,8 +1261,6 @@
 	}
 
 	/* CheckboxGroup — column/row of checkboxes. */
-	/* xplat-web-only:start — display:flex for the div/span flex classes */
-	/* xplat-web-only:end */
 
 	/* Phase-3 navigation & wayfinding. */
 
@@ -1301,27 +1268,29 @@
 	.vx-breadcrumb-sep {
 		color: var(--color-text-secondary);
 	}
-	/* xplat-web-only:start — Child-composed crumbs (BreadcrumbItem parts) get
+	/* Child-composed crumbs (BreadcrumbItem parts) get
 	   their separator from the --vx-bc-sep variable the nav stamps, so
 	   `separator` still wins. ::before is DOM-only; native leaves compose the
 	   separator in markup. */
-	.vx-breadcrumb .vx-breadcrumb-crumb + .vx-breadcrumb-crumb::before {
-		content: var(--vx-bc-sep, ' / ');
-		color: var(--color-text-secondary);
+	@platform web {
+		.vx-breadcrumb .vx-breadcrumb-crumb + .vx-breadcrumb-crumb::before {
+			content: var(--vx-bc-sep, ' / ');
+			color: var(--color-text-secondary);
+		}
 	}
-	/* xplat-web-only:end */
 	.vx-breadcrumb-link {
 		color: var(--color-primary);
 	}
-	/* xplat-web-only:start — breadcrumb actions use real buttons */
-	button.vx-breadcrumb-link {
-		appearance: none;
-		background: none;
-		border: 0;
-		padding: 0;
-		font: inherit;
+	/* breadcrumb actions use real buttons */
+	@platform web {
+		button.vx-breadcrumb-link {
+			appearance: none;
+			background: none;
+			border: 0;
+			padding: 0;
+			font: inherit;
+		}
 	}
-	/* xplat-web-only:end */
 
 	/* Pagination — windowed page buttons. */
 	.vx-page-btn {
@@ -1389,10 +1358,6 @@
 		background-color: var(--color-surface);
 		color: var(--color-text);
 	}
-	/* xplat-web-only:start — native uses Screen.mainScreen.widthDIPs */
-	/* xplat-web-only:end */
-	/* xplat-web-only:start — display, centering, and cursor are DOM-only */
-	/* xplat-web-only:end */
 
 	/* Phase-4 data display. */
 
@@ -1543,67 +1508,67 @@
 	}
 
 	/* ProgressGroup — stacked labeled meters. */
-	/* xplat-web-only:start — display:flex for the div-based flex classes */
-	/* xplat-web-only:end */
-	/* xplat-web-only:start — the Astryx heading scale resolves through the
+	/* the Astryx heading scale resolves through the
    theme's --text-heading-* / --font-* token vars (rem lengths + unitless
    leading); NativeScript reads only the numeric prefix of font-size and
    treats line-height as dips, so the native/macOS leaves resolve the same
    tokens to dips in JS (text-scale.ts). Fallbacks are the Astryx default
    theme's values for un-themed documents. */
-	.vx-h1 {
-		font-size: var(--text-heading-1-size, var(--font-size-2xl, 1.5rem));
-		font-weight: var(--text-heading-1-weight, var(--font-weight-semibold, 600));
-		line-height: var(--text-heading-1-leading, 1.3333);
+	@platform web {
+		.vx-h1 {
+			font-size: var(--text-heading-1-size, var(--font-size-2xl, 1.5rem));
+			font-weight: var(--text-heading-1-weight, var(--font-weight-semibold, 600));
+			line-height: var(--text-heading-1-leading, 1.3333);
+		}
+		.vx-h2 {
+			font-size: var(--text-heading-2-size, var(--font-size-xl, 1.25rem));
+			font-weight: var(--text-heading-2-weight, var(--font-weight-semibold, 600));
+			line-height: var(--text-heading-2-leading, 1.4);
+		}
+		.vx-h3 {
+			font-size: var(--text-heading-3-size, var(--font-size-lg, 1.0625rem));
+			font-weight: var(--text-heading-3-weight, var(--font-weight-semibold, 600));
+			line-height: var(--text-heading-3-leading, 1.4118);
+		}
+		.vx-h4 {
+			font-size: var(--text-heading-4-size, var(--font-size-base, 0.875rem));
+			font-weight: var(--text-heading-4-weight, var(--font-weight-semibold, 600));
+			line-height: var(--text-heading-4-leading, 1.4286);
+		}
+		.vx-h5 {
+			font-size: var(--text-heading-5-size, var(--font-size-sm, 0.75rem));
+			font-weight: var(--text-heading-5-weight, var(--font-weight-semibold, 600));
+			line-height: var(--text-heading-5-leading, 1.6667);
+		}
+		.vx-h6 {
+			font-size: var(--text-heading-6-size, var(--font-size-xs, 0.625rem));
+			font-weight: var(--text-heading-6-weight, var(--font-weight-semibold, 600));
+			line-height: var(--text-heading-6-leading, 1.6);
+		}
+		.vx-heading--display-1 {
+			font-size: var(--text-display-1-size, var(--font-size-5xl, 2.625rem));
+			font-weight: var(--text-display-1-weight, var(--font-weight-normal, 400));
+			line-height: var(--text-display-1-leading, 1.2381);
+		}
+		.vx-heading--display-2 {
+			font-size: var(--text-display-2-size, var(--font-size-4xl, 2.1875rem));
+			font-weight: var(--text-display-2-weight, var(--font-weight-normal, 400));
+			line-height: var(--text-display-2-leading, 1.2571);
+		}
+		.vx-heading--display-3 {
+			font-size: var(--text-display-3-size, var(--font-size-3xl, 1.8125rem));
+			font-weight: var(--text-display-3-weight, var(--font-weight-normal, 400));
+			line-height: var(--text-display-3-leading, 1.2414);
+		}
 	}
-	.vx-h2 {
-		font-size: var(--text-heading-2-size, var(--font-size-xl, 1.25rem));
-		font-weight: var(--text-heading-2-weight, var(--font-weight-semibold, 600));
-		line-height: var(--text-heading-2-leading, 1.4);
-	}
-	.vx-h3 {
-		font-size: var(--text-heading-3-size, var(--font-size-lg, 1.0625rem));
-		font-weight: var(--text-heading-3-weight, var(--font-weight-semibold, 600));
-		line-height: var(--text-heading-3-leading, 1.4118);
-	}
-	.vx-h4 {
-		font-size: var(--text-heading-4-size, var(--font-size-base, 0.875rem));
-		font-weight: var(--text-heading-4-weight, var(--font-weight-semibold, 600));
-		line-height: var(--text-heading-4-leading, 1.4286);
-	}
-	.vx-h5 {
-		font-size: var(--text-heading-5-size, var(--font-size-sm, 0.75rem));
-		font-weight: var(--text-heading-5-weight, var(--font-weight-semibold, 600));
-		line-height: var(--text-heading-5-leading, 1.6667);
-	}
-	.vx-h6 {
-		font-size: var(--text-heading-6-size, var(--font-size-xs, 0.625rem));
-		font-weight: var(--text-heading-6-weight, var(--font-weight-semibold, 600));
-		line-height: var(--text-heading-6-leading, 1.6);
-	}
-	.vx-heading--display-1 {
-		font-size: var(--text-display-1-size, var(--font-size-5xl, 2.625rem));
-		font-weight: var(--text-display-1-weight, var(--font-weight-normal, 400));
-		line-height: var(--text-display-1-leading, 1.2381);
-	}
-	.vx-heading--display-2 {
-		font-size: var(--text-display-2-size, var(--font-size-4xl, 2.1875rem));
-		font-weight: var(--text-display-2-weight, var(--font-weight-normal, 400));
-		line-height: var(--text-display-2-leading, 1.2571);
-	}
-	.vx-heading--display-3 {
-		font-size: var(--text-display-3-size, var(--font-size-3xl, 1.8125rem));
-		font-weight: var(--text-display-3-weight, var(--font-weight-normal, 400));
-		line-height: var(--text-display-3-leading, 1.2414);
-	}
-	/* xplat-web-only:end */
 
-	/* xplat-web-only:start — box-shadow is inert on native (elevation is
+	/* box-shadow is inert on native (elevation is
    Android-only; no shared mapping yet) */
-	.shadow-2 {
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+	@platform web {
+		.shadow-2 {
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+		}
 	}
-	/* xplat-web-only:end */
 
 	.btn {
 		border-radius: var(--radius-md);
@@ -1624,10 +1589,6 @@
 		color: var(--color-text);
 	}
 
-	/* xplat-web-only:start — controls that render as real <a>/<button> need
-   inline layout and UA resets; the pressable/nav-link leaves are divs on
-   web and don't hit these rules. */
-	/* xplat-web-only:end */
 
 	/* Tab shell — web divs/buttons + the Android SwapTabs fallback (iOS draws
    its own UITabBar and never sees these). */
@@ -1645,10 +1606,6 @@
 		color: var(--color-text);
 	}
 
-	/* xplat-web-only:start — DOM defaults are display:block (div) and
-   inline-block (button); every flex-bearing vx- class needs an explicit
-   display or flex-direction/align-items/justify-content are inert. */
-	/* xplat-web-only:end */
 
 	/* harness experiment styles */
 
@@ -1729,9 +1686,6 @@
 		color: var(--color-text);
 	}
 
-	/* xplat-web-only:start — DOM positioning + hit-testing for the sheet.
-   The native leaf renders on RootLayout with its own geometry. */
-	/* xplat-web-only:end */
 
 	.vx-sheet-grip {
 		border-radius: 999px;
@@ -1739,10 +1693,6 @@
 		opacity: 0.4;
 	}
 
-	/* xplat-web-only:start — detents size the panel to the largest fraction
-   (overriding the 85% cap) and overlay the grabber; native stacks it as a
-   top-aligned grid child. touch-action keeps drags off native scroll. */
-	/* xplat-web-only:end */
 
 	/* Chat skin is optional; tokens.css provides its layout and anatomy. */
 	.vx-chatlayout {
@@ -1952,11 +1902,11 @@
 		color: var(--color-text);
 	}
 
-	/* xplat-web-only:start */
-	.vx-code {
-		font-size: 0.9em;
+	@platform web {
+		.vx-code {
+			font-size: 0.9em;
+		}
 	}
-	/* xplat-web-only:end */
 
 	.vx-code--inherit {
 		color: inherit;
@@ -2141,9 +2091,9 @@
 	.vx-progressbar-value {
 		font-size: 13px;
 		color: var(--color-text-secondary);
-		/* xplat-web-only:start */
-		font-variant-numeric: tabular-nums;
-		/* xplat-web-only:end */
+		@platform web {
+			font-variant-numeric: tabular-nums;
+		}
 	}
 
 	.vx-progressbar-mark {
@@ -2227,9 +2177,9 @@
 	}
 
 	.vx-timestamp {
-		/* xplat-web-only:start */
-		cursor: default;
-		/* xplat-web-only:end */
+		@platform web {
+			cursor: default;
+		}
 	}
 
 	.vx-timestamp-card-label {
@@ -2240,9 +2190,9 @@
 	.vx-timestamp-card-value {
 		font-size: 13px;
 		color: var(--color-text);
-		/* xplat-web-only:start */
-		font-variant-numeric: tabular-nums;
-		/* xplat-web-only:end */
+		@platform web {
+			font-variant-numeric: tabular-nums;
+		}
 	}
 
 	.vx-timestamp-copy {
@@ -2555,147 +2505,148 @@
 		line-height: 20px;
 		color: var(--color-text-secondary);
 	}
-	/* xplat-web-only:start — token bindings and interaction states the shared
+	/* token bindings and interaction states the shared
    dip literals stand in for on native: Astryx rem type scale, theme
    spacing/radius/size vars, and the overlay hover/pressed fills. */
-	.vx-sidenav-stickytop {
-		padding: var(--spacing-2, 8px);
-		gap: var(--spacing-2, 8px);
-	}
-	.vx-sidenav-scrollable {
-		padding-inline: var(--spacing-2, 8px);
-		padding-block: var(--spacing-1, 4px);
-	}
-	.vx-sidenav-scrollable--notop {
-		padding-block-start: var(--spacing-2, 8px);
-	}
-	.vx-sidenav-scrollable--nobottom {
-		padding-block-end: var(--spacing-2, 8px);
-	}
-	.vx-sidenav-stickybottom {
-		padding: var(--spacing-1, 4px) var(--spacing-2, 8px) var(--spacing-2, 8px);
-		gap: var(--spacing-2, 8px);
-	}
-	.vx-sidenav-footerrow,
-	.vx-sidenav-drawericons,
-	.vx-sidenav-topbar-icons,
-	.vx-sidenav-collapsebtn,
-	.vx-sidenav-item-actions {
-		gap: var(--spacing-1, 4px);
-	}
-	.vx-sidenav-drawerfooter {
-		padding-block-start: var(--spacing-2, 8px);
-		gap: var(--spacing-2, 8px);
-	}
-	.vx-sidenav-section {
-		padding-block: var(--spacing-1, 4px);
-	}
-	.vx-sidenav-section-head {
-		padding: var(--spacing-1, 4px) var(--spacing-2, 8px);
-		gap: var(--spacing-2, 8px);
-	}
-	.vx-sidenav-section-items {
-		gap: var(--spacing-0-5, 2px);
-	}
-	.vx-sidenav-heading {
-		gap: var(--spacing-2, 8px);
-		min-height: var(--spacing-8, 32px);
-		padding-inline: var(--spacing-2, 8px);
-	}
-	.vx-sidenav-heading-trigger {
-		padding-inline: var(--spacing-2, 8px);
-		gap: var(--spacing-2, 8px);
-		border-radius: var(--radius-element, 8px);
-	}
-	.vx-sidenav-heading-title {
-		font-size: var(--text-large-size, var(--font-size-lg, 1.0625rem));
-		font-weight: var(--font-weight-semibold, 600);
-		line-height: var(--text-large-leading, 1.4118);
-	}
-	.vx-sidenav-heading-super,
-	.vx-sidenav-heading-sub,
-	.vx-sidenav-section-title,
-	.vx-sidenav-section-subtitle,
-	.vx-sidenav-flyout-title {
-		font-size: var(--text-supporting-size, var(--font-size-sm, 0.75rem));
-		line-height: var(--text-supporting-leading, 1.6667);
-	}
-	.vx-sidenav-item-main {
-		padding-inline: var(--spacing-2, 8px);
-		gap: var(--spacing-2, 8px);
-		border-radius: var(--radius-element, 8px);
-		font-size: var(--text-label-size, var(--font-size-base, 0.875rem));
-		font-weight: var(--font-weight-normal, 400);
-		line-height: var(--text-label-leading, 1.4286);
-	}
-	.vx-sidenav-item-main.vx-sidenav-item--sm {
-		padding-inline: var(--spacing-1, 4px);
-	}
-	.vx-sidenav-item-main.vx-sidenav-item--selected {
-		font-weight: var(--font-weight-medium, 500);
-	}
-	.vx-sidenav-item--rail {
-		width: var(--size-element-md, 32px);
-		padding: 0;
-	}
-	.vx-sidenav-item--rail.vx-sidenav-item--sm {
-		width: var(--size-element-sm, 28px);
-	}
-	.vx-sidenav-item--rail.vx-sidenav-item--lg {
-		width: var(--size-element-lg, 36px);
-	}
-	.vx-sidenav-item-toggle {
-		width: var(--size-element-sm, 28px);
-		height: var(--size-element-sm, 28px);
-		border-radius: var(--radius-element, 8px);
-	}
-	.vx-sidenav-item-chevron {
-		width: var(--spacing-6, 24px);
-		height: var(--spacing-6, 24px);
-	}
-	.vx-sidenav-item-children {
-		padding-inline-start: var(--spacing-6, 24px);
-	}
-	.vx-sidenav-collapsebtn {
-		height: var(--size-element-md, 32px);
-		padding-inline: var(--spacing-2, 8px);
-		border-radius: var(--radius-element, 8px);
-		font-size: var(--text-label-size, var(--font-size-base, 0.875rem));
-		font-weight: var(--font-weight-medium, 500);
-		line-height: var(--text-label-leading, 1.4286);
-	}
-	.vx-sidenav-collapsebtn--sm {
-		height: var(--size-element-sm, 28px);
-	}
-	.vx-sidenav-collapsebtn--sm.vx-sidenav-collapsebtn--icon {
-		width: var(--size-element-sm, 28px);
-	}
-	.vx-sidenav-collapsebtn--lg {
-		height: var(--size-element-lg, 36px);
-	}
-	.vx-sidenav-collapsebtn--lg.vx-sidenav-collapsebtn--icon {
-		width: var(--size-element-lg, 36px);
-	}
-	@media (hover: hover) {
-		.vx-sidenav-item-main:hover:not(:disabled):not([aria-disabled='true']):not(.vx-sidenav-item--disabled),
-		.vx-sidenav-item-toggle:hover:not(:disabled),
-		.vx-sidenav-collapsebtn:hover:not(:disabled),
-		.vx-sidenav-heading-trigger:hover:not(:disabled) {
-			background-color: var(--color-overlay-hover);
+	@platform web {
+		.vx-sidenav-stickytop {
+			padding: var(--spacing-2, 8px);
+			gap: var(--spacing-2, 8px);
 		}
-		.vx-sidenav-item-main.vx-sidenav-item--selected:hover:not(:disabled):not([aria-disabled='true']) {
+		.vx-sidenav-scrollable {
+			padding-inline: var(--spacing-2, 8px);
+			padding-block: var(--spacing-1, 4px);
+		}
+		.vx-sidenav-scrollable--notop {
+			padding-block-start: var(--spacing-2, 8px);
+		}
+		.vx-sidenav-scrollable--nobottom {
+			padding-block-end: var(--spacing-2, 8px);
+		}
+		.vx-sidenav-stickybottom {
+			padding: var(--spacing-1, 4px) var(--spacing-2, 8px) var(--spacing-2, 8px);
+			gap: var(--spacing-2, 8px);
+		}
+		.vx-sidenav-footerrow,
+		.vx-sidenav-drawericons,
+		.vx-sidenav-topbar-icons,
+		.vx-sidenav-collapsebtn,
+		.vx-sidenav-item-actions {
+			gap: var(--spacing-1, 4px);
+		}
+		.vx-sidenav-drawerfooter {
+			padding-block-start: var(--spacing-2, 8px);
+			gap: var(--spacing-2, 8px);
+		}
+		.vx-sidenav-section {
+			padding-block: var(--spacing-1, 4px);
+		}
+		.vx-sidenav-section-head {
+			padding: var(--spacing-1, 4px) var(--spacing-2, 8px);
+			gap: var(--spacing-2, 8px);
+		}
+		.vx-sidenav-section-items {
+			gap: var(--spacing-0-5, 2px);
+		}
+		.vx-sidenav-heading {
+			gap: var(--spacing-2, 8px);
+			min-height: var(--spacing-8, 32px);
+			padding-inline: var(--spacing-2, 8px);
+		}
+		.vx-sidenav-heading-trigger {
+			padding-inline: var(--spacing-2, 8px);
+			gap: var(--spacing-2, 8px);
+			border-radius: var(--radius-element, 8px);
+		}
+		.vx-sidenav-heading-title {
+			font-size: var(--text-large-size, var(--font-size-lg, 1.0625rem));
+			font-weight: var(--font-weight-semibold, 600);
+			line-height: var(--text-large-leading, 1.4118);
+		}
+		.vx-sidenav-heading-super,
+		.vx-sidenav-heading-sub,
+		.vx-sidenav-section-title,
+		.vx-sidenav-section-subtitle,
+		.vx-sidenav-flyout-title {
+			font-size: var(--text-supporting-size, var(--font-size-sm, 0.75rem));
+			line-height: var(--text-supporting-leading, 1.6667);
+		}
+		.vx-sidenav-item-main {
+			padding-inline: var(--spacing-2, 8px);
+			gap: var(--spacing-2, 8px);
+			border-radius: var(--radius-element, 8px);
+			font-size: var(--text-label-size, var(--font-size-base, 0.875rem));
+			font-weight: var(--font-weight-normal, 400);
+			line-height: var(--text-label-leading, 1.4286);
+		}
+		.vx-sidenav-item-main.vx-sidenav-item--sm {
+			padding-inline: var(--spacing-1, 4px);
+		}
+		.vx-sidenav-item-main.vx-sidenav-item--selected {
+			font-weight: var(--font-weight-medium, 500);
+		}
+		.vx-sidenav-item--rail {
+			width: var(--size-element-md, 32px);
+			padding: 0;
+		}
+		.vx-sidenav-item--rail.vx-sidenav-item--sm {
+			width: var(--size-element-sm, 28px);
+		}
+		.vx-sidenav-item--rail.vx-sidenav-item--lg {
+			width: var(--size-element-lg, 36px);
+		}
+		.vx-sidenav-item-toggle {
+			width: var(--size-element-sm, 28px);
+			height: var(--size-element-sm, 28px);
+			border-radius: var(--radius-element, 8px);
+		}
+		.vx-sidenav-item-chevron {
+			width: var(--spacing-6, 24px);
+			height: var(--spacing-6, 24px);
+		}
+		.vx-sidenav-item-children {
+			padding-inline-start: var(--spacing-6, 24px);
+		}
+		.vx-sidenav-collapsebtn {
+			height: var(--size-element-md, 32px);
+			padding-inline: var(--spacing-2, 8px);
+			border-radius: var(--radius-element, 8px);
+			font-size: var(--text-label-size, var(--font-size-base, 0.875rem));
+			font-weight: var(--font-weight-medium, 500);
+			line-height: var(--text-label-leading, 1.4286);
+		}
+		.vx-sidenav-collapsebtn--sm {
+			height: var(--size-element-sm, 28px);
+		}
+		.vx-sidenav-collapsebtn--sm.vx-sidenav-collapsebtn--icon {
+			width: var(--size-element-sm, 28px);
+		}
+		.vx-sidenav-collapsebtn--lg {
+			height: var(--size-element-lg, 36px);
+		}
+		.vx-sidenav-collapsebtn--lg.vx-sidenav-collapsebtn--icon {
+			width: var(--size-element-lg, 36px);
+		}
+		@media (hover: hover) {
+			.vx-sidenav-item-main:hover:not(:disabled):not([aria-disabled='true']):not(.vx-sidenav-item--disabled),
+			.vx-sidenav-item-toggle:hover:not(:disabled),
+			.vx-sidenav-collapsebtn:hover:not(:disabled),
+			.vx-sidenav-heading-trigger:hover:not(:disabled) {
+				background-color: var(--color-overlay-hover);
+			}
+			.vx-sidenav-item-main.vx-sidenav-item--selected:hover:not(:disabled):not([aria-disabled='true']) {
+				background-color: var(--color-neutral, var(--color-surface-secondary));
+			}
+		}
+		.vx-sidenav-item-main:active:not(:disabled):not([aria-disabled='true']):not(.vx-sidenav-item--disabled),
+		.vx-sidenav-item-toggle:active:not(:disabled),
+		.vx-sidenav-collapsebtn:active:not(:disabled) {
+			background-color: var(--color-overlay-pressed);
+		}
+		.vx-sidenav-item-main.vx-sidenav-item--selected:active:not(:disabled):not([aria-disabled='true']) {
 			background-color: var(--color-neutral, var(--color-surface-secondary));
 		}
 	}
-	.vx-sidenav-item-main:active:not(:disabled):not([aria-disabled='true']):not(.vx-sidenav-item--disabled),
-	.vx-sidenav-item-toggle:active:not(:disabled),
-	.vx-sidenav-collapsebtn:active:not(:disabled) {
-		background-color: var(--color-overlay-pressed);
-	}
-	.vx-sidenav-item-main.vx-sidenav-item--selected:active:not(:disabled):not([aria-disabled='true']) {
-		background-color: var(--color-neutral, var(--color-surface-secondary));
-	}
-	/* xplat-web-only:end */
 
 	.vx-appshell--wash .vx-appshell-header,
 	.vx-appshell-sidenav--wash {
@@ -2804,12 +2755,13 @@
 		line-height: 20px;
 	}
 
-	/* xplat-web-only:start — the indication only exists on the web leaf's
+	/* the indication only exists on the web leaf's
    text-trigger span. */
-	.vx-hovercard-indication {
-		text-decoration-color: var(--color-text-secondary);
+	@platform web {
+		.vx-hovercard-indication {
+			text-decoration-color: var(--color-text-secondary);
+		}
 	}
-	/* xplat-web-only:end */
 
 	/* ---------- toast ---------- */
 
@@ -2896,12 +2848,13 @@
 		font-weight: 500;
 		line-height: 20px;
 	}
-	/* xplat-web-only:start — Astryx declares the unitless 1.4286 label ratio;
+	/* Astryx declares the unitless 1.4286 label ratio;
 	   native keeps the 20dip line-height above (unitless would be ~1.4dip). */
-	.vx-button {
-		line-height: 1.4286;
+	@platform web {
+		.vx-button {
+			line-height: 1.4286;
+		}
 	}
-	/* xplat-web-only:end */
 	.vx-button--primary {
 		background-color: var(--color-primary);
 		color: var(--color-onprimary);
@@ -2918,24 +2871,25 @@
 		background-color: var(--color-danger);
 		color: #fff;
 	}
-	/* xplat-web-only:start — Astryx interactionOverlayStyles.backgroundImage:
+	/* Astryx interactionOverlayStyles.backgroundImage:
    every enabled button paints the overlay gradient on hover/press, layered
    over the variant's backgroundColor so a primary surface keeps its fill.
    The :where() guard keeps the selector at class specificity like upstream. */
-	@media (hover: hover) {
-		.vx-button:hover:where(:not(:disabled, [aria-disabled='true'], .vx-button--disabled)) {
-			background-image: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover));
+	@platform web {
+		@media (hover: hover) {
+			.vx-button:hover:where(:not(:disabled, [aria-disabled='true'], .vx-button--disabled)) {
+				background-image: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover));
+			}
+		}
+		.vx-button:active:where(:not(:disabled, [aria-disabled='true'], .vx-button--disabled)) {
+			background-image: linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed));
+		}
+		@media (forced-colors: active) {
+			.vx-button:where(.vx-button--primary, .vx-button--secondary, .vx-button--destructive) {
+				border: 1px solid ButtonText;
+			}
 		}
 	}
-	.vx-button:active:where(:not(:disabled, [aria-disabled='true'], .vx-button--disabled)) {
-		background-image: linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed));
-	}
-	@media (forced-colors: active) {
-		.vx-button:where(.vx-button--primary, .vx-button--secondary, .vx-button--destructive) {
-			border: 1px solid ButtonText;
-		}
-	}
-	/* xplat-web-only:end */
 	.vx-button--disabled,
 	.vx-card--disabled {
 		opacity: 0.5;
@@ -2962,43 +2916,44 @@
 		border-color: var(--color-border);
 		border-radius: var(--radius-md);
 	}
-	/* xplat-web-only:start — connected DOM borders and clipping. The
+	/* connected DOM borders and clipping. The
 	   ToggleButtonGroup takes none of this: upstream lays it out as
 	   inline-flex ghost pills separated by --spacing-1. */
-	.vx-button-group {
-		overflow: hidden;
+	@platform web {
+		.vx-button-group {
+			overflow: hidden;
+		}
+		.vx-toggle-button-group {
+			display: inline-flex;
+		}
+		.vx-button-group.vx-button-group--horizontal > :nth-child(n+2 of :not(.vx-visually-hidden, [hidden], template, [popover])) {
+			border-left-width: 1px;
+			border-left-color: var(--color-border);
+		}
+		.vx-button-group.vx-button-group--vertical > :nth-child(n+2 of :not(.vx-visually-hidden, [hidden], template, [popover])) {
+			border-top-width: 1px;
+			border-top-color: var(--color-border);
+		}
+		/* Astryx width-reservation label: the hidden semibold twin keeps the
+		   button's pressed width so toggling doesn't shift the row. */
+		.vx-toggle-button-labelwrap {
+			display: inline-flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+		}
+		.vx-toggle-button-label--pressed,
+		.vx-toggle-button-labelreserve {
+			font-weight: var(--font-weight-semibold, 600);
+		}
+		.vx-toggle-button-labelreserve {
+			display: block;
+			height: 0;
+			overflow: hidden;
+			visibility: hidden;
+			pointer-events: none;
+		}
 	}
-	.vx-toggle-button-group {
-		display: inline-flex;
-	}
-	.vx-button-group.vx-button-group--horizontal > :nth-child(n+2 of :not(.vx-visually-hidden, [hidden], template, [popover])) {
-		border-left-width: 1px;
-		border-left-color: var(--color-border);
-	}
-	.vx-button-group.vx-button-group--vertical > :nth-child(n+2 of :not(.vx-visually-hidden, [hidden], template, [popover])) {
-		border-top-width: 1px;
-		border-top-color: var(--color-border);
-	}
-	/* Astryx width-reservation label: the hidden semibold twin keeps the
-	   button's pressed width so toggling doesn't shift the row. */
-	.vx-toggle-button-labelwrap {
-		display: inline-flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-	}
-	.vx-toggle-button-label--pressed,
-	.vx-toggle-button-labelreserve {
-		font-weight: var(--font-weight-semibold, 600);
-	}
-	.vx-toggle-button-labelreserve {
-		display: block;
-		height: 0;
-		overflow: hidden;
-		visibility: hidden;
-		pointer-events: none;
-	}
-	/* xplat-web-only:end */
 	.vx-toggle-button--pressed {
 		background-color: var(--color-overlay-pressed, var(--color-surface-secondary));
 	}
@@ -3049,51 +3004,52 @@
 	.vx-power-search-editor-actions {
 		justify-content: flex-end;
 	}
-	/* xplat-web-only:start — DOM interaction and scroll affordances. */
-	.vx-clickable-card,
-	.vx-selectable-card {
-		display: flex;
-		cursor: pointer;
+	/* DOM interaction and scroll affordances. */
+	@platform web {
+		.vx-clickable-card,
+		.vx-selectable-card {
+			display: flex;
+			cursor: pointer;
+		}
+		.vx-power-search-row {
+			display: flex;
+			gap: 4px;
+		}
+		.vx-power-search-token-row {
+			display: inline-flex;
+			gap: 2px;
+		}
+		.vx-power-search-token-label {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.vx-power-search-result-list {
+			max-height: 320px;
+			overflow: auto;
+		}
+		.vx-power-search-result {
+			display: block;
+			width: 100%;
+			border: 0;
+			background: transparent;
+			color: inherit;
+			text-align: left;
+			cursor: pointer;
+		}
+		.vx-power-search-result:hover {
+			background: var(--color-surface-secondary);
+		}
+		.vx-power-search-editor {
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+		}
+		.vx-power-search-editor-actions {
+			display: flex;
+			gap: 8px;
+		}
 	}
-	.vx-power-search-row {
-		display: flex;
-		gap: 4px;
-	}
-	.vx-power-search-token-row {
-		display: inline-flex;
-		gap: 2px;
-	}
-	.vx-power-search-token-label {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.vx-power-search-result-list {
-		max-height: 320px;
-		overflow: auto;
-	}
-	.vx-power-search-result {
-		display: block;
-		width: 100%;
-		border: 0;
-		background: transparent;
-		color: inherit;
-		text-align: left;
-		cursor: pointer;
-	}
-	.vx-power-search-result:hover {
-		background: var(--color-surface-secondary);
-	}
-	.vx-power-search-editor {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-	}
-	.vx-power-search-editor-actions {
-		display: flex;
-		gap: 8px;
-	}
-	/* xplat-web-only:end */
 	/* Command search content shared by the panel and mobile search sheet. */
 	.vx-cmdk-input-row {
 		flex-direction: row;
@@ -3152,10 +3108,11 @@
 .vx-radio-label-col { display: inline-flex; flex-direction: column; flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .vx-radio-description, .vx-checkbox-description { font-size: 0.8125em; color: var(--color-text-secondary, #666); }
 .vx-radio-row, .vx-checkbox-row { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-/* xplat-web-only:start — auto margins are ignored on native; the row's own
+/* auto margins are ignored on native; the row's own
    flex alignment owns end placement there. */
-.vx-radio-end, .vx-checkbox-end { margin-inline-start: auto; }
-/* xplat-web-only:end */
+@platform web {
+	.vx-radio-end, .vx-checkbox-end { margin-inline-start: auto; }
+}
 .vx-checkbox-group--native { display: flex; flex-direction: column; width: 100%; min-width: 0; }
 .vx-checkbox-group--native.vx-checkbox-group--row { flex-direction: row; }
 .vx-checkboxlist-item--native .vx-checkbox-label-col { display: flex; flex-direction: column; flex-grow: 1; flex-shrink: 1; min-width: 0; }
@@ -3170,11 +3127,32 @@
 .vx-segment--native .vx-segment-icon { flex-shrink: 0; }
 .vx-segmented--fill { display: flex; width: 100%; }
 .vx-segmented--fill .vx-segment { flex: 1; }
-.vx-segment-icon { display: inline-flex; /* xplat-web-only:start */ margin-inline-end: 4px; /* xplat-web-only:end */ }
-.vx-segment--icon-only .vx-segment-icon { /* xplat-web-only:start */ margin-inline-end: 0; /* xplat-web-only:end */ }
+.vx-segment-icon {
+	display: inline-flex;
+	@platform web {
+		margin-inline-end: 4px;
+		 ;
+	}
+	 ;
+}
+.vx-segment--icon-only .vx-segment-icon {
+	@platform web {
+		margin-inline-end: 0;
+		 ;
+	}
+	 ;
+}
 .vx-fieldlabel { display: flex; flex-direction: column; gap: 2px; }
 .vx-fieldlabel--disabled { opacity: 0.5; }
-.vx-field-label-icon { display: inline-flex; /* xplat-web-only:start */ margin-inline-end: 4px; /* xplat-web-only:end */ vertical-align: middle; }
+.vx-field-label-icon {
+	display: inline-flex;
+	@platform web {
+		margin-inline-end: 4px;
+		 ;
+	}
+	vertical-align: middle;
+	 ;
+}
 .vx-fieldstatus { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125em; }
 .vx-fieldstatus--error { color: var(--color-error, #d33); }
 .vx-fieldstatus--warning { color: var(--color-warning, #a60); }
@@ -3183,7 +3161,14 @@
 .vx-selectoroption-icon { flex-shrink: 0; margin-top: 2px; }
 .vx-selectoroption-text { display: flex; flex-direction: column; }
 .vx-selectoroption-description { font-size: 0.8125em; color: var(--color-text-secondary, #666); }
-.vx-select-option-icon { display: inline-flex; /* xplat-web-only:start */ margin-inline-end: 6px; /* xplat-web-only:end */ }
+.vx-select-option-icon {
+	display: inline-flex;
+	@platform web {
+		margin-inline-end: 6px;
+		 ;
+	}
+	 ;
+}
 .vx-select--ghost { border-color: transparent; background: transparent; }
 .vx-select-badges { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .vx-select-badge { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px; border-width: 1px; border-color: var(--color-border, #ddd); border-style: solid; border-radius: 4px; font-size: 0.8125em; }
@@ -3197,71 +3182,132 @@
 .vx-step--status-error .vx-step-dot { background: var(--color-error, #d33); color: #fff; }
 .vx-step--status-warning .vx-step-dot { background: var(--color-warning, #a60); color: #fff; }
 .vx-step--status-accent .vx-step-dot { background: var(--color-accent, #36c); color: #fff; }
-/* xplat-web-only:start — the visually-hidden <input type=file> is a DOM
+/* the visually-hidden <input type=file> is a DOM
    construct; native file pickers open through the browse chrome. */
-.vx-fileinput-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-/* xplat-web-only:end */
+@platform web {
+	.vx-fileinput-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+}
 .vx-fileinput-browse { padding: 8px 12px; border-width: 1px; border-color: var(--color-border, #ccc); border-style: dashed; border-radius: 6px; background: none; cursor: pointer; text-align: start; }
 .vx-fileinput--disabled .vx-fileinput-browse { opacity: 0.5; cursor: default; }
-.vx-inputnumber-units { /* xplat-web-only:start */ padding-inline-end: 8px; /* xplat-web-only:end */ color: var(--color-text-secondary, #666); }
+.vx-inputnumber-units {
+	@platform web {
+		padding-inline-end: 8px;
+		 ;
+	}
+	color: var(--color-text-secondary, #666);
+	 ;
+}
 .vx-inputnumber-clear { border-width: 0; background: none; cursor: pointer; }
-.vx-input-icon, .vx-textarea-icon { display: inline-flex; align-items: center; /* xplat-web-only:start */ padding-inline-start: 8px; /* xplat-web-only:end */ color: var(--color-text-secondary, #666); }
-/* xplat-web-only:start — the web input shell already insets children 8px and
+.vx-input-icon, .vx-textarea-icon {
+	display: inline-flex;
+	align-items: center;
+	@platform web {
+		padding-inline-start: 8px;
+		 ;
+	}
+	color: var(--color-text-secondary, #666);
+	 ;
+}
+/* the web input shell already insets children 8px and
    gaps siblings 8px (Astryx inputWrapperStyles); the icon's own leading pad
    would double the shell's padding-inline there. The textarea icon keeps the
    pad — its shell has none. */
-.vx-input-icon { padding-inline-start: 0; }
-/* xplat-web-only:end */
-.vx-textarea-shell { /* xplat-web-only:start */ position: relative; /* xplat-web-only:end */ display: flex; }
-/* xplat-web-only:start — the maxLength counter is web-leaf markup
+@platform web {
+	.vx-input-icon { padding-inline-start: 0; }
+}
+.vx-textarea-shell {
+	@platform web {
+		position: relative;
+		 ;
+	}
+	display: flex;
+	 ;
+}
+/* the maxLength counter is web-leaf markup
    (TextArea.web.tsrx); native has no positioned overlay here. */
-.vx-textarea-counter { position: absolute; bottom: 6px; inset-inline-end: 10px; font-size: 0.75em; color: var(--color-text-secondary, #666); }
-/* xplat-web-only:end */
-/* xplat-web-only:start — scale marks are web-leaf markup (Slider.web.tsrx)
+@platform web {
+	.vx-textarea-counter { position: absolute; bottom: 6px; inset-inline-end: 10px; font-size: 0.75em; color: var(--color-text-secondary, #666); }
+}
+/* scale marks are web-leaf markup (Slider.web.tsrx)
    positioned against the DOM track. */
-.vx-slider-mark { position: absolute; top: 100%; transform: translateX(-50%); font-size: 0.75em; color: var(--color-text-secondary, #666); }
-/* xplat-web-only:end */
-.vx-slider-value { /* xplat-web-only:start */ margin-inline-start: 8px; /* xplat-web-only:end */ font-size: 0.8125em; }
+@platform web {
+	.vx-slider-mark { position: absolute; top: 100%; transform: translateX(-50%); font-size: 0.75em; color: var(--color-text-secondary, #666); }
+}
+.vx-slider-value {
+	@platform web {
+		margin-inline-start: 8px;
+		 ;
+	}
+	font-size: 0.8125em;
+	 ;
+}
 
 .vx-toggle-button--accent.vx-toggle-button--pressed { color: var(--color-accent, #36c); }
 .vx-toggle-button--success.vx-toggle-button--pressed { color: var(--color-success, #080); }
 .vx-toggle-button--warning.vx-toggle-button--pressed { color: var(--color-warning, #a60); }
 .vx-toggle-button--error.vx-toggle-button--pressed { color: var(--color-error, #d33); }
 
-/* xplat-web-only:start */
-/* Container state resets at each boundary, including nested rows. Opacity
-   keeps actions in the accessibility tree and keyboard tab order. */
-.xds-reveal-container { --xds-reveal-opacity: 0; --xds-reveal-position: absolute; }
-.xds-reveal-content {
- opacity: var(--xds-reveal-opacity, 1);
- position: var(--xds-reveal-position, static);
- transition: opacity 100ms ease;
-}
-@media (hover: hover) {
- .xds-reveal-container:hover:not(:disabled):not([aria-disabled="true"]) {
-  --xds-reveal-opacity: 1; --xds-reveal-position: static;
- }
-}
-.xds-reveal-container:focus-within { --xds-reveal-opacity: 1; --xds-reveal-position: static; }
-@media (any-pointer: coarse) {
- .xds-reveal-container { --xds-reveal-opacity: 1; --xds-reveal-position: static; }
-}
-@media (prefers-reduced-motion: reduce) { .xds-reveal-content { transition: none; } }
+@platform web {
+	/* Container state resets at each boundary, including nested rows. Opacity
+	   keeps actions in the accessibility tree and keyboard tab order. */
+	.xds-reveal-container { --xds-reveal-opacity: 0; --xds-reveal-position: absolute; }
+	.xds-reveal-content {
+	 opacity: var(--xds-reveal-opacity, 1);
+	 position: var(--xds-reveal-position, static);
+	 transition: opacity 100ms ease;
+	}
+	@media (hover: hover) {
+	 .xds-reveal-container:hover:not(:disabled):not([aria-disabled="true"]) {
+	  --xds-reveal-opacity: 1; --xds-reveal-position: static;
+	 }
+	}
+	.xds-reveal-container:focus-within { --xds-reveal-opacity: 1; --xds-reveal-position: static; }
+	@media (any-pointer: coarse) {
+	 .xds-reveal-container { --xds-reveal-opacity: 1; --xds-reveal-position: static; }
+	}
+	@media (prefers-reduced-motion: reduce) { .xds-reveal-content { transition: none; } }
 
-.vx-thumbnail-remove[data-xds-image-mode="light"] { background-color: rgba(255,255,255,.85); color: #101820; }
-.vx-thumbnail-remove[data-xds-image-mode="dark"] { background-color: rgba(0,0,0,.6); color: #ffffff; }
-@media (any-pointer: coarse) { .vx-thumbnail-remove { opacity: 1; } }
-/* xplat-web-only:end */
+	.vx-thumbnail-remove[data-xds-image-mode="light"] { background-color: rgba(255,255,255,.85); color: #101820; }
+	.vx-thumbnail-remove[data-xds-image-mode="dark"] { background-color: rgba(0,0,0,.6); color: #ffffff; }
+	@media (any-pointer: coarse) { .vx-thumbnail-remove { opacity: 1; } }
+}
 /* ---- Table (data-driven + plugin pipeline) ---- */
-/* xplat-web-only:start — horizontal scroll containment is DOM layout;
+/* horizontal scroll containment is DOM layout;
    native Table wraps its own scroll host. */
-.vx-table-scroll { overflow-x: auto; }
-/* xplat-web-only:end */
-.vx-table { /* xplat-web-only:start */ border-collapse: collapse; border-spacing: 0; /* xplat-web-only:end */ width: 100%; font: inherit; color: var(--color-text-primary, inherit); }
-.vx-table-cell { padding: 8px 12px; /* xplat-web-only:start */ overflow-wrap: break-word; /* xplat-web-only:end */ }
+@platform web {
+	.vx-table-scroll { overflow-x: auto; }
+}
+.vx-table {
+	@platform web {
+		border-collapse: collapse;
+		border-spacing: 0;
+		 ;
+	}
+	width: 100%;
+	font: inherit;
+	color: var(--color-text-primary, inherit);
+	 ;
+}
+.vx-table-cell {
+	padding: 8px 12px;
+	@platform web {
+		overflow-wrap: break-word;
+		 ;
+	}
+	 ;
+}
 .vx-table--compact .vx-table-cell { padding: 4px 10px; font-size: 0.85em; }
 .vx-table--spacious .vx-table-cell { padding: 14px 16px; }
-.vx-table-cell--truncate { white-space: nowrap; text-overflow: ellipsis; /* xplat-web-only:start */ overflow: hidden; /* xplat-web-only:end */ max-width: 1px; }
+.vx-table-cell--truncate {
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	@platform web {
+		overflow: hidden;
+		 ;
+	}
+	max-width: 1px;
+	 ;
+}
 .vx-table-cell--wrap { white-space: normal; }
 .vx-table--valign-middle .vx-table-cell { vertical-align: middle; }
 .vx-table--valign-top .vx-table-cell { vertical-align: top; }
@@ -3275,10 +3321,11 @@
 .vx-table-cell--col-divider { border-left-width: 1px; border-left-color: var(--color-border, #ddd); border-left-style: solid; }
 .vx-table-row--striped:nth-child(even) { background: var(--color-surface-secondary, rgba(0,0,0,0.03)); }
 .vx-table-row--hover:hover, .vx-table-row--striped-hover:hover { background: var(--color-overlay-hover, rgba(0,0,0,0.05)); }
-/* xplat-web-only:start — DOM outline reset; native selection state renders
+/* DOM outline reset; native selection state renders
    through the fill rules below. */
-.vx-table-row--selected { outline: none; }
-/* xplat-web-only:end */
+@platform web {
+	.vx-table-row--selected { outline: none; }
+}
 .vx-table-row--selected-fill { background: var(--color-accent-muted, rgba(51,102,255,0.08)); }
 .vx-table-row--selected-fill:hover { background: var(--color-accent-muted, rgba(51,102,255,0.12)); }
 .vx-table-selection-cell { display: inline-flex; align-items: center; justify-content: center; }
@@ -3287,17 +3334,25 @@
 .vx-table-sort-button:hover { background: var(--color-overlay-hover, rgba(0,0,0,0.06)); }
 .vx-table-sort-button--end { margin-left: auto; }
 .vx-table-sort-button--center { justify-content: center; }
-.vx-table-sort-label { /* xplat-web-only:start */ overflow: hidden; /* xplat-web-only:end */ text-overflow: ellipsis; }
+.vx-table-sort-label {
+	@platform web {
+		overflow: hidden;
+		 ;
+	}
+	text-overflow: ellipsis;
+	 ;
+}
 .vx-table-sort-icon { display: inline-flex; color: var(--color-icon-secondary, #888); opacity: 0.5; }
 .vx-table-sort-button:hover .vx-table-sort-icon, .vx-table-sort-icon--active { opacity: 1; color: var(--color-accent, #36c); }
 .vx-table-sort-rank { font-size: 0.65em; vertical-align: super; color: var(--color-text-secondary, #888); }
 .vx-table-header-cell--resizable { }
-/* xplat-web-only:start — the drag handle is web-leaf markup
+/* the drag handle is web-leaf markup
    (use-table-column-resize.web.tsrx); positioned DOM chrome, no native analog. */
-.vx-table-resize-handle { position: absolute; top: 0; bottom: 0; inset-inline-end: 0; width: 8px; margin-inline-end: -4px; cursor: col-resize; z-index: 1; }
-.vx-table-resize-handle::after { content: ''; position: absolute; top: 20%; bottom: 20%; inset-inline-start: 50%; width: 2px; background: var(--color-border-strong, #bbb); opacity: 0; transition: opacity 0.15s; }
-.vx-table-resize-handle:hover::after, .vx-table-resize-handle--active::after, .vx-table-resize-handle:focus-visible::after { opacity: 1; }
-/* xplat-web-only:end */
+@platform web {
+	.vx-table-resize-handle { position: absolute; top: 0; bottom: 0; inset-inline-end: 0; width: 8px; margin-inline-end: -4px; cursor: col-resize; z-index: 1; }
+	.vx-table-resize-handle::after { content: ''; position: absolute; top: 20%; bottom: 20%; inset-inline-start: 50%; width: 2px; background: var(--color-border-strong, #bbb); opacity: 0; transition: opacity 0.15s; }
+	.vx-table-resize-handle:hover::after, .vx-table-resize-handle--active::after, .vx-table-resize-handle:focus-visible::after { opacity: 1; }
+}
 .vx-table-header-cell--resizing { background: var(--color-accent-muted, rgba(51,102,255,0.06)); }
 .vx-table-pagination { display: flex; padding: 8px 0; }
 .vx-table-pagination--start { justify-content: flex-start; }
@@ -3317,7 +3372,14 @@
 .vx-badge--pink { background: var(--color-background-pink, #fadcec); color: var(--color-text-pink, #b83280); }
 .vx-badge--gray { background: var(--color-background-gray, #e5e7ea); color: var(--color-text-gray, #4b5563); }
 
-.vx-banner { border-radius: 8px; /* xplat-web-only:start */ overflow: hidden; /* xplat-web-only:end */ }
+.vx-banner {
+	border-radius: 8px;
+	@platform web {
+		overflow: hidden;
+		 ;
+	}
+	 ;
+}
 .vx-banner .vx-banner-header { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; }
 .vx-banner .vx-banner-icon { flex-shrink: 0; margin-top: 1px; }
 .vx-banner .vx-banner-body { flex: 1; min-width: 0; }
@@ -3361,9 +3423,38 @@
 .vx-kbd-group { display: inline-flex; gap: 3px; }
 .vx-kbd { display: inline-block; padding: 1px 5px; border-width: 1px; border-color: var(--color-border, #d5d8dc); border-style: solid; border-bottom-width: 2px; border-radius: 4px; font-size: 11px; font-family: inherit; background: var(--color-surface-secondary, #f4f5f6); color: var(--color-text); }
 
-.vx-avatar { /* xplat-web-only:start */ position: relative; /* xplat-web-only:end */ display: inline-flex; align-items: center; justify-content: center; background: var(--color-neutral, #d9dce0); color: var(--color-text-secondary); /* xplat-web-only:start */ overflow: visible; /* xplat-web-only:end */ }
+.vx-avatar {
+	@platform web {
+		position: relative;
+		 ;
+	}
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--color-neutral, #d9dce0);
+	color: var(--color-text-secondary);
+	@platform web {
+		overflow: visible;
+		 ;
+	}
+	 ;
+}
 .vx-avatar .vx-avatar-fallback { font-weight: 600; font-size: 40%; }
-.vx-avatar .vx-avatar-status { /* xplat-web-only:start */ position: absolute; right: -1px; bottom: -1px; /* xplat-web-only:end */ width: 10px; height: 10px; border-radius: 50%; border-width: 2px; border-color: var(--color-surface, #fff); border-style: solid; }
+.vx-avatar .vx-avatar-status {
+	@platform web {
+		position: absolute;
+		right: -1px;
+		bottom: -1px;
+		 ;
+	}
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	border-width: 2px;
+	border-color: var(--color-surface, #fff);
+	border-style: solid;
+	 ;
+}
 .vx-avatar-overflow { display: inline-flex; align-items: center; justify-content: center; background: var(--color-neutral, #d9dce0); color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
 .vx-statusdot--success { background: var(--color-success); }
 .vx-statusdot--warning { background: var(--color-warning); }
@@ -3374,10 +3465,11 @@
 .vx-item--compact { padding-top: 4px; padding-bottom: 4px; }
 .vx-item--selected { background: var(--color-accent-muted, #e8efff); }
 .vx-item--highlighted { background: var(--color-warning-muted, #faecd2); }
-/* xplat-web-only:start — line-clamp is a DOM text-overflow affordance;
+/* line-clamp is a DOM text-overflow affordance;
    native Item descriptions truncate through the text leaf. */
-.vx-item .vx-item-desc--clamp { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
-/* xplat-web-only:end */
+@platform web {
+	.vx-item .vx-item-desc--clamp { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+}
 
 .vx-collapsible-group--divided > * + * { border-top-width: 1px; border-top-color: var(--color-border, #e1e3e6); border-top-style: solid; }
 .vx-collapsible-trigger { display: flex; width: 100%; text-align: left; }
@@ -3393,10 +3485,11 @@
 .vx-layout-footer--divided { border-top-width: 1px; border-top-color: var(--color-border, #e1e3e6); border-top-style: solid; }
 .vx-layout-footer-inner { display: flex; flex-direction: column; padding: var(--vx-lf-pad-bs, var(--layout-padding-inner-y, 16px)) var(--vx-lf-pad-ie, var(--layout-padding-outer-x, 16px)) var(--vx-lf-pad-be, var(--layout-padding-outer-y, 16px)) var(--vx-lf-pad-is, var(--layout-padding-outer-x, 16px)); }
 .vx-layout-panel { flex-shrink: 0; display: flex; flex-direction: column; }
-/* xplat-web-only:start — scroll containment is DOM layout; native Layout
+/* scroll containment is DOM layout; native Layout
    panels scroll through their own host. */
-.vx-layout-panel--scroll { overflow-y: auto; }
-/* xplat-web-only:end */
+@platform web {
+	.vx-layout-panel--scroll { overflow-y: auto; }
+}
 .vx-layout-panel--start.vx-layout-panel--divided { border-right-width: 1px; border-right-color: var(--color-border, #e1e3e6); border-right-style: solid; }
 .vx-layout-panel--end.vx-layout-panel--divided { border-left-width: 1px; border-left-color: var(--color-border, #e1e3e6); border-left-style: solid; }
 .vx-grid { display: grid; }
@@ -3413,66 +3506,67 @@
 .vx-table-row--selected-fill { --table-row-overlay: var(--color-accent-muted, rgba(51,102,255,0.08)); }
 .vx-table-row--selected-fill:hover { --table-row-overlay: var(--color-accent-muted, rgba(51,102,255,0.12)); }
 
-/* xplat-web-only:start — sticky columns: position:sticky, pseudo-element
+/* sticky columns: position:sticky, pseudo-element
    shadows and pointer-events are DOM mechanics; the native leaf never emits
    these classes (use-table-sticky-columns only exists on web). */
-/* --- Sticky columns (Astryx stickyColumns) --- */
-.vx-table-cell--sticky {
-	position: sticky;
-	/* Opaque base so scrolled content doesn't show through the pinned column. */
-	background: var(--table-sticky-background, var(--color-background-card, #fff));
-	/* padding-box keeps the base off the cell's collapsed divider border. */
-	background-clip: padding-box;
-	/* Sticky cells need visible overflow so the shadow ::after can bleed out. */
-	overflow: visible;
+@platform web {
+	/* --- Sticky columns (Astryx stickyColumns) --- */
+	.vx-table-cell--sticky {
+		position: sticky;
+		/* Opaque base so scrolled content doesn't show through the pinned column. */
+		background: var(--table-sticky-background, var(--color-background-card, #fff));
+		/* padding-box keeps the base off the cell's collapsed divider border. */
+		background-clip: padding-box;
+		/* Sticky cells need visible overflow so the shadow ::after can bleed out. */
+		overflow: visible;
+	}
+	.vx-table-cell--sticky::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		background: var(--table-row-overlay, transparent);
+		transition: background-color var(--duration-fast, 175ms) var(--ease-standard, ease);
+	}
+	/* Header cells stack above body cells; both stack above non-sticky cells. */
+	.vx-table-cell--sticky-header { z-index: 3; }
+	.vx-table-cell--sticky-body { z-index: 1; }
+	/* 6px gradient shadow strip just past the pinned edge; opacity gated by the
+	   scroll-state var set on the scroll container (RTL-aware). */
+	.vx-table-cell--sticky-start::after {
+		content: '';
+		position: absolute;
+		top: 0; bottom: 0;
+		inset-inline-end: 0;
+		width: 6px;
+		transform: translateX(100%);
+		pointer-events: none;
+		transition: opacity 150ms ease;
+		opacity: var(--table-sticky-shadow-start, 0);
+		background-image: linear-gradient(to right, var(--color-shadow, rgba(0,0,0,0.1)), transparent);
+	}
+	.vx-table-cell--sticky-end::after {
+		content: '';
+		position: absolute;
+		top: 0; bottom: 0;
+		inset-inline-start: 0;
+		width: 6px;
+		transform: translateX(-100%);
+		pointer-events: none;
+		transition: opacity 150ms ease;
+		opacity: var(--table-sticky-shadow-end, 0);
+		background-image: linear-gradient(to left, var(--color-shadow, rgba(0,0,0,0.1)), transparent);
+	}
+	:is([dir="rtl"]) .vx-table-cell--sticky-start::after {
+		transform: translateX(-100%);
+		background-image: linear-gradient(to left, var(--color-shadow, rgba(0,0,0,0.1)), transparent);
+	}
+	:is([dir="rtl"]) .vx-table-cell--sticky-end::after {
+		transform: translateX(100%);
+		background-image: linear-gradient(to right, var(--color-shadow, rgba(0,0,0,0.1)), transparent);
+	}
 }
-.vx-table-cell--sticky::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	pointer-events: none;
-	background: var(--table-row-overlay, transparent);
-	transition: background-color var(--duration-fast, 175ms) var(--ease-standard, ease);
-}
-/* Header cells stack above body cells; both stack above non-sticky cells. */
-.vx-table-cell--sticky-header { z-index: 3; }
-.vx-table-cell--sticky-body { z-index: 1; }
-/* 6px gradient shadow strip just past the pinned edge; opacity gated by the
-   scroll-state var set on the scroll container (RTL-aware). */
-.vx-table-cell--sticky-start::after {
-	content: '';
-	position: absolute;
-	top: 0; bottom: 0;
-	inset-inline-end: 0;
-	width: 6px;
-	transform: translateX(100%);
-	pointer-events: none;
-	transition: opacity 150ms ease;
-	opacity: var(--table-sticky-shadow-start, 0);
-	background-image: linear-gradient(to right, var(--color-shadow, rgba(0,0,0,0.1)), transparent);
-}
-.vx-table-cell--sticky-end::after {
-	content: '';
-	position: absolute;
-	top: 0; bottom: 0;
-	inset-inline-start: 0;
-	width: 6px;
-	transform: translateX(-100%);
-	pointer-events: none;
-	transition: opacity 150ms ease;
-	opacity: var(--table-sticky-shadow-end, 0);
-	background-image: linear-gradient(to left, var(--color-shadow, rgba(0,0,0,0.1)), transparent);
-}
-:is([dir="rtl"]) .vx-table-cell--sticky-start::after {
-	transform: translateX(-100%);
-	background-image: linear-gradient(to left, var(--color-shadow, rgba(0,0,0,0.1)), transparent);
-}
-:is([dir="rtl"]) .vx-table-cell--sticky-end::after {
-	transform: translateX(100%);
-	background-image: linear-gradient(to right, var(--color-shadow, rgba(0,0,0,0.1)), transparent);
-}
-/* xplat-web-only:end */
 
 /* --- Grouped rows (Astryx groupedRows) --- */
 .vx-table-row--group-header {
@@ -3549,12 +3643,13 @@
 .vx-table-expanded-row { background: var(--color-background-muted, rgba(0,0,0,0.04)); }
 .vx-table-expanded-cell { padding: var(--spacing-4, 16px) var(--spacing-5, 20px); }
 
-/* xplat-web-only:start — transitions + tabular-nums are DOM paint affordances. */
-.vx-table-chevron-icon { transition: transform 150ms; }
-.vx-table-expander { transition: color 150ms; }
-.vx-table-expander .vx-table-chevron-icon { transition: transform 150ms; }
-.vx-table-rowindex { font-variant-numeric: tabular-nums; }
-/* xplat-web-only:end */
+/* transitions + tabular-nums are DOM paint affordances. */
+@platform web {
+	.vx-table-chevron-icon { transition: transform 150ms; }
+	.vx-table-expander { transition: color 150ms; }
+	.vx-table-expander .vx-table-chevron-icon { transition: transform 150ms; }
+	.vx-table-rowindex { font-variant-numeric: tabular-nums; }
+}
 
 /* --- Tree data (Astryx tree) --- */
 .vx-table-tree-cell { display: flex; align-items: center; gap: var(--spacing-1, 4px); }
@@ -3588,30 +3683,32 @@
 	}
 	margin: 0;
 	padding: 0;
-	/* xplat-web-only:start — flex column + inter-row gap (Astryx List
+	/* flex column + inter-row gap (Astryx List
 	   `gap: spacing-0-5`, 0 with dividers); clip keeps outset/bleed rows
 	   from painting past the inline edge. */
-	display: flex;
-	flex-direction: column;
-	gap: var(--spacing-0-5, 2px);
-	overflow-x: clip;
-	/* xplat-web-only:end */
+	@platform web {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-0-5, 2px);
+		overflow-x: clip;
+	}
 }
-/* xplat-web-only:start */
-.vx-list--dividers { gap: 0; }
-/* xplat-web-only:end */
+@platform web {
+	.vx-list--dividers { gap: 0; }
+}
 .vx-listitem {
 	display: flex;
 	align-items: center;
 	@platform web {
 		counter-increment: vx-list;
 	}
-	/* xplat-web-only:start — Astryx Item: gap + the published inline inset
+	/* Astryx Item: gap + the published inline inset
 	   (`--vx-item-inset-inline`) that edge compensation reads. */
-	column-gap: var(--spacing-2, 8px);
-	padding-inline: var(--vx-item-inset-inline, var(--spacing-2, 8px));
-	border-radius: var(--radius-element, 4px);
-	/* xplat-web-only:end */
+	@platform web {
+		column-gap: var(--spacing-2, 8px);
+		padding-inline: var(--vx-item-inset-inline, var(--spacing-2, 8px));
+		border-radius: var(--radius-element, 4px);
+	}
 }
 .vx-listitem-start,
 .vx-listitem-end {
@@ -3720,9 +3817,30 @@
 
 /* ListItem density padding — matches Astryx Item (compact 4px, balanced
    8px, spacious 12px block; inline inset is 8px, 12px spacious). */
-.vx-listitem--density-compact { @platform web { padding-block: var(--spacing-1, 4px); } --vx-item-inset-inline: var(--spacing-2, 8px); }
-.vx-listitem--density-balanced { @platform web { padding-block: var(--spacing-2, 8px); } --vx-item-inset-inline: var(--spacing-2, 8px); }
-.vx-listitem--density-spacious { @platform web { padding-block: var(--spacing-3, 12px); } --vx-item-inset-inline: var(--spacing-3, 12px); }
+.vx-listitem--density-compact {
+	@platform web {
+		padding-block: var(--spacing-1, 4px);
+		 ;
+	}
+	--vx-item-inset-inline: var(--spacing-2, 8px);
+	 ;
+}
+.vx-listitem--density-balanced {
+	@platform web {
+		padding-block: var(--spacing-2, 8px);
+		 ;
+	}
+	--vx-item-inset-inline: var(--spacing-2, 8px);
+	 ;
+}
+.vx-listitem--density-spacious {
+	@platform web {
+		padding-block: var(--spacing-3, 12px);
+		 ;
+	}
+	--vx-item-inset-inline: var(--spacing-3, 12px);
+	 ;
+}
 
 /* Markdown table cells — the honest min-content/wrap rules the reference
    layers over Table's wrap defaults (a serializer-independent channel for
@@ -3742,33 +3860,36 @@
 }
 .vx-md-table td { min-width: 0; }
 
-/* xplat-web-only:start — inside Markdown the shared Table parts render as
+/* inside Markdown the shared Table parts render as
    the table elements they are, so columns size through the browser's auto
    table layout (the same algorithm the reference uses) instead of the
    cross-platform flex semantics other Table consumers need. */
-.vx-md-table .vx-table { display: table; }
-.vx-md-table .vx-table-header { display: table-header-group; }
-.vx-md-table .vx-table-body { display: table-row-group; }
-.vx-md-table .vx-table-footer { display: table-footer-group; }
-.vx-md-table .vx-table-row { display: table-row; }
-.vx-md-table .vx-table-cell { display: table-cell; }
-/* xplat-web-only:end */
-
-/* xplat-web-only:start — wide blocks keep the reference's
-   `min-width: min(contentWidth, 100%)` floor under the prose column. */
-.vx-md-table,
-.vx-md-codeblock { min-width: min(var(--vx-md-content-width, 680px), 100%); }
-/* xplat-web-only:end */
-
-/* xplat-web-only:start — headerless code blocks take the reference's
-   corner copy control instead of a header row. */
-.vx-codeblock { position: relative; }
-.vx-codeblock-copy--absolute {
-	position: absolute;
-	top: var(--spacing-2, 8px);
-	right: var(--spacing-2, 8px);
+@platform web {
+	.vx-md-table .vx-table { display: table; }
+	.vx-md-table .vx-table-header { display: table-header-group; }
+	.vx-md-table .vx-table-body { display: table-row-group; }
+	.vx-md-table .vx-table-footer { display: table-footer-group; }
+	.vx-md-table .vx-table-row { display: table-row; }
+	.vx-md-table .vx-table-cell { display: table-cell; }
 }
-/* xplat-web-only:end */
+
+/* wide blocks keep the reference's
+   `min-width: min(contentWidth, 100%)` floor under the prose column. */
+@platform web {
+	.vx-md-table,
+	.vx-md-codeblock { min-width: min(var(--vx-md-content-width, 680px), 100%); }
+}
+
+/* headerless code blocks take the reference's
+   corner copy control instead of a header row. */
+@platform web {
+	.vx-codeblock { position: relative; }
+	.vx-codeblock-copy--absolute {
+		position: absolute;
+		top: var(--spacing-2, 8px);
+		right: var(--spacing-2, 8px);
+	}
+}
 
 /* Component-owned presentation remains available without curated utilities. */
 @layer xplat-chrome {

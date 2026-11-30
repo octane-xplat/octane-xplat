@@ -263,17 +263,3 @@ describe('native className roots carry no literal layout values', () => {
     expect(offenders).toEqual([])
   })
 })
-
-// The native CSS transform strips from each web-only start to the next end
-// non-greedily, so a missing end silently drops shared rules on native.
-describe('web-only CSS markers', () => {
-  for (const name of ['tokens.css', 'chrome.css']) {
-    it(`${name} markers strictly alternate start/end`, () => {
-      const css = readFileSync(join(__dirname, '../../theme', name), 'utf8')
-      const kinds = [...css.matchAll(/xplat-web-only:(start|end)/g)].map((m) => m[1])
-
-      expect(kinds.length % 2).toBe(0)
-      kinds.forEach((kind, i) => expect(kind).toBe(i % 2 === 0 ? 'start' : 'end'))
-    })
-  }
-})

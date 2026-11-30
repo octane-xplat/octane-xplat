@@ -505,16 +505,17 @@
 	border-color: var(--color-border-strong);
 }
 
-/* xplat-web-only:start — pointer hygiene for the drag; NS ignores these. */
-.reorder-row {
-	user-select: none;
-	touch-action: none;
-	cursor: grab;
+/* pointer hygiene for the drag; NS ignores these. */
+@platform web {
+	.reorder-row {
+		user-select: none;
+		touch-action: none;
+		cursor: grab;
+	}
+	.reorder-row:active {
+		cursor: grabbing;
+	}
 }
-.reorder-row:active {
-	cursor: grabbing;
-}
-/* xplat-web-only:end */
 
 /* Pager — the demo's indicator is composed (HStack + Pressable dots), matching
    the component's contract: Pager itself ships no chrome. */
@@ -589,14 +590,15 @@
 	corner-shape: squircle;
 }
 
-/* xplat-web-only:start — clip the embedded video/camera element to the
+/* clip the embedded video/camera element to the
    frame's corners. Native views don't read overflow; corner clipping is
    the leaf's own corner-radius path. */
-.video-demo-player,
-.camera-demo-preview {
-	overflow: hidden;
+@platform web {
+	.video-demo-player,
+	.camera-demo-preview {
+		overflow: hidden;
+	}
 }
-/* xplat-web-only:end */
 
 /* Motion patterns showcase — dashboard card, bounded group items, total, and
    the pattern index. Properties stay inside the NS∩web matrix. */
@@ -833,18 +835,19 @@
 	justify-content: center;
 }
 
-/* xplat-web-only:start — clip the marquee track to the viewport and keep
+/* clip the marquee track to the viewport and keep
    each segment on one line. Native clips through the fancy-clip leaf
    (clipsToBounds / setClipChildren) and NS text does not wrap mid-row. */
-.fc-marquee {
-	overflow: hidden;
-}
+@platform web {
+	.fc-marquee {
+		overflow: hidden;
+	}
 
-.fc-marquee-content,
-.fc-marquee-item {
-	white-space: nowrap;
+	.fc-marquee-content,
+	.fc-marquee-item {
+		white-space: nowrap;
+	}
 }
-/* xplat-web-only:end */
 
 /* The app launcher gives each demo enough room for its name and purpose. */
 .sink-gallery {
@@ -911,77 +914,77 @@
   color: var(--color-primary);
 }
 
-/* xplat-web-only:start */
-.sink-gallery {
-  width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 36px 32px;
-  background-color: transparent;
+@platform web {
+	.sink-gallery {
+	  width: 100%;
+	  max-width: 1320px;
+	  margin: 0 auto;
+	  padding: 36px 32px;
+	  background-color: transparent;
+	}
+
+	.demo-menu--launcher {
+	  display: grid;
+	  grid-template-columns: repeat(4, minmax(0, 1fr));
+	  padding-bottom: 8px;
+	}
+
+	.demo-menu--launcher .demo-tile {
+	  width: auto;
+	  min-width: 0;
+	  transition:
+	    border-color 120ms ease,
+	    background-color 120ms ease;
+	}
+
+	.demo-tile-description {
+	  min-height: 40px;
+	}
+
+	.demo-tile:hover {
+	  border-color: var(--color-border-strong);
+	  background-color: var(--color-surface-secondary);
+	}
+
+	.demo-tile:focus-visible {
+	  outline: 2px solid var(--color-primary);
+	  outline-offset: 3px;
+	}
+
+	@media (max-width: 1100px) {
+	  .demo-menu--launcher {
+	    grid-template-columns: repeat(3, minmax(0, 1fr));
+	  }
+	}
+
+	@media (max-width: 800px) {
+	  .demo-menu--launcher {
+	    grid-template-columns: repeat(2, minmax(0, 1fr));
+	  }
+	}
+
+	@media (max-width: 640px) {
+	  .sink-gallery {
+	    padding: 24px 16px;
+	  }
+
+	  .gallery-title-row {
+	    align-items: flex-start;
+	  }
+
+	  .demo-menu--launcher {
+	    grid-template-columns: minmax(0, 1fr);
+	    gap: 12px;
+	  }
+
+	  .demo-tile-description {
+	    min-height: 0;
+	  }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+	  .demo-menu--launcher .demo-tile {
+	    transition: none;
+	  }
+	}
 }
-
-.demo-menu--launcher {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding-bottom: 8px;
-}
-
-.demo-menu--launcher .demo-tile {
-  width: auto;
-  min-width: 0;
-  transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
-}
-
-.demo-tile-description {
-  min-height: 40px;
-}
-
-.demo-tile:hover {
-  border-color: var(--color-border-strong);
-  background-color: var(--color-surface-secondary);
-}
-
-.demo-tile:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
-}
-
-@media (max-width: 1100px) {
-  .demo-menu--launcher {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 800px) {
-  .demo-menu--launcher {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .sink-gallery {
-    padding: 24px 16px;
-  }
-
-  .gallery-title-row {
-    align-items: flex-start;
-  }
-
-  .demo-menu--launcher {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .demo-tile-description {
-    min-height: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .demo-menu--launcher .demo-tile {
-    transition: none;
-  }
-}
-/* xplat-web-only:end */

@@ -123,9 +123,10 @@ do not use its missing-property rows to reject Mason CSS or add new legacy JSX.
 
 ## The preset's css transform (`native`)
 
-The native Vite preset (`@octane-xplat/cli/vite`) owns three css passes —
-they run per-module in dev and on the emitted `.css` asset in build
-(`generateBundle`, before ns-vite's `addTaggedAdditionalCSS` pass):
+The native Vite preset compiles [platform CSS](styling-notes.md#platform-css-compilation) before
+converting units and warning about divergent declarations. The native transform
+runs per module and also processes emitted CSS assets before NativeScript Vite
+serializes them with `addTaggedAdditionalCSS`.
 
 ```ts
 import { defineConfig } from 'vite'
@@ -137,11 +138,7 @@ export default defineConfig(({ mode }) => native(mode))
 1. **px → dip rewrite.** Shared stylesheets are authored in web px; NS reads
    `px` as _device_ pixels. `Npx` → `Ndip`. Inline `style` props were always
    dips and are untouched. (Absorbs text-coral's app-local `pxToDip` plugin.)
-2. **`xplat-web-only` strip.** Rule blocks wrapped in
-   `/* xplat-web-only:start */ … /* xplat-web-only:end */` are dropped from
-   the native bundle — web-only machinery (portals, dialog modals, spinners)
-   shouldn't ship dead rules or trip the warnings.
-3. **Divergence warnings.** Once per file, loud `this.warn` on declarations
+2. **Divergence warnings.** Once per file, loud `this.warn` on declarations
    NS can ignore or interpret differently, such as `position:fixed|sticky`,
    `float`, and `white-space:pre-wrap`. The auto-margin warning predates the
    Mason path and has its own [bug report](https://github.com/octane-xplat/octane-xplat/issues/322).
@@ -150,17 +147,11 @@ export default defineConfig(({ mode }) => native(mode))
    moves (`translateX`/`view.animate`) leave it behind — the message points at
    animating position or transforming an ancestor.
 
-**`@import` bypasses the plugin transform.** The transform sees each css
-_module's_ raw text; `@import` chains are inlined by vite's own css pass, so
-imported rules ship un-stripped and un-rewritten. `xplat-web-only` rules still
-apply on native, and `px` values skip the px-to-dip rewrite. The parity lane
-measured `transform: translate(-50%,-50%)` as a −50dip view offset on
-2026-09-26; the maintained NativeScript core patch now preserves percentage
-translates and resolves each axis against the view's own bounds. That fix is
-source-reviewed but has not been app-verified. Entry files must still import
-css as JS modules — `import '@pkg/file.css'`, one per file, like
-`apps/harness/web/src/main.tsrx`. The transform warns when a `.css` source contains
-`@import`.
+CSS `@import` is inlined after the per-file native unit conversion.
+The PostCSS pass still filters platform blocks in imported files, and the
+emitted-asset pass converts native units for builds. Import CSS from
+JavaScript so each file gets the per-file conversion during development.
+The native transform warns when a stylesheet uses `@import`.
 
 ```ts
 import '@octane-xplat/ui/theme/tokens.css'
@@ -178,18 +169,19 @@ installed `@nativescript/core` and pinned Mason Core registrations
 These registrations establish declaration support, not device geometry or
 clipping parity. Dropped-but-intentional props (`grid-area`,
 `border-style`, `user-select`, `-webkit-*`) live in the script's
-`DROPPED_INTENTIONAL` map with a reason each; `xplat-web-only` blocks are
-stripped before auditing since they never reach native.
+`DROPPED_INTENTIONAL` map with a reason each. The audit filters platform blocks
+for each native target before checking declarations.
 
 ```sh
 bun run check:css
 ```
 
-This catches the silent-drop class — a typo'd prop name or a prop NS simply
-doesn't read half-applies a rule with
-zero diagnostics. What it can't catch: registered props with divergent
-_semantics_ (`transform` percents parse as dips, stretch clobbering width) —
-that's what the measured parity lane is for.
+This audit catches typos and declarations NativeScript silently drops. The
+parity lane measures differences in how native applies registered properties.
+On 2026-09-26 it measured `translate(-50%,-50%)` as a −50 DIP view offset.
+The NativeScript core patch preserves percentage translates and resolves each
+axis against the view's own bounds. The patch has source review and still
+needs app verification.
 
 ```css
 /* Keep static styles in a class; use named layouts for arrangement. */
@@ -208,12 +200,11 @@ NativeScript core 9.1.3 and MasonKit beta.126; inline native insets restored
 62pt of padding. This is reported consumer runtime evidence, not a new device
 qualification. Android behavior has not been measured here.
 
-The preset now warns once per stylesheet in dev and emitted build assets,
-including Bamboo output and the shared `tokens.css` safe-area class. Nested
-functions and fallbacks still warn; the converter does not replace the value
-with a guessed inset. Toast rules wrapped in `xplat-web-only` are removed
-before diagnosis. The build-time converter has no window or view lifecycle
-from which to obtain changing insets.
+The preset warns once per stylesheet in dev and emitted build assets, including
+Bamboo output. Nested functions and fallbacks still warn. The safe-area and
+toast rules in `tokens.css` use `@platform web`, so the compiler removes them
+before native diagnostics. The build-time converter has no window or view
+lifecycle from which to obtain changing insets.
 
 ```css
 /* Warns in the native pipeline; stays available for browser evaluation. */

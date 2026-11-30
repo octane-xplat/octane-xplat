@@ -526,8 +526,6 @@ and dev-server evidence, not native runtime qualification.
 The compiler preserves existing inline or file-based PostCSS configuration.
 It requires Vite's PostCSS transformer and fails explicitly if Lightning CSS
 is selected as the transformer; Lightning CSS minification remains compatible.
-The old `xplat-web-only` comments remain supported for existing stylesheets.
-
 
 ### Bamboo platform conditions
 

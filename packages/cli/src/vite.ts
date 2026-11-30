@@ -336,28 +336,16 @@ export function processNativeCss(
 ): string {
   const warned = options.warned ?? new Set()
 
-  // Framework authors mark web-only rule blocks — overlays, popovers,
-  // dialog modals render through RootLayout/showModal natively, so
-  // their CSS is dead weight (and would trip the divergence warnings).
-  // Stripped before the warn pass.
-  code = code.replace(
-    /\/\*\s*xplat-web-only:start[\s\S]*?\*\/[\s\S]*?\/\*\s*xplat-web-only:end[\s\S]*?\*\//g,
-    '',
-  )
-
-  // `@import` inlining reads the target file's raw text — it never
-  // reaches this hook, so inlined css ships px units AND un-stripped
-  // xplat-web-only rules (they land as real native props, e.g.
-  // translate(-50%,-50%) → translateY:-50dip). Import css files as JS
-  // modules instead — each then passes through this transform.
+  // `@import` inlining runs after the per-file native transform.
+  // JavaScript CSS imports pass through this transform individually.
   // Strip comments first so `@import` inside a comment doesn't warn.
   const uncommented = code.replace(/\/\*[\s\S]*?\*\//g, '')
 
   if (/@import\s+['"]/.test(uncommented) && !warned.has(id + '|@import')) {
     warned.add(id + '|@import')
     warn(
-      `${id}: @import inlining bypasses the px→dip rewrite and the ` +
-        `xplat-web-only strip — import css files as JS modules instead ` +
+      `${id}: @import inlining bypasses the per-file px→dip rewrite — ` +
+        `import css files as JS modules instead ` +
         `(import 'pkg/file.css')`,
     )
   }

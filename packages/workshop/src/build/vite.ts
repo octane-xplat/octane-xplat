@@ -113,7 +113,7 @@ function entryCode(config, target, story, packageDir, root) {
 
 	// Both src/build and dist/build resolve the shipped runtime source here.
 	const galleryCss = fsUrl(join(packageDir, '../../src/web/gallery.web.css'))
-	const shellCss = fsUrl(join(packageDir, '../../src/web/shell.css'))
+	const shellCss = fsUrl(join(packageDir, '../../src/web/shell.web.css'))
 
 	return `import { catalog, loadStory, diagnostics } from ${JSON.stringify(CATALOG_ID)}
 import { bootWorkshop } from '@octane-xplat/workshop/web'

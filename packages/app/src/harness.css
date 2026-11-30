@@ -36,28 +36,28 @@
 .hc-visibility-collapsed { visibility: collapse; }
 .hc-sheet { padding: 24px; }
 .hc-permalink, .hc-case-link, .hc-back { font-size: 12px; color: var(--color-primary); padding: 4px; }
-/* xplat-web-only:start */
-.hc-root { height: 100%; overflow: hidden; }
-/* Web collapse needs explicit removal; CSS visibility:collapse is layout-dependent. */
-.hc-visibility-collapsed { visibility: visible; display: none; }
-.hc-actions .vx-button, .hc-result .vx-button { max-width: 100%; white-space: normal; }
-.hc-console { width: 100%; max-width: 1440px; margin: 0 auto; padding: 28px 32px 56px; }
-.hc-case-layout { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); align-items: start; }
-.hc-catalog { max-height: 680px; overflow: auto; padding-right: 8px; }
-.hc-workbench { min-width: 0; }
-.hc-table-scroll { overflow: auto; }
-.hc-table-scroll table { min-width: 400px; width: 100%; }
-.hc-retained-fixture { height: 650px; overflow: auto; }
-.hc-permalink, .hc-case-link, .hc-back { text-decoration: none; }
-.hc-permalink:hover, .hc-case-link:hover, .hc-back:hover { text-decoration: underline; }
-.hc-case-row .vx-button { justify-content: flex-start; text-align: left; white-space: normal; }
-.hc-root .hc-code, .hc-root .hc-meta { overflow-wrap: anywhere; }
-@media (max-width: 760px) {
-  .hc-console { padding: 20px 16px 36px; }
-  .hc-case-layout { grid-template-columns: minmax(0, 1fr); }
-  .hc-catalog { max-height: 380px; }
-  .hc-case-detail, .hc-fixture { padding: 16px; }
-  .hc-title { font-size: 24px; }
-  .hc-metric { min-width: 130px; }
+@platform web {
+	.hc-root { height: 100%; overflow: hidden; }
+	/* Web collapse needs explicit removal; CSS visibility:collapse is layout-dependent. */
+	.hc-visibility-collapsed { visibility: visible; display: none; }
+	.hc-actions .vx-button, .hc-result .vx-button { max-width: 100%; white-space: normal; }
+	.hc-console { width: 100%; max-width: 1440px; margin: 0 auto; padding: 28px 32px 56px; }
+	.hc-case-layout { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); align-items: start; }
+	.hc-catalog { max-height: 680px; overflow: auto; padding-right: 8px; }
+	.hc-workbench { min-width: 0; }
+	.hc-table-scroll { overflow: auto; }
+	.hc-table-scroll table { min-width: 400px; width: 100%; }
+	.hc-retained-fixture { height: 650px; overflow: auto; }
+	.hc-permalink, .hc-case-link, .hc-back { text-decoration: none; }
+	.hc-permalink:hover, .hc-case-link:hover, .hc-back:hover { text-decoration: underline; }
+	.hc-case-row .vx-button { justify-content: flex-start; text-align: left; white-space: normal; }
+	.hc-root .hc-code, .hc-root .hc-meta { overflow-wrap: anywhere; }
+	@media (max-width: 760px) {
+	  .hc-console { padding: 20px 16px 36px; }
+	  .hc-case-layout { grid-template-columns: minmax(0, 1fr); }
+	  .hc-catalog { max-height: 380px; }
+	  .hc-case-detail, .hc-fixture { padding: 16px; }
+	  .hc-title { font-size: 24px; }
+	  .hc-metric { min-width: 130px; }
+	}
 }
-/* xplat-web-only:end */

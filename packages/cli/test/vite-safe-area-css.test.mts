@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { build } from 'vite'
 import { pxToDip, css } from '../dist/vite.js'
+import { filterPlatformCss } from '../src/css-platform.ts'
 
 for (const edge of ['top', 'right', 'bottom', 'left']) {
   test(`warns about ${edge} safe-area functions in native dev CSS`, () => {
@@ -48,24 +49,26 @@ test('warns on emitted Bamboo assets after deferred build conversion', () => {
   assert.match(asset.source, /env\(safe-area-inset-top\)/)
 })
 
-test('ignores safe-area text in comments, strings, unrelated functions and removed web-only rules', () => {
+test('ignores safe-area text in comments, strings and unrelated functions', () => {
   const plugin = pxToDip()
   const css = `
 	/* env(safe-area-inset-top) */
-	.example { content: "env(safe-area-inset-right)"; --other: my-env(safe-area-inset-top); }
-	/* xplat-web-only:start */
-	.browser { padding: env(safe-area-inset-bottom); }
-	/* xplat-web-only:end */`
+	.example { content: "env(safe-area-inset-right)"; --other: my-env(safe-area-inset-top); }`
 
   plugin.transform.call({ warn: assert.fail }, css, '/style.css')
 })
 
-test('diagnoses the framework safe-area class too', () => {
+test('excludes the framework browser safe-area rules from native diagnostics', () => {
   const css = readFileSync(new URL('../../ui/src/theme/tokens.css', import.meta.url), 'utf8')
   const warnings = []
 
-  pxToDip().transform.call({ warn: (message) => warnings.push(message) }, css, '/tokens.css')
-  assert.equal(warnings.filter((message) => message.includes('env(safe-area-inset-*)')).length, 1)
+  pxToDip().transform.call(
+    { warn: (message) => warnings.push(message) },
+    filterPlatformCss(css, 'ios', '/tokens.css'),
+    '/tokens.css',
+  )
+  assert.match(filterPlatformCss(css, 'web', '/tokens.css'), /env\(safe-area-inset-top\)/)
+  assert.doesNotMatch(warnings.join('\n'), /env\(safe-area-inset-\*\)/)
 })
 
 test('native Vite builds warn for shared CSS while web-only rules and web builds stay quiet', async () => {
