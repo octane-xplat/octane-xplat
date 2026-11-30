@@ -276,7 +276,7 @@ body {
 .dt-platform { align-items: center; gap: 5px; }
 .dt-project-bar { min-height: 36px; background-color: var(--dt-color-surface-raised); align-items: center; gap: 3px; padding: 5px 9px; flex-shrink: 0; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }
 .dt-project-name { min-width: 0; font-weight: 600; }
-.dt-session-trigger { min-width: 0; flex-shrink: 1; background-color: transparent; }
+.dt-session-trigger { min-width: 0; flex-shrink: 1; padding-left: 6px; padding-right: 6px; background-color: transparent; }
 .dt-session-trigger.dt-session-trigger--open { background-color: var(--dt-color-surface-hover); }
 @platform macos {
   .dt-session-trigger:hover,
