@@ -276,6 +276,12 @@ body {
 .dt-platform { align-items: center; gap: 5px; }
 .dt-project-bar { min-height: 36px; background-color: var(--dt-color-surface-raised); align-items: center; gap: 3px; padding: 5px 9px; flex-shrink: 0; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }
 .dt-project-name { min-width: 0; font-weight: 600; }
+.dt-session-trigger { min-width: 0; flex-shrink: 1; background-color: transparent; }
+.dt-session-trigger.dt-session-trigger--open { background-color: var(--dt-color-surface-hover); }
+@platform macos {
+  .dt-session-trigger:hover,
+  .dt-session-trigger:active { background-color: var(--dt-color-surface-hover); }
+}
 .dt-project-feedback { flex: 1; font-size: 11px; color: var(--dt-color-text-muted); }
 .dt-project-pinned { color: var(--dt-color-chip-text); background-color: var(--dt-color-chip-surface); }
 .dt-session-name { flex: 1; min-width: 0; }
@@ -302,6 +308,10 @@ body {
   .dt-compact-menu { width: max-content; max-width: calc(100vw - 16px); }
   .dt-compact-menu .vx-menu-item .vx-icon { width: 14px; height: 14px; }
   .dt-session-menu { max-height: 280px; overflow-y: auto; }
+  @media (hover: hover) {
+    .dt-session-trigger:hover { background-color: var(--dt-color-surface-hover); }
+  }
+  .dt-session-trigger:active { background-color: var(--dt-color-surface-hover); }
   .dt-shell > .dt-root { flex: 1; height: 0; }
   .dt-nav .vx-tabstrip { width: 100%; }
   .dt-nav .dt-tab {

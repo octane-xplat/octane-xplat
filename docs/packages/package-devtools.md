@@ -55,11 +55,11 @@ panel can receive the selection.
 
 ## Inspect a project and run actions
 
-Open the three-dot **Project actions** menu beside the project name to copy
-its path or show the folder in Finder on macOS.
+Open the three-dot **Project actions** menu in the top bar to copy the
+project path or show the folder in Finder on macOS.
 
-If several apps are connected, use **Choose a session** to pick the app you
-want to inspect. Use the session menu above the tabs to switch apps. A lone
+If several apps are connected, use **Choose a session** in the top bar to
+pick the app you want to inspect. Use the same menu to switch apps. A lone
 app opens automatically. **Sessions** lists connected apps for troubleshooting.
 Its **Diagnostics** section and the **Logs** tab cover the development server.
 

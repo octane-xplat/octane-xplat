@@ -34,6 +34,8 @@ export function Shell(props: DevtoolsShellProps) @{
   // Once a project is chosen, polling follows its restarts.
   const autoPick = useRef(true)
   const projectPath = target?.appRoot ?? props.preferredRoot
+  const revealProject = (path: string) =>
+    NSWorkspace.sharedWorkspace.activateFileViewerSelectingURLs([NSURL.fileURLWithPath(path)])
 
   const choose = (record: ListedDevtoolsServer) => {
     autoPick.current = false
@@ -106,15 +108,11 @@ export function Shell(props: DevtoolsShellProps) @{
   }, [])
 
   <VStack className="dt-root">
-    @if (projectPath) {
+    @if (projectPath && !target) {
       <ProjectBar
         path={projectPath}
         onKeepOnTop={props.onKeepOnTop}
-        onReveal={(path) =>
-          NSWorkspace.sharedWorkspace.activateFileViewerSelectingURLs([
-            NSURL.fileURLWithPath(path),
-          ])
-        }
+        onReveal={revealProject}
       />
     }
     @if (target !== null) {
@@ -126,6 +124,11 @@ export function Shell(props: DevtoolsShellProps) @{
           plugins={panelPlugins}
           initialTab={props.initialTab}
           onPresent={props.onPresent}
+          projectBar={{
+            path: target.appRoot,
+            onKeepOnTop: props.onKeepOnTop,
+            onReveal: revealProject,
+          }}
         />
       </VStack>
     } @else if (props.preferredRoot) {

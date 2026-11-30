@@ -40,6 +40,7 @@ import {
 
 import { actionRunKey, PanelModel, type ActionRun, type LogRecord } from './model'
 import { scopePanelConnection, selectPanelSession } from './session.ts'
+import { ProjectBar, type ProjectBarProps } from './ProjectBar.tsrx'
 
 import {
   resolveDevtoolsPanelPlugins,
@@ -56,6 +57,8 @@ export interface DevtoolsPanelProps {
   plugins?: readonly DevtoolsPanelPlugin[]
   /** Tab to show on mount. Defaults to the first tab when omitted or unknown. */
   initialTab?: string
+  /** Host project actions and session selection in the same header. */
+  projectBar?: Omit<ProjectBarProps, 'titleContent'>
   onPresent?: () => void
   onReconnect?: () => void | Promise<void>
 }
@@ -142,6 +145,11 @@ function SessionPicker(props: {
   selected?: SessionSnapshot
   onSelect: (id: string) => void
 }) @{
+  const [open, setOpen] = useState(false)
+  const onlySession = props.sessions.length === 1 ? props.selected : undefined
+  useEffect(() => {
+    if (onlySession) setOpen(false)
+  }, [onlySession?.sessionId])
   const label = (session: SessionSnapshot) => {
     const app = session.appLabel || session.targetId
     const platform = devtoolsPlatform(session.platform)?.label ?? session.platform
@@ -155,14 +163,22 @@ function SessionPicker(props: {
     return `${app} · ${platform}${duplicate ? ` · ${session.sessionId.slice(0, 8)}` : ''}`
   }
 
-  <HStack className="dt-toolbar">
+  @if (onlySession) {
+    <Text className="dt-project-name" maxLines={1}>
+      {label(onlySession)}
+    </Text>
+  } @else {
     <DropdownMenu
       button={{
         label: props.selected ? label(props.selected) : 'Choose a session',
         accessibilityLabel: 'App session',
+        className: ['dt-session-trigger', open && 'dt-session-trigger--open'],
         variant: 'ghost',
         size: 'sm',
       }}
+      isOpen={open}
+      onOpenChange={setOpen}
+      alignment="start"
       label="App session"
       menuClassName="dt-compact-menu dt-session-menu"
       menuWidth={260}
@@ -180,7 +196,7 @@ function SessionPicker(props: {
         },
       ]}
     />
-  </HStack>
+  }
 }
 
 function ActionRow(props: {
@@ -585,16 +601,22 @@ export function App(props: DevtoolsPanelProps) @{
     setTab(next)
   }
 
-  if (needsSession) {
-    return (
-      <VStack className="dt-root">
-        <SessionPicker sessions={readySessions} onSelect={setSessionId} />
-        <Text className="dt-empty">Choose an app session to open its DevTools.</Text>
-      </VStack>
-    )
+  const showSessionControl =
+    readySessions.length > 0 &&
+    (props.projectBar !== undefined || needsSession || readySessions.length > 1)
+  const sessionControl = @if (showSessionControl) {
+    <SessionPicker sessions={readySessions} selected={session} onSelect={setSessionId} />
   }
 
   <VStack className="dt-root">
+    @if (props.projectBar) {
+      <ProjectBar
+        {...props.projectBar}
+        titleContent={showSessionControl ? sessionControl : undefined}
+      />
+    } @else if (showSessionControl) {
+      <HStack className="dt-toolbar">{sessionControl}</HStack>
+    }
     @if (connState !== 'live') {
       <HStack
         className={['dt-connection-banner', connState === 'closed' && 'dt-connection-closed']}
@@ -627,62 +649,63 @@ export function App(props: DevtoolsPanelProps) @{
         }
       </HStack>
     }
-    @if (readySessions.length > 1 && session) {
-      <SessionPicker sessions={readySessions} selected={session} onSelect={setSessionId} />
-    }
-    <TabList
-      className="dt-nav"
-      value={tab}
-      onChange={selectTab}
-      role="tablist"
-      size="sm"
-      overflow="visible"
-    >
-      <OverflowList
-        className="dt-nav-items"
-        behavior="observeParent"
-        gap={0}
-        overflowRenderer={(items) => (
-          <DropdownMenu
-            placement="bottom"
-            alignment="end"
-            menuWidth={104}
-            menuClassName="dt-tab-overflow-menu dt-compact-menu"
-            button={{
-              label: 'More tabs',
-              icon: 'devtools-dots',
-              isIconOnly: true,
-              size: 'sm',
-              variant: 'ghost',
-              web: { 'data-tab-menu': '' },
-            }}
-            items={items.map(({ index }) => {
-              const item = tabs[index]
+    @if (!needsSession) {
+      <TabList
+        className="dt-nav"
+        value={tab}
+        onChange={selectTab}
+        role="tablist"
+        size="sm"
+        overflow="visible"
+      >
+        <OverflowList
+          className="dt-nav-items"
+          behavior="observeParent"
+          gap={0}
+          overflowRenderer={(items) => (
+            <DropdownMenu
+              placement="bottom"
+              alignment="end"
+              menuWidth={104}
+              menuClassName="dt-tab-overflow-menu dt-compact-menu"
+              button={{
+                label: 'More tabs',
+                icon: 'devtools-dots',
+                isIconOnly: true,
+                size: 'sm',
+                variant: 'ghost',
+                web: { 'data-tab-menu': '' },
+              }}
+              items={items.map(({ index }) => {
+                const item = tabs[index]
 
-              return {
-                type: 'action',
-                key: item.id,
-                label: item.label,
-                icon: item.icon,
-                description: item.id === tab ? 'Current tab' : undefined,
-                onSelect: () => selectTab(item.id),
-              }
-            })}
-          />
-        )}
-        children={tabs.map((item) => (
-          <Tab
-            key={item.id}
-            className="dt-tab"
-            value={item.id}
-            label={item.label}
-            icon={item.icon}
-            panelId={`dt-panel-${item.id}`}
-          />
-        ))}
-      />
-    </TabList>
-    @if (pluginTab) {
+                return {
+                  type: 'action',
+                  key: item.id,
+                  label: item.label,
+                  icon: item.icon,
+                  description: item.id === tab ? 'Current tab' : undefined,
+                  onSelect: () => selectTab(item.id),
+                }
+              })}
+            />
+          )}
+          children={tabs.map((item) => (
+            <Tab
+              key={item.id}
+              className="dt-tab"
+              value={item.id}
+              label={item.label}
+              icon={item.icon}
+              panelId={`dt-panel-${item.id}`}
+            />
+          ))}
+        />
+      </TabList>
+    }
+    @if (needsSession) {
+      <Text className="dt-empty">Choose an app session to open its DevTools.</Text>
+    } @else if (pluginTab) {
       // Plugin tabs own their own scrolling — no dt-main ScrollableArea.
       <VStack
         className="dt-plugin-host"

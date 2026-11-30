@@ -77,9 +77,15 @@ function Picker() {
           />
         </header>
       )}
-      {__XPLAT_DEVTOOLS_PROJECT__ && <ProjectBar path={__XPLAT_DEVTOOLS_PROJECT__} />}
+      {!record && __XPLAT_DEVTOOLS_PROJECT__ && <ProjectBar path={__XPLAT_DEVTOOLS_PROJECT__} />}
       {record ? (
-        <App key={record.key} record={record} plugins={plugins} onReconnect={refresh} />
+        <App
+          key={record.key}
+          record={record}
+          plugins={plugins}
+          onReconnect={refresh}
+          projectBar={__XPLAT_DEVTOOLS_PROJECT__ ? { path: __XPLAT_DEVTOOLS_PROJECT__ } : undefined}
+        />
       ) : (
         <div className="dt-empty">
           {__XPLAT_DEVTOOLS_PROJECT__

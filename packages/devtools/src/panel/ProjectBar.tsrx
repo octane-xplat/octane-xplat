@@ -1,10 +1,18 @@
 /** @jsxImportSource @octane-xplat/jsx */
 import { useState } from 'octane'
-import { copyText, DropdownMenu, HStack, IconButton, Text } from '@octane-xplat/ui'
+import {
+  copyText,
+  DropdownMenu,
+  HStack,
+  IconButton,
+  Text,
+  type HStackProps,
+} from '@octane-xplat/ui'
 import './icons.ts'
 
 export interface ProjectBarProps {
   path: string
+  titleContent?: HStackProps['children']
   onReveal?: (path: string) => void
   onKeepOnTop?: (pinned: boolean) => void
 }
@@ -36,9 +44,11 @@ export function ProjectBar(props: ProjectBarProps) @{
   ]
 
   <HStack className="dt-project-bar">
-    <Text className="dt-project-name" maxLines={1}>
-      {name}
-    </Text>
+    {props.titleContent ?? (
+      <Text className="dt-project-name" maxLines={1}>
+        {name}
+      </Text>
+    )}
     <DropdownMenu
       menuWidth={140}
       menuClassName="dt-compact-menu"
