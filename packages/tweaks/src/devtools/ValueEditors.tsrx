@@ -10,6 +10,7 @@ import {
   ScrollableArea,
   Text,
   TextInput,
+  useTheme,
   View,
   VStack,
   type TextInputHandle,
@@ -212,6 +213,7 @@ export function ValueChoices(
     footer?: VStackProps['children']
   },
 ) @{
+  const { token } = useTheme()
   const anchor = useRef<object | null>(null)
   const search = useRef<TextInputHandle | null>(null)
   const [open, setOpen] = useState(false)
@@ -245,6 +247,76 @@ export function ValueChoices(
     props.onPreview?.(null)
     setOpen(false)
   }
+
+  const rows = options.map((option, index) => ({
+    option,
+    heading: option.group === options[index - 1]?.group ? undefined : option.group,
+  }))
+  const scrollOptions = rows.length + rows.filter(({ heading }) => heading).length > 7
+  const optionList = (
+    <VStack>
+      @for (const { option, heading } of rows; index index; key option.id) {
+        <VStack>
+          @if (heading) {
+            <Text className="panel-note panel-editor-option" maxLines={1}>
+              {heading}
+            </Text>
+          }
+          <Pressable
+            className={[
+              'panel-editor-option',
+              active === index && 'panel-editor-option-active',
+            ]}
+            accessibilityLabel={option.label}
+            accessibilityState={{ selected: option.id === selectedId }}
+            web={{
+              onpointerenter: () => {
+                setActive(index)
+                props.onPreview?.(option.value, option)
+              },
+              onpointerleave: () => props.onPreview?.(null),
+            }}
+            onPress={() => pick(option)}
+          >
+            <HStack className="panel-editor-line">
+              @if (option.swatch) {
+                <View
+                  corners={3}
+                  className="panel-color-swatch"
+                  style={{ backgroundColor: option.swatch }}
+                />
+              }
+              <Text
+                maxLines={1}
+                style={
+                  option.fontFamily ? { fontFamily: option.fontFamily } : undefined
+                }
+              >
+                {option.label}
+              </Text>
+            </HStack>
+          </Pressable>
+        </VStack>
+      } @empty {
+        <VStack>
+          @if (props.allowCustom && query.trim()) {
+            <Button
+              label={`Use ${query.trim()}`}
+              size="sm"
+              variant="ghost"
+              onPress={() =>
+                pick({ id: 'custom', label: query.trim(), value: query.trim() })
+              }
+            />
+          } @else {
+            <Text className="panel-note panel-editor-option">
+              No matching values.
+            </Text>
+          }
+        </VStack>
+      }
+    </VStack>
+  )
 
   <VStack className="panel-value-choice">
     <Pressable
@@ -301,6 +373,9 @@ export function ValueChoices(
             size="sm"
             accessibilityLabel={`Search ${props.label}`}
             placeholder="Search"
+            startIcon={
+              <Icon name="xplat-search" size={14} color={token('--color-text-secondary')} />
+            }
             value={query}
             onChange={(value) => {
               setQuery(value)
@@ -315,72 +390,11 @@ export function ValueChoices(
             }}
           />
         </EditorInputFrame>
-        <ScrollableArea className="panel-editor-options">
-          <VStack>
-            @for (const option of options; index index; key option.id) {
-              <VStack>
-                @if (
-                  option.group &&
-                  option.group !== options[index - 1]?.group
-                ) {
-                  <Text className="panel-note panel-editor-option">
-                    {option.group}
-                  </Text>
-                }
-                <Pressable
-                  className={[
-                    'panel-editor-option',
-                    active === index && 'panel-editor-option-active',
-                  ]}
-                  accessibilityLabel={option.label}
-                  accessibilityState={{ selected: option.id === selectedId }}
-                  web={{
-                    onpointerenter: () => {
-                      setActive(index)
-                      props.onPreview?.(option.value, option)
-                    },
-                    onpointerleave: () => props.onPreview?.(null),
-                  }}
-                  onPress={() => pick(option)}
-                >
-                  <HStack className="panel-editor-line">
-                    @if (option.swatch) {
-                      <View
-                        corners={3}
-                        className="panel-color-swatch"
-                        style={{ backgroundColor: option.swatch }}
-                      />
-                    }
-                    <Text
-                      style={
-                        option.fontFamily ? { fontFamily: option.fontFamily } : undefined
-                      }
-                    >
-                      {option.label}
-                    </Text>
-                  </HStack>
-                </Pressable>
-              </VStack>
-            } @empty {
-              <VStack>
-                @if (props.allowCustom && query.trim()) {
-                  <Button
-                    label={`Use ${query.trim()}`}
-                    size="sm"
-                    variant="ghost"
-                    onPress={() =>
-                      pick({ id: 'custom', label: query.trim(), value: query.trim() })
-                    }
-                  />
-                } @else {
-                  <Text className="panel-note panel-editor-option">
-                    No matching values.
-                  </Text>
-                }
-              </VStack>
-            }
-          </VStack>
-        </ScrollableArea>
+        @if (scrollOptions) {
+          <ScrollableArea className="panel-editor-options">{optionList}</ScrollableArea>
+        } @else {
+          <>{optionList}</>
+        }
         {props.footer}
       </VStack>
     </Popover>
