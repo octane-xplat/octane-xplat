@@ -17,7 +17,7 @@ import {
   type VStackProps,
 } from '@octane-xplat/ui'
 import { DevtoolsSwitch } from '@octane-xplat/devtools/panel'
-import { EditorInputFrame } from './EditorInputFrame.tsrx'
+import { EditorInputFrame, useStepButtonRef } from './EditorInputFrame.tsrx'
 import { steppedNumber, type EditorKeyEvent } from './numeric-input'
 import { colorWithAlpha, parseColor, serializeEditedColor, stepStyleValue } from './style-values'
 import type { EditorToken, EditorTokenWrite } from '../protocol.ts'
@@ -55,8 +55,12 @@ function StepButtons(props: {
   disabled?: boolean
   onStep(event: EditorKeyEvent): void
 }) @{
+  const incrementRef = useStepButtonRef()
+  const decrementRef = useStepButtonRef()
   const pointer = useRef<Pick<EditorKeyEvent, 'altKey' | 'shiftKey'> | null>(null)
-  const remember = ({ altKey, shiftKey }: Pick<EditorKeyEvent, 'altKey' | 'shiftKey'>) => {
+  const remember = (event: Pick<EditorKeyEvent, 'altKey' | 'shiftKey' | 'preventDefault'>) => {
+    event.preventDefault()
+    const { altKey, shiftKey } = event
     pointer.current = { altKey, shiftKey }
   }
   const step = (key: string, source: string) => {
@@ -66,23 +70,25 @@ function StepButtons(props: {
   }
   <VStack className="panel-stepper">
     <Button
+      ref={incrementRef}
       label={`Increment ${props.label}`}
       icon="xplat-chevron-up"
       isIconOnly
       size="sm"
       variant="ghost"
       isDisabled={props.disabled}
-      web={{ onpointerdown: remember }}
+      web={{ tabIndex: -1, onpointerdown: remember }}
       onPress={(event) => step('ArrowUp', event.source)}
     />
     <Button
+      ref={decrementRef}
       label={`Decrement ${props.label}`}
       icon="xplat-chevron-down"
       isIconOnly
       size="sm"
       variant="ghost"
       isDisabled={props.disabled}
-      web={{ onpointerdown: remember }}
+      web={{ tabIndex: -1, onpointerdown: remember }}
       onPress={(event) => step('ArrowDown', event.source)}
     />
   </VStack>
