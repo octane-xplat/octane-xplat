@@ -71,8 +71,24 @@
 	}
 }
 
+.dt-root .vx-switch {
+	width: 32px;
+	height: 16px;
+	padding-left: 2px;
+	padding-right: 2px;
+}
+.dt-root .vx-switch .vx-switch-thumb {
+	width: 12px;
+	height: 12px;
+}
+
 @platform web {
 	:root { color-scheme: light dark; }
+	.dt-root .vx-switch-wrapper { min-height: 20px; }
+	.dt-root .vx-switch-wrapper .vx-switch { padding: 2px; }
+	.dt-root .vx-switch-wrapper .vx-switch.vx-switch--on .vx-switch-thumb {
+		transform: translateX(16px);
+	}
 	.dt-root .vx-switch--disabled {
 		opacity: 1;
 		background-color: var(--dt-color-switch-disabled-track);
@@ -280,13 +296,6 @@ body {
   /* Measure the menu at its final width even when its provisional position is near the edge. */
   .dt-compact-menu { width: max-content; max-width: calc(100vw - 16px); }
   .dt-compact-menu .vx-menu-item .vx-icon { width: 14px; height: 14px; }
-  .dt-motion-toolbar .vx-switch-wrapper--sm { min-height: 20px; }
-  .dt-motion-toolbar .vx-switch--size-sm { height: 16px; }
-  .dt-motion-toolbar .vx-switch-wrapper .vx-switch--size-sm.vx-switch--on .vx-switch-thumb {
-    width: 12px;
-    height: 12px;
-    transform: translateX(16px);
-  }
   .dt-motion-menu { width: max-content; max-width: min(300px, calc(100vw - 16px)); max-height: 260px; overflow-y: auto; }
   .dt-motion-menu .vx-menu-item-label { white-space: normal; overflow-wrap: anywhere; }
   .dt-shell > .dt-root { flex: 1; height: 0; }
