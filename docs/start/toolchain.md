@@ -88,7 +88,7 @@ You can adapt it to a small feature from your own app idea.
 Open the `my-app` folder in your editor. If you're using a coding agent,
 give it this prompt:
 
-> Read AGENTS.md and .agents/skills/xplat/SKILL.md. Replace the starter screen
+> Read AGENTS.md and .agents/skills/octane-xplat/SKILL.md. Replace the starter screen
 > with a trip packing checklist. Let me add items, mark them packed, remove
 > them, and see how many are still to pack. Keep the list only while the app
 > is open; it should reset on reload. Use shared Xplat components so it can
@@ -239,7 +239,7 @@ Desktop development has separate experimental setup, described below.
 
 ## Agent context and versions
 
-The starter's `AGENTS.md` points your agent to `.agents/skills/xplat/SKILL.md`.
+The starter's `AGENTS.md` points your agent to `.agents/skills/octane-xplat/SKILL.md`.
 These files explain Xplat's components, platform files, styling, state, and
 checks. Keep them in the project. Agents can also read the
 [docs list](https://octane-xplat.goddardai.org/llms.txt) or

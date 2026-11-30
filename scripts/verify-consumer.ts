@@ -729,7 +729,7 @@ try {
     await gate('starter skill routing snippets compile in the scaffold', 10 * 60 * 1000, () => {
       const skillPath = join(
         repoRoot,
-        'packages/create/template/.agents/skills/xplat/references/navigation.md',
+        'packages/create/template/.agents/skills/octane-xplat/references/navigation.md',
       )
 
       const markdown = readFileSync(skillPath, 'utf8')

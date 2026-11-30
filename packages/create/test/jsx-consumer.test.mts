@@ -103,9 +103,9 @@ for (const targets of ['web', 'ios', 'android', 'web,ios,android', 'web+add-ios'
     )
 
     for (const file of [
-      '.agents/skills/xplat/SKILL.md',
-      '.agents/skills/xplat/references/components.md',
-      '.agents/skills/xplat/references/platform.md',
+      '.agents/skills/octane-xplat/SKILL.md',
+      '.agents/skills/octane-xplat/references/components.md',
+      '.agents/skills/octane-xplat/references/platform.md',
     ]) {
       assert.doesNotMatch(
         readFileSync(join(app, file), 'utf8'),

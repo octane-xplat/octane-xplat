@@ -4,9 +4,9 @@ Octane Xplat app — one TypeScript codebase for web + iOS + Android (Octane
 
 - NativeScript).
 
-Before writing code, read `.agents/skills/xplat/SKILL.md` (or invoke the
-`xplat` skill). Its invariants are enforced by `bun run lint` — violations
-usually still compile but silently break on one platform.
+Before writing code, read `.agents/skills/octane-xplat/SKILL.md` or invoke the
+`octane-xplat` skill. Run `bun run lint` to catch platform boundary violations
+that can compile and still break on one platform.
 
 ## Framework versions
 

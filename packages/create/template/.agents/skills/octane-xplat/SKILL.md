@@ -1,9 +1,14 @@
 ---
-name: xplat
+name: octane-xplat
 description: Build, check, and troubleshoot Octane Xplat apps for web and NativeScript iOS/Android. Use for the first screen in a scaffolded app, shared components and styles, routing, platform-specific files, or device services.
 ---
 
 # Octane Xplat app
+
+Always use the full framework name **Octane Xplat** in prose, including
+documentation, UI copy, and replies. Reserve **Octane** for the upstream
+project and preserve exact identifiers such as the `octane` package and
+the `xplat` command.
 
 Shared TSRX can run on web and NativeScript. Work from the app directory
 containing `package.json`. Check its scripts and `tsconfig.envs.json` for the
@@ -23,8 +28,8 @@ before running on a phone.
 
 **Render the app with each target’s renderer.** Never implement a non-web
 target by loading the web version of the app in a WebView, whether hosted
-remotely or bundled locally. Use shared Xplat components and target-specific
-implementations where needed.
+remotely or bundled locally. Use shared Octane Xplat components and
+target-specific implementations where needed.
 
 **One element vocabulary per file.** Use portable components such as
 `@octane-xplat/ui` in shared code. Put browser elements in a `.web` file and
@@ -43,8 +48,8 @@ be a native default. Code that runs on several platforms should use shared
 APIs such as `@octane-xplat/platform` for device capabilities.
 
 **Shared styles:** Use `className` for static CSS and `style` objects for values
-that change while the app runs. Xplat's NativeScript renderer uses Mason,
-powered by Taffy, for browser-like layout on iOS and Android. Check the
+that change while the app runs. Octane Xplat's NativeScript renderer
+uses Mason, powered by Taffy, for browser-like layout on iOS and Android. Check the
 [renderer CSS compatibility reference](https://octane-xplat.goddardai.org/styling#css-compatibility-by-renderer)
 for the CSS behavior of each target, including macOS AppKit. Keep
 browser-specific rules in `@platform web` blocks and verify shared styles in
@@ -189,8 +194,8 @@ export function NativeGreeting() @{
 }
 ```
 
-When the program uses the shared Xplat JSX setting, a browser leaf selects
-DOM types with its first-line pragma. Vite selects the renderer.
+When the program uses the shared Octane Xplat JSX setting, a browser leaf
+selects DOM types with its first-line pragma. Vite selects the renderer.
 
 ```tsrx
 /** @jsxImportSource @octane-xplat/jsx/dom */
@@ -216,7 +221,7 @@ you actually checked.
 
 **Verify TSRX typechecking.** Follow the target project's supported toolchain.
 A TypeScript 6 project configured with `@tsrx/typescript-plugin` runs
-`tsrx-tsc`. For current Xplat starters, see the
+`tsrx-tsc`. For current Octane Xplat starters, see the
 [TSRX typechecking guide](https://octane-xplat.goddardai.org/module-resolution#typescript).
 Confirm the migrated `.tsrx` files appear in each applicable checker program's
 file list, using `--listFilesOnly` where supported. If the listing is
@@ -225,7 +230,8 @@ and confirm the app's typecheck reports it. Remove the error and rerun the check
 
 **Verify both Lingui steps if the app uses localization.** Follow the
 [Lingui setup guide](https://octane-xplat.goddardai.org/localization#setup)
-for Xplat's `tsrxExtractor` and a build macro transform that includes `.tsrx`.
+for Octane Xplat's `tsrxExtractor` and a build macro transform that includes
+`.tsrx`.
 Run the app's extraction script and confirm a message from the migrated file
 appears in the catalog. Compile the catalogs and build each affected target.
 Look for the generated translation lookup or message descriptor in the emitted

@@ -73,7 +73,7 @@ behavior, and report the actual targets. Syntax highlighting is not validation.
 ## Guidance maintenance
 
 Review affected contributor notes, public guides, and
-[starter guidance](../../packages/create/template/.agents/skills/xplat/SKILL.md)
+[starter guidance](../../packages/create/template/.agents/skills/octane-xplat/SKILL.md)
 when public behavior changes. Put contributor constraints and task links in
 [AGENTS.md](../../AGENTS.md). Keep implementation details and maintenance
 decisions in the relevant [contributor guide](README.md#contributor-guides).

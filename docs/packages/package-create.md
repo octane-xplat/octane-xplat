@@ -213,9 +213,9 @@ bun run build          # web production bundle
 
 [Get a working app and iterate](https://octane-xplat.goddardai.org/toolchain)
 provides prerequisites, live-update boundaries, and version guidance. The
-starter's Xplat skill is included; NativeScript's official skills are optional
-and installed separately. Ask your agent to report checks and targets actually
-run. [llms.txt](https://octane-xplat.goddardai.org/llms.txt) indexes the docs.
+starter includes the `octane-xplat` skill. NativeScript's official skills are
+optional and installed separately. Ask your agent to report the checks it ran
+and the targets it checked. [llms.txt](https://octane-xplat.goddardai.org/llms.txt) indexes the docs.
 
 ## Preview a component
 

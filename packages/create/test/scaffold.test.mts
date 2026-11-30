@@ -630,6 +630,17 @@ test('pnpm scaffold skips bunfig.toml and selects pnpm in nativescript.config.ts
   assert.match(readFileSync(join(dir, 'nativescript.config.ts'), 'utf8'), /packageManager: 'pnpm'/)
 })
 
+test('pnpm scaffold localizes commands in the Octane Xplat skill', (t) => {
+  const dir = project(t)
+
+  composeTargets(ALL, dir, { packageManager: 'pnpm' })
+
+  const skill = readFileSync(join(dir, '.agents/skills/octane-xplat/SKILL.md'), 'utf8')
+
+  assert.match(skill, /`pnpm run dev`/)
+  assert.doesNotMatch(skill, /`bun run /)
+})
+
 test('pnpm scaffold patch entries point at canonical patch bytes', (t) => {
   const dir = project(t)
 

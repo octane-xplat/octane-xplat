@@ -579,7 +579,7 @@ const managerTextFiles = [
 ]
 
 const isManagerTextFile = (rel: string) =>
-  managerTextFiles.includes(rel) || rel.startsWith('.agents/skills/xplat/')
+  managerTextFiles.includes(rel) || rel.startsWith('.agents/skills/octane-xplat/')
 
 // Template file names that differ from their scaffolded names: dotfiles and
 // bunfig ship without their final names because npm/bun packing drops them.

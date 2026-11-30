@@ -24,7 +24,7 @@ export function TripCard(props: { opacity: number }) @{
 ## Shared CSS
 
 When moving an existing web screen into shared code, match the layout with
-Xplat components and keep its static styles in shared CSS. The
+Octane Xplat components and keep its static styles in shared CSS. The
 [shared layout example and renderer reference](https://octane-xplat.goddardai.org/styling#share-a-layout-across-renderers)
 show how to do this. Keep browser-specific CSS in a `@platform web` block or
 in a stylesheet imported by the web entry.
