@@ -3,12 +3,22 @@
 // through its Builder API — absent or failing, the site previews as
 // 'unavailable' and Save still works.
 
+import type { EditorTokens } from '../protocol.ts'
+
 export interface BambooCompile {
   className: string
   css: string
 }
 
 interface BambooContext {
+  tokens?: {
+    allTokens: readonly {
+      path: string[]
+      value: unknown
+      originalValue: unknown
+      isConditional: boolean
+    }[]
+  }
   utility?: { getClassName(prop: string, value: unknown): string }
   encoder: { clone(): { processAtomic(obj: unknown, kind: string): void } }
   decoder: {
@@ -22,6 +32,10 @@ interface BambooContext {
 
 let ctxPromise: Promise<BambooContext | null> | null = null
 let ctxRoot: string | null = null
+
+export function invalidateBambooEditorContext(root: string) {
+  if (ctxRoot === root) ctxPromise = null
+}
 
 async function getContext(root: string): Promise<BambooContext | null> {
   if (!ctxPromise || ctxRoot !== root) {
@@ -38,6 +52,28 @@ async function getContext(root: string): Promise<BambooContext | null> {
   }
 
   return ctxPromise
+}
+
+export async function bambooEditorTokens(root: string): Promise<EditorTokens> {
+  const context = await getContext(root)
+  const result: EditorTokens = { colors: [], fonts: [] }
+  const names = new Set<string>()
+  for (const token of context?.tokens?.allTokens ?? []) {
+    const [category, ...path] = token.path
+    if ((category !== 'colors' && category !== 'fonts') || !path.length) continue
+    const name = path.join('.').replace(/\.DEFAULT$/, '')
+    const key = `${category}.${name}`
+    if (names.has(key)) continue
+    const value = typeof token.value === 'string' ? token.value : token.originalValue
+    if (typeof value !== 'string' && !Array.isArray(value)) continue
+    names.add(key)
+    result[category].push({
+      name,
+      value: Array.isArray(value) ? value.join(', ') : value,
+      semantic: token.isConditional,
+    })
+  }
+  return result
 }
 
 // Rebuild the draft-applied object as a real value: draft set entries merge

@@ -56,11 +56,38 @@ export type ServerToApp =
 /** Which editor owns an operation. Omit scope to operate on both editors. */
 export type EditorScope = 'tweaks' | 'styles'
 
+export interface EditorToken {
+  name: string
+  value: string
+  writable?: boolean
+  semantic?: boolean
+}
+
+export interface EditorTokens {
+  colors: EditorToken[]
+  fonts: EditorToken[]
+  canWrite?: boolean
+}
+
+export interface EditorTokenWrite {
+  type: 'editorTokenWrite'
+  category: 'colors' | 'fonts'
+  name: string
+  value: string
+  semantic: boolean
+}
+
+export type EditorPreview =
+  | { type: 'previewTweak'; session: string; id: string; value: TweakValue | null }
+  | { type: 'previewStyle'; session: string; id: string; path: string[]; value: StyleValue | null }
+
 export type PanelToServer =
   // First message a panel sends: the backend answers with a `state` frame
   // to that panel only.
   | { type: 'hello' }
   | { type: 'set'; id: string; value: TweakValue }
+  | EditorPreview
+  | EditorTokenWrite
   | { type: 'styleSet'; id: string; path: string[]; value: StyleValue }
   | { type: 'styleDelete'; id: string; path: string[] }
   | { type: 'revert'; scope?: EditorScope; ids?: string[] } // omitted ids = all dirty in scope
@@ -119,6 +146,12 @@ export type ServerToAppStyles = Record<
 
 export type ServerToPanel =
   | {
+      type: 'editorTokenResult'
+      category: EditorTokenWrite['category']
+      name: string
+      error?: string
+    }
+  | {
       type: 'state'
       server: { name: string; root: string }
       clients: { clientId: string; label: string }[]
@@ -130,6 +163,7 @@ export type ServerToPanel =
       styles: PanelStyleEntry[]
       // A click-to-pick is in progress on connected apps.
       picking: boolean
+      editorTokens?: EditorTokens
     }
   | {
       type: 'saveResult'

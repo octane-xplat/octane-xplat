@@ -1,5 +1,6 @@
 import type {
   PanelEntry,
+  EditorTokens,
   PanelStyleEntry,
   PanelToServer,
   ServerToPanel,
@@ -59,10 +60,24 @@ export function createTweaksFixture(root: string): TweaksFixture {
   const style: PanelStyleEntry = {
     id: `${file}#card`,
     file,
-    kind: 'inline',
+    kind: 'bamboo',
     line: 24,
     label: 'Catalog card',
-    properties: [{ path: ['padding'], value: 12, editable: true }],
+    properties: [
+      { path: ['padding'], value: 12, editable: true },
+      { path: ['margin'], value: '0px 12px', editable: true },
+      { path: ['display'], value: 'flex', editable: true },
+      { path: ['opacity'], value: 0.95, editable: true },
+      { path: ['backgroundColor'], value: 'brand.500', editable: true },
+      { path: ['fontFamily'], value: 'body', editable: true },
+      { path: ['border'], value: '1px solid #555555', editable: true },
+      { path: ['boxShadow'], value: '0px 2px 8px #00000040', editable: true },
+      {
+        path: ['backgroundImage'],
+        value: 'linear-gradient(90deg, #111827 0%, #3b82f6 100%)',
+        editable: true,
+      },
+    ],
     draft: { set: { padding: 16 }, delete: [] },
     dirty: true,
     writable: true,
@@ -96,6 +111,18 @@ export function createTweaksFixture(root: string): TweaksFixture {
     style.dirty = Object.keys(style.draft.set).length > 0 || style.draft.delete.length > 0
   }
 
+  const editorTokens: EditorTokens = {
+    canWrite: true,
+    colors: [
+      { name: 'brand.500', value: '#3564d7' },
+      { name: 'accent.500', value: '#cc4a86', writable: true },
+    ],
+    fonts: [
+      { name: 'body', value: 'system-ui' },
+      { name: 'mono', value: 'monospace', writable: true },
+    ],
+  }
+
   function state(): ServerToPanel {
     return {
       type: 'state',
@@ -105,12 +132,25 @@ export function createTweaksFixture(root: string): TweaksFixture {
       styles: [style],
       unmountedDirty: [],
       picking: false,
+      editorTokens,
     }
   }
 
   return {
     receive(message: PanelToServer): ServerToPanel[] {
       switch (message.type) {
+        case 'previewTweak':
+        case 'previewStyle':
+          return []
+        case 'editorTokenWrite': {
+          const { category, name, value, semantic } = message
+          const entries = editorTokens[category]
+          const existing = entries.findIndex((entry) => entry.name === name)
+          const entry = { name, value, semantic, writable: true }
+          if (existing < 0) entries.push(entry)
+          else entries[existing] = entry
+          return [state(), { type: 'editorTokenResult', category, name }]
+        }
         case 'set': {
           const entry = entries.find(({ id }) => id === message.id)
 

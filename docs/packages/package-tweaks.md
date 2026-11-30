@@ -83,6 +83,12 @@ click **Save to source** to write the new values back to the source literals.
 **Revert** drops unsaved value edits and returns to the literals in your files.
 These actions leave pending changes in Styles untouched.
 
+Number fields support the up and down arrows and the stepper buttons. Hold
+**Alt** or **Option** for a half step, **Shift** for ten steps, or both for a
+tenth of a step. A bounded number also has a slider. Click a color swatch
+to open the picker and adjust opacity. Search a choice menu when it has
+more options than fit on screen.
+
 ## Edit styles
 
 Open the **Styles** tab to edit inline `style={{…}}` objects and Bamboo
@@ -104,10 +110,56 @@ The editor shows the style sources associated with that element. Change
 `padding` to preview the result. **Filter properties** searches within the
 selection. Dynamic expressions remain read-only.
 
+Styles uses the same number, color, and choice controls. Stepping a CSS
+length keeps its unit, so stepping up from `12px` produces `13px`. Use the
+chevron on a shorthand, shadow, or background image to edit its parts.
+For example, expand `boxShadow` to add or reorder layers, or expand
+`backgroundImage` to edit a two-stop linear gradient. Raw text is available
+for complex values. When browsing color and choice options, dismiss the
+menu to restore the previous value or select an option to keep it as a draft.
+
 **Save to source** writes style edits to your files. **Revert**
 discards unsaved style edits. Neither action changes pending Tweaks values.
 Each tab's unsaved count and Save include its own edits to components that
 are no longer on screen. Property and element filters do not narrow Save.
+
+### Pick and edit Bamboo tokens
+
+When DevTools can load your Bamboo configuration, its Styles editor lists
+color and font tokens for Bamboo style sources. To create and edit tokens
+from DevTools, start with a JSON file named `devtools.tokens.json` in your
+app directory. Put an empty object in it.
+
+```json
+{}
+```
+
+Import the file into the Bamboo theme so saved tokens are available to your
+app. Add the following to your app's `bamboo.config.ts`, keeping any other
+configuration your project already uses.
+
+```ts
+import { defineConfig } from '@bamboocss/dev'
+import tokens from './devtools.tokens.json'
+
+export default defineConfig({
+  theme: { extend: tokens },
+})
+```
+
+Point the Tweaks plugin at the same file in your Vite configuration.
+
+```ts
+import { tweaks } from '@octane-xplat/tweaks/vite'
+
+export const tweaksPlugin = tweaks({ editorTokenFile: 'devtools.tokens.json' })
+```
+
+Restart your dev server. In Styles, open a color or font editor and choose
+**New token**. To make an alias for an existing token, turn on **Semantic
+token** and choose its reference. **Save token** writes to the JSON file.
+Tokens from other configuration files remain available to select. Use the
+normal **Save to source** button to save any style changes that use the token.
 
 ## Limits
 

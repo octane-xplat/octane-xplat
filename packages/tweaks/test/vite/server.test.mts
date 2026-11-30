@@ -631,3 +631,50 @@ test('save and preview responses identify the requesting editor', async (t) => {
     assert.equal((await h.panelNext('p', 'saveResult')).scope, scope)
   }
 })
+
+test('temporary choice previews affect only the chosen app and never enter drafts', async (t) => {
+  const h = start(t, FILES)
+  const id = 'src/a.tsx#pick'
+  h.setSessions([{ sessionId: 'c1' }, { sessionId: 'c2' }])
+  await h.appNext('c1', 'values')
+  await h.appNext('c2', 'values')
+  h.appMessage('c1', { type: 'mount', mounts: [{ id, value: 'x' }] })
+
+  h.panelMessage('p1', { type: 'previewTweak', session: 'c1', id, value: 'y' })
+  assert.deepEqual((await h.appNext('c1', 'values')).values, { [id]: 'y' })
+  assert.deepEqual(h.hub.overrides, new Map())
+  assert.equal(h.appMessages('c2').length, 0)
+
+  h.panelMessage('p1', { type: 'previewTweak', session: 'c1', id, value: null })
+  assert.deepEqual((await h.appNext('c1', 'values')).values, {})
+  assert.deepEqual(h.hub.overrides, new Map())
+})
+
+test('temporary inline style previews overlay existing drafts and restore them on dismissal', async (t) => {
+  const h = start(t, {
+    'src/App.tsx': `export function App() {
+      return <View style={{ display: 'flex', padding: 16 }} />
+    }`,
+  })
+  const id = 'src/App.tsx#style:App/View:1'
+  h.setSessions([{ sessionId: 'a1' }])
+  await h.appNext('a1', 'values')
+  h.appMessage('a1', { type: 'mount', mounts: [{ id, value: 0 }] })
+  h.panelMessage('p1', { type: 'styleSet', id, path: ['padding'], value: 20 })
+  await h.appNext('a1', 'values')
+  h.panelMessage('p1', {
+    type: 'previewStyle',
+    session: 'a1',
+    id,
+    path: ['display'],
+    value: 'grid',
+  })
+  assert.deepEqual((await h.appNext('a1', 'values')).styles, {
+    [id]: { kind: 'inline', set: { padding: 20, display: 'grid' }, delete: [] },
+  })
+  assert.deepEqual(h.hub.styleDrafts.get(id), { set: { padding: 20 }, delete: [] })
+  h.panelMessage('p1', { type: 'previewStyle', session: 'a1', id, path: ['display'], value: null })
+  assert.deepEqual((await h.appNext('a1', 'values')).styles, {
+    [id]: { kind: 'inline', set: { padding: 20 }, delete: [] },
+  })
+})

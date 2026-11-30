@@ -11,7 +11,6 @@ import {
   Popover,
   Pressable,
   ScrollableArea,
-  Selector,
   Slider,
   Text,
   TextInput,
@@ -36,7 +35,9 @@ import { displayValue, HEX_COLOR_RE, TweaksPanelModel } from './model'
 
 import { usePanelContent } from './use-panel-content'
 import { EditorInputFrame } from './EditorInputFrame.tsrx'
-import { steppedNumber } from './numeric-input'
+import { steppedNumber, type EditorKeyEvent } from './numeric-input'
+import { StepButtons, ValueChoices, ValueColor, ValueText } from './ValueEditors.tsrx'
+import { StyleValueEditor } from './StyleValueEditor.tsrx'
 import { Icon as RegisteredIcon } from '@octane-xplat/ui'
 import {
   DevtoolsSwitch,
@@ -198,22 +199,20 @@ function TweakNumberField(props: {
     }
   }
 
+  const adjust = (event: EditorKeyEvent) => {
+    if (props.disabled) return
+    const current = draft === null ? props.value : (parse(draft) ?? props.value)
+    const next = steppedNumber(event, current, step)
+    if (next !== undefined) {
+      event.preventDefault()
+      setDraft(null)
+      props.onValueChange(clamp(next))
+    }
+  }
+
   <EditorInputFrame
     className={['panel-input-frame', props.compact && 'panel-number-exact']}
-    onKeyDown={(event) => {
-      if (props.disabled) {
-        return
-      }
-
-      const current = draft === null ? props.value : (parse(draft) ?? props.value)
-      const next = steppedNumber(event, current, step)
-
-      if (next !== undefined) {
-        event.preventDefault()
-        setDraft(null)
-        props.onValueChange(clamp(next))
-      }
-    }}
+    onKeyDown={adjust}
   >
     <TextInput
       className="panel-field panel-number-field"
@@ -237,6 +236,7 @@ function TweakNumberField(props: {
       onBlur={finish}
       onSubmit={finish}
     />
+    <StepButtons label={props.label} disabled={props.disabled} onStep={(event) => adjust(event)} />
   </EditorInputFrame>
 }
 
@@ -252,7 +252,6 @@ function TweakRow(props: {
   const current = displayValue(e)
   const [invalidColor, setInvalidColor] = useState<string | null>(null)
   const shown = invalidColor ?? String(current)
-  const validColor = e.input.type !== 'color' || HEX_COLOR_RE.test(shown)
   const numeric = e.input.type === 'number' ? e.input : null
   const slider = numeric?.min !== undefined && numeric.max !== undefined
 
@@ -300,56 +299,47 @@ function TweakRow(props: {
               accessibilityLabel={e.name}
             />
           } @else if (e.input.type === 'select') {
-            <HStack className="panel-input-frame">
-              <Selector
-                className="panel-field"
-                size="sm"
-                value={String(current)}
-                options={e.input.options.map((v) => ({ value: String(v) }))}
-                isDisabled={props.disabled}
-                label={e.name}
-                isLabelHidden
-                onValueChange={(v: string | null) => {
-                  // Select presents strings, but numeric options stay numbers on the wire.
-                  if (e.input.type !== 'select' || v === null) {
-                    return
-                  }
+            const options = e.input.options
+            const idFor = (option: number | string) => `${typeof option}:${option}`
 
-                  const option = e.input.options.find((o) => String(o) === v)
-
-                  if (option !== undefined) {
-                    model.set(e.id, option)
-                  }
-                }}
-              />
-            </HStack>
+            <ValueChoices
+              label={e.name}
+              value={String(current)}
+              selectedId={typeof current === 'boolean' ? undefined : idFor(current)}
+              disabled={props.disabled}
+              options={options.map((option) => ({
+                id: idFor(option),
+                label: String(option),
+                value: String(option),
+              }))}
+              onChange={() => {}}
+              onSelect={({ id }) => {
+                const option = options.find((value) => idFor(value) === id)
+                if (option !== undefined) model.set(e.id, option)
+              }}
+              onPreview={(_, option) => {
+                const value = option && options.find((value) => idFor(value) === option.id)
+                model.previewTweak(e.id, value ?? null)
+              }}
+            />
+          } @else if (e.input.type === 'color') {
+            <ValueColor
+              label={e.name}
+              value={shown}
+              disabled={props.disabled}
+              onChange={(value) => {
+                setInvalidColor(HEX_COLOR_RE.test(value) ? null : value)
+                if (HEX_COLOR_RE.test(value)) model.set(e.id, value)
+              }}
+              onPreview={(value) => model.previewTweak(e.id, value)}
+            />
           } @else {
-            <HStack
-              className={['panel-input-frame', !validColor && 'panel-input-frame--invalid']}
-            >
-              @if (e.input.type === 'color') {
-                <View
-                  id={`swatch-${e.id}`}
-                  corners={3}
-                  className="panel-color-swatch"
-                  style={{ backgroundColor: validColor ? shown : 'transparent' }}
-                />
-              }
-              <TextInput
-                className={['panel-field', e.input.type === 'color' && 'panel-code']}
-                size="sm"
-                value={shown}
-                isDisabled={props.disabled}
-                accessibilityLabel={e.name}
-                onChange={(v: string) => {
-                  setInvalidColor(
-                    e.input.type === 'color' && !HEX_COLOR_RE.test(v) ? v : null,
-                  )
-
-                  model.set(e.id, v)
-                }}
-              />
-            </HStack>
+            <ValueText
+              label={e.name}
+              value={String(current)}
+              disabled={props.disabled}
+              onChange={(value) => model.set(e.id, value)}
+            />
           }
         </HStack>
         {e.dirty ? (
@@ -368,7 +358,9 @@ function TweakRow(props: {
           <View className="panel-action-slot" />
         )}
       </HStack>
-      {!validColor ? <Text className="panel-error">invalid hex</Text> : null}
+      @if (invalidColor !== null) {
+        <Text className="panel-error">Enter a hex color.</Text>
+      }
       {!e.writable ? (
         <Text className="panel-note">Live only — {e.reason ?? 'not a literal'}</Text>
       ) : null}
@@ -712,6 +704,7 @@ function StylePropRow(props: {
 }) @{
   const input = useRef<TextInputHandle | null>(null)
   const model = props.model
+  useStore(model.tick$)
   const site = props.site
   const key = props.path.join('.')
   const prop = site.properties.find((p) => p.path.join('.') === key)
@@ -756,40 +749,25 @@ function StylePropRow(props: {
         {key}
       </Text>
       <HStack className="panel-control">
-        <EditorInputFrame
-          className={['panel-input-frame', !editable && 'panel-input-frame--disabled']}
-          onKeyDown={(event) => {
-            if (!editable || typeof value !== 'number') {
-              return
-            }
-
-            const next = steppedNumber(event, value)
-
-            if (next !== undefined) {
-              event.preventDefault()
-              model.styleSet(site.id, props.path, String(next))
-            }
-          }}
-        >
-          <TextInput
-            ref={input}
-            id={`style-input-${site.id}-${key}`}
-            className="panel-field panel-code"
-            size="sm"
-            value={dynamic ? 'dynamic' : value == null ? '' : String(value)}
-            isDisabled={!editable}
-            accessibilityLabel={`${key}${dynamic ? ' (dynamic, read only)' : deleted ? ' (deleted)' : added ? ' (added)' : ''}`}
-            onChange={(v: string) => model.styleSet(site.id, props.path, v)}
-            web={{
-              onkeydown: (event: WebKeyEvent) => {
-                if (editable && (event.metaKey || event.ctrlKey) && event.key === 'Backspace') {
-                  event.preventDefault()
-                  model.styleDelete(site.id, props.path)
-                }
-              },
-            }}
-          />
-        </EditorInputFrame>
+        <StyleValueEditor
+          property={props.path.at(-1) ?? key}
+          inputRef={input}
+          autoOpen={props.focus && editable}
+          label={`${key}${dynamic ? ' (dynamic, read only)' : deleted ? ' (deleted)' : added ? ' (added)' : ''}`}
+          value={dynamic ? 'dynamic' : value == null ? '' : String(value)}
+          disabled={!editable}
+          colors={site.kind === 'bamboo' ? model.editorTokens.colors : []}
+          fonts={site.kind === 'bamboo' ? model.editorTokens.fonts : []}
+          writeToken={
+            site.kind === 'bamboo' && model.editorTokens.canWrite
+              ? (edit) => model.writeEditorToken(edit)
+              : undefined
+          }
+          tokenMessage={model.editorTokenMessage}
+          onChange={(next) => model.styleSet(site.id, props.path, next)}
+          onPreview={(next) => model.previewStyle(site.id, props.path, next)}
+          onDelete={() => model.styleDelete(site.id, props.path)}
+        />
       </HStack>
       {dynamic || !site.writable ? (
         <View className="panel-action-slot" />

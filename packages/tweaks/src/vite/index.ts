@@ -8,6 +8,7 @@ import { connectDevBackend } from '@octane-xplat/devtools/backend'
 import type {
   AppToServer,
   EditorScope,
+  EditorTokens,
   PanelToServer,
   ServerToApp,
   ServerToPanel,
@@ -16,7 +17,8 @@ import type {
 
 import { extract, type ExtractedTweak } from './extract.ts'
 import { extractStyles, type StyleSite } from './styles.ts'
-import { compileBambooObject } from './bamboo.ts'
+import { bambooEditorTokens, compileBambooObject, invalidateBambooEditorContext } from './bamboo.ts'
+import { createEditorTokenFile } from './editor-tokens.ts'
 import { saveOverrides, type PlanOptions } from './save.ts'
 import { previewSave } from './preview.ts'
 import { TweaksServer } from './server.ts'
@@ -29,6 +31,8 @@ const SOURCE_RE = /\.(ts|tsx|tsrx)$/
 
 export interface TweaksPluginOptions {
   bambooCssModules?: RegExp
+  /** Optional project-relative Bamboo theme JSON imported by the project's Bamboo config. */
+  editorTokenFile?: string
   /** Picomatch-style globs for files to instrument. Defaults to all .ts/.tsx/.tsrx under root. */
   include?: string[]
   exclude?: string[]
@@ -253,12 +257,43 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
         return
       }
 
+      const tokenFile =
+        options.editorTokenFile && createEditorTokenFile(root, options.editorTokenFile)
+      const editorTokens = async (): Promise<EditorTokens> => {
+        const compiled = await bambooEditorTokens(root)
+        if (!tokenFile) return compiled
+        const editable = tokenFile.list()
+        return {
+          canWrite: true,
+          colors: [
+            ...editable.colors,
+            ...compiled.colors.filter(
+              ({ name }) => !editable.colors.some((token) => token.name === name),
+            ),
+          ],
+          fonts: [
+            ...editable.fonts,
+            ...compiled.fonts.filter(
+              ({ name }) => !editable.fonts.some((token) => token.name === name),
+            ),
+          ],
+        }
+      }
+
       hub = new TweaksServer(
         {
           root,
           name: serverName,
           getEntry: (id) => manifest.get(id)?.entry,
           getStyleEntry: (id) => styleManifest.get(id)?.entry,
+          editorTokens,
+          writeEditorToken: tokenFile
+            ? async (edit, available) => {
+                tokenFile.write(edit, available)
+                invalidateBambooEditorContext(root)
+                return editorTokens()
+              }
+            : undefined,
           compileStyle: async (id, draft) => {
             const site = styleManifest.get(id)
 

@@ -10,6 +10,8 @@ import type { ReadableStore } from '@octane-xplat/ui/data'
 import type { BackendRef, DevtoolsConnection, SessionSnapshot } from '@octane-xplat/devtools/panel'
 import type {
   EditorScope,
+  EditorTokens,
+  EditorTokenWrite,
   PanelEntry,
   PanelStyleEntry,
   PanelToServer,
@@ -101,6 +103,8 @@ export class TweaksPanelModel {
   clients: PanelSnapshot['clients'] = []
   entries: PanelEntry[] = []
   styles: PanelStyleEntry[] = []
+  editorTokens: EditorTokens = { colors: [], fonts: [] }
+  editorTokenMessage: string | undefined
   unmountedDirty: UnmountedDirtyEntry[] = []
   picking = false
   // ids from the last picked message; null = no filter ([] cancel keeps null).
@@ -280,6 +284,8 @@ export class TweaksPanelModel {
     this.clients = []
     this.entries = []
     this.styles = []
+    this.editorTokens = { colors: [], fonts: [] }
+    this.editorTokenMessage = undefined
     this.unmountedDirty = []
     this.pickFilter = pickFilter
     this.selectedElement = element
@@ -373,6 +379,7 @@ export class TweaksPanelModel {
       this.clients = message.clients
       this.entries = this.scope === 'tweaks' ? message.entries : []
       this.styles = this.scope === 'styles' ? (message.styles ?? []) : []
+      this.editorTokens = message.editorTokens ?? this.editorTokens
       this.unmountedDirty = (message.unmountedDirty ?? []).filter((entry) =>
         this.scope === 'styles' ? entry.kind === 'style' : entry.kind === 'tweak',
       )
@@ -383,6 +390,9 @@ export class TweaksPanelModel {
         this.previewStale = true
       }
 
+      this.notify()
+    } else if (message.type === 'editorTokenResult' && this.scope === 'styles') {
+      this.editorTokenMessage = message.error ?? `Saved token ${message.name}.`
       this.notify()
     } else if (message.type === 'saveResult' && message.scope === this.scope && this.saving) {
       this.saving = false
@@ -565,6 +575,32 @@ export class TweaksPanelModel {
   styleDelete(id: string, path: string[]) {
     this.saveResult = null
     this.send({ type: 'styleDelete', id, path })
+  }
+
+  previewTweak(id: string, value: TweakValue | null) {
+    const session = this.sessions[0]?.sessionId
+    if (session) this.send({ type: 'previewTweak', session, id, value })
+  }
+
+  writeEditorToken(edit: Omit<EditorTokenWrite, 'type'>) {
+    this.editorTokenMessage = undefined
+    this.send({ type: 'editorTokenWrite', ...edit })
+    this.notify()
+  }
+
+  previewStyle(id: string, path: string[], text: string | null) {
+    const session = this.sessions[0]?.sessionId
+    if (!session) return
+    const site = this.styles.find((item) => item.id === id)
+    const original = site?.properties.find((item) => item.path.join('.') === path.join('.'))
+    const value =
+      text !== null &&
+      typeof original?.value === 'number' &&
+      text.trim() !== '' &&
+      Number.isFinite(Number(text))
+        ? Number(text)
+        : text
+    this.send({ type: 'previewStyle', session, id, path, value })
   }
 
   // Restore changed/deleted literals; restoring a new property removes it.

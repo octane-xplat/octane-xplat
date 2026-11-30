@@ -1,6 +1,9 @@
 import type {
   AppToServer,
   EditorScope,
+  EditorPreview,
+  EditorTokens,
+  EditorTokenWrite,
   PanelEntry,
   PanelToServer,
   ServerToApp,
@@ -62,9 +65,18 @@ export interface ServerDeps {
   getEntry(id: string): TweakEntry | undefined
   getStyleEntry(id: string): StyleEntry | undefined
   compileStyle?(id: string, draft: StyleDraft): Promise<{ className: string; css: string } | null>
+  editorTokens?(): Promise<EditorTokens>
+  writeEditorToken?(edit: EditorTokenWrite, available: EditorTokens): Promise<EditorTokens>
   save(scope?: EditorScope): Promise<SaveReport>
   savePreview?(scope?: EditorScope): Promise<SavePreviewReport>
   log(message: string): void
+}
+
+interface ActiveEditorPreview {
+  edit: EditorPreview
+  panel: string
+  duration: ReturnType<typeof setTimeout>
+  style?: ServerToAppStyles[string]
 }
 
 /**
@@ -86,6 +98,8 @@ export class TweaksServer {
   private stylePreviewFailed = new Set<string>()
   private styleCompiled = new Map<string, { className: string; css: string }>()
   private styleCompiledSig = new Map<string, string>()
+  private previews = new Map<string, ActiveEditorPreview>()
+  private editorTokens?: EditorTokens
   private saving = false
   private deps: ServerDeps
   private port: TweaksPort
@@ -159,6 +173,12 @@ export class TweaksServer {
     for (const sessionId of this.sessions.keys()) {
       if (live.has(sessionId)) {
         continue
+      }
+
+      const preview = this.previews.get(sessionId)
+      if (preview) {
+        clearTimeout(preview.duration)
+        this.previews.delete(sessionId)
       }
 
       for (const [id, clients] of this.mountedBy) {
@@ -251,6 +271,43 @@ export class TweaksServer {
 
     if (message.type === 'hello') {
       this.sendToPanel(this.stateMessage(), panel)
+      if (!this.editorTokens && this.deps.editorTokens) {
+        try {
+          this.editorTokens = await this.deps.editorTokens()
+          this.sendToPanel(this.stateMessage(), panel)
+        } catch (error) {
+          this.deps.log(`[tweaks] could not read editor tokens: ${String(error)}`)
+        }
+      }
+      return
+    }
+
+    if (message.type === 'editorTokenWrite') {
+      const { category, name } = message
+      if (!this.deps.writeEditorToken || !this.editorTokens?.canWrite) return
+      try {
+        this.editorTokens = await this.deps.writeEditorToken(message, this.editorTokens)
+        this.styleCompiledSig.clear()
+        await this.refreshStyleCompiles()
+        this.asyncBroadcastValues()
+        this.broadcastState()
+        this.sendToPanel({ type: 'editorTokenResult', category, name }, panel)
+      } catch (error) {
+        this.sendToPanel(
+          {
+            type: 'editorTokenResult',
+            category,
+            name,
+            error: error instanceof Error ? error.message : 'Could not save token.',
+          },
+          panel,
+        )
+      }
+      return
+    }
+
+    if (message.type === 'previewTweak' || message.type === 'previewStyle') {
+      await this.preview(panel, message)
       return
     }
 
@@ -595,6 +652,7 @@ export class TweaksServer {
       unmountedDirty,
       styles,
       picking: this.picking,
+      ...(this.editorTokens ? { editorTokens: this.editorTokens } : {}),
     }
   }
 
@@ -649,6 +707,10 @@ export class TweaksServer {
 
       const result = await this.deps.compileStyle(id, draft)
 
+      if (JSON.stringify(this.styleDrafts.get(id)) !== sig) {
+        continue
+      }
+
       if (result) {
         this.styleCompiled.set(id, result)
         this.styleCompiledSig.set(id, sig)
@@ -659,14 +721,94 @@ export class TweaksServer {
     }
   }
 
-  private asyncBroadcastValues() {
-    void this.buildStyleValues().then((styles) => {
-      this.sendToApp('*', {
+  private async preview(panel: string, edit: EditorPreview) {
+    if (!this.sessions.has(edit.session)) return
+    const previous = this.previews.get(edit.session)
+    if (edit.value === null) {
+      if (
+        previous?.panel === panel &&
+        previous.edit.id === edit.id &&
+        previous.edit.type === edit.type &&
+        (edit.type !== 'previewStyle' ||
+          (Array.isArray(edit.path) &&
+            previous.edit.type === 'previewStyle' &&
+            previous.edit.path.join('.') === edit.path.join('.')))
+      ) {
+        clearTimeout(previous.duration)
+        this.previews.delete(edit.session)
+        await this.publishValues(edit.session)
+      }
+      return
+    }
+
+    let draft: StyleDraft | undefined
+    const site = edit.type === 'previewStyle' ? this.deps.getStyleEntry(edit.id) : undefined
+    if (edit.type === 'previewTweak') {
+      const entry = this.deps.getEntry(edit.id)
+      if (!entry || !this.validValue(entry, edit.value)) return
+    } else {
+      if (
+        !site?.writable ||
+        !Array.isArray(edit.path) ||
+        !edit.path.length ||
+        edit.path.some((part) => typeof part !== 'string' || !part) ||
+        (site.kind === 'inline' && edit.path.length !== 1) ||
+        (typeof edit.value !== 'string' && !Number.isFinite(edit.value))
+      )
+        return
+      const key = edit.path.join('.')
+      const field = site.properties.find((property) => property.path.join('.') === key)
+      const current = this.styleDrafts.get(edit.id)
+      if (field ? !field.editable : !current || !Object.hasOwn(current.set, key)) return
+      draft = {
+        set: { ...current?.set, [key]: edit.value },
+        delete: current?.delete.filter((path) => path !== key) ?? [],
+      }
+    }
+
+    if (previous) clearTimeout(previous.duration)
+    const duration = setTimeout(() => {
+      this.previews.delete(edit.session)
+      void this.publishValues(edit.session)
+    }, 30_000)
+    duration.unref()
+    const preview: ActiveEditorPreview = { edit, panel, duration }
+    this.previews.set(edit.session, preview)
+
+    if (draft && site?.kind === 'inline') {
+      preview.style = { kind: 'inline', ...draft }
+    } else if (draft && site?.kind === 'bamboo') {
+      const compiled = await this.deps.compileStyle?.(edit.id, draft)
+      if (compiled) preview.style = { kind: 'bamboo', ...compiled }
+    }
+
+    if (this.previews.get(edit.session) === preview) await this.publishValues(edit.session)
+  }
+
+  private async publishValues(session: string | '*') {
+    const styles = await this.buildStyleValues()
+    const values = Object.fromEntries(this.overrides)
+    const send = (target: string) => {
+      const preview = this.previews.get(target)
+      const edit = preview?.edit
+      this.sendToApp(target, {
         type: 'values',
-        values: Object.fromEntries(this.overrides),
-        styles,
+        values:
+          edit?.type === 'previewTweak' && edit.value !== null
+            ? { ...values, [edit.id]: edit.value }
+            : values,
+        styles: preview?.style && edit ? { ...styles, [edit.id]: preview.style } : styles,
       })
-    })
+    }
+    if (session === '*' && this.previews.size) {
+      for (const target of this.sessions.keys()) send(target)
+    } else {
+      send(session)
+    }
+  }
+
+  private asyncBroadcastValues() {
+    void this.publishValues('*')
   }
 
   private broadcastState() {
@@ -674,6 +816,8 @@ export class TweaksServer {
   }
 
   close() {
+    for (const { duration } of this.previews.values()) clearTimeout(duration)
+    this.previews.clear()
     this.port.close()
   }
 }
