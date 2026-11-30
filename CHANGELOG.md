@@ -12,6 +12,20 @@ in the [fixlog](FIXLOG.md).
 Earlier releases retain their original combined notes; older independent
 releases remain in the [tsrx-typegen changelog](packages/tsrx-typegen/CHANGELOG.md).
 
+## [tsrx-typegen 0.7.0](https://github.com/octane-xplat/octane-xplat/releases/tag/tsrx-typegen-v0.7.0) - 2026-11-30
+
+### Reuse package export paths for declaration generation
+
+Keep the source that owns a declaration in `tsrx-typegen.json`. Typegen can read its runtime and type paths from `package.json`, so an export path change stays in one file.
+
+```json
+{
+  ".": { "source": "src/index.ts" }
+}
+```
+
+[Configure declaration entrypoints](https://octane-xplat.goddardai.org/package-tsrx-typegen).
+
 ## [Octane Xplat 0.21.0](https://github.com/octane-xplat/octane-xplat/releases/tag/v0.21.0) - 2026-11-22
 
 ### Edit running-app values with Tweaks

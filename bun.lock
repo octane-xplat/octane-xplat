@@ -2946,7 +2946,7 @@
     },
     "packages/tsrx-typegen": {
       "name": "tsrx-typegen",
-      "version": "0.6.2",
+      "version": "0.7.0",
       "bin": {
         "tsrx-typegen": "./bin/tsrx-typegen.mjs",
       },
