@@ -15,7 +15,6 @@ import {
   IconButton,
   Tooltip,
   Pressable,
-  Selector,
   Switch,
   ScrollableArea,
   Text,
@@ -150,6 +149,13 @@ function MotionToggle(props: { model: PanelModel }) @{
 
   const session = available.find(({ sessionId }) => sessionId === selected) ?? available[0]
   const rate = session && rates.get(session.sessionId)
+  const platformLabel = (item: SessionSnapshot) =>
+    devtoolsPlatform(item.platform)?.label ?? item.platform
+
+  const targetLabel = (item: SessionSnapshot) =>
+    available.filter(({ platform }) => platform === item.platform).length > 1
+      ? `${platformLabel(item)} · ${item.sessionId.slice(0, 8)}`
+      : platformLabel(item)
 
   useEffect(() => {
     if (session) {
@@ -167,16 +173,25 @@ function MotionToggle(props: { model: PanelModel }) @{
         onChange={(slow) => props.model.requestMotionRate(session, slow ? 0.25 : 1)}
       />
       @if (available.length > 1) {
-        <Selector
-          className="dt-motion-target"
-          size="sm"
-          accessibilityLabel="Animation target"
-          value={session.sessionId}
-          options={available.map((item) => ({
-            value: item.sessionId,
-            label: `${item.appLabel || item.targetId} · ${devtoolsPlatform(item.platform)?.label ?? item.platform}`,
-          }))}
-          onValueChange={setSelected}
+        <DropdownMenu
+          button={{ label: `For ${targetLabel(session)}`, size: 'sm', variant: 'ghost' }}
+          label="App to slow down"
+          alignment="end"
+          menuWidth={208}
+          menuClassName="dt-motion-menu"
+          items={[
+            {
+              type: 'radio-group',
+              key: 'target',
+              value: session.sessionId,
+              onValueChange: setSelected,
+              items: available.map((item) => ({
+                key: item.sessionId,
+                value: item.sessionId,
+                label: `${item.appLabel || item.targetId} · ${targetLabel(item)}`,
+              })),
+            },
+          ]}
         />
       }
     </HStack>

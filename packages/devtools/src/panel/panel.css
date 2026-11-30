@@ -238,7 +238,8 @@ body {
 .dt-pick-path { color: var(--dt-color-text-subtle); font-size: 11px; }
 
 .dt-plugin-host > .dt-motion-toolbar { flex: none; min-height: 32px; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 10px; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }
-.dt-motion-target { width: 152px; min-width: 0; }
+.dt-motion-menu .vx-menu-item { min-height: 26px; padding: 4px 7px; gap: 6px; }
+.dt-motion-menu .vx-menu-item-label { min-width: 0; font-size: 12px; line-height: 16px; }
 
 .dt-platform { align-items: center; gap: 5px; }
 .dt-project-bar { min-height: 36px; background-color: var(--dt-color-surface-raised); align-items: center; gap: 3px; padding: 5px 9px; flex-shrink: 0; border-bottom-width: 1px; border-bottom-color: var(--dt-color-border); }
@@ -269,6 +270,8 @@ body {
   /* Measure the menu at its final width even when its provisional position is near the edge. */
   .dt-tab-overflow-menu { width: max-content; max-width: calc(100vw - 16px); }
   .dt-tab-overflow-menu .vx-menu-item .vx-icon { width: 14px; height: 14px; }
+  .dt-motion-menu { width: max-content; max-width: min(300px, calc(100vw - 16px)); max-height: 260px; overflow-y: auto; }
+  .dt-motion-menu .vx-menu-item-label { white-space: normal; overflow-wrap: anywhere; }
   .dt-shell > .dt-root { flex: 1; height: 0; }
   .dt-nav .vx-tabstrip { width: 100%; }
   .dt-nav .dt-tab {
