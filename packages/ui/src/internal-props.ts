@@ -50,6 +50,7 @@ export interface ColorAreaViewProps {
   hsb: Hsb
   onHsb: (hsb: Hsb) => void
   onHsbEnd: () => void
+  shouldSelectOnPress?: boolean
   isDisabled?: boolean
   id?: string
   testID?: string

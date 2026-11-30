@@ -6,8 +6,7 @@ import type { ColorAreaProps } from '../../props'
 import type { ColorAreaViewProps } from '../../internal-props'
 import { refList } from '../../internal/accessibility/ref-list'
 import { useMeasure$ } from '../layout/useMeasure.tsrx'
-import { useControlPan } from '../../gestures/control.tsrx'
-import type { ControlPanNotification } from '../../gestures/control-types'
+import { useColorAreaPan } from './use-color-area-pan.tsrx'
 import { useKeyboard } from '../../internal/keyboard/use-keyboard.macos'
 import { nativeAccessibilityRole } from '../../internal/accessibility/native-accessibility'
 import { LinearGradient } from '../media/LinearGradient.tsrx'
@@ -17,12 +16,11 @@ import { useColorState } from '../../theme/color-state.tsrx'
 const THUMB = 16
 
 /** Internal 2D area view — saturation left→right, brightness top→bottom.
- *  Drag is delta-based (no tap-to-position v1); arrows step 0.01 (Shift 0.1)
+ *  Arrows step 0.01 (Shift 0.1)
  *  on the matching channel, assistive increment/decrement steps brightness
  *  by 0.05. */
 export function ColorAreaView(props: ColorAreaViewProps): unknown @{
   const measure = useMeasure$()
-  const drag = useRef<Hsb | null>(null)
   const host = useRef<any>(null)
   const latest = useRef(props)
 
@@ -47,38 +45,7 @@ export function ColorAreaView(props: ColorAreaViewProps): unknown @{
     }
   }
 
-  const input = useControlPan(
-    { axis: 'both', enabled: !props.isDisabled },
-    (e: ControlPanNotification) => {
-      if (props.isDisabled && e.phase !== 'finish') {
-        return
-      }
-
-      if (e.phase === 'start') {
-        drag.current = { ...props.hsb }
-        focusHost()
-        return
-      }
-
-      if (e.phase === 'update') {
-        if (!drag.current || !w || !h) {
-          return
-        }
-
-        props.onHsb({
-          h: props.hsb.h,
-          s: Math.min(1, Math.max(0, drag.current.s + e.translation.x / w)),
-          b: Math.min(1, Math.max(0, drag.current.b - e.translation.y / h)),
-        })
-      } else {
-        if (drag.current) {
-          props.onHsbEnd()
-        }
-
-        drag.current = null
-      }
-    },
-  )
+  const input = useColorAreaPan(props, () => ({ width: w, height: h }), focusHost)
 
   // Committed adjustment shared by arrow keys and assistive actions — reads
   // the latest props so retained handlers never replay a stale hsb.
@@ -154,7 +121,7 @@ export function ColorAreaView(props: ColorAreaViewProps): unknown @{
     accessibilityState={{ disabled: Boolean(props.isDisabled) }}
     disabled={props.isDisabled}
     {...keyboardProps}
-    onTap={focusHost}
+    onTap={props.shouldSelectOnPress ? undefined : focusHost}
     onAccessibilityIncrement={props.isDisabled ? undefined : () => adjust(1)}
     onAccessibilityDecrement={props.isDisabled ? undefined : () => adjust(-1)}
     onPan={input.onPan}
@@ -223,6 +190,7 @@ export function ColorArea(props: ColorAreaProps): unknown @{
     hsb={color.hsb}
     onHsb={color.set}
     onHsbEnd={color.end}
+    shouldSelectOnPress={props.shouldSelectOnPress}
     isDisabled={props.isDisabled}
     id={props.id}
     testID={props.testID}

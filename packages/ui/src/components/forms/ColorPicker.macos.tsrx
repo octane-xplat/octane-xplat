@@ -27,6 +27,7 @@ export function ColorPicker(props: ColorPickerProps): unknown @{
       hsb={color.hsb}
       onHsb={color.set}
       onHsbEnd={color.end}
+      shouldSelectOnPress={props.shouldSelectOnPress}
       isDisabled={props.isDisabled}
     />
     <ColorSliderView

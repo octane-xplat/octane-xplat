@@ -17,7 +17,9 @@ when deciding which appearance and behavior must match across targets.
 self-drawn shared components: their shared props produce the same component
 design across targets, rather than exposing OS chrome. Color parts report
 `'#rrggbb'` hex through `onChange`/`onChangeEnd`; `ColorSlider` is hue-only
-and drags are delta-based like `Slider`. `ColorArea`/`ColorSlider` are Tab
+and drags are delta-based like `Slider`. With `shouldSelectOnPress`,
+`ColorArea` and the area inside `ColorPicker` select at the pointer.
+`ColorArea`/`ColorSlider` are Tab
 stops on web and AppKit (Arrow 1°/1%, Shift 10×) and expose assistive
 increment/decrement on iOS, Android and AppKit (hue 10°, brightness 5%);
 AppKit keyboard/VoiceOver delivery is unqualified. `Slider` follows pan

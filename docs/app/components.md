@@ -709,6 +709,8 @@ values are hex strings: output is lowercase `'#rrggbb'`; input also accepts
 `'#rgb'`, any case, and a missing `'#'`. `ColorArea` and `ColorSlider` work
 standalone, `ColorSwatch` renders a small chip, and `ColorField` edits the
 hex text directly (commit on submit/blur; invalid input restores the value).
+Set `shouldSelectOnPress` on a picker or a standalone color area to select the
+point under the pointer when you click or tap, then follow it as you drag.
 
 ```tsx
 import { useState } from 'octane'
@@ -718,7 +720,7 @@ export function FavoriteColor() {
   const [color, setColor] = useState('#4488ff')
   return (
     <>
-      <ColorPicker value={color} onChange={setColor} />
+      <ColorPicker value={color} onChange={setColor} shouldSelectOnPress />
       <ColorSwatch color={color} />
     </>
   )

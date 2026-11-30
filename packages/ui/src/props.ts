@@ -2984,10 +2984,12 @@ export interface ColorSwatchProps extends ColorBaseProps, CornerSurfaceProps {
   size?: number
 }
 
-/** 2D saturation/brightness area for the current hue — x = saturation,
- *  y = brightness (HSB). Drag is delta-based from the value at gesture
- *  start; there is no tap-to-position. */
-export interface ColorAreaProps extends ColorValueProps, ColorBaseProps {}
+/** 2D saturation/brightness area for the current hue. By default, dragging
+ *  adjusts the value from its position at gesture start. */
+export interface ColorAreaProps extends ColorValueProps, ColorBaseProps {
+  /** Select the saturation and brightness under the pointer on press and follow it while dragging. */
+  shouldSelectOnPress?: boolean
+}
 
 /** Single-channel slider. `hue` is the documented channel subset for v1. */
 export interface ColorSliderProps extends ColorValueProps, ColorBaseProps {
@@ -3005,7 +3007,10 @@ export interface ColorFieldProps extends ColorValueProps, ColorBaseProps {
 /** Fixed composite picker — ColorArea + hue ColorSlider + a row of
  *  ColorSwatch and ColorField. React Aria's children-composition picker is
  *  deferred. */
-export interface ColorPickerProps extends ColorValueProps, ColorBaseProps {}
+export interface ColorPickerProps extends ColorValueProps, ColorBaseProps {
+  /** Select the saturation and brightness under the pointer in the color area. */
+  shouldSelectOnPress?: boolean
+}
 
 /** Identifiers of the framework-provided icons — registered automatically
  *  and used by built-in affordances (search/clear glyphs, disclosure and

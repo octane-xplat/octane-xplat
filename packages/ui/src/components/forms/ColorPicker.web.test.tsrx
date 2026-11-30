@@ -108,6 +108,37 @@ it('area keyboard steps saturation and brightness', () => {
   expect(end).toHaveBeenCalledWith('#ff0303')
 })
 
+it('point selection commits a click and tracks the pointer on later drags', () => {
+  const change = vi.fn()
+  const end = vi.fn()
+  const { host } = mount(ColorArea, {
+    defaultValue: '#ff0000',
+    shouldSelectOnPress: true,
+    onChange: change,
+    onChangeEnd: end,
+  })
+  const area = host.querySelector('[role="slider"]')!
+  Object.defineProperties(area, {
+    offsetWidth: { value: 100 },
+    offsetHeight: { value: 100 },
+  })
+
+  pan(area, [
+    [30, 40, 'began'],
+    [30, 40, 'ended'],
+  ])
+  act(() => area.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true })))
+  expect(end).toHaveBeenCalledExactlyOnceWith('#996b6b')
+
+  pan(area, [
+    [15, 10, 'began'],
+    [70, 35, 'moved'],
+    [75, 25, 'ended'],
+  ])
+  expect(change).toHaveBeenLastCalledWith('#bf3030')
+  expect(end).toHaveBeenLastCalledWith('#bf3030')
+})
+
 it('hue slider keyboard steps 1° and Shift steps 10°', () => {
   const change = vi.fn()
   const { host } = mount(ColorSlider, { channel: 'hue', defaultValue: '#ff0000', onChange: change })

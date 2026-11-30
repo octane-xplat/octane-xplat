@@ -63,12 +63,13 @@ export function positionPopover(
     throw new Error(`Unknown popover placement: ${placement}`)
   }
 
-  const fits = (position: { left: number; top: number }) =>
-    position.left >= viewport.left &&
-    position.top >= viewport.top &&
-    position.left + panel.width <= viewport.left + viewport.width &&
-    position.top + panel.height <= viewport.top + viewport.height
-
+  // Cross-axis overflow is corrected by clamping. Only the available space
+  // away from the anchor should decide which side to use.
+  const vertical = requested === 'top' || requested === 'bottom'
+  const fits = ({ left, top }: { left: number; top: number }) =>
+    vertical
+      ? top >= viewport.top && top + panel.height <= viewport.top + viewport.height
+      : left >= viewport.left && left + panel.width <= viewport.left + viewport.width
   const preferred = at(requested)
   const placement = fits(preferred) ? requested : opposite[requested]
   const raw = placement === requested ? preferred : at(placement)

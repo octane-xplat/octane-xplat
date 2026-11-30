@@ -6,24 +6,21 @@ import type { ColorAreaProps } from '../../props'
 import type { ColorAreaViewProps } from '../../internal-props'
 import { refList } from '../../internal/accessibility/ref-list'
 import { useMeasure$ } from '../layout/useMeasure.tsrx'
-import { useControlPan } from '../../gestures/control.tsrx'
-import type { ControlPanNotification } from '../../gestures/control-types'
+import { useColorAreaPan } from './use-color-area-pan.tsrx'
 import { applyNativeProps } from '../../internal/platform/platformProps'
 import { nativeAccessibilityRole } from '../../internal/accessibility/native-accessibility'
 import { LinearGradient } from '../media/LinearGradient.tsrx'
-import { hsbToHex, type Hsb } from '../../theme/color'
+import { hsbToHex } from '../../theme/color'
 import { useColorState } from '../../theme/color-state.tsrx'
 
 const THUMB = 16
 
 /** Internal 2D area view — saturation left→right, brightness top→bottom.
- *  Drag adjusts by delta from the value at `began` (no tap-to-position v1). */
+ *  Supports relative dragging and point selection. */
 export function ColorAreaView(props: ColorAreaViewProps): unknown @{
   const measure = useMeasure$()
   const measuredBounds = measure.bounds$.get()
-  const drag = useRef<Hsb | null>(null)
   const host = useRef<any>(null)
-  const lastTarget = useRef<any>(null)
   const adjust = (dir: number) => {
     if (props.isDisabled) {
       return
@@ -52,7 +49,7 @@ export function ColorAreaView(props: ColorAreaViewProps): unknown @{
   // the same source controls.macos uses, and it keeps pan working before
   // the first layoutChanged arrives.
   const targetSize = () => {
-    const size = lastTarget.current?.getActualSize?.()
+    const size = host.current?.getActualSize?.()
 
     return size && size.width > 0 ? size : measuredBounds
   }
@@ -61,42 +58,7 @@ export function ColorAreaView(props: ColorAreaViewProps): unknown @{
   const h = measuredBounds?.height ?? 0
   const { s, b } = props.hsb
 
-  const input = useControlPan(
-    { axis: 'both', enabled: !props.isDisabled },
-    (e: ControlPanNotification) => {
-      if (props.isDisabled && e.phase !== 'finish') {
-        return
-      }
-
-      if (e.phase === 'start') {
-        lastTarget.current = host.current
-        drag.current = { ...props.hsb }
-        return
-      }
-
-      if (e.phase === 'update') {
-        const size = targetSize()
-        const next =
-          size && size.width > 0 && size.height > 0 && drag.current
-            ? {
-                h: props.hsb.h,
-                s: Math.min(1, Math.max(0, drag.current.s + e.translation.x / size.width)),
-                b: Math.min(1, Math.max(0, drag.current.b - e.translation.y / size.height)),
-              }
-            : null
-
-        if (next) {
-          props.onHsb(next)
-        }
-      } else {
-        if (drag.current) {
-          props.onHsbEnd()
-        }
-
-        drag.current = null
-      }
-    },
-  )
+  const input = useColorAreaPan(props, targetSize)
 
   const inputRef = useMemo(() => refList(bindHost, input.ref), [bindHost, input.ref])
 
@@ -186,6 +148,7 @@ export function ColorArea(props: ColorAreaProps): unknown @{
     hsb={color.hsb}
     onHsb={color.set}
     onHsbEnd={color.end}
+    shouldSelectOnPress={props.shouldSelectOnPress}
     isDisabled={props.isDisabled}
     id={props.id}
     testID={props.testID}

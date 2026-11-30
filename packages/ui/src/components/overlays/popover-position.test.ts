@@ -68,4 +68,12 @@ describe('layer logical geometry', () => {
       0,
     )
   })
+
+  it('clamps horizontal overflow while keeping a bottom placement that fits vertically', () => {
+    const viewport = { left: 0, top: 0, width: 420, height: 720 }
+    const anchor = { left: 204, top: 183, width: 24, height: 26 }
+    expect(
+      positionPopover(anchor, { width: 248, height: 278 }, viewport, 'bottom', 8, 'end'),
+    ).toEqual({ left: 0, top: 217, placement: 'bottom' })
+  })
 })

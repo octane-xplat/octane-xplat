@@ -12,4 +12,5 @@ export interface ControlPanNotification {
 export interface ControlPanOptions {
   readonly axis: 'x' | 'y' | 'both'
   readonly enabled: boolean
+  readonly onTap?: (position: Point) => void
 }

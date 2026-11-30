@@ -445,6 +445,7 @@ export function TokenAuthor(
           <ColorPicker
             value={parseColor(value)?.hex ?? '#000000'}
             onChange={setValue}
+            shouldSelectOnPress
           />
         } @else {
           <TextInput label="Font family" size="sm" value={value} onChange={setValue} />
@@ -489,15 +490,26 @@ export function ValueColor(
     },
 ) @{
   const anchor = useRef<object | null>(null)
+  const trigger = useRef<object | null>(null)
   const [open, setOpen] = useState(false)
   const [sample, setSample] = useState<string | null>(null)
+  // The session can echo an earlier edit while the latest commit is in flight.
+  const [pending, setPending] = useState<{ value: string; readbacks: readonly string[] } | null>(
+    null,
+  )
+  const awaiting =
+    pending !== null && pending.readbacks.includes(props.value) && pending.value !== props.value
+  const source = awaiting ? pending.value : props.value
   const cleanup = useRef(props.onPreview)
   cleanup.current = props.onPreview
   useEffect(() => () => cleanup.current?.(null), [])
   useEffect(() => {
     if (props.autoOpen) setOpen(true)
   }, [props.autoOpen])
-  const currentToken = /^token\(colors\.(.*)\)$/.exec(props.value)?.[1] ?? props.value
+  useEffect(() => {
+    if (!awaiting) setPending(null)
+  }, [awaiting, props.value])
+  const currentToken = /^token\(colors\.(.*)\)$/.exec(source)?.[1] ?? source
   const [tokenName, tokenAlpha] = currentToken.split('/')
   const matchingToken = props.tokens?.find(({ name }) => name === tokenName)
   const tokenOpacity = /^\d+(?:\.\d+)?%?$/.test(tokenAlpha ?? '')
@@ -505,9 +517,16 @@ export function ValueColor(
     : 1
   const semanticName = /^token\(colors\.(.*)\)$/.exec(matchingToken?.value ?? '')?.[1]
   const semanticColor = props.tokens?.find(({ name }) => name === semanticName)?.value
-  const color = parseColor(sample ?? semanticColor ?? matchingToken?.value ?? props.value)
+  const color = parseColor(semanticColor ?? matchingToken?.value ?? source)
+  const shownHex = sample ?? color?.hex
   const alpha = matchingToken ? tokenOpacity : (color?.alpha ?? 1)
   const commit = (value: string) => {
+    setPending((previous) => ({
+      value,
+      readbacks: previous
+        ? [...new Set([...previous.readbacks, previous.value, props.value])]
+        : [props.value],
+    }))
     setSample(null)
     props.onChange(value)
     props.onPreview?.(null)
@@ -519,16 +538,16 @@ export function ValueColor(
   }
   const tokenValue = (name: string, amount = 100) => {
     const value = amount === 100 ? name : `${name}/${amount}`
-    return props.wrapToken || currentToken !== props.value ? `token(colors.${value})` : value
+    return props.wrapToken || currentToken !== source ? `token(colors.${value})` : value
   }
   const opacity = (amount: number) =>
     matchingToken
       ? tokenValue(matchingToken.name, amount)
-      : serializeEditedColor(props.value, color?.hex ?? '#000000', amount / 100)
+      : serializeEditedColor(source, color?.hex ?? '#000000', amount / 100)
 
-  <HStack className="panel-color-editor">
+  <HStack ref={anchor} className="panel-color-editor">
     <Pressable
-      ref={anchor}
+      ref={trigger}
       className="panel-color-trigger"
       accessibilityLabel={`Pick ${props.label} color`}
       accessibilityState={{ expanded: open }}
@@ -539,15 +558,16 @@ export function ValueColor(
         corners={3}
         className="panel-color-swatch"
         style={{
-          backgroundColor: color
-            ? colorWithAlpha(color.hex, alpha)
+          backgroundColor: shownHex
+            ? colorWithAlpha(shownHex, alpha)
             : (matchingToken?.value ?? 'transparent'),
         }}
       />
     </Pressable>
-    <ValueText {...props} />
+    <ValueText {...props} value={sample ? serializeEditedColor(source, sample, alpha) : source} />
     <Popover
       anchor={anchor}
+      finalFocusRef={trigger}
       open={open}
       onDismiss={close}
       alignment="end"
@@ -556,12 +576,13 @@ export function ValueColor(
       <VStack className="panel-editor-stack">
         <ColorPicker
           accessibilityLabel={props.label}
-          value={color?.hex ?? '#000000'}
+          value={shownHex ?? '#000000'}
+          shouldSelectOnPress
           onChange={(hex) => {
             setSample(hex)
-            props.onPreview?.(serializeEditedColor(props.value, hex, alpha))
+            props.onPreview?.(serializeEditedColor(source, hex, alpha))
           }}
-          onChangeEnd={(hex) => commit(serializeEditedColor(props.value, hex, alpha))}
+          onChangeEnd={(hex) => commit(serializeEditedColor(source, hex, alpha))}
         />
         <HStack className="panel-editor-line">
           <Text>Opacity</Text>

@@ -1,7 +1,7 @@
 import { useControlPanGesture$ } from './hooks.tsrx'
 import { useInteractionHost } from './host.tsrx'
 import type { ControlPanNotification, ControlPanOptions } from './control-types'
-import type { PanSample } from './types'
+import type { ActivationEvent, PanSample } from './types'
 
 /** Built-in controls attach to the same owner as app gestures. */
 export function useControlPan(
@@ -17,14 +17,31 @@ export function useControlPan(
       cancelled,
     })
 
+  const { axis, enabled, onTap } = options
   const gesture = useControlPanGesture$({
-    ...options,
+    axis,
+    enabled,
     onStart: (sample) => send('start', sample),
     onUpdate: (sample) => send('update', sample),
     onFinalize: (terminal) => send('finish', terminal.sample, terminal.outcome === 'cancelled'),
   })
 
-  return { ref: useInteractionHost({ gestures: gesture }), onPan: undefined, nativeControl: false }
+  const press =
+    onTap && enabled
+      ? {
+          slop: 8,
+          onPress: (event: ActivationEvent) => {
+            const position = event.pointer?.position.local
+            if (position) onTap(position)
+          },
+        }
+      : undefined
+
+  return {
+    ref: useInteractionHost({ gestures: gesture, press }),
+    onPan: undefined,
+    nativeControl: false,
+  }
 }
 
 export type ControlPanBinding = ReturnType<typeof useControlPan>
