@@ -30,6 +30,33 @@ Check the record when upgrading the upstream dependency. Update its status
 when the limitation changes, and keep historical evidence distinguishable
 from current behavior.
 
+## Octane DOM: customizable select nesting diagnostics
+
+Octane 0.23.2 reports `<select><div>…</div></select>` and
+`<option><span>…</span></option>` as parser repairs in development. The
+current HTML standard permits these children. The same legacy rules are
+present in the upstream 0.27.3 source.
+[HTML select content model](https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element) ·
+[Octane validator](https://github.com/octanejs/octane/blob/c84663c867f570dbc203c4b23c85072af0f93c92/packages/octane/src/html-tree-validation.js)
+
+The Vite compiler uses the rules to choose when to construct elements through
+DOM operations instead of parsing an HTML template. Keep that protection when
+updating the diagnostics. In a browser probe, contemporary Chromium, Firefox,
+and WebKit preserved the rich server markup and hydrated it in place. Chromium
+133 stripped the rich elements during document and template parsing. Octane
+then reported a hydration mismatch and rebuilt the select with its rich nodes.
+Firefox 155 preserved the nodes even though it reported no support for
+`appearance: base-select`. CSS support and parser behavior are separate checks.
+
+For SSR that must support legacy parsers, render a plain native select on the
+server and during the first client render. Enable rich content after hydration
+when the browser supports the styling and preserves the required elements in a
+parser probe. The probe's plain-first fixture kept the original select and its
+form behavior across all four browsers.
+
+Octane owns the validator and compiler changes. Xplat uses the pinned
+dependency behavior until a release includes the fix.
+
 
 
 ## octane universal compiler: plain .ts helpers fall to the dom default
