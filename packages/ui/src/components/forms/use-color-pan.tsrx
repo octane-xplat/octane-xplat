@@ -47,7 +47,7 @@ export function useColorPan(
           channel === 'hue'
             ? { ...props.hsb, h: (absolute ? 0 : session.initial.h) + x * 360 }
             : {
-                h: props.hsb.h,
+                h: session.initial.h,
                 s: (absolute ? 0 : session.initial.s) + x,
                 b: (absolute ? 1 : session.initial.b) - position.y / size.height,
               },

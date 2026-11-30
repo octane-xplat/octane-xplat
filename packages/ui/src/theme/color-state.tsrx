@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'octane'
+import { useEffect, useLazyRef, useRef, useState } from 'octane'
 import { clampHsb, hsbForValue, hsbToHex, normalizeHex, type Hsb } from './color'
 import type { ColorValueProps } from '../props'
 
 const DEFAULT_PLAIN = '#000000'
+const MAX_PENDING_SAMPLES = 32
 
 export interface ColorState {
   hsb: Hsb
@@ -17,8 +18,8 @@ export interface ColorState {
 }
 
 /** Controlled/uncontrolled color state in HSB. Holds its own working copy so
- *  a drag in the area never loses hue while the color reports achromatic;
- *  resyncs from `props.value` only when the normalized hex differs. */
+ *  a drag keeps its precise coordinates when a controlled caller echoes the
+ *  rounded hex. A different incoming value still resyncs the controls. */
 export function useColorState(props: ColorValueProps, defaultValue?: string): ColorState {
   const initial = () =>
     hsbForValue(
@@ -31,25 +32,50 @@ export function useColorState(props: ColorValueProps, defaultValue?: string): Co
   // Live copy for end(): the state read inside a host-bound pan callback can
   // be one render stale; the ref always carries the latest.
   const live = useRef(hsb)
+  const pending = useLazyRef(() => new Map<string, Hsb>())
 
   live.current = hsb
 
   const normalized = normalizeHex(props.value)
 
   useEffect(() => {
-    if (normalized && normalized !== hsbToHex(live.current)) {
+    if (!normalized) {
+      pending.current.clear()
+      return
+    }
+
+    const sample = pending.current.get(normalized)
+    if (sample) {
+      setHsb(sample)
+      return
+    }
+
+    pending.current.clear()
+    if (normalized !== hsbToHex(live.current)) {
       setHsb(hsbForValue(live.current, normalized))
     }
   }, [normalized])
 
   const set = (next: Hsb) => {
     next = clampHsb(next)
+    const hex = hsbToHex(next)
     live.current = next
-    if (props.value === undefined) {
+    if (props.value === undefined || normalized === hex) {
       setHsb(next)
     }
 
-    props.onChange?.(hsbToHex(next))
+    if (normalized) {
+      // A controlled parent can echo several earlier samples after the latest pointer event.
+      const samples = pending.current
+      samples.delete(hex)
+      samples.set(hex, next)
+      if (samples.size > MAX_PENDING_SAMPLES) {
+        const oldest = samples.keys().next()
+        if (!oldest.done) samples.delete(oldest.value)
+      }
+    }
+
+    props.onChange?.(hex)
   }
 
   // Hex commit path (ColorField): goes through hsbForValue so achromatic

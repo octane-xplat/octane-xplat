@@ -179,6 +179,33 @@ it('controlled value resyncs the parts', () => {
   expect(host.querySelector('.vx-color-swatch')!.getAttribute('style')).toContain('rgb(0, 0, 255)')
 })
 
+it('controlled grid edits preserve hue through rounded hex readbacks', () => {
+  const onChange = vi.fn<(value: string) => void>()
+  const props = { value: '#3564d7', onChange, shouldSelectOnPress: true }
+  const { host, render } = mount(ColorPicker, props)
+  const [area, hue] = host.querySelectorAll('[role="slider"]')
+  const thumb = hue.querySelector<HTMLElement>('.vx-color-slider-thumb')!
+  const initialPosition = thumb.style.left
+  const initialHue = hue.getAttribute('aria-valuenow')
+
+  pan(area, [
+    [1, 50, 'began'],
+    [40, 90, 'moved'],
+    [30, 25, 'ended'],
+  ])
+  expect(onChange).toHaveBeenCalledTimes(3)
+
+  for (const [hex] of onChange.mock.calls) {
+    render({ ...props, value: hex })
+    expect(hue.getAttribute('aria-valuenow')).toBe(initialHue)
+    expect(thumb.style.left).toBe(initialPosition)
+    expect(host.querySelector('.vx-color-swatch')?.getAttribute('aria-label')).toBe(hex)
+  }
+
+  render({ ...props, value: '#ff0000' })
+  expect(hue.getAttribute('aria-valuenow')).toBe('0')
+})
+
 it('field commits valid hex and restores on invalid', () => {
   const change = vi.fn(),
     end = vi.fn()
