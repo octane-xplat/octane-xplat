@@ -140,7 +140,7 @@ export function Preview() @{
       <iframe
         ref={frame}
         className="preview-frame"
-        title="DevTools desktop viewport"
+        aria-label="DevTools desktop viewport"
         src="./panel.html"
         width={viewport.width}
         height={viewport.height}

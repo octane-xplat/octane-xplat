@@ -140,7 +140,6 @@ function Action(props: {
             expanded: props.expanded,
             disabled: props.disabled,
           }}
-          web={{ title: props.label, 'aria-expanded': props.expanded }}
           onPress={props.onPress}
         >
           <HStack className="panel-button-content">

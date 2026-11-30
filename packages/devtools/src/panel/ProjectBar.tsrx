@@ -45,8 +45,7 @@ export function ProjectBar(props: ProjectBarProps) @{
       alignment="start"
       button={{
         label: 'Project actions',
-        web: { title: 'Project actions' },
-        tooltip: props.onReveal ? 'Project actions' : undefined,
+        tooltip: 'Project actions',
         icon: 'devtools-dots',
         isIconOnly: true,
         size: 'sm',
