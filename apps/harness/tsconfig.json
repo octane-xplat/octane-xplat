@@ -76,6 +76,8 @@
 			"@octane-xplat/share/*": ["../../packages/share/src/*"],
 			"@octane-xplat/sheet": ["../../packages/sheet/src/index.ts"],
 			"@octane-xplat/sheet/*": ["../../packages/sheet/src/*"],
+			"@octane-xplat/smooth-corners": ["../../packages/smooth-corners/src/index.ts"],
+			"@octane-xplat/smooth-corners/*": ["../../packages/smooth-corners/src/*"],
 			"@octane-xplat/sounds": ["../../packages/sounds/src/index.ts"],
 			"@octane-xplat/sounds/*": ["../../packages/sounds/src/*"],
 			"@octane-xplat/sqlite": ["../../packages/sqlite/src/index.ts"],
