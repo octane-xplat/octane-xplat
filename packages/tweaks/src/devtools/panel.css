@@ -156,7 +156,7 @@
 	.panel-scroll > * { min-height: var(--panel-content-height, 0px); }
 }
 
-.panel-stepper { flex-shrink: 0; gap: 0; }
+.panel-stepper { flex-shrink: 0; gap: 0; margin-right: -5px; }
 .panel-stepper .vx-button { padding: 0; width: 20px; min-width: 20px; height: 12px; min-height: 12px; }
 .panel-stepper .vx-icon { width: 11px; height: 11px; }
 .panel-color-editor,
