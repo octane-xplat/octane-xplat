@@ -44,6 +44,7 @@ try {
   await put(
     'xplat.routes.json',
     JSON.stringify({
+      targets: ['web'],
       context: { module: './context.ts', export: 'context' },
       manifests: [{ module: './extra.tsx', export: 'extra' }],
     }),

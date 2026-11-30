@@ -20,8 +20,7 @@ import {
   cpSync,
 } from 'node:fs'
 
-import { join, resolve, dirname, relative, sep } from 'node:path'
-import { homedir } from 'node:os'
+import { basename, join, resolve, dirname, relative, sep } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { projectToolFixture } from './project-fixtures.mjs'
 
@@ -41,15 +40,7 @@ for (const [file, hash] of Object.entries(build.inputs)) {
   assert.equal(sha(readFileSync(join(root, file))), hash, `Stale route source: ${file}`)
 }
 
-const base = join(homedir(), 'agent-scratch/octane-xplat/go-cli-stoic-forge')
-
-mkdirSync(base, { recursive: true })
-writeFileSync(
-  join(base, 'README.md'),
-  'Everything in this folder is disposable.\nOwner: Go CLI migration, stoic-forge/tools/cli-go. Retained evidence: research/go-cli and ~/dev/reports/octane-xplat.\n',
-)
-
-const scratch = realpathSync(mkdtempSync(join(base, 'routes-')))
+const scratch = realpathSync(mkdtempSync(join(work, 'routes-')))
 
 after(() => rmSync(scratch, { recursive: true, force: true }))
 
@@ -63,11 +54,13 @@ function put(project, file, value) {
 
 const { nodeModules, worker } = projectToolFixture(root, work, scratch)
 let next = 0
+const allTargets = ['web', 'ios', 'android', 'macos', 'windows', 'linux']
 const screen = 'export default () => null;\n'
 function project(files = {}, tools = true) {
   const directory = join(scratch, `project ${next++} π`)
 
   put(directory, 'package.json', { name: 'route-fixture', private: true, type: 'module' })
+  put(directory, 'vite.config.cts', '')
   if (tools) {
     symlinkSync(
       nodeModules,
@@ -209,7 +202,12 @@ function plan(directory, payload = {}) {
 function assertPlan(directory, payload) {
   const reference = plan(directory, payload)
 
-  assert.equal(reference.outputs.length, 18)
+  const registration = reference.outputs.find(({ file }) => file.endsWith('.types.ts')).file
+  const prefix = basename(registration).slice(0, -'types.ts'.length)
+  assert.equal(
+    readdirSync(dirname(registration)).filter((name) => name.startsWith(prefix)).length,
+    reference.outputs.length,
+  )
   for (const { file, source } of reference.outputs) {
     assert.equal(readFileSync(file, 'utf8'), source, file)
   }
@@ -252,7 +250,13 @@ test('native help/schema/aliases and missing-source diagnostics need no Node', (
     assert.equal(cli(empty, args).status, 1)
   }
 
-  const missingWorker = project({ 'app/index.tsx': screen }, false)
+  const missingWorker = project(
+    {
+      'app/index.tsx': screen,
+      'node_modules/@octane-xplat/cli/package.json': { name: '@octane-xplat/cli' },
+    },
+    false,
+  )
 
   assert.match(cli(missingWorker).stderr, /[Ii]nstall|worker/)
 
@@ -278,6 +282,7 @@ test('all 18 route artifacts match canonical Node for loaders, Markdown, platfor
     'app/data.tsx': 'export const dataMode = "baked"; ' + screen,
     'app/data.loader.ts':
       'export const loader=()=>({value:[1e-7,1e21,0],nested:JSON.parse(\'{"__proto__":{"safe":true}}\')});',
+    'xplat.routes.json': { targets: allTargets },
     'app/platform.tsx': screen,
     'app/platform.ios.tsx': screen,
     'app/guide.md': '# Guide\n\n**Hello**, [read more](https://example.com).\n',
@@ -288,7 +293,7 @@ test('all 18 route artifacts match canonical Node for loaders, Markdown, platfor
   const actual = cli(directory)
 
   assert.equal(actual.status, 0, actual.stderr)
-  assertPlan(directory)
+  assert.equal(assertPlan(directory).outputs.length, 18)
   assert.match(readFileSync(join(directory, 'routes.gen.data.ts'), 'utf8'), /__proto__/)
 
   const before = snapshot(directory),
@@ -302,6 +307,96 @@ test('all 18 route artifacts match canonical Node for loaders, Markdown, platfor
     put(directory, 'app/another.tsx', screen)
     assert.equal(cli(directory).status, 0)
     assert.equal(statSync(join(directory, 'routes.gen.contracts.ts')).mode & 0o777, 0o640)
+  }
+})
+
+test('web manifest-only generation excludes inactive file contracts and never bakes them', () => {
+  const directory = project({
+    'xplat.routes.json': {
+      directory: 'src/web/route-files',
+      out: 'src/web/routes.gen.ts',
+      targets: ['web'],
+      manifests: [{ module: './src/web/routes.ts', export: 'routes' }],
+    },
+    'src/web/routes.ts': 'export const routes = {}',
+  })
+  rmSync(join(directory, 'vite.config.cts'))
+
+  const initial = cli(directory)
+  assert.equal(initial.status, 0, initial.stderr)
+  assert.equal(assertPlan(directory).outputs.length, 6)
+
+  put(directory, 'src/web/route-files/phone.ios.tsx', 'export const dataMode="baked"; ' + screen)
+  put(directory, 'src/web/route-files/phone.loader.ts', 'throw Error("must never bake");')
+  put(directory, 'src/web/route-files/shared.web.tsx', screen)
+  const updated = cli(directory)
+  assert.equal(updated.status, 0, updated.stderr)
+  const outputs = snapshot(directory)
+  assert.equal(Object.keys(outputs).length, 6)
+  assert.match(outputs['src/web/routes.gen.web.ts'], /configureRouter/)
+  assert.match(
+    outputs['src/web/routes.gen.catalog.web.ts'],
+    /mergeRouteManifests\(fileRoutes, configured0\)/,
+  )
+  assert.match(outputs['src/web/routes.gen.contracts.ts'], /\/shared/)
+  assert.doesNotMatch(outputs['src/web/routes.gen.contracts.ts'], /phone/)
+})
+
+test('watch reconciles scaffold additions and removes only owned obsolete pairs', async () => {
+  const directory = project({ 'app/index.tsx': screen })
+  const runner = launch(directory, ['--watch'])
+
+  try {
+    const generated = () => (runner.stdout().match(/Generated route contracts/g) ?? []).length
+    const writeRuntimes = (...targets) =>
+      put(directory, 'package.json', {
+        type: 'module',
+        devDependencies: Object.fromEntries(
+          targets.map((target) => [`@nativescript/${target}`, '*']),
+        ),
+      })
+    const check = async (generation, count) => {
+      await until(() => generated() >= generation, runner.output)
+      assert.equal(assertPlan(directory).outputs.length, count)
+    }
+
+    await check(1, 6)
+    writeRuntimes('ios')
+    await check(2, 6)
+    put(directory, 'nativescript.config.ts', '')
+    await check(3, 10)
+    writeRuntimes('ios', 'android')
+    await check(4, 12)
+    writeRuntimes('android')
+    await check(5, 10)
+    writeRuntimes()
+    await check(6, 6)
+
+    const edited = 'routes.gen.ios.ts'
+    const legacy = 'routes.gen.catalog.windows.ts'
+    writeRuntimes('ios')
+    await check(7, 10)
+    put(directory, edited, readFileSync(join(directory, edited), 'utf8') + '// local edit\n')
+    put(directory, legacy, '// Generated by `xplat routes` — do not edit.\n')
+    const mobileCatalog = join(directory, 'routes.gen.catalog.mobile.ts')
+    if (process.platform !== 'win32') {
+      const aliasTarget = put(directory, 'mobile-catalog.ts', readFileSync(mobileCatalog, 'utf8'))
+      rmSync(mobileCatalog)
+      symlinkSync(aliasTarget, mobileCatalog)
+    }
+    writeRuntimes()
+    await until(() => generated() >= 8, runner.output)
+    assert.match(runner.output(), /leaving obsolete route output/)
+    assert.match(readFileSync(join(directory, edited), 'utf8'), /local edit/)
+    assert.ok(existsSync(join(directory, legacy)))
+    assert.equal(existsSync(join(directory, 'routes.gen.catalog.ios.ts')), false)
+    assert.equal(existsSync(join(directory, 'routes.gen.mobile.ts')), false)
+    if (process.platform !== 'win32') {
+      assert.ok(lstatSync(mobileCatalog).isSymbolicLink())
+      assert.ok(existsSync(join(directory, 'mobile-catalog.ts')))
+    }
+  } finally {
+    await runner.stop()
   }
 })
 
@@ -587,7 +682,7 @@ test(
 
     assert.equal(checked, 7)
     console.info(
-      `${checked} copied application route trees: all18 artifact bytes equal canonical Node`,
+      `${checked} copied application route trees: selected artifact bytes equal canonical Node`,
     )
   },
 )

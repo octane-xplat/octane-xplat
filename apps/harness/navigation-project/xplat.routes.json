@@ -1,4 +1,5 @@
 {
+	"targets": ["ios", "android"],
 	"directory": "src/default-routes",
 	"out": "src/default-routes.gen",
 	"stacks": [

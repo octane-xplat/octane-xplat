@@ -339,9 +339,10 @@ without executing baked loaders:
 xplat typecheck
 ```
 
-Native `routes` generates route contracts and platform catalogs, and bakes loader
-or Markdown data using the project's build package. Loader execution also needs
-its installed Vite and Node. Run it once, or watch source/configuration edits.
+Native `routes` generates shared contracts and catalogs for the route owner's
+[enabled targets](../app/navigation.md#choose-which-targets-generate-routes).
+Run it once or watch route sources and target declarations. Baking loader
+data uses the project's installed Vite and Node.
 A failed or obsolete bake leaves the previous generated files in place. Keep the
 output path stable while watching; stop before moving generated files and update
 client imports afterward. `--dir` and `--out` require a value; missing values fail

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/octane-xplat/octane-xplat/packages/cli/go/internal/artifact"
 	"github.com/octane-xplat/octane-xplat/packages/cli/go/internal/osfs"
+	"github.com/octane-xplat/octane-xplat/packages/cli/go/internal/project"
 	"io"
 	"os"
 	"path/filepath"
@@ -20,9 +21,54 @@ type RouteLocation struct {
 	Project, Directory, Base string
 	ConfigHash               string
 	Sources                  []string
+	Variants                 []string
+	InferredTargets          bool
 }
 
-var routeTargets = []string{"web", "ios", "android", "mobile", "macos", "windows", "linux"}
+var routeVariants = []string{"web", "ios", "android", "mobile", "macos", "windows", "linux"}
+
+func resolveRouteVariants(root string, explicit json.RawMessage) ([]string, error) {
+	var enabled []string
+	if explicit != nil {
+		if err := json.Unmarshal(explicit, &enabled); err != nil || len(enabled) == 0 {
+			return nil, errors.New("xplat.routes.json targets: expected a nonempty list of distinct targets")
+		}
+		seen := map[string]bool{}
+		for _, target := range enabled {
+			if target == "mobile" || !slices.Contains(routeVariants, target) || seen[target] {
+				return nil, fmt.Errorf("xplat.routes.json targets: invalid or duplicate target %q; choose from web, ios, android, macos, windows, linux", target)
+			}
+			seen[target] = true
+		}
+	} else {
+		manifest, err := project.Manifest(root)
+		if err != nil {
+			return nil, err
+		}
+		// The existing Linux routing graph uses web fallback. GTK's host
+		// selects .gtk and cannot use that graph.
+		platforms := project.DeclaredPlatforms(root, manifest)
+		if len(platforms) == 1 && platforms[0] == "linux" {
+			return nil, errors.New("xplat routes does not generate a .gtk catalog; declare other route consumers in xplat.routes.json")
+		}
+		enabled = slices.DeleteFunc(platforms, func(target string) bool {
+			return target == "linux"
+		})
+	}
+	if len(enabled) == 0 {
+		return nil, errors.New("No supported route target found; declare targets in xplat.routes.json")
+	}
+	if slices.Contains(enabled, "ios") || slices.Contains(enabled, "android") {
+		enabled = append(enabled, "mobile")
+	}
+	variants := []string{}
+	for _, variant := range routeVariants {
+		if slices.Contains(enabled, variant) {
+			variants = append(variants, variant)
+		}
+	}
+	return variants, nil
+}
 
 func routeAbsolute(project, path string) (string, error) {
 	if path == "" || strings.ContainsRune(path, 0) {
@@ -101,6 +147,11 @@ func LocateRoutes(project string, options RouteOptions, previousDirectory string
 	if location.Directory == "" {
 		return location, nil
 	}
+	location.InferredTargets = config["targets"] == nil
+	location.Variants, err = resolveRouteVariants(project, config["targets"])
+	if err != nil {
+		return location, err
+	}
 	location.Base, err = pathField("out", options.Output)
 	if err != nil {
 		return location, err
@@ -142,7 +193,7 @@ func LocateRoutes(project string, options RouteOptions, previousDirectory string
 			}
 		}
 	}
-	for _, name := range []string{"package.json", "tsconfig.json", "tsconfig.envs.json", "bun.lock", "pnpm-lock.yaml", "package-lock.json", "vite.config.ts", "vite.config.mts", "vite.config.js", "vite.config.mjs", "vite.config.cjs"} {
+	for _, name := range []string{"package.json", "tsconfig.json", "tsconfig.envs.json", "bun.lock", "pnpm-lock.yaml", "package-lock.json", "vite.config.ts", "vite.config.mts", "vite.config.js", "vite.config.mjs", "vite.config.cjs", "vite.config.cts", "nativescript.config.ts"} {
 		location.Sources = append(location.Sources, filepath.Join(project, name))
 	}
 	return location, nil
@@ -184,18 +235,31 @@ func (location RouteLocation) OutputPaths() []string {
 	for _, suffix := range []string{".contracts.ts", ".types.ts", ".data.ts", ".manifest.json"} {
 		paths = append(paths, location.Base+suffix)
 	}
-	for _, target := range routeTargets {
+	for _, target := range location.Variants {
 		paths = append(paths, location.Base+"."+target+".ts", location.Base+".catalog."+target+".ts")
 	}
 	return paths
 }
+
+func (location RouteLocation) inactivePaths() []string {
+	paths := []string{}
+	for _, target := range routeVariants {
+		if !slices.Contains(location.Variants, target) {
+			paths = append(paths, location.Base+"."+target+".ts", location.Base+".catalog."+target+".ts")
+		}
+	}
+	return paths
+}
+
 func RouteFingerprint(ctx context.Context, location RouteLocation) (string, error) {
 	hash := sha256.New()
-	fmt.Fprintln(hash, location.Project, location.Directory, location.Base)
+	fmt.Fprintln(hash, location.Project, location.Directory, location.Base, location.Variants)
 	excluded := map[string]bool{}
-	for _, output := range location.OutputPaths() {
-		if actual, err := osfs.Canonical(output); err == nil {
-			excluded[osfs.FilesystemKey(actual)] = true
+	if location.Directory != "" {
+		for _, output := range location.OutputPaths() {
+			if actual, err := osfs.Canonical(output); err == nil {
+				excluded[osfs.FilesystemKey(actual)] = true
+			}
 		}
 	}
 	ancestors := map[string]bool{}
@@ -327,6 +391,12 @@ func RouteFingerprint(ctx context.Context, location RouteLocation) (string, erro
 					return "", err
 				}
 			}
+		}
+	}
+	if location.InferredTargets {
+		variants, err := resolveRouteVariants(location.Project, nil)
+		if err != nil || !slices.Equal(variants, location.Variants) {
+			return "", errors.New("route targets changed during planning; retry generation")
 		}
 	}
 	return fmt.Sprintf("%x", hash.Sum(nil)), nil

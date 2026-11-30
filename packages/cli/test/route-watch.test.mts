@@ -28,6 +28,7 @@ const text = (file) =>
 
 const fixture = async () => {
   const root = await mkdtemp(join(tmpdir(), 'xplat-route-watch-'))
+  await writeFile(join(root, 'vite.config.cts'), '')
 
   await mkdir(join(root, 'app'), { recursive: true })
   await writeFile(join(root, 'app/first.tsx'), screen)

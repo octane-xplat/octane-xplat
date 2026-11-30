@@ -51,6 +51,12 @@ without executing screen modules or publishing failed/obsolete build results.
   cancel a wait, handle import failures, and distinguish Web chunks from native
   host bundling. Layouts, Markdown and programmatic imports stay eager.
 
+- AC8: Conventional apps infer route targets from static scaffold declarations.
+  A shared or custom route owner can declare its consumers explicitly. Either
+  phone enables the shared mobile variant. Standalone, watch, dev, build, and
+  typecheck resolve the same set. Target removal prunes only verified generated
+  pairs. Inactive leaves stay out of generated contracts and baking.
+
 ## Documentation
 
 - AC1: [Keep contracts current](../../../docs/app/navigation.md#keep-contracts-current-while-developing) and the shared harness's `routes:watch` script.
@@ -61,3 +67,4 @@ without executing screen modules or publishing failed/obsolete build results.
 - AC6: [Prepared head metadata](../../../docs/app/navigation.md#set-the-route-title-and-metadata), [Share routes across targets](../../../docs/app/navigation.md#share-routes-across-targets) and the maintained `packages/cli/test/route-platform-contracts.test.mts` consumer/generation fixtures.
 
 - AC7: [Warm a screen](../../../docs/app/navigation.md#warm-a-screen-before-opening-it), the shared Detail screen’s “Warm about screen” action and generated catalogs, `packages/ui/src/routing/lazy-routes.test.ts`, and the generated chunk regression in `packages/cli/test/route-platform-contracts.test.mts`.
+- AC8: [Choose route targets](../../../docs/app/navigation.md#choose-which-targets-generate-routes) and the scaffold mutation and manifest-only fixtures in `tools/cli-go/routes.test.mts`.

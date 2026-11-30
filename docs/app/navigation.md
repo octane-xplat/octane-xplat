@@ -312,6 +312,56 @@ export function createWebNavigation(host: RouterHost) {
 }
 ```
 
+## Choose which targets generate routes
+
+For a standard app, Xplat picks up web from the Vite config and each phone
+from the NativeScript config and its declared runtime dependency. A build for
+one platform still generates the app's full set of catalogs. Either phone also
+gets the shared `.mobile` catalog and startup file.
+
+```sh
+bun run xplat routes
+# Generate again after adding a target to the app.
+bun run xplat add ios
+bun run xplat routes
+```
+
+Declare `targets` in `xplat.routes.json` when the route owner serves other
+workspaces or uses a custom scaffold. List every platform that imports these
+generated modules. For a web-only app, this produces six files. Keep importing
+`./routes.gen` from the app entry.
+
+```json
+{
+  "directory": "src/app",
+  "out": "src/routes.gen",
+  "targets": ["web"]
+}
+```
+
+The supported IDs are `web`, `ios`, `android`, `macos`, `windows`, and
+`linux`. The `linux` ID selects the existing catalog with web fallback.
+Native GTK uses a different module suffix and has no generated route catalog.
+This full list preserves every variant for a project that used all of the
+older outputs.
+
+```json
+{
+  "targets": ["web", "ios", "android", "macos", "windows", "linux"]
+}
+```
+
+When retiring a target, remove its entry and typecheck environment, then
+update the scaffold or explicit list. Regeneration removes untouched obsolete
+files created by the new generator. It reports older files without an
+ownership checksum and files with local edits so you can review and remove
+them yourself.
+
+```sh
+bun run xplat routes
+bun run xplat typecheck
+```
+
 ## Keep contracts current while developing
 
 `xplat dev` watches the app's configured or conventional route directory. New,
@@ -336,8 +386,8 @@ bun run xplat routes --watch
 bun run --cwd packages/shared-app xplat routes --watch
 ```
 
-The watcher follows the route tree, `xplat.routes.json`, and the source modules
-referenced by its `manifests`, `context` and `transitions` fields. Keep `out`
+The watcher follows the route tree, target declarations, `xplat.routes.json`,
+and the source modules referenced by `manifests`, `context` and `transitions`. Keep `out`
 fixed during a watch session. To move generated files, stop watching, regenerate,
 update the client/type imports and remove the obsolete generated entries.
 This avoids silently continuing to import stale contracts.

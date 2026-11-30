@@ -275,6 +275,7 @@ test('canonical JSONC environment expansion replaces the legacy program and incl
 test('route preparation never bakes loaders and preserves existing baked data', () => {
   const directory = project({
     'tsconfig.json': {},
+    'xplat.routes.json': { targets: ['web'] },
     'app/index.tsx': 'export const dataMode="baked"; export default()=>null;',
     'app/index.loader.ts': 'throw Error("typecheck must never execute a loader");',
     'routes.gen.data.ts': '// preserved baked data\n',

@@ -36,6 +36,7 @@ type PlannedArtifact struct {
 	File, Source string
 	Before       State
 	Mode         os.FileMode
+	Remove       bool
 }
 type PublicationError struct {
 	Published []string
@@ -232,6 +233,12 @@ func PublishArtifacts(ctx context.Context, scope Scope, artifacts []PlannedArtif
 		if err = UnchangedArtifact(ctx, scope, artifact.Before); err != nil {
 			return err
 		}
+		if artifact.Remove {
+			if !artifact.Before.Exists || artifact.Before.Alias || artifact.Before.Target != artifact.File {
+				return fmt.Errorf("cannot remove non-ordinary artifact: %s", artifact.File)
+			}
+			continue
+		}
 		if artifact.Before.Exists && artifact.Before.Hash == osfs.DigestText(artifact.Source) {
 			continue
 		}
@@ -284,6 +291,22 @@ func PublishArtifacts(ctx context.Context, scope Scope, artifacts []PlannedArtif
 			return &PublicationError{Published: published, Err: err}
 		}
 		published = append(published, artifact.Path)
+	}
+	for _, artifact := range artifacts {
+		if !artifact.Remove {
+			continue
+		}
+		if err = UnchangedArtifact(ctx, scope, artifact.Before); err != nil {
+			return &PublicationError{Published: published, Err: err}
+		}
+		target, err := scope.relative(artifact.Before.Target)
+		if err == nil {
+			err = root.Remove(target)
+		}
+		if err != nil {
+			return &PublicationError{Published: published, Err: err}
+		}
+		published = append(published, artifact.File)
 	}
 	return nil
 }

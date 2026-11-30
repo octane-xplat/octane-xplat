@@ -174,6 +174,7 @@ try {
   assert.equal(baked.ok, true)
   assert.deepEqual(baked.data.index, { packed: true })
   assert.equal(baked.data.readme.kind, 'octane-xplat/md')
+  writeFileSync(join(consumer, 'xplat.routes.json'), JSON.stringify({ targets: ['web'] }))
   mkdirSync(join(consumer, 'worker-routes'))
   writeFileSync(
     join(consumer, 'worker-routes/index.tsx'),
@@ -196,9 +197,9 @@ try {
   const planned = JSON.parse(readFileSync(join(consumer, 'worker-result.json')))
 
   assert.equal(planned.ok, true, JSON.stringify(planned))
-  assert.equal(planned.data.version, 1)
+  assert.equal(planned.data.version, 2)
   assert.equal(planned.data.count, 1)
-  assert.equal(planned.data.outputs.length, 18)
+  assert.equal(planned.data.outputs.length, 6)
   assert.ok(
     planned.data.outputs.every(
       (entry) =>

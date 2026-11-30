@@ -937,8 +937,9 @@ large-catalog compiler/editor timing and automatic watching remain open.
 
 ## Watch ownership and generation publication
 
-`xplat routes --watch` owns one serial generator over its route tree, routing
-configuration and configured manifest/context/transition source references.
+`xplat routes --watch` owns one serial generator over its route tree, target
+declarations, routing configuration and configured manifest/context/transition
+source references.
 `xplat dev` starts that watcher before launching targets when the app owns routes.
 The shared repository app exposes `routes:watch`; run it once alongside platform
 dev shells, whose working directories do not own that route catalog.
@@ -960,6 +961,19 @@ not leave a silently relocated registration while the app imports old types.
 
 ```json
 { "directory": "src/app", "out": "src/routes.gen" }
+```
+
+An explicit `xplat.routes.json.targets` wins over static scaffold discovery.
+Route packages with external hosts should declare the complete consumer set.
+Go and the renderer check the same derived variants, including shared mobile
+for either phone. Use that set for file-leaf selection and shared availability.
+The generated Linux web-fallback graph is explicit because the GTK resolver
+selects `.gtk`. Go serializes publication per output prefix, revalidates the
+plan, and removes only obsolete pairs with a matching ownership checksum.
+Report preserved edited, older, and aliased files for manual review.
+
+```json
+{ "directory": "src/app", "targets": ["web", "ios"] }
 ```
 
 Source edits invalidate the active attempt and queue one next pass. Generation

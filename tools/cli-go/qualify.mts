@@ -364,6 +364,8 @@ try {
     'native HTTP redirects/body limits/cancellation and TLS trust/task CA/CONNECT proxy',
   )
 
+  write('xplat.routes.json', { targets: ['web', 'ios', 'android', 'macos', 'windows', 'linux'] })
+
   write(
     'app/index.tsx',
     'throw Error("screen module must not execute"); export const dataMode="baked"; export default () => null;\n',

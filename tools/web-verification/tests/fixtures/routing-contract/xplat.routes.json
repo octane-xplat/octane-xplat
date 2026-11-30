@@ -1,4 +1,5 @@
 {
+	"targets": ["web"],
 	"directory": "app",
 	"out": "routes.gen",
 	"stacks": [

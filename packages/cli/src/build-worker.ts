@@ -133,8 +133,17 @@ try {
       throw new Error('Expected bake boolean')
     }
 
+    if (
+      request.variants !== undefined &&
+      (!Array.isArray(request.variants) ||
+        !request.variants.every((variant) => typeof variant === 'string'))
+    ) {
+      throw new Error('Expected route variants array')
+    }
+
     const plan = await planRoutes(process.cwd(), request.directory, request.output, {
       bake: request.bake,
+      variants: request.variants,
       onWarn: (message) => warnings.push(message),
       onSource: (source) => {
         file = source
@@ -142,7 +151,7 @@ try {
     })
 
     data = {
-      version: 1,
+      version: 2,
       count: plan.count,
       outputs: [...plan.outputs].map(([file, source]) => ({ file, source })),
     }

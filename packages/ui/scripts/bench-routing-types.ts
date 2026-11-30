@@ -50,6 +50,7 @@ async function fixture(root: string, size: number) {
 
   await mkdir(join(root, 'node_modules/@octane-xplat'), { recursive: true })
   await symlink(uiPackage, join(root, 'node_modules/@octane-xplat/ui'), 'dir')
+  await put('vite.config.cts', '')
   await put('package.json', JSON.stringify({ private: true, type: 'module' }))
   await put(
     'xplat.routes.json',

@@ -22,6 +22,7 @@ type preparedRoutes struct {
 	Count       *int
 	Fingerprint string
 	Worker      project.WorkerResult
+	Retained    []string
 }
 
 func OptionalString(values map[string]any, name string) *string {
@@ -139,7 +140,7 @@ func ValidateRouteArtifacts(data json.RawMessage, location RouteLocation, before
 		Count   json.RawMessage
 		Outputs []struct{ File, Source *string }
 	}
-	if err := json.Unmarshal(data, &plan); err != nil || plan.Version != 1 || plan.Outputs == nil {
+	if err := json.Unmarshal(data, &plan); err != nil || plan.Version != 2 || plan.Outputs == nil {
 		return nil, nil, errors.New("unsupported route artifact plan")
 	}
 	var count *int
@@ -181,8 +182,13 @@ func ValidateRouteArtifacts(data json.RawMessage, location RouteLocation, before
 func PrepareRoutes(ctx context.Context, location RouteLocation, bake bool) (preparedRoutes, error) {
 	prepared := preparedRoutes{Location: location}
 	var err error
+	var removals []artifact.PlannedArtifact
 	if location.Directory != "" {
 		prepared.Scope, prepared.Before, err = CaptureRouteOutputs(ctx, location)
+		if err != nil {
+			return prepared, err
+		}
+		removals, prepared.Retained, err = obsoleteRouteOutputs(ctx, location, prepared.Scope, prepared.Before)
 		if err != nil {
 			return prepared, err
 		}
@@ -206,7 +212,7 @@ func PrepareRoutes(ctx context.Context, location RouteLocation, bake bool) (prep
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
 	prepared.Worker, err = project.RunWorker(ctx, location.Project, "route-plan", map[string]any{
-		"directory": directory, "output": output, "bake": bake,
+		"directory": directory, "output": output, "bake": bake, "variants": location.Variants,
 	})
 	if err != nil {
 		return prepared, err
@@ -215,6 +221,7 @@ func PrepareRoutes(ctx context.Context, location RouteLocation, bake bool) (prep
 	if err != nil {
 		return prepared, err
 	}
+	prepared.Artifacts = append(prepared.Artifacts, removals...)
 	return prepared, prepared.revalidate(ctx)
 }
 func (prepared preparedRoutes) revalidate(ctx context.Context) error {
@@ -236,7 +243,18 @@ func (prepared preparedRoutes) Publish(ctx context.Context) error {
 	if prepared.Count == nil {
 		return nil
 	}
-	return artifact.PublishArtifacts(ctx, prepared.Scope, prepared.Artifacts, func() error { return prepared.revalidate(ctx) })
+	release, err := lockRouteOutputs(ctx, prepared.Location.Base)
+	if err != nil {
+		return err
+	}
+	defer release()
+	if err := artifact.PublishArtifacts(ctx, prepared.Scope, prepared.Artifacts, func() error { return prepared.revalidate(ctx) }); err != nil {
+		return err
+	}
+	for _, path := range prepared.Retained {
+		fmt.Fprintf(os.Stderr, "Warning: leaving obsolete route output %s; inspect and remove it manually\n", path)
+	}
+	return nil
 }
 func routeGenerated(count int) {
 	plural := "s"

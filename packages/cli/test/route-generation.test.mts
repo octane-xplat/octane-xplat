@@ -21,10 +21,22 @@ import { spawnSync } from 'node:child_process'
 import { generateRoutes } from '../dist/route-generator.js'
 import { routePatternPath } from '@octane-xplat/lib/route-pattern'
 
+const allTargets = ['web', 'ios', 'android', 'macos', 'windows', 'linux']
+
+async function routeFixture(prefix: string) {
+  const root = await mkdtemp(join(tmpdir(), prefix))
+  await writeFile(join(root, 'vite.config.cts'), '')
+  return root
+}
+
 test('generated sibling imports resolve from default and nested output directories', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-route-paths-'))
+  const root = await routeFixture('xplat-route-paths-')
 
   try {
+    await writeFile(
+      join(root, 'xplat.routes.json'),
+      JSON.stringify({ targets: ['web', 'windows'] }),
+    )
     await mkdir(join(root, 'src/app'), { recursive: true })
     await writeFile(
       join(root, 'src/app/index.tsx'),
@@ -53,7 +65,7 @@ test('generated sibling imports resolve from default and nested output directori
 })
 
 test('route metadata follows actual value exports without executing source', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-route-exports-'))
+  const root = await routeFixture('xplat-route-exports-')
 
   try {
     await mkdir(join(root, 'src/app'), { recursive: true })
@@ -115,7 +127,7 @@ export default function Screen() { return null }
 })
 
 test('unresolvable build metadata fails with the route source and repair', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-route-export-errors-'))
+  const root = await routeFixture('xplat-route-export-errors-')
 
   try {
     await mkdir(join(root, 'app'), { recursive: true })
@@ -143,7 +155,7 @@ test('unresolvable build metadata fails with the route source and repair', async
 })
 
 test('unchanged generation preserves files and rename/removal refresh the route union', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-route-stable-'))
+  const root = await routeFixture('xplat-route-stable-')
 
   try {
     await mkdir(join(root, 'src/app'), { recursive: true })
@@ -193,7 +205,7 @@ test('unchanged generation preserves files and rename/removal refresh the route 
 })
 
 test('generation and runtime grammar agree without executing route modules', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-route-grammar-'))
+  const root = await routeFixture('xplat-route-grammar-')
 
   try {
     const paths = [
@@ -237,7 +249,7 @@ test('generation and runtime grammar agree without executing route modules', asy
 })
 
 test('file and configured contracts infer together without executing application modules', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-route-contracts-'))
+  const root = await routeFixture('xplat-route-contracts-')
   const workspace = fileURLToPath(new URL('../../../', import.meta.url))
 
   try {
@@ -252,6 +264,7 @@ test('file and configured contracts infer together without executing application
     await writeFile(
       join(root, 'xplat.routes.json'),
       JSON.stringify({
+        targets: allTargets,
         manifests: [{ module: './src/extra.ts', export: 'extra' }],
         context: { module: './src/context.ts', export: 'createContext' },
         transitions: { module: './src/transitions.ts', export: 'transitions' },
@@ -399,7 +412,7 @@ navigate({ to: '/settings', transition: 'invented' })
 })
 
 test('separate generated catalogs contribute file and configured contracts in one TypeScript program', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-route-contributions-'))
+  const root = await routeFixture('xplat-route-contributions-')
   const workspace = fileURLToPath(new URL('../../../', import.meta.url))
 
   try {
@@ -487,7 +500,7 @@ router.push({ to: '/beta/:slug' })
 })
 
 test('reusable catalogs do not register ambient routes until the generated client types are imported', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-route-pure-contracts-'))
+  const root = await routeFixture('xplat-route-pure-contracts-')
   const workspace = fileURLToPath(new URL('../../../', import.meta.url))
 
   try {
@@ -591,7 +604,7 @@ router.push({ to: '/items/:id' })
 })
 
 test('programmatic-only apps generate and invalid configuration fails before output', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-route-config-'))
+  const root = await routeFixture('xplat-route-config-')
 
   try {
     await writeFile(
@@ -617,7 +630,7 @@ test('programmatic-only apps generate and invalid configuration fails before out
 })
 
 test('baked Markdown preserves reserved route keys as own JSON data', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-baked-keys-'))
+  const root = await routeFixture('xplat-baked-keys-')
 
   try {
     await mkdir(join(root, 'src/app'), { recursive: true })
@@ -638,9 +651,10 @@ test('baked Markdown preserves reserved route keys as own JSON data', async () =
 })
 
 test('emits OS catalogs that exclude shadowed and unavailable route modules', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-route-platforms-'))
+  const root = await routeFixture('xplat-route-platforms-')
 
   try {
+    await writeFile(join(root, 'xplat.routes.json'), JSON.stringify({ targets: allTargets }))
     await mkdir(join(root, 'src/screens'), { recursive: true })
     for (const path of [
       'detail.tsx',
@@ -753,7 +767,7 @@ test('emits OS catalogs that exclude shadowed and unavailable route modules', as
 })
 
 test('configured source directory wins over conventional directories during automatic generation', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-route-source-'))
+  const root = await routeFixture('xplat-route-source-')
 
   try {
     for (const folder of ['app', 'src/screens']) {
@@ -779,10 +793,11 @@ test('configured source directory wins over conventional directories during auto
 })
 
 test('baked contracts infer sibling outputs and Markdown without executing loaders', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-baked-contracts-'))
+  const root = await routeFixture('xplat-baked-contracts-')
   const workspace = fileURLToPath(new URL('../../../', import.meta.url))
 
   try {
+    await writeFile(join(root, 'xplat.routes.json'), JSON.stringify({ targets: allTargets }))
     await mkdir(join(root, 'src/app'), { recursive: true })
     await mkdir(join(root, 'node_modules/@octane-xplat'), { recursive: true })
     await symlink(
@@ -943,9 +958,10 @@ fallback.data.fabricated
 })
 
 test('declaration-only defaults do not make a platform route available elsewhere', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'xplat-route-contract-'))
+  const root = await routeFixture('xplat-route-contract-')
 
   try {
+    await writeFile(join(root, 'xplat.routes.json'), JSON.stringify({ targets: allTargets }))
     await mkdir(join(root, 'src/app'), { recursive: true })
     await writeFile(
       join(root, 'src/app/example.tsrx'),

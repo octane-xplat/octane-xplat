@@ -26,7 +26,7 @@ for (const args of [
   assert.equal(built.status, 0, (built.stdout ?? '') + (built.stderr ?? ''))
 }
 
-const { generateRoutes } = await import('../../../packages/cli/dist/commands/routes.js')
+const { generateRoutes } = await import('../../../packages/cli/dist/route-generator.js')
 
 await generateRoutes(root, 'app', 'routes.gen', { bake: false })
 for (const project of ['tsconfig.json', 'tsconfig.source.json']) {

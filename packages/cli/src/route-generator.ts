@@ -1,6 +1,7 @@
 // @ts-nocheck — canonical route artifact renderer shared by CLI and build worker.
 import {
   existsSync,
+  lstatSync,
   openSync,
   closeSync,
   readFileSync,
@@ -19,6 +20,13 @@ import { pathToFileURL } from 'node:url'
 import { mdToDoc } from './markdown.ts'
 import { assertRouteDataJson } from './route-data.ts'
 import { loadRoutingConfig } from './route-config.ts'
+import {
+  isOwnedRouteVariant,
+  markRouteVariant,
+  resolveRouteVariants,
+  routePreferences,
+  routeVariants,
+} from './route-targets.ts'
 import { routeSourceMetadata } from './route-source.ts'
 import { EXT, SUFFIX, PRESENT, routeFor } from './route-path.ts'
 import { isTsrxContract } from './tsrx-leaf.ts'
@@ -28,12 +36,12 @@ import { routeParamName as segmentParam } from '@octane-xplat/lib/route-pattern'
 // Mirror of packages/ui/src/routing/route-table.ts conventions — the CLI walks the
 // route dir off disk (no vite glob), so the derivation is re-implemented
 // here. Keep the two in sync: same suffix strip order, same index/_layout
-// rules. All platform variants count — the union is cross-platform.
+// rules. The union covers the variants this route owner generates.
 // Build-time loader modules — `<route>.loader.ts` pairs with a
 // `dataMode: 'baked'` route; runs under vite ssrLoadModule during codegen
 // and is never part of the runtime bundle.
-const LOADER_FILE = /\.loader\.(ts|mts|cts|js|mjs|cjs)$/
 const LOADER_EXTS = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs']
+const platformSuffix = /\.(web|mobile|ios|android|macos|windows|linux|gtk)\.(tsrx|tsx)$/
 
 let generatedSequence = 0
 function writeGeneratedFile(file, source) {
@@ -148,7 +156,16 @@ export async function planRoutes(cwd, dir, out, opts = {}) {
     (config ? 'src/app' : undefined)
 
   if (!dir) {
-    return { count: false, outputs }
+    return { count: false, outputs, inactive: [] }
+  }
+
+  const targets = resolveRouteVariants(cwd, config?.targets)
+  if (
+    opts.variants &&
+    (opts.variants.length !== targets.length ||
+      targets.some((target, index) => opts.variants[index] !== target))
+  ) {
+    throw new Error('route targets changed during planning; retry generation')
   }
 
   out = out ?? config?.out
@@ -193,23 +210,62 @@ export async function planRoutes(cwd, dir, out, opts = {}) {
       )
     : []
 
-  for (const file of files) {
-    const routePath = relative(join(cwd, dir), file).split(sep).join('/')
+  const paths = files.map((file) => relative(join(cwd, dir), file).split(sep).join('/'))
+  for (const path of paths) {
+    if (!/\.(tsrx|tsx)$/.test(path)) continue
+    const suffix = platformSuffix.exec(path)?.[1]
+    if (suffix && !targets.some((target) => routePreferences[target].includes(suffix))) continue
 
-    if (file.endsWith('.tsrx') && isTsrxContract(readFileSync(file, 'utf8'), file)) {
-      contractPaths.push(routePath)
-      continue
+    const file = join(cwd, dir, path)
+    if (path.endsWith('.tsrx') && isTsrxContract(readFileSync(file, 'utf8'), file)) {
+      contractPaths.push(path)
+    } else {
+      routePaths.push(path)
+    }
+  }
+
+  // Keep discovery, availability and the runtime globs on the same selected
+  // leaves. Ranks follow each graph's resolution order, including layouts.
+  const choices = routePaths.map((path) => {
+    const route = routeFor(path)
+    return {
+      path,
+      suffix: platformSuffix.exec(path)?.[1],
+      identity: route ? 'route:' + route.name : 'layout:' + path.split('/').slice(0, -1).join('/'),
+    }
+  })
+  const selectedByFile = new Map()
+  const shadowedByVariant = new Map()
+  for (const target of targets) {
+    const preferences = routePreferences[target]
+    const candidates = choices
+      .map((choice) => ({
+        ...choice,
+        rank: choice.suffix ? preferences.indexOf(choice.suffix) : preferences.length,
+      }))
+      .filter((choice) => choice.rank !== -1)
+    const ranks = new Map()
+    for (const { identity, rank } of candidates) {
+      ranks.set(identity, Math.min(ranks.get(identity) ?? Infinity, rank))
     }
 
-    if (LOADER_FILE.test(routePath)) {
-      continue
+    const shadowed = []
+    for (const { path, identity, rank } of candidates) {
+      if (rank > ranks.get(identity)) {
+        shadowed.push(path)
+      } else {
+        const selected = selectedByFile.get(path) ?? []
+        selected.push(target)
+        selectedByFile.set(path, selected)
+      }
     }
+    shadowedByVariant.set(target, shadowed)
+  }
 
+  for (const routePath of paths) {
+    if (!routePath.endsWith('.md') && !selectedByFile.has(routePath)) continue
+    const file = join(cwd, dir, routePath)
     const isMd = routePath.endsWith('.md')
-
-    if (/\.(tsrx|tsx)$/.test(routePath)) {
-      routePaths.push(routePath)
-    }
 
     // _layout files aren't routes — record their dir for the manifest.
     const stemBase = routePath
@@ -399,26 +455,14 @@ export async function planRoutes(cwd, dir, out, opts = {}) {
     }
   }
 
-  const targets = ['web', 'ios', 'android', 'mobile', 'macos', 'windows', 'linux']
   const platforms = new Map(
-    list.map((r) => [
-      r.name,
-      targets.filter(
-        (target) =>
-          r.md ||
-          (variants.get(r.name) ?? []).some((leaf) => {
-            const suffix = /\.(web|mobile|ios|android|macos|windows|linux)\.(tsx|tsrx)$/.exec(
-              leaf.file,
-            )?.[1]
-
-            return (
-              !suffix ||
-              suffix === target ||
-              (suffix === 'web' && target === 'linux') ||
-              (suffix === 'mobile' && (target === 'ios' || target === 'android'))
-            )
-          }),
-      ),
+    list.map((route) => [
+      route.name,
+      route.md
+        ? targets
+        : targets.filter((target) =>
+            variants.get(route.name).some((leaf) => selectedByFile.get(leaf.file).includes(target)),
+          ),
     ]),
   )
 
@@ -665,36 +709,7 @@ export const bakedRouteData: Record<string, unknown> = JSON.parse(${JSON.stringi
   const globDir = rel.startsWith('.') ? rel : './' + rel
   const baseName = basename(base)
   const typesRef = `export type { RouteName, RouteParams, RoutePresentations } from './${baseName}.contracts'`
-  const platformSuffix = /\.(web|mobile|ios|android|macos|windows|linux)\.(tsrx|tsx)$/
   const globLiteral = (path) => path.replace(/[\\*?{}()!@+[\]]/g, '\\$&')
-  const exactExclusions = (...preferences) => {
-    const candidates = routePaths
-      .map((path) => {
-        const suffix = platformSuffix.exec(path)?.[1]
-        const rank = suffix ? preferences.indexOf(suffix) : preferences.length
-        const route = routeFor(path)
-        const identity = route
-          ? 'route:' + route.name
-          : 'layout:' + path.split('/').slice(0, -1).join('/')
-
-        return { path, rank, identity }
-      })
-      .filter((file) => file.rank !== -1)
-
-    const best = new Map()
-
-    for (const file of candidates) {
-      best.set(file.identity, Math.min(best.get(file.identity) ?? Infinity, file.rank))
-    }
-
-    return [
-      ...contractPaths.map((path) => `\t\t'!${globDir}/${globLiteral(path)}'`),
-      ...candidates
-        .filter((file) => file.rank > best.get(file.identity))
-        .map((file) => `\t\t'!${globDir}/${globLiteral(file.path)}'`),
-    ]
-  }
-
   // Markdown routes become baked programmatic specs — the AST rides
   // bakedRouteData, the screen is the shared <MarkdownScreen>. Emitted
   // only when .md files exist so plain apps' gen files don't churn.
@@ -722,14 +737,9 @@ ${mdRoutes.map((s) => `\t\t{ path: ${JSON.stringify(s.name)}, screen: MarkdownSc
     ...manifestReferences.map((_, i) => `configured${i}`),
   ]
 
-  const shared = (
-    prelude,
-    globs,
-    prefer,
-    target,
-  ) => `// Generated by \`xplat routes\` — do not edit.
+  const renderCatalog = (globs, prefer, target) => `// Generated by \`xplat routes\` — do not edit.
 // Reusable definitions: importing this module does not install a default router.
-${prelude}import { deriveLazyRouteManifest, defineRoutes, mergeRouteManifests, sealGeneratedRouteCatalog } from '@octane-xplat/ui/routing/core'
+import { deriveLazyRouteManifest, defineRoutes, mergeRouteManifests, sealGeneratedRouteCatalog } from '@octane-xplat/ui/routing/core'
 import { bakedRouteData } from './${baseName}.data'
 import type { RouteCatalog } from '@octane-xplat/ui/routing/core'
 import type { RouteContractsFor, FileRouteContractsFor } from './${baseName}.contracts'
@@ -763,13 +773,13 @@ export const screens = routes.screens
   const writePlatform = (path, source) => {
     const catalogPath = path.replace(/\.([^.]+)\.ts$/, '.catalog.$1.ts')
 
-    emit(catalogPath, source)
+    emit(catalogPath, markRouteVariant(source))
 
     const catalogRef = './' + catalogPath.split(sep).pop().replace(/\.ts$/, '')
 
     emit(
       path,
-      `// Generated by \`xplat routes\` — do not edit.
+      markRouteVariant(`// Generated by \`xplat routes\` — do not edit.
 import { configureRouter } from '@octane-xplat/ui/routing'
 import type {} from './${baseName}.types'
 import { routes } from ${JSON.stringify(catalogRef)}
@@ -790,99 +800,58 @@ ${config?.context ? '\tcontext: routeContext,\n' : ''}${config?.transitions ? '\
 if ((import.meta as unknown as { env: { DEV: boolean } }).env.DEV) {
 \tvoid import('@octane-xplat/ui/routing/dev').then(({ registerRouterDevActions }) => registerRouterDevActions())
 }
-`,
+`),
     )
   }
 
-  writePlatform(
-    join(cwd, base + '.web.ts'),
-    shared(
-      '',
-      [
-        `\t\t'!${globDir}/**/*.mobile.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.ios.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.android.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.macos.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.windows.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.linux.{tsrx,tsx}'`,
-        ...exactExclusions('web'),
-      ].join(',\n'),
-      `['web']`,
-      'web',
-    ),
-  )
-
-  // Separate OS catalogs prevent eager globs from evaluating the other OS's
-  // modules before runtime preference filtering. The .mobile leaf is shared only.
-  for (const target of ['ios', 'android', 'mobile', 'linux']) {
-    const preferences =
-      target === 'linux' ? ['linux', 'web'] : target === 'mobile' ? ['mobile'] : [target, 'mobile']
-
-    const excluded = ['web', 'ios', 'android', 'mobile', 'macos', 'windows', 'linux'].filter(
-      (suffix) => !preferences.includes(suffix),
-    )
-
+  for (const target of targets) {
+    const preferences = routePreferences[target]
+    const excluded = [...routeVariants, 'gtk'].filter((suffix) => !preferences.includes(suffix))
+    const globs = [
+      ...excluded.map((suffix) => `\t\t'!${globDir}/**/*.${suffix}.{tsrx,tsx}'`),
+      ...[...contractPaths, ...shadowedByVariant.get(target)].map(
+        (path) => `\t\t'!${globDir}/${globLiteral(path)}'`,
+      ),
+    ]
     writePlatform(
       join(cwd, base + '.' + target + '.ts'),
-      shared(
-        '',
-        [
-          ...excluded.map((suffix) => `\t\t'!${globDir}/**/*.${suffix}.{tsrx,tsx}'`),
-          ...exactExclusions(...preferences),
-        ].join(',\n'),
-        JSON.stringify(preferences),
-        target,
-      ),
+      renderCatalog(globs.join(',\n'), JSON.stringify(preferences), target),
     )
   }
 
-  writePlatform(
-    join(cwd, base + '.macos.ts'),
-    shared(
-      '',
-      [
-        `\t\t'!${globDir}/**/*.web.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.ios.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.android.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.mobile.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.windows.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.linux.{tsrx,tsx}'`,
-        ...exactExclusions('macos'),
-      ].join(',\n'),
-      `['macos']`,
-      'macos',
-    ),
-  )
-
-  writePlatform(
-    join(cwd, base + '.windows.ts'),
-    shared(
-      '',
-      [
-        `\t\t'!${globDir}/**/*.web.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.ios.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.android.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.mobile.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.macos.{tsrx,tsx}'`,
-        `\t\t'!${globDir}/**/*.linux.{tsrx,tsx}'`,
-        ...exactExclusions('windows'),
-      ].join(',\n'),
-      `['windows']`,
-      'windows',
-    ),
-  )
-
+  const inactive = routeVariants
+    .filter((target) => !targets.includes(target))
+    .flatMap((target) => [
+      join(cwd, base + '.' + target + '.ts'),
+      join(cwd, base + '.catalog.' + target + '.ts'),
+    ])
   opts.signal?.throwIfAborted()
-  return { count: list.length, outputs }
+  return { count: list.length, outputs, inactive }
 }
 
 export async function generateRoutes(cwd, dir, out, opts = {}): Promise<number | false> {
+  cwd = realpathSync(cwd)
   const plan = await planRoutes(cwd, dir, out, opts)
 
   opts.signal?.throwIfAborted()
   for (const [file, source] of plan.outputs) {
     mkdirSync(join(file, '..'), { recursive: true })
     writeGeneratedFile(file, source)
+  }
+
+  for (const file of plan.inactive) {
+    const info = lstatSync(file, { throwIfNoEntry: false })
+    if (!info) continue
+    if (
+      info.isFile() &&
+      realpathSync(file) === file &&
+      info.size <= 16 << 20 &&
+      isOwnedRouteVariant(readFileSync(file))
+    ) {
+      rmSync(file)
+    } else {
+      opts.onWarn?.(`leaving obsolete route output ${file}; inspect and remove it manually`)
+    }
   }
 
   return plan.count

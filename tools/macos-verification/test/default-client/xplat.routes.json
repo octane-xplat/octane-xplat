@@ -1,4 +1,5 @@
 {
+	"targets": ["macos"],
 	"directory": "app",
 	"out": "../default-routes.gen",
 	"stacks": [

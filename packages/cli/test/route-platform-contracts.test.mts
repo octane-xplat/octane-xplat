@@ -11,6 +11,7 @@ const workspace = fileURLToPath(new URL('../../../', import.meta.url))
 const require = createRequire(join(workspace, 'packages/ui/package.json'))
 const ts = require('typescript-classic')
 const { build } = await import('vite')
+const allTargets = ['web', 'ios', 'android', 'macos', 'windows', 'linux']
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), 'xplat-platform-contracts-'))
 
@@ -27,6 +28,7 @@ async function fixture() {
     'dir',
   )
 
+  await put(root, 'xplat.routes.json', JSON.stringify({ targets: allTargets }))
   await put(root, 'package.json', '{"private":true,"type":"module"}')
   return root
 }
@@ -36,7 +38,7 @@ async function put(root, path, source) {
   await writeFile(join(root, path), source)
 }
 
-function check(root, condition = 'web') {
+function check(root, condition = 'web', moduleSuffixes?: string[]) {
   const host = ts.createCompilerHost({})
 
   host.getCurrentDirectory = () => root
@@ -53,6 +55,7 @@ function check(root, condition = 'web') {
       target: ts.ScriptTarget.ES2020,
       jsx: ts.JsxEmit.Preserve,
       customConditions: [condition],
+      moduleSuffixes,
       types: ['vite/client'],
     },
     host,
@@ -65,6 +68,52 @@ function check(root, condition = 'web') {
 }
 
 const screen = 'export default function Screen() { return null }'
+
+test('extensionless web startup resolves a programmatic catalog without a file route tree', async () => {
+  const root = await fixture()
+
+  try {
+    await put(
+      root,
+      'xplat.routes.json',
+      JSON.stringify({
+        directory: 'route-files',
+        targets: ['web'],
+        manifests: [{ module: './programmatic.ts', export: 'routes' }],
+      }),
+    )
+    await put(
+      root,
+      'programmatic.ts',
+      `import { defineRoutes } from '@octane-xplat/ui/routing/core'
+export const routes = defineRoutes([{ path: '/programmatic', screen: () => null }])`,
+    )
+    await put(root, 'consumer.tsx', "export { routes } from './routes.gen'")
+
+    assert.equal(await generateRoutes(root, undefined, undefined, { bake: false }), 0)
+    assert.deepEqual(check(root, 'web', ['.web', '']), [])
+
+    const result = await build({
+      root,
+      configFile: false,
+      logLevel: 'silent',
+      resolve: { conditions: ['web'], extensions: ['.web.ts', '.ts', '.tsx', '.js'] },
+      build: {
+        write: false,
+        lib: { entry: join(root, 'consumer.tsx'), formats: ['es'] },
+        rollupOptions: {
+          external: ['@octane-xplat/ui/routing', '@octane-xplat/ui/routing/dev'],
+        },
+      },
+    })
+    const bundle = Array.isArray(result) ? result[0] : result
+    const entry = bundle.output.find((item) => item.type === 'chunk' && item.isEntry)
+    assert.ok(entry?.moduleIds.some((id) => id.endsWith('/routes.gen.web.ts')))
+    assert.ok(entry?.moduleIds.some((id) => id.endsWith('/programmatic.ts')))
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
 
 test('generated callback checks reject malformed exports before route startup', async () => {
   const root = await fixture()
@@ -231,7 +280,10 @@ export const extra = defineRoutes([defineRoute({ path: '/configured' }).screen((
     await put(
       root,
       'xplat.routes.json',
-      JSON.stringify({ manifests: [{ module: './extra.ts', export: 'extra' }] }),
+      JSON.stringify({
+        targets: allTargets,
+        manifests: [{ module: './extra.ts', export: 'extra' }],
+      }),
     )
 
     await generateRoutes(root, 'app', undefined, { bake: false })

@@ -1,4 +1,5 @@
 {
+	"targets": ["web"],
 	"directory": "src/app",
 	"stacks": ["catalog", "account"]
 }

@@ -1,4 +1,5 @@
 {
+	"targets": ["web", "ios", "android", "macos", "windows"],
 	"stacks": [
 		"demos",
 		"test",

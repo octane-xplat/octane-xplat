@@ -145,13 +145,14 @@ services are another way to keep device APIs out of screens.
 
 ## Routes
 
-The route generator follows the same variants. It writes
-`routes.gen.web.ts`, `routes.gen.mobile.ts`, and `routes.gen.macos.ts` alongside
-the shared `routes.gen.types.ts`. iOS and Android route files can override a
-`.mobile` route; macOS routes can override the unsuffixed route.
+The route generator writes a startup module and catalog for each [enabled route
+variant](../app/navigation.md#choose-which-targets-generate-routes), alongside
+shared contracts. An extensionless import resolves the current platform's
+startup module. iOS and Android route files can override a `.mobile` route,
+and macOS routes can override the unsuffixed route.
 
-```sh
-bun run xplat routes
+```ts
+import './routes.gen'
 ```
 
 ## TypeScript

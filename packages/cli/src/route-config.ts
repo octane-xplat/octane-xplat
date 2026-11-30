@@ -11,6 +11,7 @@ export interface RouteExportReference {
 export interface RoutingConfig {
   directory?: string
   out?: string
+  targets?: RouteTarget[]
   manifests?: RouteExportReference[]
   context?: RouteExportReference
   transitions?: RouteExportReference
@@ -19,6 +20,9 @@ export interface RoutingConfig {
   allowedOrigins?: string[]
   allowedSchemes?: string[]
 }
+
+export const routeTargets = ['web', 'ios', 'android', 'macos', 'windows', 'linux'] as const
+export type RouteTarget = (typeof routeTargets)[number]
 
 const object = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -48,6 +52,7 @@ export function loadRoutingConfig(
   const fields = [
     'directory',
     'out',
+    'targets',
     'manifests',
     'context',
     'transitions',
@@ -66,6 +71,17 @@ export function loadRoutingConfig(
   for (const field of ['directory', 'out']) {
     if (input[field] !== undefined && (typeof input[field] !== 'string' || !input[field])) {
       fail(field, 'a nonempty path')
+    }
+  }
+
+  if (input.targets !== undefined) {
+    if (
+      !Array.isArray(input.targets) ||
+      input.targets.length === 0 ||
+      !input.targets.every((target) => routeTargets.some((known) => known === target)) ||
+      new Set(input.targets).size !== input.targets.length
+    ) {
+      fail('targets', `a nonempty list of distinct targets (${routeTargets.join(', ')})`)
     }
   }
 

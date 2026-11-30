@@ -72,7 +72,7 @@ func TestRouteWatchFixture(t *testing.T) {
 
 func TestRoutePlanRequiresCompleteExpectedDestinations(t *testing.T) {
 	project := t.TempDir()
-	location := routes.RouteLocation{Project: project, Directory: filepath.Join(project, "app"), Base: filepath.Join(project, "routes.gen")}
+	location := routes.RouteLocation{Project: project, Directory: filepath.Join(project, "app"), Base: filepath.Join(project, "routes.gen"), Variants: []string{"web"}}
 	before := map[string]artifact.State{}
 	outputs := []map[string]any{}
 	for _, path := range location.OutputPaths() {
@@ -80,13 +80,13 @@ func TestRoutePlanRequiresCompleteExpectedDestinations(t *testing.T) {
 		outputs = append(outputs, map[string]any{"file": path, "source": "generated"})
 	}
 	plan := func(count any, values []map[string]any) json.RawMessage {
-		data, err := json.Marshal(map[string]any{"version": 1, "count": count, "outputs": values})
+		data, err := json.Marshal(map[string]any{"version": 2, "count": count, "outputs": values})
 		if err != nil {
 			t.Fatal(err)
 		}
 		return data
 	}
-	if artifacts, count, err := routes.ValidateRouteArtifacts(plan(2, outputs), location, before, true); err != nil || count == nil || *count != 2 || len(artifacts) != 18 {
+	if artifacts, count, err := routes.ValidateRouteArtifacts(plan(2, outputs), location, before, true); err != nil || count == nil || *count != 2 || len(artifacts) != 6 {
 		t.Fatalf("valid canonical plan rejected: %v", err)
 	}
 	for _, count := range []any{nil, true, false, -1, 1.5, "2", 50001} {
@@ -197,6 +197,9 @@ func TestArtifactPublicationPreservesModeAndNoopMtime(t *testing.T) {
 func TestRouteFingerprintUsesRawBytesAndIgnoresItsOwnGeneratedTree(t *testing.T) {
 	ctx := context.Background()
 	project := t.TempDir()
+	if err := os.WriteFile(filepath.Join(project, "vite.config.cts"), nil, 0644); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Mkdir(filepath.Join(project, "app"), 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -246,6 +249,9 @@ func TestRouteOutputAliasesCannotOverwriteSourceOrEscapeScope(t *testing.T) {
 	}
 	ctx := context.Background()
 	project := t.TempDir()
+	if err := os.WriteFile(filepath.Join(project, "vite.config.cts"), nil, 0644); err != nil {
+		t.Fatal(err)
+	}
 	for _, directory := range []string{"app", "stored"} {
 		if err := os.Mkdir(filepath.Join(project, directory), 0755); err != nil {
 			t.Fatal(err)

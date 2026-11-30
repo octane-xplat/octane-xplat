@@ -34,6 +34,7 @@ test(
   { timeout: 20000 },
   async () => {
     const root = await mkdtemp(join(tmpdir(), 'xplat-route-publish-'))
+    await writeFile(join(root, 'vite.config.cts'), '')
 
     try {
       await mkdir(join(root, 'app'))

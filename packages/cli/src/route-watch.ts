@@ -42,6 +42,7 @@ function existingParent(file: string): string {
 export function createRouteWatcher(options: RouteWatcherOptions) {
   const cwd = resolve(options.cwd)
   const configPath = resolve(cwd, 'xplat.routes.json')
+  const targetInputs = /^(package\.json|nativescript\.config\.ts|vite\.config\.[cm]?[jt]s)$/
   const watchers = new Map<string, { watcher: FSWatcher; recursive: boolean }>()
   let directory: string | undefined
   let output: string | undefined
@@ -77,6 +78,7 @@ export function createRouteWatcher(options: RouteWatcherOptions) {
       return
     }
 
+    const targetInput = file && dirname(file) === cwd && targetInputs.test(filename ?? '')
     const configuredSource =
       file &&
       sources.some(
@@ -86,6 +88,7 @@ export function createRouteWatcher(options: RouteWatcherOptions) {
     if (
       file &&
       file !== configPath &&
+      !targetInput &&
       !configuredSource &&
       (!directory || (!within(directory, file) && !within(file, directory)))
     ) {

@@ -25,6 +25,17 @@ build commands also run it):
 bun run xplat routes --dir src/app
 ```
 
+Route generation follows the app's scaffolded targets by default. When a shared
+route package or a custom app owns the catalog, declare the targets that import
+it. Either phone target also emits the shared mobile variant.
+
+```json
+{
+  "directory": "src/app",
+  "targets": ["web", "ios"]
+}
+```
+
 Import the generated client once in `src/App.tsrx`. Both starter entry points
 already load this component. Put `RouteOutlet` around the content that forms
 the home screen.
