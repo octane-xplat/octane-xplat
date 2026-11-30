@@ -9,6 +9,8 @@ import {
   Spinner,
   Button,
   DropdownMenu,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   OverflowList,
   HStack,
   Icon,
@@ -94,12 +96,16 @@ function readLogAnchor(
   }
 }
 
+function sessionPlatformIconName(platform: string) {
+  return devtoolsPlatform(platform)?.icon ?? 'devtools-devices'
+}
+
 function SessionPlatformIcon(props: { platform: string; size: number }) @{
   const { mode } = useTheme()
   // AppKit renders the SVG as an image, so it needs its tint before CSS applies.
   const nativeTint = mode === 'dark' ? '#ffffff' : '#1a1a1a'
   <Icon
-    name={devtoolsPlatform(props.platform)?.icon ?? 'devtools-devices'}
+    name={sessionPlatformIconName(props.platform)}
     className="dt-session-platform-icon"
     color={isNative ? nativeTint : undefined}
     size={props.size}
@@ -163,25 +169,30 @@ function SessionPicker(props: {
   }, [onlySession?.sessionId])
   const label = (session: SessionSnapshot) => {
     const app = session.appLabel || session.targetId
-    const platform = devtoolsPlatform(session.platform)?.label ?? session.platform
+    const icon = sessionPlatformIconName(session.platform)
     const duplicate = props.sessions.some(
       (other) =>
         other !== session &&
-        other.platform === session.platform &&
+        sessionPlatformIconName(other.platform) === icon &&
         (other.appLabel || other.targetId) === app,
     )
 
-    return `${app} · ${platform}${duplicate ? ` · ${session.sessionId.slice(0, 8)}` : ''}`
+    return duplicate ? `${app} · ${session.sessionId.slice(0, 8)}` : app
   }
   const selectedLabel = props.selected ? label(props.selected) : undefined
+  const selectedPlatform = props.selected?.platform
+  const platformName =
+    selectedPlatform && (devtoolsPlatform(selectedPlatform)?.label ?? selectedPlatform)
+  const accessibleLabel =
+    selectedLabel && platformName ? `${selectedLabel}, ${platformName}` : selectedLabel
   const platformIcon = @if (props.selected) {
-    <SessionPlatformIcon platform={props.selected.platform} size={20} />
+    <SessionPlatformIcon platform={props.selected.platform} size={14} />
   }
 
   @if (onlySession) {
     <HStack className="dt-session-heading">
       {platformIcon}
-      <Text className="dt-project-name" maxLines={1}>
+      <Text className="dt-project-name" maxLines={1} accessibilityLabel={accessibleLabel}>
         {selectedLabel}
       </Text>
     </HStack>
@@ -189,7 +200,7 @@ function SessionPicker(props: {
     <DropdownMenu
       button={{
         label: selectedLabel ?? 'Choose a session',
-        accessibilityLabel: selectedLabel ? `App session: ${selectedLabel}` : 'App session',
+        accessibilityLabel: accessibleLabel ? `App session: ${accessibleLabel}` : 'App session',
         icon: platformIcon,
         className: ['dt-session-trigger', open && 'dt-session-trigger--open'],
         variant: 'ghost',
@@ -201,20 +212,22 @@ function SessionPicker(props: {
       label="App session"
       menuClassName="dt-compact-menu dt-session-menu"
       menuWidth={260}
-      items={[
-        {
-          type: 'radio-group',
-          key: 'session',
-          value: props.selected?.sessionId,
-          onValueChange: props.onSelect,
-          items: props.sessions.map((session) => ({
-            key: session.sessionId,
-            value: session.sessionId,
-            label: label(session),
-          })),
-        },
-      ]}
-    />
+    >
+      <DropdownMenuRadioGroup
+        label="Sessions"
+        value={props.selected?.sessionId}
+        onValueChange={props.onSelect}
+      >
+        @for (const session of props.sessions; key session.sessionId) {
+          <DropdownMenuRadioItem
+            id={session.sessionId}
+            value={session.sessionId}
+            label={label(session)}
+            endContent={<SessionPlatformIcon platform={session.platform} size={14} />}
+          />
+        }
+      </DropdownMenuRadioGroup>
+    </DropdownMenu>
   }
 }
 

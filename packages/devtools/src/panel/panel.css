@@ -310,6 +310,7 @@ body {
 .dt-compact-menu { padding: 3px; }
 .dt-compact-menu .vx-menu-item { padding: 4px 7px; gap: 6px; min-height: 24px; }
 .dt-compact-menu .vx-menu-item-label { font-size: 12px; line-height: 16px; }
+.dt-session-menu .vx-menu-item-label { flex: 1; min-width: 0; }
 
 @platform web {
   /* Measure the menu at its final width even when its provisional position is near the edge. */
