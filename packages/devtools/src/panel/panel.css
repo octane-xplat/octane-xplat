@@ -15,6 +15,9 @@
 	--dt-color-text-timestamp: #bbbbbb;
 	--dt-color-border: #e3e3e3;
 	--dt-color-border-control: #d4d4d4;
+	--dt-color-switch-disabled-track: #d8dce2;
+	--dt-color-switch-disabled-on-track: #b6c2d3;
+	--dt-color-switch-disabled-thumb: #626d7b;
 	--dt-color-border-row: #f1f1f1;
 	--dt-color-border-log: #f6f6f6;
 	--dt-color-tab-inactive: transparent;
@@ -44,6 +47,9 @@
 		--dt-color-text-timestamp: #9898a4;
 		--dt-color-border: #414148;
 		--dt-color-border-control: #53535d;
+		--dt-color-switch-disabled-track: #3c4047;
+		--dt-color-switch-disabled-on-track: #465872;
+		--dt-color-switch-disabled-thumb: #adb8c7;
 		--dt-color-border-row: #35353b;
 		--dt-color-border-log: #303036;
 		--dt-color-tab-inactive: transparent;
@@ -63,6 +69,16 @@
 
 @platform web {
 	:root { color-scheme: light dark; }
+	.dt-root .vx-switch--disabled {
+		opacity: 1;
+		background-color: var(--dt-color-switch-disabled-track);
+	}
+	.dt-root .vx-switch--disabled.vx-switch--on {
+		background-color: var(--dt-color-switch-disabled-on-track);
+	}
+	.dt-root .vx-switch--disabled .vx-switch-thumb {
+		background-color: var(--dt-color-switch-disabled-thumb);
+	}
 }
 
 html, body { margin: 0; height: 100%; }
