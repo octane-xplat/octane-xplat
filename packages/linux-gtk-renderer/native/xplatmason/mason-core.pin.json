@@ -1,19 +1,20 @@
 {
 	"repository": "https://github.com/octane-xplat/nativescript-mason",
-	"revision": "0cdc3c80ea1b7cff74ce6b723f1d10a11f983a0d",
+	"revision": "ac4ba316b293dee8820b6aa59d468635713e1776",
 	"crate": "mason-c",
 	"toolchain": "stable",
-	"cargoLockSha256": "ae1730f204453c212d06d09398bb9b719b8a4f5081a69257fb07c758a54f3720",
-	"headerSourceSha256": "deb575db60cc8142f0255fa0784d835dded067e244b822508a4b7d653d638769",
-	"engine": "cargo rustc -p mason-c --lib --release --locked --crate-type staticlib + tools/mason-core/build-native.mjs prepareHeaders — upstream build.native.desktop requires an Apple host at this revision",
+	"rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+	"cargoLockSha256": "5f70c81e5193defe4c8d5070ea7f66cb117ec3190bbeda6f395fc2f0898fffa4",
+	"headerSourceSha256": "04deee41db85d94b60d5f2b83920ac4ab38b4186cd055300d502738a23e7d3b5",
+	"engine": "cargo rustc -p mason-c --lib --release --locked --crate-type staticlib + tools/mason-core/build-native.mjs prepareHeaders",
 	"targets": {
 		"x86_64-unknown-linux-gnu": {
-			"archiveSha256": "d4cf4eed70702ec63df291223aeffcd2443eb2f62cb3ed3d0769565d872276e2",
-			"headerSha256": "ef117af0d549542f22a50d90484e05b62eb9c7aca00b0aaeb9a6fe9723ca79f7"
+			"archiveSha256": "e0ba15bfc0424cddd64de0c5c5e8ce434e3f5d5d5f4391b704c643ac0d8a70a8",
+			"headerSha256": "3f45642ad32cf98c6c815b91ad58b01dc93ff59ffd2549b9f9992257831e7385"
 		},
 		"aarch64-unknown-linux-gnu": {
-			"archiveSha256": "c9961dacad609903dbbbb3cc365873ab5ed577079abfdd0e808ad186d2618da4",
-			"headerSha256": "ef117af0d549542f22a50d90484e05b62eb9c7aca00b0aaeb9a6fe9723ca79f7"
+			"archiveSha256": "5b1ae0c9a6731f60c76dcacce30610278a77fa3d9aa7fd46fbd43a95d6c58da2",
+			"headerSha256": "3f45642ad32cf98c6c815b91ad58b01dc93ff59ffd2549b9f9992257831e7385"
 		}
 	}
 }

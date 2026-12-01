@@ -47,6 +47,13 @@ bun run turbo run test:smooth-corners:android-input --filter=@octane-xplat/ui --
 
 Record the exact revision, target, device/API/density, artifact, assertions, and limitations in Silo. Geometry, native mask reads, OS input, accessibility, pixel parity, and dense-panel performance are separate evidence. Current fixtures do not qualify all of those areas. Native GTK and Windows adapters remain unsupported; do not promote package import/build results into support claims.
 
+On Linux with GTK 4.14, GJS, and Xvfb, verify the packaged GTK facade's path
+conversion. This checks the engine and typelib before a widget uses the path.
+
+```sh
+bun run turbo run test:mason-corners:gtk --filter=@octane-xplat/linux-gtk
+```
+
 ## Mason core beta.11 Android binding
 
 Mason core 1.0.0-beta.11's `setSmoothCorners` helper reads `native.style`. On the NativeScript Android probe host, the Mason view exposes `getStyle()` while `style` is undefined; the published helper throws before applying a setting. Mason core beta.12 resolves `getStyle()` as a fallback, so Xplat no longer patches that helper. The upstream release reports a packed NativeScript Android consumer test for updates and reset. This observation does not establish the behavior of other runtimes or iOS.

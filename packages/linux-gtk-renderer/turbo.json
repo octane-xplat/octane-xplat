@@ -51,6 +51,9 @@
 				"XPLAT_GTK_KEEP_A11Y"
 			]
 		},
+		"test:mason-corners:gtk": {
+			"cache": false
+		},
 		"typegen": {
 			"outputs": [
 				"dist/**"

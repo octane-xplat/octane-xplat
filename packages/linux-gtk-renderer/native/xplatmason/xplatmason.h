@@ -20,6 +20,21 @@
 G_BEGIN_DECLS
 
 /**
+ * xplat_mason_smooth_corner_path:
+ * @width: width in logical pixels
+ * @height: height in logical pixels
+ * @corners: (array length=corners_len): four corner configs in TL, TR, BR, BL order
+ * @corners_len: number of doubles in @corners
+ *
+ * Converts Mason's path commands into a GTK render path.
+ *
+ * Returns: (transfer full) (nullable): the resulting path, or NULL for invalid inputs
+ */
+GskPath *xplat_mason_smooth_corner_path(gdouble width, gdouble height,
+                                     const gdouble *corners,
+                                     gsize corners_len);
+
+/**
  * xplat_mason_engine_new:
  *
  * Creates a Mason engine instance.

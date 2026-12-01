@@ -17,6 +17,49 @@
 #define H(ptr) ((guint64)(guintptr)(ptr))
 #define P(handle) ((void *)(guintptr)(handle))
 
+GskPath *xplat_mason_smooth_corner_path(gdouble width, gdouble height,
+                                     const gdouble *corners,
+                                     gsize corners_len) {
+  uintptr_t count =
+      mason_smooth_corners_path(width, height, corners, corners_len, NULL, 0);
+  if (count == 0 || count % 8 != 0) return NULL;
+
+  g_autofree gdouble *commands = g_new(gdouble, count);
+  if (mason_smooth_corners_path(width, height, corners, corners_len, commands,
+                                count) != count) {
+    return NULL;
+  }
+
+  GskPathBuilder *builder = gsk_path_builder_new();
+  for (uintptr_t i = 0; i < count; i += 8) {
+    const gdouble *command = commands + i;
+    switch ((int)command[0]) {
+    case 0:
+      gsk_path_builder_move_to(builder, command[1], command[2]);
+      break;
+    case 1:
+      gsk_path_builder_line_to(builder, command[1], command[2]);
+      break;
+    case 2:
+      gsk_path_builder_cubic_to(builder, command[1], command[2], command[3],
+                                command[4], command[5], command[6]);
+      break;
+    case 3:
+      gsk_path_builder_svg_arc_to(builder, command[3], command[3], 0,
+                                  fabs(command[5]) > 180, command[5] > 0,
+                                  command[6], command[7]);
+      break;
+    case 4:
+      gsk_path_builder_close(builder);
+      break;
+    default:
+      gsk_path_builder_unref(builder);
+      return NULL;
+    }
+  }
+  return gsk_path_builder_free_to_path(builder);
+}
+
 // node handle -> reffed GtkWidget for leaf measure contexts.
 static GHashTable *xplat_leaf_widgets = NULL;
 

@@ -170,9 +170,9 @@ Mason owns mobile smooth surface painting and hidden-overflow clipping. The iOS 
 The AppKit component observes its native frame and the Core owner’s resolved
 overflow so layout and style changes refresh the appropriate paint layer.
 The AppKit facade pins Mason Core beta.15 and uses
-`mason_smooth_corners_path` for corner geometry. The GTK facade still pins
-`0cdc3c80` and needs matching engine artifacts, a facade operation and a
-runtime with the path APIs exposed through introspection. Windows Mason
+`mason_smooth_corners_path` for corner geometry. GTK also pins beta.15 and
+exposes its paths as `Gsk.Path` through the `XplatMason` typelib. The widget
+paint and clipping integration is still pending on GTK. Windows Mason
 Core beta.15 has a WinUI adapter. Xplat's Windows host still selects full
 MasonKit, so using that adapter requires qualifying the Windows engine switch
 and the existing scroll and overflow behavior with the matching DLL and WinMD.

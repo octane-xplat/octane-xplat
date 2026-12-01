@@ -12,6 +12,7 @@ const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'))
 const prebuiltDir = join(packageRoot, 'platforms', 'linux', 'prebuilt')
 const prebuilt = JSON.parse(readFileSync(join(prebuiltDir, 'manifest.json'), 'utf8'))
+const masonPin = JSON.parse(readFileSync(join(packageRoot, 'native/xplatmason/mason-core.pin.json'), 'utf8'))
 
 const LIB = 'libxplatmason-gtk.so'
 const TYPELIB = 'XplatMason-1.0.typelib'
@@ -111,7 +112,8 @@ test('the manifest covers both architectures with matching bytes', () => {
     const entry = prebuilt.architectures[arch]
 
     assert.ok(entry, `manifest entry for ${arch}`)
-    assert.equal(entry.revision, '0cdc3c80ea1b7cff74ce6b723f1d10a11f983a0d')
+    assert.equal(entry.revision, masonPin.revision)
+    assert.equal(entry.rustc, masonPin.rustc)
     assert.equal(entry.sha256[LIB], sha256(join(prebuiltDir, arch, LIB)), `${arch} .so sha`)
     assert.equal(
       entry.sha256[TYPELIB],
@@ -127,6 +129,16 @@ test('each shipped .so targets its directory architecture', () => {
 
     assert.equal(bytes.readUInt32LE(0), 0x464c457f, `${arch} is ELF`)
     assert.equal(bytes.readUInt16LE(18), machine, `${arch} e_machine`)
+  }
+})
+
+test('both libraries and typelibs expose the Mason path builder', () => {
+  const symbol = Buffer.from('xplat_mason_smooth_corner_path\0')
+
+  for (const arch of Object.keys(ELF_MACHINE)) {
+    for (const file of [LIB, TYPELIB]) {
+      assert.ok(readFileSync(join(prebuiltDir, arch, file)).includes(symbol), `${arch} ${file} path builder`)
+    }
   }
 })
 

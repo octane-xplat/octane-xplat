@@ -6,12 +6,10 @@
 #
 #   ./build-prebuilt.sh <x86_64|aarch64> [path-to-nativescript-mason-checkout]
 #
-# Upstream's `nx run nativescript-masonkit:build.native.desktop` requires an
-# Apple host at the pinned revision (packages/macos-appkit produces that
-# artifact on macOS). Linux uses the documented recipe instead —
-# `cargo rustc -p mason-c --lib --release --locked --crate-type staticlib`
-# plus `prepareHeaders` from tools/mason-core/build-native.mjs — recorded in
-# mason-core.pin.json and in the shipped prebuilt manifest.
+# Compile the pinned Rust archive here or supply it with
+# XPLAT_MASON_CORE_ARCHIVE. The archive must match the target hash in
+# mason-core.pin.json. prepareHeaders generates the matching C interface
+# from the pinned Mason checkout in either case.
 #
 # Cargo.lock is gitignored upstream, so the exact resolved dependency graph
 # is committed beside the pin as mason-core.Cargo.lock and copied into the
@@ -56,10 +54,19 @@ cp "$LOCK" "$MASON/Cargo.lock"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-rustup run stable cargo rustc --manifest-path "$MASON/Cargo.toml" \
-	-p mason-c --lib --release --locked --target "$TARGET" \
-	--target-dir "$WORK/cargo-target" --crate-type staticlib
-ARCHIVE="$WORK/cargo-target/$TARGET/release/libmason_c.a"
+ARCHIVE="${XPLAT_MASON_CORE_ARCHIVE:-}"
+PIN_RUSTC="$(pin rustc)"
+if [ -z "$ARCHIVE" ]; then
+	TOOLCHAIN="${XPLAT_MASON_RUST_TOOLCHAIN:-stable}"
+	[ "$(rustup run "$TOOLCHAIN" rustc --version)" = "$PIN_RUSTC" ] || {
+		echo "compiler differs from the pinned $PIN_RUSTC; select it with XPLAT_MASON_RUST_TOOLCHAIN" >&2
+		exit 1
+	}
+	rustup run "$TOOLCHAIN" cargo rustc --manifest-path "$MASON/Cargo.toml" \
+		-p mason-c --lib --release --locked --target "$TARGET" \
+		--target-dir "$WORK/cargo-target" --crate-type staticlib
+	ARCHIVE="$WORK/cargo-target/$TARGET/release/libmason_c.a"
+fi
 
 # prepareHeaders emits include/mason_native.h (+module.modulemap) in the
 # layout upstream's desktop artifact — and build.sh — consume.
@@ -69,8 +76,8 @@ HEADER="$WORK/include/mason_native.h"
 # ── 3. Verify the engine bytes against the pin's per-target hashes. ──
 ARCHIVE_SHA="$(sha "$ARCHIVE")"
 HEADER_SHA="$(sha "$HEADER")"
-PIN_ARCHIVE_SHA="$(pin "targets['$TARGET'].archiveSha256")"
-PIN_HEADER_SHA="$(pin "targets['$TARGET'].headerSha256")"
+PIN_ARCHIVE_SHA="$(pin "targets['$TARGET']?.archiveSha256 ?? null")"
+PIN_HEADER_SHA="$(pin "targets['$TARGET']?.headerSha256 ?? null")"
 if [ "$PIN_ARCHIVE_SHA" = "null" ]; then
 	if [ "${XPLAT_MASON_PIN_RECORD:-}" = "1" ]; then
 		node -e "
@@ -99,23 +106,27 @@ fi
 # ── 4. Stage the engine in the layout build.sh consumes, then build. ──
 CORE="$MASON/dist/native/mason-core/desktop/$TARGET"
 mkdir -p "$CORE/include"
-cp "$ARCHIVE" "$CORE/libMasonCore.a"
+if [ ! "$ARCHIVE" -ef "$CORE/libMasonCore.a" ]; then
+	cp "$ARCHIVE" "$CORE/libMasonCore.a"
+fi
 cp "$WORK/include/mason_native.h" "$WORK/include/module.modulemap" "$CORE/include/"
-node - "$CORE/manifest.json" "$REVISION" "$ARCHIVE_SHA" "$HEADER_SHA" <<'NODE'
-const [file, revision, archiveSha256, headerSha256] = process.argv.slice(2)
+node - "$CORE/manifest.json" "$PIN" "$TARGET" "$ARCHIVE_SHA" "$HEADER_SHA" <<'NODE'
+const [file, pinPath, target, archiveSha256, headerSha256] = process.argv.slice(2)
+const pin = JSON.parse(require('fs').readFileSync(pinPath, 'utf8'))
 require('fs').writeFileSync(
 	file,
 	JSON.stringify(
 		{
 			mode: 'desktop',
 			crate: 'mason-c',
-			revision,
-			toolchain: 'stable',
-			targets: [require('path').basename(require('path').dirname(file))],
+			revision: pin.revision,
+			toolchain: pin.toolchain,
+			rustc: pin.rustc,
+			targets: [target],
 			headerSha256,
-			cargoLockSha256: 'ae1730f204453c212d06d09398bb9b719b8a4f5081a69257fb07c758a54f3720',
-			preparation:
-				'cargo rustc -p mason-c --lib --release --locked --crate-type staticlib + prepareHeaders — upstream build.native.desktop requires an Apple host at this revision',
+			headerSourceSha256: pin.headerSourceSha256,
+			cargoLockSha256: pin.cargoLockSha256,
+			preparation: pin.engine,
 			archiveSha256,
 		},
 		null,
@@ -146,11 +157,12 @@ install -m 0755 "$HERE/$LIB" "$PREBUILT/$ARCH/$LIB"
 install -m 0644 "$HERE/$TYPELIB" "$PREBUILT/$ARCH/$TYPELIB"
 
 # ── 6. Record the build in the prebuilt manifest (one entry per arch). ──
-node - "$PREBUILT/manifest.json" "$ARCH" "$REVISION" <<'NODE'
-const [file, arch, revision] = process.argv.slice(2)
+node - "$PREBUILT/manifest.json" "$ARCH" "$PIN" <<'NODE'
+const [file, arch, pinPath] = process.argv.slice(2)
 const fs = require('fs')
 const path = require('path')
 const { execSync } = require('child_process')
+const pin = JSON.parse(fs.readFileSync(pinPath, 'utf8'))
 
 const prebuilt = path.dirname(file)
 const lib = `libxplatmason-gtk.so`
@@ -168,9 +180,9 @@ manifest.baseline = {
 	'minimum-glibc': '2.39',
 }
 manifest.architectures[arch] = {
-	revision,
-	toolchain: 'stable',
-	rustc: execSync('rustc --version', { encoding: 'utf8' }).trim(),
+	revision: pin.revision,
+	toolchain: pin.toolchain,
+	rustc: pin.rustc,
 	sha256: { [lib]: sha(lib), [typelib]: sha(typelib) },
 }
 fs.writeFileSync(file, JSON.stringify(manifest, null, '\t') + '\n')

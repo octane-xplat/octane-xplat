@@ -52,6 +52,7 @@
 		"build": "tsc --runExternalCode -p tsconfig.build.json && node build.mjs",
 		"prepack": "bun run turbo run build --filter=@octane-xplat/linux-gtk",
 		"test:packed-core": "node test/packed-core.mts",
+		"test:mason-corners:gtk": "arch=$(uname -m); mason=platforms/linux/prebuilt/$arch; GI_TYPELIB_PATH=$mason LD_LIBRARY_PATH=$mason xvfb-run -a gjs -m test/fixtures/smooth-corner-path.gtk.mjs",
 		"test:a11y": "node --test test/a11y.test.mts",
 		"typegen": "tsc --runExternalCode -p tsconfig.build.json && node build.mjs",
 		"test:runtime": "node --test --test-concurrency=1"
