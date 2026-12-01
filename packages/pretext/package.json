@@ -33,8 +33,8 @@
 			"gtk": "./dist/index.gtk.js",
 			"windows": "./dist/index.windows.js",
 			"web": "./dist/index.web.js",
-			"browser": "./dist/index.web.js",
 			"native": "./dist/index.js",
+			"browser": "./dist/index.web.js",
 			"default": "./dist/index.js"
 		},
 		"./rich-inline": {
@@ -44,8 +44,8 @@
 			"gtk": "./dist/rich-inline.gtk.js",
 			"windows": "./dist/rich-inline.windows.js",
 			"web": "./dist/rich-inline.web.js",
-			"browser": "./dist/rich-inline.web.js",
 			"native": "./dist/rich-inline.js",
+			"browser": "./dist/rich-inline.web.js",
 			"default": "./dist/rich-inline.js"
 		}
 	},

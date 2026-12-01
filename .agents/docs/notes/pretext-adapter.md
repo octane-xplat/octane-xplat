@@ -6,7 +6,7 @@ This is source and API evidence from the pinned Pretext package, not runtime evi
 
 On NativeScript mobile, Pretext 1.0.0 uses the FormatJS 12.3.0 JavaScript segmenter. The Thai sample `ภาษาไทยไม่มีช่องว่าง` produced clusters inside dictionary words. Check actual line breaks before relying on Thai word boundaries. See the [public segmentation example](../../../docs/packages/package-pretext.md#font-strings-and-language-segmentation).
 
-Check the packed adapter with the matching native toolchain before release. In a mixed-version fixture, the published 0.20.0 toolchain selected the checkout 0.21.0 adapter's browser export on Android and iOS. A native-only alias to the adapter's `dist/index.js` let the fixture qualify its measurement and segmentation behavior.
+Keep the `native` export condition before the generic `browser` condition in both package entry points. NativeScript's Vite build can match both conditions. The browser-first order selected `dist/index.web.js` in a packed Android starter and failed the platform boundary check. Verify resolution with both conditions active, then use the packed native starter build to check the full import graph.
 
 Pretext 1.0 also calls `atob` to unpack its line-breaking tables on first use. The AppKit JavaScriptCore host returned `undefined` from the decoder, and `prepareWithSegments()` failed in `unpackTable()`. The native adapter keeps a working host decoder or installs a JavaScript implementation. Keep that check beside the measurement context setup. The macOS adapter ships JavaScript and uses the host's existing AppKit link and metadata for all its calls.
 
