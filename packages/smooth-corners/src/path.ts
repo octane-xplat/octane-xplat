@@ -1,7 +1,5 @@
-/** Shared smooth-corner path generation — pure TS, no DOM. Emits one
- *  `PathCommand[]` (absolute coords, arcs already center-parameterized) that
- *  web stringifies to `d`, iOS feeds `CGPathAdd*`, Android feeds
- *  `android.graphics.Path`, and macOS feeds `NSBezierPath`.
+/** Web smooth-corner geometry. Generates absolute path commands and SVG path data
+ *  without DOM access. Native adapters obtain their geometry from Mason.
  *
  *  Lisse curves (`squircle`/`superellipse`/`clothoid`/`arc`) delegate to
  *  `@lisse/core/path`; `continuous` is our own builder — the Rosenfeld
@@ -636,32 +634,4 @@ export function smoothPathD(width: number, height: number, options: CornerOption
   }
 
   return commandsToD(generateCommands(width, height, options))
-}
-
-/** Mirror a command list across the horizontal axis for a height-`h` box —
- *  AppKit's y-up layer coordinates need this (UIKit/Android Canvas are
- *  y-down like SVG). Arcs invert sweep; startDeg flips sign. */
-export function flipCommandsY(cmds: PathCommand[], h: number): PathCommand[] {
-  return cmds.map((c) => {
-    switch (c.c) {
-      case 'M':
-      case 'L':
-        return { c: c.c, x: c.x, y: h - c.y }
-      case 'C':
-        return { c: 'C', x1: c.x1, y1: h - c.y1, x2: c.x2, y2: h - c.y2, x: c.x, y: h - c.y }
-      case 'A':
-        return {
-          c: 'A',
-          cx: c.cx,
-          cy: h - c.cy,
-          r: c.r,
-          startDeg: -c.startDeg,
-          sweepDeg: -c.sweepDeg,
-          x: c.x,
-          y: h - c.y,
-        }
-      case 'Z':
-        return c
-    }
-  })
 }

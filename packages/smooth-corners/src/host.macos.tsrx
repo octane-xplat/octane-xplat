@@ -7,8 +7,7 @@ import {
   type NSView,
 } from '@octane-xplat/platform/macos'
 
-import { generateCommands } from './path'
-import { toCGPath } from './apply.macos'
+import { createMasonCornerPath } from './apply.macos'
 import type { CornerOptions } from './props'
 import { useCornerBinding, type CornerHostRef } from './host-binding.tsrx'
 
@@ -40,7 +39,7 @@ function bindCorners(host: object, options: CornerOptions) {
       previous = layer.mask
     }
 
-    const path = toCGPath(generateCommands(width, height, options), height)
+    const path = createMasonCornerPath(width, height, options)
 
     CATransaction.begin()
     try {

@@ -29,9 +29,9 @@ preserve scrolling. The default styling returns when the prop is removed.
 NativeScript label, image, and other foreign hosts require their own clipping
 integration. A surrounding `View` can own the clip today.
 
-The host bindings share the browser path generator between DOM and AppKit
-Core Graphics. The mobile binding uses Mason's setter and leaves authored
-overflow and radii with Mason. Web and AppKit apply a host clip that can cut
+The web binding uses the browser path generator. AppKit paints Core Graphics paths
+from Mason's native commands. The mobile binding uses Mason's setter and leaves
+authored overflow and radii with Mason. Web and AppKit apply a host clip that can cut
 off outer paint. Those host clips do not redraw a CSS border as a stroked path.
 Use the standalone component for independent surface, content, border, and
 shadow ownership. Native Windows and GTK reject the primitive prop.
@@ -124,7 +124,7 @@ The outer wrapper owns parent layout metadata and inline box geometry. The conte
 `path.ts` emits a `PathCommand[]` (`M/L/C/A/Z`, absolute) — parse `@lisse/core`'s
 `generatePath()` `d` (emitters only produce `M l c a z`, circular arcs only)
 and stitch `continuous` corners from the Rosenfeld table. The command list is
-the browser reference and the AppKit fallback. Mason core generates the mobile surfaces, content clips, and outer shadow geometry in Rust against that reference. AppKit imports only `@lisse/core/path`, which can run without DOM globals, until its native engine pin and facade expose Mason commands.
+the browser reference. Mason generates native corner geometry against that reference. The mobile and AppKit adapters use Mason commands for their native shadow paths. Runtime imports of `@lisse/core/path` are confined to web.
 
 ## Per-platform rendering
 
@@ -167,10 +167,12 @@ Mason owns mobile smooth surface painting and hidden-overflow clipping. The iOS 
 
 `shadow` is explicitly supported on web/iOS/AppKit and throws on Android. `android.elevation` is native elevation in DIPs, with OS-controlled appearance. Web spread regenerates the larger/smaller silhouette, matching the native shadow-path approach. Portable border/shadow color syntax is CSS hex (alpha last), comma-separated rgb()/rgba(), or transparent; reject unsupported syntax rather than substituting black. Numeric validation rejects non-finite/negative radii and widths, smoothing outside [0,1], exponents below 2, and invalid shadow values before native drawing.
 
-The AppKit and GTK facades currently pin Mason `0cdc3c80`, which predates
-`mason_smooth_corners_path`. They need matching engine artifacts and a facade
-that forwards the packed path to their painters. GTK path clipping also needs
-a runtime and introspection bindings that expose the path APIs. Windows Mason
+The AppKit component observes its native frame and the Core owner’s resolved
+overflow so layout and style changes refresh the appropriate paint layer.
+The AppKit facade pins Mason Core beta.15 and uses
+`mason_smooth_corners_path` for corner geometry. The GTK facade still pins
+`0cdc3c80` and needs matching engine artifacts, a facade operation and a
+runtime with the path APIs exposed through introspection. Windows Mason
 Core beta.15 has a WinUI adapter. Xplat's Windows host still selects full
 MasonKit, so using that adapter requires qualifying the Windows engine switch
 and the existing scroll and overflow behavior with the matching DLL and WinMD.

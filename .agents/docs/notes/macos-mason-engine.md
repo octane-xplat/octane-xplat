@@ -15,7 +15,9 @@ shipped header — no hand-declared externs — and `build.sh` verifies the
 consumed archive/header bytes against `native/xplatmason/mason-core.pin.json`
 (revision, toolchain, sha256s) before linking. To move the pin, update the
 pin file with the new revision and the hashes from that revision's desktop
-manifest, then rerun `build.sh`.
+manifest, then rerun `build.sh`. The current pin uses Mason Core beta.15. The
+facade exposes `smoothCornerPath` for the shared Rust corner generator, which
+returns eight-double, y-down records for the AppKit corner painter.
 
 ## Upstream limitation: no x86_64-apple-darwin desktop target
 
@@ -85,7 +87,7 @@ the resulting auto height and retained child identity.
 `mason_style_set_with_values` treats `-1` as "keep the previous value" for
 concrete enum slots — `display`, `position`, `direction`, `flexDirection`,
 `flexWrap`, `overflow`/`overflowX`/`overflowY`, `gridAutoFlow`, `textAlign`,
-and `boxSizing` (verified in mason-core `update_from_ffi` at the pinned
+and `boxSizing` (verified in mason-core `update_from_ffi` at the former pin
 `0cdc3c80`: those fields only write when the enum decodes). Only the `Option`
 alignment fields (`alignItems`, `alignSelf`, `alignContent`, `justifyItems`,
 `justifySelf`, `justifyContent`) reset to `None` on `-1`, and the grid
@@ -104,15 +106,14 @@ pin moves.
 
 ## Grid row tracks ignore the container's definite height
 
-At the pinned `0cdc3c80`, `fr` and `auto` row tracks size to max-content
+At the former pin `0cdc3c80`, `fr` and `auto` row tracks size to max-content
 even when the grid container's height is definite — a `gridTemplateRows:
 '1fr'` row lets a cell child overflow the container instead of bounding it
 (verified on AppKit/JSC: a `1fr` row yielded a 1040-tall child inside an
 803-tall pinned grid, while `1fr` columns did honor the container width).
 Percent row tracks do resolve against the container height, and
-`minmax(0, …)`/length tracks can also express bounds. Until the pin moves,
-row-axis `fr`/`auto` sizing cannot bound children to a definite grid height;
-use percent or length tracks where the row axis must constrain.
+`minmax(0, …)`/length tracks can also express bounds. Use percent or length tracks where the row axis must constrain until the
+current engine is qualified for this case.
 
 Related: a static-block child's `height: '100%'` did not resolve against
 the pinned root in the same fixture — absolute insets (top/bottom) are the

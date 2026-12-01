@@ -4,10 +4,9 @@ import { stripTypeScriptTypes } from 'node:module'
 import { runInNewContext } from 'node:vm'
 import { test } from 'node:test'
 import { computeCascade, registerStylesheet, stylesheetScope } from '@octane-xplat/css-engine'
-import { flipCommandsY, generateCommands } from '../src/path.ts'
 import { colorChannels } from '../src/validation.ts'
 import { clipsChildren } from '../src/surface.ts'
-import { writeMasonPath } from '../src/mason-commands.ts'
+import { packMasonCorners, writeMasonPath } from '../src/mason-commands.ts'
 
 function load(platform, globals) {
   const source = readFileSync(new URL(`../src/apply.${platform}.ts`, import.meta.url), 'utf8')
@@ -16,10 +15,9 @@ function load(platform, globals) {
     .replace(/^export /gm, '')
 
   const context = {
-    generateCommands,
     writeMasonPath,
+    packMasonCorners,
     colorChannels,
-    flipCommandsY,
     Color: class {
       constructor(value) {
         this.ios = { CGColor: value }
@@ -286,15 +284,52 @@ test('Android: the outer shadow remains unclipped and clears when removed', () =
 })
 
 const macos = load('macos', {
+  NSThread: { mainThread: { threadDictionary: {
+    objectForKey(key) {
+      assert.equal(key, 'xplatMasonHost')
+      return {
+        performSelectorWithObjectWithObject(selector, op, args) {
+          assert.equal(selector, 'invoke:args:')
+          assert.equal(op, 'smoothCornerPath')
+          assert.equal(args[2].length, 20)
+          const commands = [
+            0, 20, 0, 0, 0, 0, 0, 0,
+            3, 20, 20, 20, 0, 90, 20, 40,
+            4, 0, 0, 0, 0, 0, 0, 0,
+          ]
+          return { count: commands.length, objectAtIndex: (index) => commands[index] }
+        },
+      }
+    },
+  } } },
   CAShapeLayer: { new: () => ({ removeFromSuperlayer() {} }) },
-  CGPathCreateMutable: () => ({}),
-  CGPathMoveToPoint() {},
+  CGPathCreateMutable: () => [],
+  CGPathMoveToPoint(path, _transform, x, y) { path.push(['M', x, y]) },
   CGPathAddLineToPoint() {},
   CGPathAddCurveToPoint() {},
-  CGPathAddArc() {},
-  CGPathCloseSubpath() {},
+  CGPathAddArc(path, _transform, ...args) { path.push(['A', ...args]) },
+  CGPathCloseSubpath(path) { path.push(['Z']) },
   NSColor: { blackColor: { CGColor: 'black' } },
   NSMakeSize: (width, height) => ({ width, height }),
+})
+
+test('AppKit packs corner options and mirrors Mason path points and arcs into layer space', () => {
+  assert.deepEqual(packMasonCorners({
+    topLeft: { radius: 12, curve: 'squircle', smoothing: 0.6, preserveSmoothing: false },
+    topRight: { radius: 18, curve: 'superellipse', exponent: 6 },
+    bottomLeft: 8,
+  }), [
+    12, 1, 0.6, 4, 0,
+    18, 2, 0.65, 6, 1,
+    0, 0, 0.65, 4, 1,
+    8, 0, 0.65, 4, 1,
+  ])
+  const path = macos.createMasonCornerPath(200, 120, 24)
+  assert.deepEqual(path, [
+    ['M', 20, 120],
+    ['A', 20, 100, 20, -0, -Math.PI / 2, true],
+    ['Z'],
+  ])
 })
 
 test('macOS: default content is unmasked and hidden clipping can be removed', () => {

@@ -9,7 +9,7 @@
 		"facade": "native/xplatmason/XPLMason.m",
 		"mason": {
 			"repository": "https://github.com/octane-xplat/nativescript-mason",
-			"revision": "0cdc3c80ea1b7cff74ce6b723f1d10a11f983a0d",
+			"revision": "ac4ba316b293dee8820b6aa59d468635713e1776",
 			"crate": "mason-c",
 			"toolchain": "stable",
 			"pin": "native/xplatmason/mason-core.pin.json"
@@ -17,10 +17,10 @@
 		"engine": {
 			"artifact": "dist/native/mason-core/desktop/aarch64-apple-darwin",
 			"rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
-			"archiveSha256": "3e68f43009b732df983e9b7f76cbdfa075cdc3569af2756bfe4c550889d61617",
-			"headerSha256": "4da33f0446f6da08f0bf3cb7f72bd509adf14e1c68fc1380881efc2de9a24193",
-			"headerSourceSha256": "deb575db60cc8142f0255fa0784d835dded067e244b822508a4b7d653d638769",
-			"cargoLockSha256": "82ed9a6fcd4e2381ff382d129a7f881eabc4f56bfd0ae65c06f16eba89a29aa4",
+			"archiveSha256": "3230fbcd818c9938a4cc28f34c359be9a272af6fca970236adc323830aa8ecde",
+			"headerSha256": "51be4b3b15c9dc4ec91d5d0d5e099912583fb8ee374199504c04d3cfea7adfe3",
+			"headerSourceSha256": "04deee41db85d94b60d5f2b83920ac4ab38b4186cd055300d502738a23e7d3b5",
+			"cargoLockSha256": "5f70c81e5193defe4c8d5070ea7f66cb117ec3190bbeda6f395fc2f0898fffa4",
 			"slices": {
 				"arm64": "pinned archive aarch64-apple-darwin",
 				"x86_64": "built from crate source at the pinned revision — upstream ships no x86_64-apple-darwin desktop target"
@@ -28,6 +28,6 @@
 		}
 	},
 	"sha256": {
-		"libxplatmason.dylib": "b1b9c76cc2f1826b3760caea1a7893f34873e94cd6505395c65feba3d2b7fef4"
+		"libxplatmason.dylib": "5474005082658436fe3e7f2078d7488825a377a28b3fc48f95caf9a93b301734"
 	}
 }

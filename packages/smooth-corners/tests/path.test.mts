@@ -5,7 +5,6 @@ import {
   smoothPathD,
   parsePath,
   commandsToD,
-  flipCommandsY,
 } from '../src/path.ts'
 
 const R = 10
@@ -82,18 +81,6 @@ test('commandsToD round-trips through parsePath', () => {
   assert.equal(reparsed.length, cmds.length)
   for (let i = 0; i < cmds.length; i++) {
     assert.equal(reparsed[i].c, cmds[i].c)
-  }
-})
-
-test('flipCommandsY mirrors for y-up (macOS) layer space', () => {
-  const cmds = generateCommands(W, H, { radius: R, curve: 'continuous' })
-  const flipped = flipCommandsY(cmds, H)
-
-  assert.equal(flipped[0].y, H) // top edge → bottom in y-up
-  for (const c of flipped) {
-    if (c.c === 'A') {
-      assert.ok(c.sweepDeg <= 0)
-    }
   }
 })
 

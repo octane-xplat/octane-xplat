@@ -1,7 +1,7 @@
-import { flipCommandsY, generateCommands } from './path'
+import { NSThread } from '@octane-xplat/platform/macos'
+import { packMasonCorners, writeMasonPath } from './mason-commands'
 import { colorChannels } from './validation.ts'
-import type { PathCommand } from './path'
-import type { SmoothCornersProps } from './props'
+import type { CornerOptions, SmoothCornersProps } from './props'
 
 declare const CGPathCreateMutable: any
 declare const CGPathMoveToPoint: any
@@ -19,42 +19,33 @@ function colorValue(input: string | undefined): any {
   return NSColor.colorWithSRGBRedGreenBlueAlpha(r / 255, g / 255, b / 255, a)
 }
 
-/** Build Core Graphics directly: the AppKit bridge does not expose
- * NSBezierPath.CGPath. Mirror the shared y-down geometry once for layer space. */
-export function toCGPath(cmds: PathCommand[], h: number): any {
-  const path = CGPathCreateMutable()
-  const rad = (degrees: number) => (degrees * Math.PI) / 180
-
-  for (const c of flipCommandsY(cmds, h)) {
-    switch (c.c) {
-      case 'M':
-        CGPathMoveToPoint(path, null, c.x, c.y)
-        break
-      case 'L':
-        CGPathAddLineToPoint(path, null, c.x, c.y)
-        break
-      case 'C':
-        CGPathAddCurveToPoint(path, null, c.x1, c.y1, c.x2, c.y2, c.x, c.y)
-        break
-      case 'A':
-        CGPathAddArc(
-          path,
-          null,
-          c.cx,
-          c.cy,
-          c.r,
-          rad(c.startDeg),
-          rad(c.startDeg + c.sweepDeg),
-          c.sweepDeg < 0,
-        )
-
-        break
-      case 'Z':
-        CGPathCloseSubpath(path)
-        break
-    }
+/** Mason uses y-down coordinates. Mirror them once into AppKit layer space. */
+export function createMasonCornerPath(width: number, height: number, options: CornerOptions): any {
+  const host = NSThread.mainThread.threadDictionary.objectForKey('xplatMasonHost')
+  const commands = host?.performSelectorWithObjectWithObject(
+    'invoke:args:',
+    'smoothCornerPath',
+    [width, height, packMasonCorners(options)],
+  )
+  if (!commands) {
+    throw new Error('AppKit could not get smooth corner geometry from Mason')
   }
 
+  const values = Array.from({ length: Number(commands.count) }, (_, index) =>
+    Number(commands.objectAtIndex(index)),
+  )
+  const path = CGPathCreateMutable()
+  const rad = (degrees: number) => (degrees * Math.PI) / 180
+  writeMasonPath(values, {
+    moveTo: (x, y) => CGPathMoveToPoint(path, null, x, height - y),
+    lineTo: (x, y) => CGPathAddLineToPoint(path, null, x, height - y),
+    cubicTo: (x1, y1, x2, y2, x, y) =>
+      CGPathAddCurveToPoint(path, null, x1, height - y1, x2, height - y2, x, height - y),
+    arcTo(cx, cy, radius, start, sweep) {
+      CGPathAddArc(path, null, cx, height - cy, radius, rad(-start), rad(-start - sweep), sweep > 0)
+    },
+    close: () => CGPathCloseSubpath(path),
+  })
   return path
 }
 
@@ -82,7 +73,7 @@ export function applySmoothClip(
 
   view.wantsLayer = true
 
-  const path = toCGPath(generateCommands(w, h, props.corners), h)
+  const path = createMasonCornerPath(w, h, props.corners)
 
   let mask = view[MASK_KEY] as any
 
@@ -91,6 +82,7 @@ export function applySmoothClip(
     view[MASK_KEY] = mask
   }
 
+  mask.frame = view.layer.bounds
   mask.path = path
   view.layer.mask = mask
 
@@ -146,7 +138,7 @@ export function applySmoothShadow(
     return
   }
 
-  const path = toCGPath(generateCommands(gw, gh, props.corners), gh)
+  const path = createMasonCornerPath(gw, gh, props.corners)
 
   layer.shadowPath = path
   layer.shadowColor = colorValue(shadow.color).CGColor

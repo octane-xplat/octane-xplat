@@ -20,6 +20,7 @@
 //   layout    [NSValue node]                -> NSArray<NSNumber *> flat
 //                                            22-float preorder records
 //   natural   [NSValue node]                -> @[w, h] max-content size
+//   smoothCornerPath [w, h, NSArray of 20 corner values] -> flat Mason path commands
 @interface XPLMason : NSObject
 
 - (id)invoke:(NSString *)op args:(NSArray *)args;

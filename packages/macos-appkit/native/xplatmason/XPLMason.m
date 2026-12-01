@@ -273,7 +273,39 @@ static void XSetStyle(CMason *engine, CMasonNode *node, NSDictionary *s) {
   }
 }
 
+static NSArray<NSNumber *> *XPLSmoothCornerPath(double width, double height, NSArray<NSNumber *> *values) {
+  double corners[20];
+  if (values.count != sizeof(corners) / sizeof(*corners)) {
+    return nil;
+  }
+  for (NSUInteger i = 0; i < values.count; i++) {
+    corners[i] = values[i].doubleValue;
+  }
+
+  size_t count = mason_smooth_corners_path(width, height, corners, values.count, NULL, 0);
+  if (!count) {
+    return nil;
+  }
+  double *commands = malloc(count * sizeof(*commands));
+  if (!commands) {
+    return nil;
+  }
+  NSArray<NSNumber *> *result = nil;
+  if (mason_smooth_corners_path(width, height, corners, values.count, commands, count) == count) {
+    NSMutableArray<NSNumber *> *boxed = [NSMutableArray arrayWithCapacity:count];
+    for (size_t i = 0; i < count; i++) {
+      [boxed addObject:@(commands[i])];
+    }
+    result = boxed;
+  }
+  free(commands);
+  return result;
+}
+
 - (id)invoke:(NSString *)op args:(NSArray *)args {
+  if ([op isEqualToString:@"smoothCornerPath"]) {
+    return XPLSmoothCornerPath([args[0] doubleValue], [args[1] doubleValue], args[2]);
+  }
   if ([op isEqualToString:@"scale"]) {
     mason_set_device_scale(_engine, [args[0] floatValue]);
     return nil;
