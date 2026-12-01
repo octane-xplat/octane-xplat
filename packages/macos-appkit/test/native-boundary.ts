@@ -32,6 +32,10 @@ export class CATransform3DScale extends NativeObject {}
 export class CATransform3DTranslate extends NativeObject {}
 export class CGPathAddArcToPoint extends NativeObject {}
 export class CGPathAddPath extends NativeObject {}
+export class CGPathAddRect extends NativeObject {}
+export class CGPathCreateCopyByStrokingPath extends NativeObject {}
+export const CGLineCap = { Butt: 0 }
+export const CGLineJoin = { Round: 1 }
 export class CGPathAddLineToPoint extends NativeObject {}
 export class CGPathCloseSubpath extends NativeObject {}
 export class CGPathCreateMutable extends NativeObject {}

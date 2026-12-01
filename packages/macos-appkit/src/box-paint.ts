@@ -421,6 +421,9 @@ export function createBoxPaint() {
       }
 
       if (state.current()) {
+        if (node.smoothCorners) {
+          outlines.syncOutlineGeometry(node, state)
+        }
         syncFrameLease(node, state)
       }
     } finally {

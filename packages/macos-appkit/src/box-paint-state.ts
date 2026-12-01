@@ -100,4 +100,5 @@ export interface BoxPaintState {
   outlineShapes?: Partial<Record<BorderSide, CAShapeLayer[]>> & { stroke?: CAShapeLayer }
   outlineWarnings?: Set<string>
   outlineResize?: () => void
+  smoothOutlineBands?: Partial<Record<'inside' | 'outside', { shape: CAShapeLayer; mask: CAShapeLayer }>>
 }

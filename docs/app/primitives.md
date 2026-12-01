@@ -186,6 +186,25 @@ export function TripPhoto(props: { src: string }) {
 
 [See the complete example](../../examples/styling/primitive-corners.tsrx).
 
+On macOS AppKit, a solid CSS outline follows the smooth curve and can extend
+outside the child clip. Set its width, color, and gap with the usual outline
+properties.
+
+```tsx
+import { Text, View } from '@octane-xplat/ui'
+
+export function SelectedTrip() {
+  return (
+    <View
+      corners={16}
+      style={{ overflow: 'hidden', outlineWidth: 2, outlineStyle: 'solid', outlineColor: '#245', outlineOffset: 3 }}
+    >
+      <Text>Kyoto</Text>
+    </View>
+  )
+}
+```
+
 ## A practical example
 
 For a small experiment in the starter, replace `src/App.tsrx` with this

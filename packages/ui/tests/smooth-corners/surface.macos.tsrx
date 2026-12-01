@@ -11,12 +11,15 @@ declare function CGPathContainsPoint(path: unknown, transform: null, point: { x:
 
 let updateOverflow: ((overflow: 'hidden' | 'visible') => void) | undefined
 let updateCorners: ((corners: number | undefined) => void) | undefined
+let updateOutlineOffset: ((offset: number) => void) | undefined
 
 export default function SurfaceProbe() @{
   const [overflow, setOverflow] = useState<'hidden' | 'visible'>('visible')
   const [corners, setCorners] = useState<number | undefined>(9999)
+  const [outlineOffset, setOutlineOffset] = useState(3)
   updateOverflow = setOverflow
   updateCorners = setCorners
+  updateOutlineOffset = setOutlineOffset
 
   <masonview>
     <SmoothCorners
@@ -35,6 +38,7 @@ export default function SurfaceProbe() @{
         width: 150, height: 40, overflow, backgroundColor: '#dbeafe',
         borderRadius: 8, borderWidth: 2, borderColor: '#245',
         boxShadow: '0 2px 4px rgba(0, 0, 0, 0.35)',
+        outlineWidth: 2, outlineStyle: 'solid', outlineColor: '#245', outlineOffset,
       }}
     >
       <label text="Pill" />
@@ -98,6 +102,30 @@ export async function run(ctx: ProbeContext) {
   ctx.assert('outset shadow stays on a sibling layer', Boolean(shadow), true)
   ctx.assert('unspread shadow uses the fill path', Boolean(shadow && CGPathEqualToPath(shadow.shadowPath, fill.path)), true)
 
+  const outlineLayer = (pad: number) => {
+    const layers = pill.layer.superlayer.sublayers
+    return Array.from({ length: Number(layers.count) }, (_, index) => layers.objectAtIndex(index))
+      .find((layer) => layer.bounds.origin.x === -pad && layer.sublayers?.count > 0)
+  }
+  const outline = await ctx.waitFor(() => outlineLayer(5), { timeout: 3000 })
+  const band = outline.sublayers.objectAtIndex(0)
+  const bandCovers = (layer: any, x: number, y: number) =>
+    CGPathContainsPoint(layer.path, null, { x, y }, true) &&
+    CGPathContainsPoint(layer.mask.path, null, { x, y }, true)
+  ctx.assert('solid outline paints outside the hidden host mask', bandCovers(band, 75, 44), true)
+  ctx.assert('solid outline leaves an offset gap', bandCovers(band, 75, 42), false)
+  ctx.assert('solid outline stops at the authored width', bandCovers(band, 75, 46), false)
+  ctx.assert('solid outline follows the cut away pill corner', bandCovers(band, -4.5, 44.5), false)
+  updateOutlineOffset!(-1)
+  const crossing = await ctx.waitFor(() => {
+    const host = outlineLayer(1)
+    return host?.sublayers.count === 2 ? host : undefined
+  }, { timeout: 3000 })
+  ctx.assert('a negative outline offset straddles the edge', (
+    bandCovers(crossing.sublayers.objectAtIndex(0), 75, 40.5) &&
+    bandCovers(crossing.sublayers.objectAtIndex(1), 75, 39.5)
+  ), true)
+
   updateOverflow!('visible')
   await ctx.waitFor(() => !pill.layer.mask, { timeout: 3000 })
   ctx.assert('visible overflow removes the primitive mask', Boolean(pill.layer.mask), false)
@@ -105,6 +133,7 @@ export async function run(ctx: ProbeContext) {
   await ctx.waitFor(() => pill.layer.cornerRadius === 8, { timeout: 3000 })
   ctx.assert('removing corners restores CSS radius', pill.layer.cornerRadius, 8)
   ctx.assert('removing corners removes the shaped fill', Boolean(fill.superlayer), false)
+  ctx.assert('removing corners removes its sibling outline', Boolean(crossing.superlayer), false)
   ctx.assert('removing corners restores the background color', Boolean(pill.layer.backgroundColor), true)
 
   const gradient = await ctx.waitFor(() => ctx.find('smooth-gradient'))

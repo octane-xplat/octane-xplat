@@ -31,7 +31,7 @@ Reserve the selected physical device or simulator and native build capacity with
 
 The mobile probes import the UI renderer leaf to isolate Mason. Importing the full UI barrel in the isolated iOS probe loads the text engine and can fail during startup on Pretext’s Unicode property regexp. The packed consumer suite covers declaration resolution through the public mobile entry.
 
-The AppKit probe also mounts a pill-shaped `View`. It compares the fill, border, mask, and shadow paths, then verifies that removing `corners` restores CSS paint.
+The AppKit probe also mounts a pill-shaped `View`. It compares the fill, border, mask, and shadow paths. It checks the solid CSS outline’s width and gap outside hidden overflow, then verifies that removing `corners` restores CSS paint.
 
 ```sh
 bun run turbo run test:smooth-corners:android --filter=@octane-xplat/ui -- --device DEVICE_SERIAL

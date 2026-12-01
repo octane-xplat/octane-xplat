@@ -79,6 +79,12 @@ export class CAGradientLayer extends CALayer {
 export const CGPathCreateMutable = () => []
 export const CGPathAddPath = (path: unknown[], _matrix: unknown, other: unknown[]) =>
   path.push(...other)
+export const CGPathAddRect = (path: unknown[], _matrix: unknown, rect: unknown) =>
+  path.push(['rect', rect])
+export const CGPathCreateCopyByStrokingPath = (path: unknown[], _matrix: unknown, width: number) =>
+  [['stroke', path, width]]
+export const CGLineCap = { Butt: 0 }
+export const CGLineJoin = { Round: 1 }
 export const CGPathMoveToPoint = (path: unknown[], _matrix: unknown, ...values: number[]) =>
   path.push(['move', ...values])
 
