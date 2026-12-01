@@ -1,6 +1,6 @@
 /** @jsxImportSource @octane-xplat/jsx */
 import { Utils } from '@nativescript/core'
-import { SmoothCorners } from '@octane-xplat/ui'
+import { SmoothCorners } from '../../src/components/layout/smooth-corners/SmoothCorners.mobile.tsrx'
 import { useCornerHost } from '../../src/components/layout/smooth-corners/host.mobile.tsrx'
 import type { ProbeContext } from '../../../../tools/probe/context'
 

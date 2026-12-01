@@ -29,6 +29,8 @@ Use the existing installed browser engines. A missing engine is unavailable evid
 
 Reserve the selected physical device or simulator and native build capacity with the host resource broker before invoking native tasks. Pass an existing device ID explicitly; the package tasks never create or select devices. The Android task checks Mason border ownership, the outer elevation outline, resize, overflow and synthetic native touch dispatch. The iOS task checks the outer shadow path bounds after spread, the authored blur radius and overflow mask transitions. The AppKit task checks the hosted component’s overflow transitions, shadow placement, and the native path bounds for a pill and a spread shadow. iOS runtime behavior, disposal, background changes and broader layout remain separate qualifications. Native dispatch is separate from OS input.
 
+The mobile probes import the UI renderer leaf to isolate Mason. Importing the full UI barrel in the isolated iOS probe loads the text engine and can fail during startup on Pretext’s Unicode property regexp. The packed consumer suite covers declaration resolution through the public mobile entry.
+
 ```sh
 bun run turbo run test:smooth-corners:android --filter=@octane-xplat/ui -- --device DEVICE_SERIAL
 bun run turbo run test:smooth-corners:ios --filter=@octane-xplat/ui -- --device SIMULATOR_UDID
