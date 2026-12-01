@@ -3,7 +3,7 @@
 > Canvas/GPU surface for Octane xplat — web <canvas> + @nativescript/canvas (2D, WebGL/WebGL2, WebGPU/WGSL)
 
 Use one drawing component for 2D, WebGL, WebGL2, and WebGPU on web, iOS,
-Android, Windows, and Linux GTK.
+Android, Windows, Linux GTK, and macOS AppKit.
 
 ```sh
 bun add @octane-xplat/canvas
@@ -35,7 +35,8 @@ export function Drawing() {
 Pass `context` to have the leaf resolve it before `onReady`, or omit it and
 call `getContext` yourself — one kind per canvas, decided on first call.
 `onReady` fires after mount on web, on the plugin's `ready` event on
-iOS, Android, and Windows, and after the native widget loads on Linux GTK. For WebGPU,
+iOS, Android, and Windows. Linux GTK calls it after its widget loads, and
+macOS calls it after the view attaches and has a size. For WebGPU,
 `getGPU()` normalizes adapter/device acquisition across targets.
 
 ```tsx
@@ -86,15 +87,21 @@ bun run xplat build linux
 
 [Generated API reference](https://octane-xplat.goddardai.org/api-canvas).
 
+For macOS, [configure an AppKit app](../platform/macos-native.md) and build it
+with Xcode. The Canvas package adds a native view and includes its rendering
+engine in the app. AppKit uses CPU-backed 2D, OpenGL for WebGL and WebGL2,
+and Metal for WebGPU.
+
+```sh
+bun run xplat build macos
+```
+
 ## Keep a fallback when drawing is unavailable
 
-Native macOS/AppKit imports and mounts safely, but drawing is unsupported.
-`onReady` reports `context: null` after a neutral frame mounts; it does not
-announce a drawing surface. Its unavailable `canvas` handle returns `null`
-from `getContext()` for every kind, including `2d`, `webgl`, `webgl2`,
-`webgpu`, and `bitmaprenderer`. `getGPU()` also returns `null`, so no adapter
-or device can be acquired. Check these results before drawing and keep your
-own static fallback. For example, put this component in your app:
+`getContext()` returns `null` when the renderer cannot create the requested
+context. For example, AppKit has no `bitmaprenderer` context and a device may
+have no usable WebGPU adapter. Keep your static illustration until drawing
+succeeds.
 
 ```tsx
 import { Canvas, getGPU } from '@octane-xplat/canvas'
@@ -122,13 +129,9 @@ export function DrawingWithFallback() {
   )
 }
 
-// AppKit returns null here, before adapter/device acquisition.
 const gpu = getGPU()
+const adapter = await gpu?.requestAdapter()
 ```
-
-The AppKit backend for 2D, WebGL, and WebGPU remains deferred until a concrete
-consumer needs one and the implementation is approved. Native desktop shader
-effects remain unsupported. A DOM webview uses the separate web implementation.
 
 Per-target limits are recorded in
 [known limits](https://octane-xplat.goddardai.org/known-limits). Exercised by

@@ -3,6 +3,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync, realpathSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { runInNewContext } from 'node:vm'
 import { buildMacOSNative, discoverMacOSNative, nativeLoader } from '../dist/macos/native.js'
 
 function fixture(t) {
@@ -346,4 +347,51 @@ test('the loader dlopens prebuilt libraries from packaged and source paths', asy
 
   assert.match(dev, /dlopen/)
   assert.ok(dev.includes(realpathSync(join(engine, 'platforms/macos/prebuilt/libengine.dylib'))))
+})
+
+test('declared Node-API dependencies register before app code from dev and packaged paths', async (t) => {
+  const { app, engine } = prebuiltFixture(t)
+  const addon = join(app, 'node_modules/addon')
+  mkdirSync(addon)
+  writeFileSync(join(addon, 'package.json'), JSON.stringify({ name: 'addon', main: 'engine.node' }))
+  writeFileSync(join(addon, 'engine.node'), fatMachO())
+  writeFileSync(
+    join(engine, 'package.json'),
+    JSON.stringify({
+      name: 'engine',
+      dependencies: { addon: '1.0.0' },
+      xplat: { macos: { nodeApiAddons: ['addon'] } },
+    }),
+  )
+
+  const artifact = await buildMacOSNative(app)
+  assert.deepEqual(artifact.libraries, [])
+  const calls: string[] = []
+  const load = (path: string) => {
+    calls.push(path)
+    return { loaded: true }
+  }
+  const run = (packaged: boolean) => {
+    const scope = {
+      NSBundle: { mainBundle: { privateFrameworksPath: '/example/Frameworks' } },
+      __hostLoadNodeApiAddon: load,
+      __xplatNodeApiAddons: undefined,
+    }
+    runInNewContext(nativeLoader(artifact, { packaged }), scope)
+    assert.equal(JSON.stringify(scope.__xplatNodeApiAddons), '{"addon":{"loaded":true}}')
+  }
+  run(false)
+  run(true)
+  assert.deepEqual(calls, [
+    realpathSync(join(addon, 'engine.node')),
+    '/example/Frameworks/engine.node',
+  ])
+
+  // Make the path resolve to a regular file owned by a different dependency.
+  writeFileSync(
+    join(addon, 'package.json'),
+    JSON.stringify({ name: 'addon', main: '../engine/foreign.node' }),
+  )
+  writeFileSync(join(engine, 'foreign.node'), fatMachO())
+  assert.throws(() => discoverMacOSNative(app), /regular file in its package/)
 })

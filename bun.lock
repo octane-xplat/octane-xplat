@@ -658,6 +658,7 @@
       "version": "0.21.0",
       "dependencies": {
         "@nativescript/canvas": "3.0.17",
+        "@nativescript/canvas-napi-darwin-universal": "https://registry.npmjs.org/@nativescript/canvas-napi-darwin-universal/-/canvas-napi-darwin-universal-0.0.7.tgz",
         "@nativescript/font-manager": "1.0.22",
         "@octane-xplat/jsx": "workspace:*",
       },
@@ -4390,6 +4391,8 @@
     "@nativescript/camera": ["@nativescript/camera@7.0.0", "", { "dependencies": { "@nativescript-community/perms": "2.3.6" } }, "sha512-QyKvRqLnchWPV1T+s1Qx0rscnj03G7AK0kSLWW8dwDKXzFdc/EJUmp3nVaLuTxnphiaoUxqWp+o1FCV1TW64vQ=="],
 
     "@nativescript/canvas": ["@nativescript/canvas@3.0.17", "", { "dependencies": { "@nativescript/font-manager": "*" } }, "sha512-IJPB7xQXG2Q6dEaur9akHDWNCfVIBciPqupvL7mo1wS0uhiZhmbuoKPSdK+rPO6BPr/DfktQVWA1a172Sj5VPA=="],
+
+    "@nativescript/canvas-napi-darwin-universal": ["@nativescript/canvas-napi-darwin-universal@https://registry.npmjs.org/@nativescript/canvas-napi-darwin-universal/-/canvas-napi-darwin-universal-0.0.7.tgz", {}, "sha512-9f7JLHM5W7rS6OsxlPqouBn/wYEgxYSJXM1MDTtuWitrYu1HTpxzuC41eAEhOvSkAwD5MTRsJ0pD1UHzV7XeAg=="],
 
     "@nativescript/contacts": ["@nativescript/contacts@3.0.0", "", { "dependencies": { "@nativescript-community/perms": "2.3.6" } }, "sha512-gBOx3db0gJYaQnc4H/hwLxApEA0w5rsGz/nWk9aqmNnxfkyXUNNpWNaxqiplnPrIo9MCOEVVnbhXwm4GohvVLA=="],
 

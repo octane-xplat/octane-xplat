@@ -220,7 +220,8 @@ export function discoverMacOSNative(appRoot) {
     }
 
     if (config !== undefined || existsSync(nativeRoot)) {
-      if (!existsSync(nativeRoot)) {
+      const hasNativeSources = existsSync(nativeRoot)
+      if (!hasNativeSources && config?.nodeApiAddons === undefined) {
         throw new Error(`[macos-native] ${manifest.name}: platforms/macos is missing`)
       }
 
@@ -236,6 +237,7 @@ export function discoverMacOSNative(appRoot) {
         'resources',
         'notices',
         'prebuiltLibraries',
+        'nodeApiAddons',
       ])
 
       for (const key of Object.keys(config ?? {})) {
@@ -244,7 +246,7 @@ export function discoverMacOSNative(appRoot) {
         }
       }
 
-      const files = nativeFiles(nativeRoot)
+      const files = hasNativeSources ? nativeFiles(nativeRoot) : []
       const defaults = files.filter(
         (path) => inside(join(nativeRoot, 'src'), path) && compilerExtensions.has(extname(path)),
       )
@@ -265,6 +267,7 @@ export function discoverMacOSNative(appRoot) {
         strings(config?.prebuiltLibraries, `${manifest.name} prebuiltLibraries`),
         `${manifest.name} prebuiltLibraries`,
       )
+      const nodeApiAddons = strings(config?.nodeApiAddons, `${manifest.name} nodeApiAddons`)
 
       for (const path of prebuiltLibraries) {
         if (extname(path) !== '.dylib') {
@@ -274,9 +277,9 @@ export function discoverMacOSNative(appRoot) {
         }
       }
 
-      if (!sources.length && prebuiltLibraries.length) {
+      if (!sources.length && (prebuiltLibraries.length || nodeApiAddons.length)) {
         for (const key of Object.keys(config)) {
-          if (key !== 'prebuiltLibraries' && key !== 'notices') {
+          if (key !== 'prebuiltLibraries' && key !== 'nodeApiAddons' && key !== 'notices') {
             throw new Error(
               `[macos-native] ${manifest.name}: xplat.macos.${key} requires native sources`,
             )
@@ -395,21 +398,44 @@ export function discoverMacOSNative(appRoot) {
         leaves.push(leaf)
       }
 
-      if (prebuiltLibraries.length) {
-        const notices = leaf
-          ? null
-          : noticeFile(root, nativeRoot, config?.notices, `${manifest.name} notices`)
-
-        for (const path of prebuiltLibraries) {
-          const file = basename(path)
-
-          if (prebuiltFiles.has(file)) {
-            throw new Error(`[macos-native] Multiple packages ship prebuilt ${file}`)
-          }
-
-          prebuiltFiles.set(file, manifest.name)
-          prebuilt.push({ name: manifest.name, file, source: path, notices })
+      const notices = leaf
+        ? null
+        : noticeFile(root, nativeRoot, config?.notices, `${manifest.name} notices`)
+      for (const path of prebuiltLibraries) {
+        const file = basename(path)
+        if (prebuiltFiles.has(file)) {
+          throw new Error(`[macos-native] Multiple packages ship prebuilt ${file}`)
         }
+        prebuiltFiles.set(file, manifest.name)
+        prebuilt.push({ name: manifest.name, file, source: path, notices })
+      }
+
+      for (const addon of nodeApiAddons) {
+        if (!Object.hasOwn(deps, addon)) {
+          throw new Error(`[macos-native] ${manifest.name}: ${addon} must be a declared dependency`)
+        }
+        const dependencyRoot = packageRoot(root, addon)
+        if (!dependencyRoot) {
+          throw new Error(`[macos-native] ${manifest.name}: install the ${addon} Node-API dependency`)
+        }
+        const dependency = packages.get(dependencyRoot)
+        const main = dependency?.manifest.main
+        if (typeof main !== 'string' || extname(main) !== '.node' || isAbsolute(main)) {
+          throw new Error(`[macos-native] ${addon} must declare a package-relative .node main entry`)
+        }
+        const source = realpathSync(join(dependencyRoot, main))
+        const file = basename(source)
+        if (!inside(dependencyRoot, source) || !statSync(source).isFile()) {
+          throw new Error(`[macos-native] ${addon} must resolve to a regular file in its package`)
+        }
+        if (prebuilt.some((library) => library.addon === addon && library.source === source)) {
+          continue
+        }
+        if (prebuiltFiles.has(file) || prebuilt.some((library) => library.addon === addon)) {
+          throw new Error(`[macos-native] Multiple packages ship the Node-API add-on ${addon}`)
+        }
+        prebuiltFiles.set(file, manifest.name)
+        prebuilt.push({ name: addon, file, source, addon, notices })
       }
     }
 
@@ -1014,16 +1040,24 @@ export async function buildMacOSNative(
 
 /** Load native libraries before app JS; packaged paths remain valid after relocation. */
 export function nativeLoader(artifact, { packaged = false } = {}) {
+  const prebuilt = artifact.prebuilt ?? []
   const paths = [
-    ...(artifact.prebuilt ?? []).map((lib) => (packaged ? lib.file : lib.source)),
+    ...prebuilt.filter((lib) => !lib.addon).map((lib) => (packaged ? lib.file : lib.source)),
     ...artifact.libraries.map((lib) => (packaged ? lib.file : join(artifact.directory, lib.file))),
   ]
+  const addons = prebuilt
+    .filter((lib) => lib.addon)
+    .map((lib) => [lib.addon, packaged ? lib.file : lib.source])
+  const path = packaged ? 'String(NSBundle.mainBundle.privateFrameworksPath) + "/" + file' : 'file'
 
-  if (!paths.length) {
-    return ''
-  }
+  const libraries = paths.length
+    ? `globalThis.__xplatNativeHandles = ${JSON.stringify(paths)}.map(function(file) {\n  var path = ${path};\n  var handle = dlopen(path, 2 | 8);\n  if (!handle) throw Error("Native library failed to load: " + path + ": " + interop.stringFromCString(dlerror()));\n  return handle;\n});\n`
+    : ''
+  const register = addons.length
+    ? `globalThis.__xplatNodeApiAddons = Object.freeze(Object.fromEntries(${JSON.stringify(addons)}.map(function([name, file]) {\n  return [name, __hostLoadNodeApiAddon(${path})];\n})));\n`
+    : ''
 
-  return `globalThis.__xplatNativeHandles = ${JSON.stringify(paths)}.map(function(file) {\n  var path = ${packaged ? 'String(NSBundle.mainBundle.privateFrameworksPath) + "/" + file' : 'file'};\n  var handle = dlopen(path, 2 | 8);\n  if (!handle) throw Error("Native library failed to load: " + path + ": " + interop.stringFromCString(dlerror()));\n  return handle;\n});\n`
+  return libraries + register
 }
 
 export async function writeNativeBootstrap(artifact, path, options) {

@@ -1,15 +1,13 @@
 import type { ClassValue, CSSProperties } from 'octane/jsx-runtime'
 
 /** Canvas context kinds; availability is per platform — 'webgpu' resolves
- *  through the plugin shim on iOS, Android, Windows, and Linux GTK and `navigator.gpu` on web,
- *  'bitmaprenderer' availability varies by backend, and AppKit resolves no kind at all. */
+ *  through the native engine on iOS, Android, Windows, Linux GTK, and macOS
+ *  and through `navigator.gpu` on web. 'bitmaprenderer' availability varies by backend. */
 export type CanvasContextKind = '2d' | 'webgl' | 'webgl2' | 'webgpu' | 'bitmaprenderer'
 
 /** Payload passed to onReady once the canvas element exists. */
 export interface CanvasReady {
-  /** HTMLCanvasElement on web, the plugin's Canvas view on iOS, Android, Windows, and Linux GTK.
-   *  AppKit supplies an unavailable handle whose `getContext()` always
-   *  returns null; it is not a native drawing surface. */
+  /** The browser canvas on web and the platform's canvas handle on native. */
   canvas: any
   /** The resolved context for the `context` prop, or null when that
    *  kind is unsupported/unavailable. WebGPU still needs a device —
@@ -29,9 +27,8 @@ export interface CanvasProps {
    *  `getContext` to user code (only one kind per canvas — call once). */
   context?: CanvasContextKind
   /** Web: after mount. iOS, Android, and Windows: the plugin's `ready` event.
-   *  Linux GTK: after the native widget loads. AppKit: after the neutral frame
-   *  mounts, with context null. This callback does not guarantee drawing
-   *  or GPU readiness; check context or call canvas.getContext first. */
+   *  Linux GTK: after the native widget loads. AppKit: after the native view
+   *  is attached and laid out. Check the context before drawing. */
   onReady?: (ready: CanvasReady) => void
   /** Numeric values map to the element's width/height — on web that is
    *  the canvas *drawing buffer* size (pair with style for display

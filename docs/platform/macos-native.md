@@ -211,8 +211,8 @@ Files and include directories must remain inside `platforms/macos/`, including
 symlink targets. Missing inputs and unknown fields fail with the package name.
 All files in that tree, including private headers and imported support files,
 participate in cache invalidation. Framework/library inputs here name system
-SDK libraries; this interface does not install third-party native libraries,
-run arbitrary package build scripts, or load Node-API addons.
+SDK libraries. Declare prebuilt third-party libraries or Node-API add-ons
+through the package manifest.
 
 ### Ship a prebuilt dynamic library
 
@@ -246,10 +246,35 @@ copies it into `Contents/Frameworks` and signs it with the app. A `notices`
 file ships its text in `Contents/Resources/licenses/THIRD-PARTY-NOTICES.txt`.
 
 A package with `prebuiltLibraries` and no native sources is not a compile
-leaf: it needs no compilation toolchain, and only `prebuiltLibraries` and
-`notices` are allowed in its `xplat.macos`. A package may declare both
+leaf. Use `prebuiltLibraries`, `nodeApiAddons`, and `notices` in its
+`xplat.macos`. A package may declare both
 sources and prebuilt libraries; it then compiles normally and contributes
 both.
+
+### Register a prebuilt Node-API add-on
+
+Declare the package that ships the binary as a runtime dependency. Its
+`main` must point to a universal `.node` file in that package. The macOS
+host registers the listed add-ons before app JavaScript starts and makes their
+exports available by package name. Packaged apps sign the binary and load it
+from `Contents/Frameworks`.
+
+```json
+{
+  "dependencies": { "@example/native-engine": "1.2.0" },
+  "xplat": {
+    "macos": { "nodeApiAddons": ["@example/native-engine"] }
+  }
+}
+```
+
+```ts
+declare const __xplatNodeApiAddons: Record<string, { version: () => string }>
+
+export function engineVersion() {
+  return __xplatNodeApiAddons['@example/native-engine'].version()
+}
+```
 
 Declare other leaf packages as real `dependencies`, as on mobile. The CLI walks
 installed runtime dependencies and available peers/optional dependencies, with

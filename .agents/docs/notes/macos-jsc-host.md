@@ -362,6 +362,12 @@ legitimately unimplemented on class-cluster declaring classes.
   upstream fix for the reversed property synthesis; recheck after a
   runtimes pin bump.
 
+## Canvas and Node-API
+
+The Canvas leaf declares the exact universal Node-API artifact at its npm tarball URL. Its registry metadata lists Intel as `x86`, which Bun 1.4.4 omits on `darwin/x64`. The tarball contains both Mach-O slices. Use an ordinary registry version when upstream package metadata installs the universal binary on Apple Silicon and Intel. The macOS builder checks both slices and registers the add-on with the same Node-API environment as NativeScript. It loads only the installed dependencies named by `xplat.macos.nodeApiAddons` and stages their binaries in the signed app's Frameworks directory.
+
+The current NativeScript Canvas plugin lacks an AppKit backend. The legacy engine's Metal 2D path aborts in its autorelease pool during teardown. The AppKit Canvas uses CPU-backed 2D with a bitmap layer and copies external ImageData before passing bytes across the AppKit bridge. WebGL attaches an NSOpenGLView. WebGPU creates the surface from a CAMetalLayer directly. In the translated x86_64 probe, the engine crashed inside `canvas_native_webgpu_context_create_nsview` on the NSView route, while the direct layer route presented and exited cleanly. The [upstream issue](https://github.com/NativeScript/canvas/issues/131) tracks macOS support.
+
 ## Other verified host quirks
 
 Recorded where they were found rather than repeated here:

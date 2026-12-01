@@ -382,6 +382,38 @@ static js_value_t *host_now(js_env_t *env, js_callback_info_t *info) {
   return result;
 }
 
+static js_value_t *host_load_node_api_addon(js_env_t *env, js_callback_info_t *info) {
+  size_t argc = 1;
+  size_t length = 0;
+  js_value_t *argument = NULL;
+  char path[PATH_MAX];
+  if (js_get_callback_info(env, info, &argc, &argument, NULL, NULL) != 0 || argc != 1 ||
+      js_get_value_string_utf8(env, argument, (utf8_t *)path, sizeof path, &length) != 0 ||
+      length >= sizeof path - 1 || path[0] != '/') {
+    js_throw_error(env, "ERR_ADDON_PATH", "A Node-API add-on requires an absolute path");
+    return NULL;
+  }
+  void *handle = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+  if (!handle) {
+    js_throw_error(env, "ERR_ADDON_LOAD", dlerror());
+    return NULL;
+  }
+  register_module_fn register_addon = (register_module_fn)dlsym(handle, "napi_register_module_v1");
+  if (!register_addon) {
+    dlclose(handle);
+    js_throw_error(env, "ERR_ADDON_LOAD", "Missing napi_register_module_v1");
+    return NULL;
+  }
+  js_value_t *exports = NULL;
+  if (js_create_object(env, &exports) != 0) {
+    dlclose(handle);
+    return NULL;
+  }
+  // Class methods and finalizers keep addresses in the add-on after registration.
+  js_value_t *result = (js_value_t *)register_addon((napi_env)env, (napi_value)exports);
+  return result ? result : exports;
+}
+
 static int run_file(js_env_t *env, const char *path, int cjs, js_value_t **module_exports) {
   FILE *file = fopen(path, "rb");
   if (!file) { perror(path); return -1; }
@@ -577,6 +609,7 @@ int main(int argc, char **argv) {
     js_value_t *run_dev_file = NULL;
     js_value_t *metrics_get = NULL;
     js_value_t *now_get = NULL;
+    js_value_t *load_addon = NULL;
     if (check(env, js_create_function(env, "hostLog", 7, host_log, NULL, &log), "host log") ||
         check(env, js_set_named_property(env, global, "__hostLog", log), "host log global") ||
         check(env, js_create_function(env, "setTimeout", 10, host_timer_start, NULL, &timer), "setTimeout") ||
@@ -592,7 +625,9 @@ int main(int argc, char **argv) {
         check(env, js_set_named_property(env, global, "__xplatStopHost", stop), "stopHost global") ||
         check(env, js_set_named_property(env, global, "__hostEnv", env_get), "hostEnv global") ||
         check(env, js_set_named_property(env, global, "__hostCwd", cwd_get), "hostCwd global") ||
-        check(env, js_set_named_property(env, global, "__hostNow", now_get), "hostNow global")) return 1;
+        check(env, js_set_named_property(env, global, "__hostNow", now_get), "hostNow global") ||
+        check(env, js_create_function(env, "loadAddon", 9, host_load_node_api_addon, NULL, &load_addon), "loadAddon") ||
+        check(env, js_set_named_property(env, global, "__hostLoadNodeApiAddon", load_addon), "loadAddon global")) return 1;
     if (getenv("OCTANE_MACOS_DEV_BUNDLE") &&
         (check(env, js_create_function(env, "hostRunFile", 11, host_run_file, NULL, &run_dev_file), "hostRunFile") ||
          check(env, js_set_named_property(env, global, "__hostRunFile", run_dev_file), "hostRunFile global") ||
@@ -600,6 +635,9 @@ int main(int argc, char **argv) {
          check(env, js_set_named_property(env, global, "__hostMetrics", metrics_get), "hostMetrics global"))) return 1;
     if (check(env, js_set_named_property(env, global, "__nativeExports", exports), "exports global")) return 1;
     if (run_file(env, shim, 0, NULL)) return 1;
+    js_value_t *undefined = NULL;
+    if (js_get_undefined(env, &undefined) != 0 ||
+        js_set_named_property(env, global, "__hostLoadNodeApiAddon", undefined) != 0) return 1;
   }
   if (run_file(env, script, argc == 5 || packaged, NULL)) return 1;
   host_input input = { .env = env };

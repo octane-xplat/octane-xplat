@@ -2,7 +2,7 @@
 
 ID: macos-native-code
 Targets: macos
-Related APIs: platforms/macos, xplat.macos, prebuiltLibraries, notices, xplat dev, xplat build, xplat doctor, xplat clean, runMacOSDev
+Related APIs: platforms/macos, xplat.macos, prebuiltLibraries, nodeApiAddons, notices, xplat dev, xplat build, xplat doctor, xplat clean, runMacOSDev
 
 ## Starting point
 
@@ -28,6 +28,7 @@ The reader owns a leaf package and knows its intended C/ObjC public boundary.
 - AC7: Doctor reports prerequisites and package input errors; clean preserves authored macOS sources; apps without native leaves retain shipped metadata without requiring native tools.
 - AC8: The CLI ships pinned, checksum-verified metadata tooling, ordinary builds need no runtime source checkout, and generated metadata retains AppKit/sqlite globals while adding leaf APIs.
 - AC9: A leaf declaring `prebuiltLibraries` ships an already-compiled arm64 dylib with no compilation toolchain; dev loads it before app JS and packaging embeds it in `Contents/Frameworks` with its notices, while binaries outside the app's deployment target are rejected.
+- AC10: A leaf declaring `nodeApiAddons` resolves a declared dependency's universal .node entry, registers its exports before app JS, and packages the signed binary with the app.
 
 ## Documentation
 
@@ -40,3 +41,4 @@ The reader owns a leaf package and knows its intended C/ObjC public boundary.
 - AC7: [Prerequisites](../../../docs/platform/macos-native.md#prepare-the-app), [diagnostics and clean](../../../docs/platform/macos-native.md#rebuild-package-and-diagnose), and [validation tests](../../../packages/cli/test/macos-native.test.mts).
 - AC8: [Maintainer tooling](../toolchain.md#macos-native-leaf-verification-and-metadata-generator) and [runtime verification](../../../packages/cli/test/verify-macos-native.mts).
 - AC9: [Ship a prebuilt dynamic library](../../../docs/platform/macos-native.md#ship-a-prebuilt-dynamic-library), [validation tests](../../../packages/cli/test/macos-native.test.mts), and [consumer verification](../../../packages/macos-appkit/test/packed-consumer.ts).
+- AC10: [Register a prebuilt Node-API add-on](../../../docs/platform/macos-native.md#register-a-prebuilt-node-api-add-on) and [Canvas runtime fixture](../../../packages/canvas/tests/drawing.macos.tsrx).

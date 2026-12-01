@@ -208,10 +208,10 @@ compatibility. Device creation, sizing, frame presentation, and disposal still
 need to be verified together before replacing the phone fallback. Do not move
 the browser file into shared code or install the Node backend in a phone app.
 
-This vgpu example currently runs on web. Native Windows Canvas is available
-through the [Canvas package](../packages/package-canvas.md). The example still
-requires Windows qualification. An app running in a browser or WebView depends
-on that engine's WebGPU support. See [known limits](../testing/known-limits.md).
+This vgpu example runs on web. For native desktop drawing, see the
+[Canvas package](../packages/package-canvas.md) and use its WebGPU context
+directly. An app running in a browser or WebView depends on that engine's
+WebGPU support. See [known limits](../testing/known-limits.md).
 
 ## Continue with vgpu
 

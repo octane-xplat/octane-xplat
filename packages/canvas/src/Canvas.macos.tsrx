@@ -1,25 +1,45 @@
 /** @jsxImportSource @octane-xplat/jsx */
-import { useEffect } from 'octane'
-import type { CanvasContextKind, CanvasProps } from './props'
+import { useCallback, useRef } from 'octane'
+import { createAppKitCanvasSurface, type AppKitCanvasSurface, type CanvasHostView } from './appkit-surface.macos'
+import { layoutStyle } from './native/layout-style'
+import type { CanvasProps } from './props'
 
-/** AppKit mounts a neutral frame. No drawing surface or GPU is created. */
 export function Canvas(props: CanvasProps): unknown @{
-  useEffect(() => {
-    // Preserve deferred acquisition without pretending this is a native view.
-    const canvas = Object.freeze({
-      getContext: (_kind: CanvasContextKind, _options?: any): null => null,
-    })
+  const host = useRef<CanvasHostView | null>(null)
+  const surface = useRef<AppKitCanvasSurface | null>(null)
+  const latest = useRef(props)
+  const frame = useRef<number | undefined>(undefined)
+  latest.current = props
 
-    props.onReady?.({ canvas, context: null })
+  const layout = useCallback(() => {
+    const view = host.current
+    if (!view?.window) return
+    const { width, height } = view.bounds.size
+    if (width < 1 || height < 1) return
+    if (surface.current) {
+      surface.current.resize(width, height)
+      return
+    }
+    const created = createAppKitCanvasSurface(view)
+    surface.current = created
+    created.resize(width, height)
+    const { context, onReady } = latest.current
+    onReady?.({ canvas: created.canvas, context: context ? created.canvas.getContext(context) : null })
   }, [])
+
+  const bind = useCallback((view: CanvasHostView | null) => {
+    if (frame.current !== undefined) cancelAnimationFrame(frame.current)
+    surface.current?.dispose()
+    surface.current = null
+    host.current = view
+    if (view) frame.current = requestAnimationFrame(layout)
+  }, [layout])
 
   <masonview
     id={props.id}
     className={props.className}
-    style={
-      typeof props.style === 'string'
-        ? props.style
-        : { display: 'grid', width: props.width, height: props.height, ...props.style }
-    }
+    style={layoutStyle({ ...props, width: props.width ?? 300, height: props.height ?? 150 }, 'px')}
+    ref={bind}
+    onLayoutChanged={layout}
   />
 }

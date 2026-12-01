@@ -144,6 +144,11 @@ function inspectThinMachO(slice, label, issues, minimumSystemVersion) {
 
       minimumVersion = `${version >>> 16}.${(version >>> 8) & 255}`
     }
+    if (command === 0x24 && size >= 16) {
+      const version = slice.readUInt32LE(offset + 8)
+
+      minimumVersion = `${version >>> 16}.${(version >>> 8) & 255}`
+    }
 
     if (command === 0xc && size >= 24) {
       const nameOffset = slice.readUInt32LE(offset + 8)
