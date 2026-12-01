@@ -1,187 +1,43 @@
-/** Android uses Mason's CSS path clip for painting and descendants on every
- * supported API. A foreground Drawable adds the inside border without
- * replacing Mason's background. Outlines belong only to native elevation.
- * Native globals are resolved lazily so this module is import-safe on iOS. */
-import { Color, Utils } from '@nativescript/core'
-import { commandsToD, generateCommands } from './path'
-import { colorChannels } from './validation.ts'
-import type { PathCommand } from './path'
+import { Utils } from '@nativescript/core'
+import { encodeSmoothCorners } from '@octane-xplat/nativescript-mason-core/smooth-corners-config'
+import { writeMasonPath } from './mason-commands'
 import type { SmoothCornersProps } from './props'
 
 declare const android: any
-
-const ownedClips = new WeakMap<object, string>()
-const ownedBorders = new WeakMap<
-  object,
-  { drawable: any; foreground: any; previous: any; props: SmoothCornersProps; path: any }
->()
-
-function toAndroidPath(cmds: PathCommand[]): any {
-  const p = new android.graphics.Path()
-
-  for (const c of cmds) {
-    switch (c.c) {
-      case 'M':
-        p.moveTo(c.x, c.y)
-        break
-      case 'L':
-        p.lineTo(c.x, c.y)
-        break
-      case 'C':
-        p.cubicTo(c.x1, c.y1, c.x2, c.y2, c.x, c.y)
-        break
-      case 'A': {
-        // Canvas is y-down like SVG — degrees map directly.
-        const rect = new android.graphics.RectF(c.cx - c.r, c.cy - c.r, c.cx + c.r, c.cy + c.r)
-
-        p.arcTo(rect, c.startDeg, c.sweepDeg, false)
-        break
-      }
-      case 'Z':
-        p.close()
-        break
-    }
-  }
-
-  // Generate in DIPs, then scale the entire path once (including every radius).
-  const scale = Utils.layout.toDevicePixels(1)
-  const matrix = new android.graphics.Matrix()
-
-  matrix.setScale(scale, scale)
-  p.transform(matrix)
-  return p
+declare const Array: { create(type: 'double', length: number): number[] }
+interface MasonGeometryBridge {
+  nativeSmoothCorners(width: number, height: number, corners: number[]): ArrayLike<number> | null
 }
 
-function makeDrawable(state: { props: SmoothCornersProps; path: any }): any {
-  const Drawable = (android.graphics.drawable.Drawable as any).extend({
-    draw(canvas: any) {
-      const path = state.path
+declare const org: { nativescript: { mason: { masonkit: { Mason: MasonGeometryBridge } } } }
 
-      if (!path) {
-        return
-      }
+function createElevationPath(width: number, height: number, corners: number[], scale: number): any {
+  const config = Array.create('double', corners.length)
+  corners.forEach((value, index) => {
+    config[index] = value
+  })
+  const commands = org.nativescript.mason.masonkit.Mason.nativeSmoothCorners(width, height, config)
+  if (!commands) {
+    throw new Error('Mason could not generate the smooth elevation outline')
+  }
 
-      const border = state.props.border
-
-      if (border && border.width > 0 && border.color) {
-        const paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-
-        paint.setStyle(android.graphics.Paint.Style.STROKE)
-
-        // Clip the paint operation itself: visible child overflow must not
-        // expose the outer half of the doubled inside border.
-        const checkpoint = canvas.save()
-
-        canvas.clipPath(path)
-        paint.setStrokeWidth(Utils.layout.toDevicePixels(border.width) * 2)
-
-        const [r, g, b, a] = colorChannels(border.color)
-
-        paint.setColor(new Color(Math.round(a * 255), r, g, b).android)
-        canvas.drawPath(path, paint)
-        canvas.restoreToCount(checkpoint)
-      }
+  const path = new android.graphics.Path()
+  writeMasonPath(commands, {
+    moveTo: (x, y) => path.moveTo(x, y),
+    lineTo: (x, y) => path.lineTo(x, y),
+    cubicTo: (x1, y1, x2, y2, x, y) => path.cubicTo(x1, y1, x2, y2, x, y),
+    arcTo(cx, cy, radius, start, sweep) {
+      const bounds = new android.graphics.RectF(cx - radius, cy - radius, cx + radius, cy + radius)
+      path.arcTo(bounds, start, sweep, false)
     },
-    getOpacity() {
-      return android.graphics.PixelFormat.TRANSLUCENT
-    },
-    setAlpha(_a: number) {},
-    setColorFilter(_f: any) {},
+    close: () => path.close(),
   })
 
-  return new Drawable()
-}
-
-/** Mason owns the clip lifecycle, antialiasing and clipped-region touch exclusion. */
-export function applySmoothClip(view: any, props: SmoothCornersProps, clip = true): void {
-  const native = view?.android
-  const style = view?.style
-
-  if (!native || !style) {
-    return
-  }
-
-  if (!clip) {
-    const owned = ownedClips.get(view)
-
-    if (owned !== undefined && style.clipPath === owned) {
-      style.clipPath = 'none'
-    }
-
-    ownedClips.delete(view)
-  }
-
-  const size = view.getActualSize?.()
-
-  if (!size || size.width <= 0 || size.height <= 0) {
-    return
-  }
-
-  const commands = generateCommands(size.width, size.height, props.corners)
-
-  if (clip) {
-    const value = `path("${commandsToD(commands)}")`
-
-    if (style.clipPath !== value) {
-      style.clipPath = value
-    }
-
-    ownedClips.set(view, value)
-  }
-
-  // Overflow is resolved by Mason; never replace its background/outline owner.
-  if (props.border && props.border.width > 0) {
-    let state = ownedBorders.get(view)
-
-    if (!state) {
-      state = {
-        drawable: null,
-        foreground: null,
-        previous: native.getForeground(),
-        props,
-        path: null,
-      }
-
-      state.drawable = makeDrawable(state)
-      state.foreground = state.previous
-        ? new android.graphics.drawable.LayerDrawable([state.previous, state.drawable])
-        : state.drawable
-
-      ownedBorders.set(view, state)
-      native.setForeground(state.foreground)
-    }
-
-    state.props = props
-    state.path = toAndroidPath(commands)
-    state.drawable.setBounds(0, 0, native.getWidth(), native.getHeight())
-  } else {
-    clearBorder(view)
-  }
-
-  native.invalidate()
-}
-
-function clearBorder(view: any): void {
-  const state = ownedBorders.get(view)
-  const native = view?.android
-
-  if (state && native?.getForeground() === state.foreground) {
-    native.setForeground(state.previous)
-  }
-
-  ownedBorders.delete(view)
-}
-
-/** Release only the CSS value and foreground this adapter still owns. */
-export function disposeSmoothClip(view: any): void {
-  const owned = ownedClips.get(view)
-
-  if (owned !== undefined && view?.style?.clipPath === owned) {
-    view.style.clipPath = 'none'
-  }
-
-  ownedClips.delete(view)
-  clearBorder(view)
+  // Android's outline consumes physical pixels. Scale the whole logical path once.
+  const matrix = new android.graphics.Matrix()
+  matrix.setScale(scale, scale)
+  path.transform(matrix)
+  return path
 }
 
 interface ElevationState {
@@ -193,7 +49,7 @@ interface ElevationState {
   clipPadding: boolean
   clipOutline: boolean
   path: any
-  d: string
+  geometry: string
 }
 
 const ownedElevations = new WeakMap<object, ElevationState>()
@@ -236,9 +92,13 @@ export function applySmoothShadow(view: any, props: SmoothCornersProps): void {
     return
   }
 
-  const commands = generateCommands(size.width, size.height, props.corners)
-  const d = commandsToD(commands)
+  const corners = encodeSmoothCorners(props.corners)
+  const scale = Utils.layout.toDevicePixels(1)
+  const geometry = [size.width, size.height, scale, ...corners].join(',')
   let state = ownedElevations.get(view)
+  const path = state?.geometry === geometry
+    ? state.path
+    : createElevationPath(size.width, size.height, corners, scale)
 
   if (!state) {
     state = {
@@ -249,8 +109,8 @@ export function applySmoothShadow(view: any, props: SmoothCornersProps): void {
       clipChildren: native.getClipChildren(),
       clipPadding: native.getClipToPadding(),
       clipOutline: native.getClipToOutline(),
-      path: toAndroidPath(commands),
-      d,
+      path,
+      geometry,
     }
 
     const current = state
@@ -272,9 +132,9 @@ export function applySmoothShadow(view: any, props: SmoothCornersProps): void {
     native.setClipToPadding(false)
   }
 
-  if (state.d !== d) {
-    state.d = d
-    state.path = toAndroidPath(commands)
+  if (state.geometry !== geometry) {
+    state.geometry = geometry
+    state.path = path
     native.invalidateOutline()
   }
 

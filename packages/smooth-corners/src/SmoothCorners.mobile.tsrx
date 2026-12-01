@@ -5,16 +5,7 @@ import { useCallback, useEffect, useRef } from 'octane'
 import { isIOS } from '@nativescript/core'
 import type { View } from '@nativescript/core'
 import { setSmoothCorners } from '@octane-xplat/nativescript-mason-core'
-import {
-  applySmoothShadow as applyIosShadow,
-  disposeSmoothShadow as disposeIosShadow,
-} from './apply.ios'
-
-import {
-  applySmoothShadow as applyAndroidShadow,
-  disposeSmoothShadow as disposeAndroidShadow,
-} from './apply.android'
-
+import { applySmoothShadow as applyShadow, disposeSmoothShadow as disposeShadow } from './apply'
 import { outerLayoutProps, paintedStyle } from './layout-child'
 import { createMasonSurfaceOwner } from './mason-surface'
 import type { SmoothCornersProps } from './props'
@@ -24,9 +15,6 @@ type SmoothNativeView = View & {
   readonly _view: unknown
   style: View['style'] & { overflowX?: string; overflowY?: string }
 }
-
-const applyShadow = isIOS ? applyIosShadow : applyAndroidShadow
-const disposeShadow = isIOS ? disposeIosShadow : disposeAndroidShadow
 
 /** The decorative surface is masked independently of the content host.
  * Parent layout metadata remains on the outer wrapper. */

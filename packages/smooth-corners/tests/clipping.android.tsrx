@@ -6,6 +6,7 @@ import type { ProbeContext } from '../../../tools/probe/context'
 
 declare const android: any
 interface ProbeView {
+  parent: ProbeView
   style: { overflow: string; width: string | number; borderWidth: number }
   android: any
   isUserInteractionEnabled: boolean
@@ -35,6 +36,11 @@ export default function ClippingProbe() @{
 export async function run(ctx: ProbeContext) {
   const content: ProbeView = await ctx.waitFor(() => ctx.find('smooth-owner'))
   await ctx.waitFor(() => content.getActualSize().width === 200)
+  const frame = content.parent.android
+  const outline = new android.graphics.Outline()
+  frame.getOutlineProvider().getOutline(frame, outline)
+  ctx.assert('Android elevation receives a nonempty outline', outline.isEmpty(), false)
+  ctx.assert('Android elevation remains on the outer frame', frame.getElevation(), Utils.layout.toDevicePixels(8))
   const surface = content.getChildAt(0)
   ctx.assert('surface border belongs to Mason style', surface.style.borderWidth, 2)
   ctx.assert('decorative surface has no input', surface.isUserInteractionEnabled, false)

@@ -4,12 +4,15 @@ import { useCornerHost } from '../src/host.mobile.tsrx'
 import type { ProbeContext } from '../../../tools/probe/context'
 
 interface ProbeView {
+  parent: ProbeView
   style: { overflow: string; width: string | number; borderWidth: number }
-  ios: { layer: { mask: unknown }; setNeedsLayout(): void; layoutIfNeeded(): void }
+  ios: { layer: { mask: unknown; shadowPath: unknown; shadowRadius: number }; setNeedsLayout(): void; layoutIfNeeded(): void }
   getChildAt(index: number): ProbeView
   getActualSize(): { width: number; height: number }
   requestLayout(): void
 }
+
+declare function CGPathGetBoundingBox(path: unknown): { size: { width: number; height: number } }
 
 export default function ClippingProbe() @{
   const primitiveRef = useCornerHost(24)
@@ -17,7 +20,7 @@ export default function ClippingProbe() @{
   return (
     <masonview>
       <SmoothCorners id="smooth-owner" corners={{ radius: 24, curve: 'squircle', smoothing: 0.6 }}
-        border={{ width: 2, color: '#0000ff' }} shadow={{ blur: 8 }}
+        border={{ width: 2, color: '#0000ff' }} shadow={{ blur: 8, spread: 5 }}
         style={{ width: 200, height: 120, backgroundColor: '#dbeafe' }}>
         <label text="Mason-owned clipping" />
       </SmoothCorners>
@@ -38,6 +41,12 @@ function layout(view: ProbeView): void {
 export async function run(ctx: ProbeContext) {
   const content: ProbeView = await ctx.waitFor(() => ctx.find('smooth-owner'))
   await ctx.waitFor(() => content.getActualSize().width === 200)
+  const shadowLayer = content.parent.ios.layer
+  await ctx.waitFor(() => Boolean(shadowLayer.shadowPath))
+  const shadowSize = CGPathGetBoundingBox(shadowLayer.shadowPath).size
+  ctx.assert('iOS shadow spread widens the Mason path', Math.abs(shadowSize.width - 210) < 1e-6, true)
+  ctx.assert('iOS shadow spread lengthens the Mason path', Math.abs(shadowSize.height - 130) < 1e-6, true)
+  ctx.assert('iOS shadow keeps the authored blur radius', shadowLayer.shadowRadius, 8)
   const surface = content.getChildAt(0)
   ctx.assert('visible content is unmasked', Boolean(content.ios.layer.mask), false)
   ctx.assert('surface border belongs to Mason style', surface.style.borderWidth, 2)

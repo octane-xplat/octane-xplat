@@ -4,9 +4,10 @@ import { stripTypeScriptTypes } from 'node:module'
 import { runInNewContext } from 'node:vm'
 import { test } from 'node:test'
 import { computeCascade, registerStylesheet, stylesheetScope } from '@octane-xplat/css-engine'
-import { commandsToD, flipCommandsY, generateCommands } from '../src/path.ts'
+import { flipCommandsY, generateCommands } from '../src/path.ts'
 import { colorChannels } from '../src/validation.ts'
 import { clipsChildren } from '../src/surface.ts'
+import { writeMasonPath } from '../src/mason-commands.ts'
 
 function load(platform, globals) {
   const source = readFileSync(new URL(`../src/apply.${platform}.ts`, import.meta.url), 'utf8')
@@ -16,8 +17,8 @@ function load(platform, globals) {
 
   const context = {
     generateCommands,
+    writeMasonPath,
     colorChannels,
-    commandsToD,
     flipCommandsY,
     Color: class {
       constructor(value) {
@@ -33,12 +34,18 @@ function load(platform, globals) {
   return context
 }
 
-const props = { corners: { radius: 24 }, border: { width: 3, color: '#0000ff' } }
+const iosGeometryCalls = []
+const encodeSmoothCorners = (radius) => Array.from({ length: 4 }, () => [radius, 0, 0.65, 4, 1]).flat()
 const ios = load('ios', {
-  CAShapeLayer: { new: () => ({ removeFromSuperlayer() {} }) },
-  CGPathCreateMutable: () => ({}),
-  CGPathMoveToPoint() {},
-  CGPathAddLineToPoint() {},
+  encodeSmoothCorners,
+  mason_smooth_corners_path(width, height, corners, count, output, capacity) {
+    iosGeometryCalls.push({ width, height, radius: corners[0], count, capacity })
+    if (output) output.set([0, 0, 0, 0, 0, 0, 0, 0, 1, width, height, 0, 0, 0, 0, 0])
+    return 16
+  },
+  CGPathCreateMutable: () => [],
+  CGPathMoveToPoint(path, _transform, x, y) { path.push(['M', x, y]) },
+  CGPathAddLineToPoint(path, _transform, x, y) { path.push(['L', x, y]) },
   CGPathAddCurveToPoint() {},
   CGPathAddArc() {},
   CGPathCloseSubpath() {},
@@ -52,63 +59,6 @@ function iosView() {
   }
 }
 
-test('iOS: visible content has no mask while its painted surface stays shaped', () => {
-  const content = iosView()
-  const surface = iosView()
-
-  ios.applySmoothClip(content, props, false)
-  ios.applySmoothClip(surface, props)
-  assert.equal(content.ios.layer.mask, null)
-  assert.equal(content.style.clipPath, undefined)
-  assert.equal(
-    surface.style.clipPath,
-    `path("${commandsToD(generateCommands(200, 120, props.corners))}")`,
-  )
-
-  assert.equal(surface.ios.layer.mask, null)
-  assert.equal(surface.ios.__smoothMask, undefined)
-  assert.equal(surface.ios.__smoothBorder.lineWidth, 6)
-})
-
-test('iOS: disabling clears only the owned CSS path, not an unrelated native mask', () => {
-  const view = iosView()
-
-  ios.applySmoothClip(view, { corners: 24 })
-
-  const path = view.style.clipPath
-  const foreign = {}
-
-  view.ios.layer.mask = foreign
-  ios.applySmoothClip(view, { corners: 24 }, false)
-  assert.equal(view.style.clipPath, 'none')
-  assert.equal(view.ios.layer.mask, foreign)
-  ios.applySmoothClip(view, { corners: 24 })
-  assert.equal(view.style.clipPath, path)
-  view.style.clipPath = 'circle(50%)'
-  ios.applySmoothClip(view, { corners: 24 }, false)
-  assert.equal(view.style.clipPath, 'circle(50%)')
-})
-
-test('iOS: resizing refreshes the exact Mason path and leaves redraw untouched', () => {
-  const view = iosView()
-  const redraw = () => {}
-
-  view._redrawNativeBackground = redraw
-  ios.applySmoothClip(view, props)
-
-  const previous = view.style.clipPath
-
-  view.getActualSize = () => ({ width: 240, height: 160 })
-  ios.applySmoothClip(view, props)
-  assert.notEqual(view.style.clipPath, previous)
-  assert.equal(
-    view.style.clipPath,
-    `path("${commandsToD(generateCommands(240, 160, props.corners))}")`,
-  )
-
-  assert.equal(view._redrawNativeBackground, redraw)
-})
-
 function extend(methods) {
   return class {
     constructor() {
@@ -117,50 +67,38 @@ function extend(methods) {
   }
 }
 
+const androidGeometryCalls = []
 const android = load('android', {
+  Array: { create: (_type, length) => new Array(length) },
+  encodeSmoothCorners,
+  org: { nativescript: { mason: { masonkit: { Mason: {
+    nativeSmoothCorners(width, height, corners) {
+      androidGeometryCalls.push({ width, height, corners })
+      return [
+        0, corners[0], 0, 0, 0, 0, 0, 0,
+        1, width, 0, 0, 0, 0, 0, 0,
+        2, width, 2, width, 4, width, 6, 0,
+        3, width - 8, 8, 8, 0, 90, width - 8, 16,
+        4, 0, 0, 0, 0, 0, 0, 0,
+      ]
+    },
+  } } } } },
   android: {
     graphics: {
       Matrix: class {
-        setScale(x, y) {
-          this.x = x
-          this.y = y
-        }
+        setScale(x, y) { this.scale = [x, y] }
       },
       Path: class {
-        points = []
-        moveTo(x, y) {
-          this.points.push([x, y])
-        }
-        lineTo(x, y) {
-          this.points.push([x, y])
-        }
-        cubicTo() {}
-        arcTo() {}
-        close() {}
-        transform(matrix) {
-          this.scale = matrix.x
-        }
+        commands = []
+        moveTo(...args) { this.commands.push(['M', ...args]) }
+        lineTo(...args) { this.commands.push(['L', ...args]) }
+        cubicTo(...args) { this.commands.push(['C', ...args]) }
+        arcTo(bounds, ...args) { this.commands.push(['A', ...bounds.args, ...args]) }
+        close() { this.commands.push(['Z']) }
+        transform(matrix) { this.scale = matrix.scale }
       },
-      RectF: class {},
-      Paint: Object.assign(
-        class {
-          setStyle() {}
-          setColor() {}
-          setStrokeWidth() {}
-        },
-        {
-          ANTI_ALIAS_FLAG: 1,
-          Style: { FILL: 'fill', STROKE: 'stroke' },
-        },
-      ),
-      PixelFormat: { TRANSLUCENT: 0 },
-      drawable: {
-        Drawable: { extend },
-        LayerDrawable: class {
-          constructor(layers) {
-            this.layers = layers
-          }
-        },
+      RectF: class {
+        constructor(...args) { this.args = args }
       },
     },
     view: { ViewOutlineProvider: { extend } },
@@ -193,13 +131,6 @@ function androidView() {
       setClipToPadding(value) {
         this.clipPadding = value
       },
-      foreground: null,
-      getForeground() {
-        return this.foreground
-      },
-      setForeground(value) {
-        this.foreground = value
-      },
       invalidateOutline() {},
       getElevation() {
         return this.elevation ?? 0
@@ -219,112 +150,9 @@ function androidView() {
       setElevation(value) {
         this.elevation = value
       },
-      getWidth: () => 200,
-      getHeight: () => 120,
-      invalidate() {},
     },
   }
 }
-
-test('Android: hidden clipping uses the exact logical Mason path and visible clears only its own value', () => {
-  const view = androidView()
-
-  android.applySmoothClip(view, props, false)
-  assert.equal(view.style.clipPath, undefined)
-  android.applySmoothClip(view, props, true)
-  assert.equal(
-    view.style.clipPath,
-    `path("${commandsToD(generateCommands(200, 120, props.corners))}")`,
-  )
-
-  assert.equal(view.android.outline, undefined)
-  assert.equal(view.android.clip, undefined)
-  android.applySmoothClip(view, props, false)
-  assert.equal(view.style.clipPath, 'none')
-  android.applySmoothClip(view, props)
-  view.style.clipPath = 'circle(50%)'
-  android.applySmoothClip(view, props, false)
-  assert.equal(view.style.clipPath, 'circle(50%)')
-})
-
-test('Android: inside border preserves the background and clips only its own paint', () => {
-  const view = androidView()
-  const background = {}
-
-  view.android.background = background
-  android.applySmoothClip(view, props, false)
-  assert.equal(view.android.background, background)
-
-  const calls = []
-
-  view.android.foreground.draw({
-    drawPath() {
-      calls.push('draw')
-    },
-    save() {
-      calls.push('save')
-      return 7
-    },
-    clipPath() {
-      calls.push('clip')
-    },
-    restoreToCount(value) {
-      calls.push(['restore', value])
-    },
-  })
-
-  assert.deepEqual(calls, ['save', 'clip', 'draw', ['restore', 7]])
-})
-
-test('Android: border path scales the complete logical geometry at non-unit density', () => {
-  const view = androidView()
-  const previous = android.Utils.layout.toDevicePixels
-
-  android.Utils.layout.toDevicePixels = (value) => value * 3.25
-  try {
-    android.applySmoothClip(view, props)
-
-    let path
-
-    view.android.foreground.draw({
-      save: () => 1,
-      clipPath() {},
-      restoreToCount() {},
-      drawPath(value) {
-        path = value
-      },
-    })
-
-    assert.equal(path.points[0][0], 24 * 1.528665)
-    assert.equal(path.scale, 3.25)
-    assert.equal(
-      view.style.clipPath,
-      `path("${commandsToD(generateCommands(200, 120, props.corners))}")`,
-    )
-  } finally {
-    android.Utils.layout.toDevicePixels = previous
-  }
-})
-
-test('Android: border removal and disposal restore the previous foreground without clearing another owner', () => {
-  const view = androidView()
-  const previous = {}
-
-  view.android.foreground = previous
-  android.applySmoothClip(view, props)
-  assert.equal(view.android.foreground.layers[0], previous)
-  android.applySmoothClip(view, { corners: 24 })
-  assert.equal(view.android.foreground, previous)
-  android.applySmoothClip(view, props)
-
-  const foreign = {}
-
-  view.android.foreground = foreign
-  view.style.clipPath = 'circle(50%)'
-  android.disposeSmoothClip(view)
-  assert.equal(view.android.foreground, foreign)
-  assert.equal(view.style.clipPath, 'circle(50%)')
-})
 
 test('overflow defaults to visible and only hidden on both axes requests a curved clip', () => {
   assert.equal(clipsChildren(undefined), false)
@@ -407,15 +235,43 @@ test('authored classes govern content clipping through the class cascade', () =>
 
   // An inline style still outranks every class.
   assert.equal(resolvedClip(smoothHost(['vx-smooth-corners'], { overflow: 'hidden' })), true)
+})
 
-  // The resolved flag drives the iOS clip write Mason turns into a mask.
-  const view = iosView()
+test('Android elevation consumes Mason commands, scales once and reuses unchanged geometry', () => {
+  const view = androidView()
+  const previous = android.Utils.layout.toDevicePixels
+  const start = androidGeometryCalls.length
+  android.Utils.layout.toDevicePixels = (value) => value * 3.25
+  const props = { corners: 24, android: { elevation: 8 } }
+  let path
+  const readOutline = () => view.android.outline.getOutline(view.android, {
+    setPath(value) { path = value },
+  })
 
-  ios.applySmoothClip(view, props, resolvedClip(smoothHost(['vx-smooth-corners', 'clip-utility'])))
-  assert.equal(
-    view.style.clipPath,
-    `path("${commandsToD(generateCommands(200, 120, props.corners))}")`,
-  )
+  try {
+    android.applySmoothShadow(view, props)
+    readOutline()
+    assert.deepEqual(path.scale, [3.25, 3.25])
+    assert.deepEqual(Array.from(path.commands, (command) => Array.from(command)), [
+      ['M', 24, 0], ['L', 200, 0], ['C', 200, 2, 200, 4, 200, 6],
+      ['A', 184, 0, 200, 16, 0, 90, false], ['Z'],
+    ])
+    assert.equal(view.android.elevation, 26)
+    assert.equal(androidGeometryCalls[start].width, 200)
+    assert.equal(androidGeometryCalls[start].height, 120)
+    assert.equal(androidGeometryCalls[start].corners.length, 20)
+    android.applySmoothShadow(view, { ...props, android: { elevation: 4 } })
+    assert.equal(androidGeometryCalls.length, start + 1)
+    assert.equal(view.android.elevation, 13)
+    view.getActualSize = () => ({ width: 220, height: 120 })
+    android.applySmoothShadow(view, props)
+    readOutline()
+    assert.equal(androidGeometryCalls.length, start + 2)
+    assert.equal(path.commands[1][1], 220)
+  } finally {
+    android.Utils.layout.toDevicePixels = previous
+    android.disposeSmoothShadow(view)
+  }
 })
 
 test('Android: the outer shadow remains unclipped and clears when removed', () => {
@@ -461,6 +317,28 @@ test('macOS: default content is unmasked and hidden clipping can be removed', ()
   view.layer.mask = foreign
   macos.applySmoothClip(view, 200, 120, { corners: 24 }, false)
   assert.equal(view.layer.mask, foreign)
+})
+
+test('iOS shadow uses Mason geometry with spread and keeps the Core Animation shadow options', () => {
+  const view = iosView()
+  const start = iosGeometryCalls.length
+  ios.applySmoothShadow(view, {
+    corners: 24,
+    shadow: { color: '#123456', blur: 10, spread: 5, offsetX: 2, offsetY: 8, opacity: 0.5 },
+  })
+
+  assert.deepEqual(iosGeometryCalls.slice(start), [
+    { width: 210, height: 130, radius: 24, count: 20, capacity: 0 },
+    { width: 210, height: 130, radius: 24, count: 20, capacity: 16 },
+  ])
+  const layer = view.ios.layer
+  assert.deepEqual(layer.shadowPath, [['M', 0, 0], ['L', 210, 130]])
+  assert.equal(layer.shadowOffset.width, -3)
+  assert.equal(layer.shadowOffset.height, 3)
+  assert.equal(layer.shadowRadius, 10)
+  assert.equal(layer.shadowOpacity, 0.5)
+  ios.disposeSmoothShadow(view)
+  assert.equal(layer.shadowPath, null)
 })
 
 test('negative spread can shrink a native shadow away without invalid geometry', () => {

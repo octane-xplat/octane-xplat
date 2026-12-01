@@ -27,7 +27,7 @@ Use the existing installed browser engines. A missing engine is unavailable evid
 
 ## Check native runtimes
 
-Reserve the selected physical device or simulator and native build capacity with the host resource broker before invoking native tasks. Pass an existing device ID explicitly; the package tasks never create or select devices. The Android task checks Mason border ownership, resize, overflow and synthetic native touch dispatch. iOS runtime behavior, disposal, background changes and broader layout remain separate qualifications. Native dispatch is separate from OS input.
+Reserve the selected physical device or simulator and native build capacity with the host resource broker before invoking native tasks. Pass an existing device ID explicitly; the package tasks never create or select devices. The Android task checks Mason border ownership, the outer elevation outline, resize, overflow and synthetic native touch dispatch. The iOS task checks the outer shadow path bounds after spread, the authored blur radius and overflow mask transitions. iOS runtime behavior, disposal, background changes and broader layout remain separate qualifications. Native dispatch is separate from OS input.
 
 ```sh
 bun run turbo run test:android --filter=@octane-xplat/smooth-corners -- --device DEVICE_SERIAL
