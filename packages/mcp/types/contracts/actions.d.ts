@@ -103,6 +103,8 @@ export interface DevActionDeclaration {
   /** Stable machine identity, e.g. `auth.login-as-test-admin`. */
   id: string
   title: string
+  /** Section label in the DevTools Actions list. */
+  group?: string
   /** When to use it and what successful completion means. */
   description: string
   input?: DevActionFields

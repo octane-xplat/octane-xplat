@@ -292,6 +292,19 @@ export function Actions(props: {
   const restore = useRef<{ focus: () => object | undefined; offset: number } | undefined>(undefined)
   const session = props.session
   const actions = session?.actions ?? []
+  const groups = new Map<string, DevActionRef[]>()
+
+  for (const item of actions) {
+    const name = (typeof item.group === 'string' && item.group.trim()) || 'General'
+    const group = groups.get(name)
+
+    if (group) {
+      group.push(item)
+    } else {
+      groups.set(name, [item])
+    }
+  }
+
   const action = actions.find(({ id }) => id === openId)
   const target = session ? (devtoolsPlatform(session.platform)?.label ?? session.platform) : ''
   const runFor = (id: string) =>
@@ -360,45 +373,61 @@ export function Actions(props: {
   } @else {
     <>
       <ScrollableArea className="dt-main" ref={scroll}>
-        <VStack className="dt-content dt-action-group">
-          @for (const item of actions; key item.id) {
-            const title = item.title || item.id
-            const hasInputs = Object.keys(item.input?.fields ?? {}).length > 0
-            const run = runFor(item.id)
-            const reason =
-              item.availability?.ready === false
-                ? (item.availability.reason ?? 'Action unavailable')
-                : undefined
+        <VStack className="dt-content dt-action-list">
+          @for (const [name, items] of groups; key name) {
+            <VStack
+              className="dt-action-group"
+              accessibilityLabel={name}
+              web={{ role: 'group' }}
+            >
+              <Text
+                className="dt-action-group-title"
+                web={{ role: 'heading', 'aria-level': 2 }}
+              >
+                {name}
+              </Text>
+              @for (const item of items; index index; key item.id) {
+                const title = item.title || item.id
+                const hasInputs = Object.keys(item.input?.fields ?? {}).length > 0
+                const run = runFor(item.id)
+                const reason =
+                  item.availability?.ready === false
+                    ? (item.availability.reason ?? 'Action unavailable')
+                    : undefined
 
-            const status = reason ?? actionStatus(run)
+                const status = reason ?? actionStatus(run)
 
-            <Button
-              ref={(view) => {
-                if (view) {
-                  rows.current.set(item.id, view)
-                } else {
-                  rows.current.delete(item.id)
-                }
-              }}
-              className="dt-action-row"
-              label={title}
-              size="sm"
-              variant="ghost"
-              accessibilityLabel={`${hasInputs ? 'Configure' : 'Run'} ${title} on ${target}${status ? `, ${status}` : ''}`}
-              isDisabled={reason !== undefined || (!hasInputs && run?.status === 'running')}
-              endContent={
-                <Text className="dt-meta" maxLines={1}>
-                  {status ?? (hasInputs ? 'Configure' : 'Run')}
-                </Text>
+                <Button
+                  ref={(view) => {
+                    if (view) {
+                      rows.current.set(item.id, view)
+                    } else {
+                      rows.current.delete(item.id)
+                    }
+                  }}
+                  className={['dt-action-row', index > 0 && 'dt-action-row--divided']}
+                  label={title}
+                  size="sm"
+                  variant="ghost"
+                  accessibilityLabel={`${hasInputs ? 'Configure' : 'Run'} ${title} on ${target}${status ? `, ${status}` : ''}`}
+                  isDisabled={
+                    reason !== undefined || (!hasInputs && run?.status === 'running')
+                  }
+                  endContent={
+                    <Text className="dt-meta" maxLines={1}>
+                      {status ?? (hasInputs ? 'Configure' : 'Run')}
+                    </Text>
+                  }
+                  onPress={() => {
+                    if (hasInputs) {
+                      openAction(item.id, () => rows.current.get(item.id))
+                    } else {
+                      props.invoke(item.id, {})
+                    }
+                  }}
+                />
               }
-              onPress={() => {
-                if (hasInputs) {
-                  openAction(item.id, () => rows.current.get(item.id))
-                } else {
-                  props.invoke(item.id, {})
-                }
-              }}
-            />
+            </VStack>
           } @empty {
             <Text className="dt-empty">
               {session

@@ -49,13 +49,21 @@ const sessions: SessionSnapshot[] = [
   connectedAt: startedAt,
   disconnectedAt: '',
   actions: [
-    { id: 'refresh-catalog', title: 'Refresh catalog', availability: { ready: true } },
+    { id: 'refresh-catalog', title: 'Refresh catalog', group: 'Catalog', availability: { ready: true } },
     ...(target === 'web'
       ? [
           {
             id: 'seed-inventory',
             title: 'Seed demo inventory',
+            group: 'Catalog',
             input: { fields: { count: { type: 'integer' } } },
+          },
+          { id: 'clear-cart', title: 'Clear demo cart', group: 'Checkout' },
+          {
+            id: 'simulate-decline',
+            title: 'Simulate a declined payment',
+            group: 'Checkout',
+            input: { fields: { reason: { type: 'string', default: 'card_declined' } } },
           },
         ]
       : []),

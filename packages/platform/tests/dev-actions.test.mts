@@ -173,8 +173,10 @@ test('declarations are validated and duplicate ids rejected, never replaced', as
   assert.throws(() => api.registerDevAction({ id: 'x' }), /Invalid dev action/)
   assert.throws(() => api.registerDevAction(spec({ id: 'bad id!' })), /id/)
 
-  const handle = api.registerDevAction(spec())
+  assert.throws(() => api.registerDevAction(spec({ group: ' ' })), /group/)
+  const handle = api.registerDevAction(spec({ group: ' Authentication ' }))
 
+  assert.equal(api.listDevActions()[0].group, 'Authentication')
   assert.equal(api.devActionsRevision(), 1)
   assert.throws(() => api.registerDevAction(spec()), /already registered/)
 

@@ -7,6 +7,8 @@
 export interface DevActionRef {
   id: string
   title?: string
+  /** Section label in the DevTools Actions list. */
+  group?: string
   description?: string
   input?: { fields?: Record<string, unknown> } & Record<string, unknown>
   result?: Record<string, unknown>

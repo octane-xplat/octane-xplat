@@ -9,8 +9,9 @@ register → invoke → assert example, read the
 ## Register with the app
 
 Put registrations in an imported app module, behind `import.meta.env.DEV`.
-Declare stable IDs, effects, and runtime-validatable input/result fields;
-`run` receives a record, not an inferred input type. Retain the registration
+Declare stable IDs, effects, and runtime-validatable input/result fields.
+Use an optional `group` label to put related actions under one heading in DevTools.
+The `run` handler receives a record, not an inferred input type. Retain the registration
 handle for owner cleanup or hot reload: duplicate IDs throw. This standalone
 module resets a store that the UI can read with `useStore`.
 
@@ -24,6 +25,7 @@ if (import.meta.env.DEV) {
   const action = registerDevAction({
     id: 'fixtures.reset-counter',
     title: 'Reset counter',
+    group: 'Fixtures',
     description: 'Set the counter to zero before checking the screen.',
     input: {},
     result: { fields: { count: { type: 'integer' } } },

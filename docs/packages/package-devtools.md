@@ -63,7 +63,8 @@ its platform icon and app name. Click the name to switch to another connected
 app. **Sessions** lists connected apps for troubleshooting.
 Its **Diagnostics** section and the **Logs** tab cover the development server.
 
-In **Actions**, click anywhere on an action row. A row marked **Run** runs
+In **Actions**, find the action under its group heading and click anywhere on
+the row. A row marked **Run** runs
 immediately on the selected app. A row marked **Configure** opens the action's
 inputs. Press **Enter** to run from an input field or **Escape** to return to the
 same row. Use **Details** to see the data an action returns. For an action that

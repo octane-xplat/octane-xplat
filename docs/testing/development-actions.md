@@ -24,6 +24,7 @@ if (import.meta.env.DEV) {
   const action = registerDevAction({
     id: 'fixtures.set-counter',
     title: 'Set counter',
+    group: 'Fixtures',
     description: 'Set a known count before checking the counter screen.',
     input: {
       fields: { count: { type: 'integer', minimum: 0, default: 0 } },
@@ -41,6 +42,9 @@ if (import.meta.env.DEV) {
   import.meta.hot?.dispose(() => action.dispose())
 }
 ```
+
+In DevTools, `group: 'Fixtures'` puts the action under **Fixtures**. Actions
+that omit `group` appear under **General**.
 
 The declaration above validates `count` as a nonnegative integer before execution
 and validates the returned count. Setting a known value is safe to repeat, so this

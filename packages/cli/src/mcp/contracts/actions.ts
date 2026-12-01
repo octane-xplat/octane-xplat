@@ -82,6 +82,10 @@ export function validateActionDeclaration(action) {
     problems.push('title: required')
   }
 
+  if (action.group !== undefined && (typeof action.group !== 'string' || !action.group.trim())) {
+    problems.push('group: must be a non-empty section label')
+  }
+
   if (typeof action.description !== 'string' || !action.description.trim()) {
     problems.push('description: required')
   }

@@ -38,6 +38,8 @@ export type DevActionInfo = {
   id: string
   /** Display title. */
   title: string
+  /** Section label in the DevTools Actions list. */
+  group?: string
   description: string
   /** Current input values. */
   input: DevActionFields | undefined
@@ -127,6 +129,8 @@ export interface DevActionSpec {
   id: string
   /** Display title. */
   title: string
+  /** Section label in the DevTools Actions list. */
+  group?: string
   /** When to use it and what successful completion means. */
   description: string
   /** Current input values. */
@@ -503,6 +507,7 @@ const declarations = (state: RegistryState) =>
     return {
       id: spec.id,
       title: spec.title,
+      ...(spec.group ? { group: spec.group.trim() } : {}),
       description: spec.description,
       input: spec.input,
       result: spec.result,
