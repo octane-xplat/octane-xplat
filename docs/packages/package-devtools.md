@@ -63,8 +63,11 @@ its platform icon and app name. Click the name to switch to another connected
 app. **Sessions** lists connected apps for troubleshooting.
 Its **Diagnostics** section and the **Logs** tab cover the development server.
 
-In **Actions**, click **Run** on an action for the selected app. If the action
-takes inputs, click **Configure…** first. **Details** shows the returned data.
+In **Actions**, click anywhere on an action row. A row marked **Run** runs
+immediately on the selected app. A row marked **Configure** opens the action's
+inputs. Press **Enter** to run from an input field or **Escape** to return to the
+same row. Use **Details** to see the data an action returns. For an action that
+runs immediately, open its outcome from **Results** at the bottom of the list.
 
 ## Find and copy logs
 

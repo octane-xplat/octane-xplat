@@ -294,12 +294,27 @@ body {
 .dt-project-pinned { color: var(--dt-color-chip-text); background-color: var(--dt-color-chip-surface); }
 .dt-session-name { flex: 1; min-width: 0; }
 .dt-diagnostics { align-self: flex-start; margin-top: 9px; }
-.dt-action-group { gap: 4px; margin-bottom: 14px; }
-.dt-action-buttons { align-items: center; gap: 7px; }
-.dt-action-name { flex: 1; min-width: 0; }
-.dt-action-form, .dt-outcome { background-color: var(--dt-color-surface-raised); padding: 8px; gap: 6px; }
-.dt-action-buttons { justify-content: flex-end; }
-.dt-action-feedback { padding: 0 6px; }
+.dt-action-group { gap: 4px; }
+.dt-action-row {
+  width: 100%;
+  min-height: 36px;
+  justify-content: flex-start;
+  background-color: var(--dt-color-surface-raised);
+}
+.dt-action-row .vx-button-content { flex: 1; justify-content: space-between; min-width: 0; }
+.dt-action-launch { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+.dt-action-form { gap: 12px; }
+.dt-action-back { align-self: flex-start; }
+.dt-action-title { font-size: 17px; font-weight: 600; }
+.dt-action-footer {
+  justify-content: flex-end;
+  padding: 8px 10px;
+  border-top-width: 1px;
+  border-top-color: var(--dt-color-border-row);
+}
+.dt-action-enter { color: inherit; }
+.dt-outcome { background-color: var(--dt-color-surface-raised); padding: 8px; gap: 6px; }
+.dt-action-buttons { align-items: center; justify-content: flex-end; gap: 7px; }
 .dt-action-error { color: var(--dt-color-error-text); }
 .dt-nav .vx-tabstrip { gap: 0; padding: 0; }
 .dt-nav .dt-tab { padding: 0 6px; min-width: 0; }

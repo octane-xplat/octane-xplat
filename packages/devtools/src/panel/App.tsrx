@@ -41,8 +41,9 @@ import {
   panelScrollOffset,
 } from './log-scroll'
 
-import { actionRunKey, PanelModel, type ActionRun, type LogRecord } from './model'
+import { PanelModel, type LogRecord } from './model'
 import { scopePanelConnection, selectPanelSession } from './session.ts'
+import { Actions } from './Actions.tsrx'
 import { ProjectBar, type ProjectBarProps } from './ProjectBar.tsrx'
 
 import {
@@ -229,149 +230,6 @@ function SessionPicker(props: {
       </DropdownMenuRadioGroup>
     </DropdownMenu>
   }
-}
-
-function ActionRow(props: {
-  action: NonNullable<SessionSnapshot['actions']>[number]
-  target: string
-  run: ActionRun | undefined
-  onRun: (input: Record<string, unknown>) => void
-}) @{
-  const { action, run } = props
-  const title = action.title || action.id
-  const fields = Object.entries(action.input?.fields ?? {})
-  const [editing, setEditing] = useState(false)
-  const [details, setDetails] = useState(false)
-  const [values, setValues] = useState<Record<string, string>>({})
-  const [error, setError] = useState('')
-  const available = action.availability?.ready !== false
-  const running = run?.status === 'running'
-  const failure = run?.error
-  const errorMessage =
-    failure &&
-    typeof failure === 'object' &&
-    'message' in failure &&
-    typeof failure.message === 'string'
-      ? failure.message
-      : typeof failure === 'string'
-        ? failure
-        : JSON.stringify(failure)
-
-  const submit = () => {
-    const input: Record<string, unknown> = Object.create(null)
-
-    for (const [name, field] of fields) {
-      const value = values[name]
-      const type = field && typeof field === 'object' && 'type' in field ? field.type : undefined
-
-      if (value === undefined || (value.trim() === '' && type !== 'string')) {
-        if (field && typeof field === 'object' && 'default' in field) {
-          continue
-        }
-
-        setError(`Enter ${name}.`)
-        return
-      }
-
-      try {
-        input[name] = type === 'string' ? value : JSON.parse(value)
-      } catch {
-        setError(`Enter a valid ${String(type ?? 'JSON value')} for ${name}.`)
-        return
-      }
-    }
-
-    setError('')
-    setDetails(false)
-    props.onRun(input)
-  }
-
-  <VStack className="dt-action">
-    <HStack className="dt-row">
-      <Text className="dt-action-name">{title}</Text>
-      @if (available && !editing) {
-        <Button
-          label={fields.length ? 'Configure…' : 'Run'}
-          icon="devtools-player-play"
-          accessibilityLabel={`${fields.length ? 'Configure' : 'Run'} ${title} on ${props.target}`}
-          size="sm"
-          isLoading={running}
-          onPress={() => (fields.length ? setEditing(true) : submit())}
-        />
-      }
-    </HStack>
-    @if (!available) {
-      <Text className="dt-meta dt-action-feedback">
-        {action.availability?.reason ?? 'App session unavailable'}
-      </Text>
-    }
-    @if (editing && available) {
-      <VStack className="dt-action-form" corners={6}>
-        @for (const [name, field] of fields; key name) {
-          <TextInput
-            label={name}
-            placeholder={
-              field && typeof field === 'object' && 'default' in field
-                ? String(field.default)
-                : undefined
-            }
-            value={values[name] ?? ''}
-            onChange={(value) =>
-              setValues((previous) => ({ ...previous, [name]: value }))
-            }
-          />
-        }
-        @if (error) {
-          <Text className="dt-action-error" accessibilityLiveRegion="polite">
-            {error}
-          </Text>
-        }
-        <HStack className="dt-action-buttons">
-          <Button
-            label="Cancel"
-            size="sm"
-            variant="ghost"
-            onPress={() => setEditing(false)}
-          />
-          <Button
-            label={`Run on ${props.target}`}
-            size="sm"
-            variant="primary"
-            icon="devtools-player-play"
-            isLoading={running}
-            onPress={submit}
-          />
-        </HStack>
-      </VStack>
-    }
-    @if (run && !running) {
-      <VStack className={['dt-outcome', `dt-outcome-${run.status}`]} corners={6}>
-        <HStack className="dt-action-buttons">
-          <Text className="dt-outcome-status" accessibilityLiveRegion="polite">
-            {run.status === 'succeeded'
-              ? 'Succeeded'
-              : run.status === 'failed'
-                ? 'Failed'
-                : run.status}
-          </Text>
-          @if (run.result !== undefined) {
-            <Button
-              label={details ? 'Hide details' : 'Details'}
-              size="sm"
-              variant="ghost"
-              onPress={() => setDetails(!details)}
-            />
-          }
-        </HStack>
-        @if (errorMessage) {
-          <Text className="dt-action-error">{errorMessage}</Text>
-        }
-        @if (details && run.result !== undefined) {
-          <Text className="dt-pre">{JSON.stringify(run.result, null, 2)}</Text>
-        }
-      </VStack>
-    }
-  </VStack>
 }
 
 function LogRow(props: {
@@ -765,6 +623,23 @@ export function App(props: DevtoolsPanelProps) @{
           <Text className="dt-empty">No app sessions connected.</Text>
         }
       </VStack>
+    } @else if (tab === 'actions') {
+      <VStack
+        className="dt-viewport"
+        id="dt-panel-actions"
+        web={{ role: 'tabpanel', 'aria-label': 'Actions' }}
+      >
+        <Actions
+          key={`${connectionVersion}:${activeSessionId ?? ''}:${session?.registryRevision ?? ''}`}
+          {session}
+          {runs}
+          invoke={(id, input) => {
+            if (session) {
+              model.current.invoke(session, id, input)
+            }
+          }}
+        />
+      </VStack>
     } @else {
       <VStack
         className="dt-viewport"
@@ -850,30 +725,6 @@ export function App(props: DevtoolsPanelProps) @{
                   </VStack>
                 }
               </>
-            } @else if (tab === 'actions') {
-              @if (session && session.actions?.length) {
-                const target =
-                  devtoolsPlatform(session.platform)?.label ?? session.platform
-
-                <VStack className="dt-action-group">
-                  @for (const action of session.actions; key action.id) {
-                    <ActionRow
-                      {action}
-                      {target}
-                      run={runs.get(actionRunKey(session.sessionId, action.id))}
-                      onRun={(input) =>
-                        model.current.invoke(session, action.id, input)
-                      }
-                    />
-                  }
-                </VStack>
-              } @else {
-                <Text className="dt-empty">
-                  {session
-                    ? 'No dev actions are available in this app session.'
-                    : 'No app sessions connected.'}
-                </Text>
-              }
             } @else {
               <>
                 @if (!visibleLogs.length) {
