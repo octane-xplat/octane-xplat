@@ -178,9 +178,9 @@ async function typecheck(packagePath, target, mode, exportMapIndex, peers = 'all
   let source
 
   if (target === 'web') {
-    source = `import { Button, KeyboardAvoiding, useKeyboardInset, View, HoverCard, Tooltip } from '@octane-xplat/ui'
+    source = `import { Button, KeyboardAvoiding, useKeyboardInset, View, HoverCard, SmoothCorners, Tooltip } from '@octane-xplat/ui'
 import { HoverCard as WebHoverCard, Tooltip as WebTooltip, useOutlineFromDOM } from '@octane-xplat/ui/web'
-import type { ButtonProps, KeyboardAvoidingProps, ViewProps } from '@octane-xplat/ui'
+import type { ButtonProps, KeyboardAvoidingProps, SmoothCornersProps, ViewProps } from '@octane-xplat/ui'
 
 const buttonProps: ButtonProps = { children: 'Save', isLoading: true,
   onPress: (event) => event.preventDefault(), pressAction: async () => ({ saved: true }) }
@@ -201,6 +201,9 @@ const inset: number = useKeyboardInset()
 const invalidInset: string = useKeyboardInset()
 void [inset, invalidInset]
 const keyboardProps: KeyboardAvoidingProps = { id: 'web-form', children: 'Form' }
+const smoothProps: SmoothCornersProps = { corners: 9999 }
+const rounded = <SmoothCorners {...smoothProps}><Button label="Continue" /></SmoothCorners>
+void rounded
 const button = <Button {...buttonProps} />
 const keyboard = <KeyboardAvoiding {...keyboardProps} />
 const root = <View {...viewProps} />
@@ -217,9 +220,9 @@ void tooltip
 void KeyboardAvoiding
 `
   } else if (target === 'macos') {
-    source = `import { Button, KeyboardAvoiding, useKeyboardInset, View, useAnimation, WebView, SafeArea, useLayer, Calendar, CodeBlock, Dialog, DialogHeader, AlertDialog, BottomSheet, Lightbox, Toast, ToastViewport, showToast, useToast, useImperativeDialog, useImperativeAlertDialog, useLightbox, openBottomSheet, closeBottomSheet } from '@octane-xplat/ui'
+    source = `import { Button, KeyboardAvoiding, useKeyboardInset, View, SmoothCorners, useAnimation, WebView, SafeArea, useLayer, Calendar, CodeBlock, Dialog, DialogHeader, AlertDialog, BottomSheet, Lightbox, Toast, ToastViewport, showToast, useToast, useImperativeDialog, useImperativeAlertDialog, useLightbox, openBottomSheet, closeBottomSheet } from '@octane-xplat/ui'
 import { CameraView, useOutlineFromView, bottomSheetHost } from '@octane-xplat/ui/macos'
-import type { ButtonProps, KeyboardAvoidingProps, ViewProps, AnimatedValue, WebViewProps, WebViewHandle, WebViewContentSize, WebViewLoadEvent } from '@octane-xplat/ui'
+import type { ButtonProps, KeyboardAvoidingProps, SmoothCornersProps, ViewProps, AnimatedValue, WebViewProps, WebViewHandle, WebViewContentSize, WebViewLoadEvent } from '@octane-xplat/ui'
 
 const buttonProps: ButtonProps = { children: 'Save', isLoading: true,
   onPress: (event) => event.preventDefault(), pressAction: async () => ({ saved: true }) }
@@ -258,6 +261,8 @@ const keyboardProps: KeyboardAvoidingProps = { id: 'macos-form', children: 'Form
 const button = <Button {...buttonProps} />
 const keyboard = <KeyboardAvoiding {...keyboardProps} />
 const view = <View {...viewProps} />
+const smoothProps: SmoothCornersProps = { corners: 16, shadow: { blur: 6 } }
+void <SmoothCorners {...smoothProps}>{view}</SmoothCorners>
 const handle: { current: WebViewHandle | null } = { current: null }
 const webProps: WebViewProps = {
  html: '<p>Embedded</p>', ref: handle,
@@ -319,10 +324,10 @@ dialogControl.show('Edit', { purpose: 'anything' })
 void [CameraView, dialog, alert, lightbox, viewport, toastHandle, promise, host, invalidSheet]
 `
   } else {
-    source = `import { Button, KeyboardAvoiding, useKeyboardInset, List, ListItem, View } from '@octane-xplat/ui'
+    source = `import { Button, KeyboardAvoiding, useKeyboardInset, List, ListItem, SmoothCorners, View } from '@octane-xplat/ui'
 import { defineRoutes } from '@octane-xplat/ui/routing'
 import { createStore, useStore } from '@octane-xplat/ui/data'
-import type { ButtonProps, KeyboardAvoidingProps, ListItemProps, ViewProps } from '@octane-xplat/ui'
+import type { ButtonProps, KeyboardAvoidingProps, ListItemProps, SmoothCornersProps, ViewProps } from '@octane-xplat/ui'
 import type { RouteSpec } from '@octane-xplat/ui/routing'
 import { PlatformIcon, UITabBar, UISwitch, type PlatformTabsProps, type RefreshProps as IOSRefreshProps, type UITableViewProps, type UISwitchProps } from '@octane-xplat/ui/ios'
 import { MaterialSwitch, type MaterialSwitchProps, type RecyclerViewProps, type RefreshProps as AndroidRefreshProps } from '@octane-xplat/ui/android'
@@ -362,6 +367,8 @@ const androidSwitchProps: MaterialSwitchProps = { isDisabled: true }
 const glyph: string = PlatformIcon.select({ ios: 'heart.fill', android: 'favorite' })
 const viewOutline = useOutlineFromView()
 const root = <View {...viewProps} />
+const smoothProps: SmoothCornersProps = { corners: 16, android: { elevation: 4 } }
+void <SmoothCorners {...smoothProps}>{root}</SmoothCorners>
 const keyboard = <KeyboardAvoiding {...keyboardProps} />
 void buttonProps
 void invalidButtonProps

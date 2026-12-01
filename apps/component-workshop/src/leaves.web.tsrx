@@ -1,7 +1,7 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
 import { Drawer } from '@octane-xplat/ui'
 import { useState } from 'octane'
-import { Button, Text, TextInput } from '@octane-xplat/ui'
+import { Button, SmoothCorners, Text, TextInput } from '@octane-xplat/ui'
 import { Chart } from '@octane-xplat/charts'
 import { ImageCrop, type Crop } from '@octane-xplat/image-crop'
 import { RollingText } from '@octane-xplat/rolling-text'
@@ -11,7 +11,6 @@ import {
   KeyboardStickyView,
 } from '@octane-xplat/keyboard'
 
-import { SmoothCorners } from '@octane-xplat/smooth-corners'
 import { MotionConfig, Presence, LayoutGroup, motion } from '@octane-xplat/motion'
 import { DataGrid } from '@octane-xplat/table'
 import { Image } from '@octane-xplat/image'

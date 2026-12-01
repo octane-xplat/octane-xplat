@@ -64,7 +64,6 @@
 		"@octane-xplat/sentry": "workspace:*",
 		"@octane-xplat/shaders": "workspace:*",
 		"@octane-xplat/share": "workspace:*",
-		"@octane-xplat/smooth-corners": "workspace:*",
 		"@octane-xplat/sounds": "workspace:*",
 		"@octane-xplat/splash-screen": "workspace:*",
 		"@octane-xplat/sqlite": "workspace:*",

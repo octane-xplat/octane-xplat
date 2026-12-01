@@ -1,4 +1,4 @@
-# @octane-xplat/smooth-corners
+# SmoothCorners
 
 > Exact-match smooth corners for Octane xplat — one generated curve (Rosenfeld continuous, Figma squircle, superellipse, clothoid) painted natively with optional child clipping on web, iOS, Android, and macOS
 
@@ -22,19 +22,13 @@ export function SaveTrip(props: { save: () => void }) {
 
 ## Shape a panel
 
-In a [configured Xplat app](https://octane-xplat.goddardai.org/toolchain#create-and-run),
-install the package:
-
-```sh
-bun add @octane-xplat/smooth-corners
-```
+In a [configured Xplat app](https://octane-xplat.goddardai.org/toolchain#create-and-run), import `SmoothCorners` from `@octane-xplat/ui`.
 
 Put the component in a `.tsx` or `.tsrx` screen. The `corners` prop owns the
 shape; CSS `border-radius` on this component is ignored:
 
 ```tsx
-import { SmoothCorners } from '@octane-xplat/smooth-corners'
-import { Text } from '@octane-xplat/ui'
+import { SmoothCorners, Text } from '@octane-xplat/ui'
 
 export function TripCard() {
   return (
@@ -81,8 +75,7 @@ Content uses block flow by default. Select flex/grid through className/style or 
 Source implementations do not establish pixel parity or device input behavior. Native Windows and GTK are explicitly unsupported.
 
 ```tsx
-import { SmoothCorners } from '@octane-xplat/smooth-corners'
-import { HStack, Text } from '@octane-xplat/ui'
+import { HStack, SmoothCorners, Text } from '@octane-xplat/ui'
 
 export function StatusPanel() {
   return <SmoothCorners corners={16}><HStack gap={2}><Text>Bag</Text><Text>Ready</Text></HStack></SmoothCorners>
@@ -98,8 +91,7 @@ for the surrounding layout.
 Use an inner shared layout for rows, columns, and gaps. The wrapper owns its outline and parent placement; it has no flex-container convenience props. Border colors accept CSS hex, comma-separated `rgb()`/`rgba()`, and `transparent`. Four- and eight-digit hex use CSS alpha-last ordering on every supported target.
 
 ```tsx
-import { SmoothCorners } from '@octane-xplat/smooth-corners'
-import { Text, View } from '@octane-xplat/ui'
+import { SmoothCorners, Text, View } from '@octane-xplat/ui'
 
 export function BorderedCard() {
   return (
@@ -118,7 +110,7 @@ export function BorderedCard() {
 Android elevation is an explicit platform option. Its value is a height in logical pixels; Android chooses the shadow's direction, color, and softness. The `android` option is ignored on other targets.
 
 ```tsx
-import { SmoothCorners } from '@octane-xplat/smooth-corners'
+import { SmoothCorners } from '@octane-xplat/ui'
 
 export function ElevatedCard() {
   return <SmoothCorners corners={24} android={{ elevation: 8 }} />
@@ -129,7 +121,7 @@ On web, iOS, and AppKit macOS, `shadow` follows the generated silhouette and acc
 
 ```tsx
 // A web, iOS or AppKit component leaf.
-import { SmoothCorners } from '@octane-xplat/smooth-corners'
+import { SmoothCorners } from '@octane-xplat/ui'
 
 export function ShadowedCard() {
   return (
@@ -146,7 +138,7 @@ export function ShadowedCard() {
 Radii, border widths, blur, and elevation must be finite and non-negative. Smoothing is between 0 and 1; the superellipse exponent is at least 2. Opacity is between 0 and 1. Offsets and spread may be negative but must be finite. Invalid values throw `RangeError`; unsupported color syntax throws `TypeError`. Oversized valid radii are fitted to the available box.
 
 ```tsx
-import { SmoothCorners } from '@octane-xplat/smooth-corners'
+import { SmoothCorners } from '@octane-xplat/ui'
 
 export function MixedCard() {
   return (

@@ -19,6 +19,17 @@
 //   @octane-xplat/ui/macos         — AppKit-specific contracts.
 
 // Foundations and common controls
+export { SmoothCorners } from '@octane-xplat/smooth-corners'
+export type {
+  CornerConfig,
+  CornerCurve,
+  CornerOptions,
+  PerCornerConfig,
+  SmoothAndroidConfig,
+  SmoothBorderConfig,
+  SmoothCornersProps,
+  SmoothShadowConfig,
+} from '@octane-xplat/smooth-corners'
 export { View } from './components/layout/View.web.tsrx'
 /** Vertical flow stack (Astryx `Stack` with direction="vertical"). */
 export { VStack } from './components/layout/VStack.tsrx'

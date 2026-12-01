@@ -2,7 +2,7 @@
 
 ID: smooth-corners
 Targets: web, ios, android, macos
-Related APIs: @octane-xplat/smooth-corners, SmoothCorners, CornerOptions, SmoothBorderConfig, SmoothShadowConfig, SmoothAndroidConfig
+Related APIs: @octane-xplat/ui, SmoothCorners, CornerOptions, SmoothBorderConfig, SmoothShadowConfig, SmoothAndroidConfig
 
 ## Starting point
 

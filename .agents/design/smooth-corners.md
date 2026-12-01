@@ -15,6 +15,8 @@ Two tiers coexist:
   optional clipping of descendants. Required when pixels must match iOS (sheets, cards, hero
   surfaces) or when the caller wants exact smoothing control.
 
+The app-facing import for the standalone component is `@octane-xplat/ui`. The renderer and shared geometry still live in the smooth-corners workspace until the native adapters can supply the geometry they need.
+
 ## Clipping an existing UI host
 
 Use `CornerSurfaceProps` for a primitive with a paintable UI surface and bind

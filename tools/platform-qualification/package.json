@@ -21,7 +21,6 @@
     "@octane-xplat/linux-gtk": "workspace:*",
     "@octane-xplat/macos-appkit": "workspace:*",
     "@octane-xplat/motion": "workspace:*",
-    "@octane-xplat/smooth-corners": "workspace:*",
     "@octane-xplat/view-shot": "workspace:*",
     "@octane-xplat/platform": "workspace:*",
     "@octane-xplat/ui": "workspace:*",

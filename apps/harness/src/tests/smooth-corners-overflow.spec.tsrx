@@ -2,7 +2,7 @@
 import './smooth-corners-overflow.css'
 import { expect, it } from 'vitest'
 import { isAndroid, isIOS, Utils, type View as NativeView } from '@nativescript/core'
-import { SmoothCorners } from '@octane-xplat/smooth-corners'
+import { SmoothCorners } from '@octane-xplat/ui'
 import { CGPointMake, UIBezierPath } from '@octane-xplat/platform/ios'
 import { mountXplat, nextRenderPass, waitUntil } from '@octane-xplat/platform/testing'
 

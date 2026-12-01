@@ -2,8 +2,7 @@
 import '@octane-xplat/ui/theme/tokens.css'
 import './wrappers.css'
 import { useEffect, useState } from 'octane'
-import { View, VStack } from '@octane-xplat/ui'
-import { SmoothCorners, type SmoothCornersProps } from '@octane-xplat/smooth-corners'
+import { SmoothCorners, View, VStack, type SmoothCornersProps } from '@octane-xplat/ui'
 import { ViewShot } from '@octane-xplat/view-shot'
 import type { ProbeContext } from '../../probe/context'
 
