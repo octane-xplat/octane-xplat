@@ -613,8 +613,11 @@ function registerClass(options,klass){
 for(const [ns,records]of Object.entries(data)){for(const [name,record]of Object.entries(records)){if(record.typeName){byTypeName.set(record.typeName,{__lazy:[ns,name]})}}}
 // Resolve lazy constructor lookup before instance projection.
 for(const value of byTypeName.values()){if(value.__lazy){Object.defineProperty(value,'prototype',{get(){return getClass(...value.__lazy).prototype}})}}
+// Project Core plugins' raw widget handles with the same GObject cache as GI returns.
+const projectWidget = p => wrapObject(p, {ns:'Gtk',name:'Widget',kind:7})
 export const namespaces={}
 for(const [ns,records]of Object.entries(data)){namespaces[ns]=new Proxy({}, {get(_,name){
+  if(ns==='Gtk'&&name==='xplatProjectWidget'){return projectWidget}
   const record=records[name]
   if(!record){return undefined}
   if(record.values){return record.values}

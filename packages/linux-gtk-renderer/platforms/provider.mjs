@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const runtime = fileURLToPath(new URL('./', import.meta.url))
 const coreSpecifier = '@nativescript/core'
+const linuxCoreSpecifier = '@nativescript/core-linux'
 
 /** @satisfies {import('@nativescript/vite/platforms').NativeScriptPlatform} */
 const platform = {
@@ -17,15 +18,17 @@ const platform = {
 /**
  * Create a Core provider from this package's patched NativeScript toolchain.
  * @param {string} project The consuming app's absolute path.
+ * @param {{ dependencyRoots: string[], reusedFiles: Set<string> } | undefined} linux
  */
-export async function createNativeScriptProvider(project) {
+export async function createNativeScriptProvider(project, linux) {
   let directory = project
   while (!existsSync(join(directory, 'package.json')) && dirname(directory) !== directory) {
     directory = dirname(directory)
   }
   const manifest = join(directory, 'package.json')
   const require = createRequire(import.meta.url)
-  const coreRoot = dirname(realpathSync(require.resolve(`${coreSpecifier}/package.json`)))
+  const corePackage = linux ? linuxCoreSpecifier : coreSpecifier
+  const coreRoot = dirname(realpathSync(require.resolve(`${corePackage}/package.json`)))
   const { getPlatformBundleDefines, platformProviderPlugin } = await import(
     pathToFileURL(require.resolve('@nativescript/vite/platforms')).href
   )
@@ -53,6 +56,54 @@ export async function createNativeScriptProvider(project) {
     },
   }
 
+  // NativeScript plugins use .linux.js for GTK. Xplat's own .linux leaves
+  // target the WebView, so enable this suffix only inside these packages.
+  const dependencyRoots = linux ? [coreRoot, ...linux.dependencyRoots] : []
+  /** @type {import('vite').Plugin} */
+  const linuxCore = {
+    name: 'xplat:gtk-linux-core',
+    enforce: 'pre',
+    resolveId: {
+      order: 'pre',
+      handler(source, importer) {
+        if (!linux) {
+          return
+        }
+        let modulePath
+        if (source === coreSpecifier || source.startsWith(`${coreSpecifier}/`)) {
+          modulePath =
+            source === coreSpecifier
+              ? join(coreRoot, 'index')
+              : join(coreRoot, source.slice(coreSpecifier.length + 1))
+        } else if (
+          importer &&
+          /^\.{1,2}(\/|$)/.test(source) &&
+          dependencyRoots.some((root) => importer.startsWith(root + '/'))
+        ) {
+          modulePath = join(dirname(importer), source)
+        } else {
+          return
+        }
+        const stem = modulePath.replace(/\.m?js$/, '')
+        const candidates = [
+          stem + '.linux.js',
+          stem + '.js',
+          stem + '.mjs',
+          join(stem, 'index.linux.js'),
+          join(stem, 'index.js'),
+          join(stem, 'index.mjs'),
+        ]
+        const match = candidates.find(
+          (file) => dependencyRoots.some((root) => file.startsWith(root + '/')) && existsSync(file),
+        )
+        if (match?.endsWith('.linux.js')) {
+          linux.reusedFiles.add(match)
+        }
+        return match
+      },
+    },
+  }
+
   /** @satisfies {import('vite').UserConfig} */
   const config = {
     build: {
@@ -70,6 +121,7 @@ export async function createNativeScriptProvider(project) {
     },
     define: {
       ...getPlatformBundleDefines(platform),
+      ...(linux && { __LINUX__: 'true', __WINDOWS__: 'false' }),
       __COMMONJS__: 'false',
       __NS_WEBPACK__: 'false',
       __non_webpack_require__: 'globalThis.require',
@@ -86,7 +138,7 @@ export async function createNativeScriptProvider(project) {
       __NS_APP_ROOT_VIRTUAL__: '"/src"',
       'global.isVisionOS': 'false',
     },
-    plugins: [platformProviderPlugin({ platform, coreRoot }), sharedCore],
+    plugins: linux ? [linuxCore] : [platformProviderPlugin({ platform, coreRoot }), sharedCore],
     resolve: {
       alias: [
         { find: '~/package.json', replacement: manifest },

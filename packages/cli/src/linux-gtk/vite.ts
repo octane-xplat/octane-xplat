@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { boundary, nodeEnvDefine, css } from '../vite.ts'
 import { inlineStylesheets } from '../inline-stylesheets.ts'
 import { nativeGiProjection } from './native-gi-projection.ts'
+import { gtkCanvasPackages, gtkCanvasRuntime } from './canvas.ts'
 import { installedGtkRuntimeRoot, stageGtkRuntime, writeGtkRuntimeLauncher } from '../linux/gtk-runtime.ts'
 
 function hostRuntime(root: string) {
@@ -224,21 +225,26 @@ export async function linuxGtk(env, options = {}) {
   const providerEntry = resolveApp(`${renderer}/core-provider`)
   const providerRequire = createRequire(providerEntry)
   const sharedRenderer = providerRequire.resolve('@octane-xplat/nativescript-octane')
+  const packagedSchema = process.env.XPLAT_GTK_RUNTIME_SCHEMA
+  const schema = packagedSchema || options.nativeGiSchema
+  const schemaPath = schema && resolve(root, schema)
+  const canvas = gtkCanvasPackages(root)
+  const reusedFiles = new Set<string>()
   const [{ createNativeScriptProvider }, { nativeScriptRenderer }, { octane }] = await Promise.all([
     import(pathToFileURL(providerEntry).href),
     import(pathToFileURL(providerRequire.resolve('@octane-xplat/nativescript-octane/config')).href),
     import(pathToFileURL(resolveApp('octane/compiler/vite')).href),
   ])
-  const { config: provider } = await createNativeScriptProvider(root)
+  const { config: provider } = await createNativeScriptProvider(
+    root,
+    schemaPath && canvas ? { dependencyRoots: [canvas.plugin, canvas.fonts], reusedFiles } : undefined,
+  )
   const rules = options.rules?.map((rule) =>
     rule?.renderer === 'gtk' ? { ...rule, renderer: 'nativescript' } : rule,
   )
   // The universal runtime must be the same module the bundler reaches —
   // resolve through the app's dependency tree, not ours.
   const universalNative = realpathSync(appRequire.resolve('octane/universal/native'))
-  const packagedSchema = process.env.XPLAT_GTK_RUNTIME_SCHEMA
-  const schema = packagedSchema || options.nativeGiSchema
-  const schemaPath = schema && resolve(root, schema)
 
   return {
     root,
@@ -246,6 +252,7 @@ export async function linuxGtk(env, options = {}) {
       ...provider.define,
       ...nodeEnvDefine(mode),
       __DEV__: JSON.stringify(mode === 'development'),
+      __XPLAT_GTK_LINUX_CORE__: JSON.stringify(Boolean(schemaPath && canvas)),
       ...(schemaPath && {
         print: 'console.log',
         printerr: 'console.error',
@@ -255,12 +262,13 @@ export async function linuxGtk(env, options = {}) {
     plugins: [
       ...provider.plugins,
       ...(schemaPath ? [nativeGiProjection(schemaPath, Boolean(packagedSchema))] : []),
+      ...(canvas ? [gtkCanvasRuntime(canvas, Boolean(schemaPath))] : []),
       gtkLeafResolve(),
       gtkSlotDedupe(),
       ...(schemaPath ? [] : [gtkPrebuiltMason(appRequire)]),
       css('gtk'),
       inlineStylesheets(),
-      boundary('gtk'),
+      boundary('gtk', reusedFiles),
       octane({
         hmr: options.hmr ?? false,
         exclude: options.exclude,

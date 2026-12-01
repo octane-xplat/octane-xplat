@@ -658,6 +658,7 @@
       "version": "0.21.0",
       "dependencies": {
         "@nativescript/canvas": "3.0.17",
+        "@nativescript/font-manager": "1.0.22",
         "@octane-xplat/jsx": "workspace:*",
       },
       "devDependencies": {
@@ -1701,6 +1702,7 @@
       "version": "0.21.0",
       "dependencies": {
         "@nativescript/core": "catalog:",
+        "@nativescript/core-linux": "https://pkg.pr.new/@nativescript/core@708bfb3b9ff005c712d4a8cb3ed477610b2297ff",
         "@nativescript/vite": "8.0.20",
         "@octane-xplat/css-engine": "workspace:*",
         "@octane-xplat/jsx": "workspace:*",
@@ -4393,6 +4395,8 @@
 
     "@nativescript/core": ["@nativescript/core@9.1.3", "", { "dependencies": { "@csstools/css-calc": "2.1.4", "@csstools/css-color-parser": "3.1.0", "@csstools/css-parser-algorithms": "3.0.5", "@csstools/css-tokenizer": "3.0.4", "@nativescript/hook": "3.0.5", "acorn": "8.19.0", "css-tree": "3.2.1", "css-what": "7.0.0", "emoji-regex": "10.6.0", "semver": "7.8.5", "source-map": "0.7.6", "source-map-js": "1.2.1", "tslib": "2.8.1" }, "hasInstallScript": true }, "sha512-Vh6j6z8m0d+NXVzy3ibHxHf+khQ+1Oa+Uil2hBqZKrD3Z+uvULbt9O7WmTiBwoWiJwRe4C8byrCbkHzkrQzk1w=="],
 
+    "@nativescript/core-linux": ["@nativescript/core@https://pkg.pr.new/@nativescript/core@708bfb3b9ff005c712d4a8cb3ed477610b2297ff", { "dependencies": { "@csstools/css-calc": "~2.1.4", "@csstools/css-color-parser": "^3.0.10", "@csstools/css-parser-algorithms": "^3.0.5", "@csstools/css-tokenizer": "^3.0.4", "@nativescript/hook": "~3.0.4", "acorn": "^8.15.0", "css-tree": "^3.1.0", "css-what": "^7.0.0", "emoji-regex": "^10.2.1", "semver": "^7.0.0", "source-map": "0.7.6", "source-map-js": "^1.2.1", "tslib": "^2.0.0" }, "hasInstallScript": true }, "sha512-3ZDPcUcK1oOpu9KWjE2RJoaqvaXkGmBfCfJAnHtFQ9KfU6bCmv6XQP8Wu3P/UHnbnwlDCmMkaMo7CgfkYfFyXA=="],
+
     "@nativescript/doctor": ["@nativescript/doctor@2.0.18", "", { "dependencies": { "lodash": "4.18.1", "semver": "7.7.3", "shelljs": "0.10.0", "winreg": "1.2.5", "yauzl": "3.4.0" } }, "sha512-ir8IqN5IQa8UTYq4Xr+58A0HmqBPDeu2wWiMXctT7q9SPa3XcBVmZLGgO7alPf+unP4jVhlz0Rvg+Ztruiw/Eg=="],
 
     "@nativescript/firebase-analytics": ["@nativescript/firebase-analytics@5.0.2", "", { "dependencies": { "@nativescript/hook": "3.0.5" }, "hasInstallScript": true }, "sha512-RQUQGhn5/AHeaFHtUGRALOFucxxuV8I2yDmkR03ZjtArcKAn2y1rt3ICluqoErOAmY4BgzMP5YxmvK1AB1XS9Q=="],
@@ -4405,7 +4409,7 @@
 
     "@nativescript/firebase-messaging-core": ["@nativescript/firebase-messaging-core@5.0.2", "", {}, "sha512-Z1Y3xqwD6Er0ge9R2BiZa59TthtA+vdVhm1FKjnedc3kSGyGuNUy1ypDIzfhaM3B8QZUCe7aNy5eCRR+ArEnGA=="],
 
-    "@nativescript/font-manager": ["@nativescript/font-manager@1.0.20", "", {}, "sha512-fpSxVQ1N7v5TeX1yzyEjztuFRNvegBmRRarjC+Q8+cwLuGqUwMUN/WvmLLaOhF/fmKQSG5Lkm2EjKeTifCaMmg=="],
+    "@nativescript/font-manager": ["@nativescript/font-manager@1.0.22", "", {}, "sha512-1g7guVH7b7sogRVznK4U5rySu2a10b6tU3SmmRVRihXHBATBVtJc7bERqz3fXMgYNanvLJXuDUfHL6f7CT7Dqg=="],
 
     "@nativescript/geolocation": ["@nativescript/geolocation@9.0.0", "", { "dependencies": { "@nativescript-community/perms": "2.3.6" } }, "sha512-X8gRSV71YdIgnPv/2aNmxcKfw80e9ZzR8obR7h3EG+LZFnlLYUcfnecYijfz+Ra1ln+5Pp0C3TuyNynkQThsrA=="],
 
@@ -7409,8 +7413,6 @@
 
     "@nativescript/camera/@nativescript-community/perms": ["@nativescript-community/perms@2.3.6", "", {}, "sha512-KtAyY2fCjKL19HQ3AslQKH4h+Sao0u4G4AgoF+SkRcAMGxqQd8covjpJ2hN3AFm8TDkqbSm3o0NDMR1dYVr/3A=="],
 
-    "@nativescript/canvas/@nativescript/font-manager": ["@nativescript/font-manager@1.0.22", "", {}, "sha512-1g7guVH7b7sogRVznK4U5rySu2a10b6tU3SmmRVRihXHBATBVtJc7bERqz3fXMgYNanvLJXuDUfHL6f7CT7Dqg=="],
-
     "@nativescript/contacts/@nativescript-community/perms": ["@nativescript-community/perms@2.3.6", "", {}, "sha512-KtAyY2fCjKL19HQ3AslQKH4h+Sao0u4G4AgoF+SkRcAMGxqQd8covjpJ2hN3AFm8TDkqbSm3o0NDMR1dYVr/3A=="],
 
     "@nativescript/core/@csstools/css-calc": ["@csstools/css-calc@2.1.4", "", { "peerDependencies": { "@csstools/css-parser-algorithms": "^3.0.5", "@csstools/css-tokenizer": "^3.0.4" } }, "sha512-3N8oaj+0juUw/1H3YwmDDJXCgTB1gKU6Hc/bB502u9zR0q2vd786XJH9QfrKIEgFlZmhZiq6epXl4rHqhzsIgQ=="],
@@ -7418,6 +7420,12 @@
     "@nativescript/core/css-what": ["css-what@7.0.0", "", {}, "sha512-wD5oz5xibMOPHzy13CyGmogB3phdvcDaB5t0W/Nr5Z2O/agcB8YwOz6e2Lsp10pNDzBoDO9nVa3RGs/2BttpHQ=="],
 
     "@nativescript/core/tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
+
+    "@nativescript/core-linux/@csstools/css-calc": ["@csstools/css-calc@2.1.4", "", { "peerDependencies": { "@csstools/css-parser-algorithms": "^3.0.5", "@csstools/css-tokenizer": "^3.0.4" } }, "sha512-3N8oaj+0juUw/1H3YwmDDJXCgTB1gKU6Hc/bB502u9zR0q2vd786XJH9QfrKIEgFlZmhZiq6epXl4rHqhzsIgQ=="],
+
+    "@nativescript/core-linux/css-what": ["css-what@7.0.0", "", {}, "sha512-wD5oz5xibMOPHzy13CyGmogB3phdvcDaB5t0W/Nr5Z2O/agcB8YwOz6e2Lsp10pNDzBoDO9nVa3RGs/2BttpHQ=="],
+
+    "@nativescript/core-linux/source-map-js": ["source-map-js@1.2.2", "", {}, "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw=="],
 
     "@nativescript/doctor/semver": ["semver@7.7.3", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-SdsKMrI9TdgjdweUSR9MweHA4EJ8YxHn8DFaDisvhVlUOe4BF1tLD7GAj0lIqWVl+dPb/rExr0Btby5loQm20Q=="],
 
@@ -7477,6 +7485,10 @@
 
     "@octane-xplat/mobile/@nativescript-community/gesturehandler": ["@nativescript-community/gesturehandler@2.1.0", "", { "dependencies": { "@nativescript-community/observable": "2.0.11" } }, "sha512-GHh21qwaIy1fnmLSazVEi3M6N8ruT39om8ugZXsaRqFUxXqRRT+LV93Qp7m0CzQfzQcQ2mmER/se/IVVoUe4Eg=="],
 
+    "@octane-xplat/mobile/@nativescript/font-manager": ["@nativescript/font-manager@1.0.20", "", {}, "sha512-fpSxVQ1N7v5TeX1yzyEjztuFRNvegBmRRarjC+Q8+cwLuGqUwMUN/WvmLLaOhF/fmKQSG5Lkm2EjKeTifCaMmg=="],
+
+    "@octane-xplat/nativescript-mason-core/@nativescript/font-manager": ["@nativescript/font-manager@1.0.20", "", {}, "sha512-fpSxVQ1N7v5TeX1yzyEjztuFRNvegBmRRarjC+Q8+cwLuGqUwMUN/WvmLLaOhF/fmKQSG5Lkm2EjKeTifCaMmg=="],
+
     "@octane-xplat/probe/@types/node": ["@types/node@24.10.1", "", { "dependencies": { "undici-types": "7.16.0" } }, "sha512-GNWcUTRBgIRJD5zj+Tq0fKOJ5XZajIiBroOF0yvj2bSU1WvNdYS/dn9UxwsujGW4JX06dnHyjV2y9rRaybH0iQ=="],
 
     "@octane-xplat/routing-eval/@types/node": ["@types/node@24.10.1", "", { "dependencies": { "undici-types": "7.16.0" } }, "sha512-GNWcUTRBgIRJD5zj+Tq0fKOJ5XZajIiBroOF0yvj2bSU1WvNdYS/dn9UxwsujGW4JX06dnHyjV2y9rRaybH0iQ=="],
@@ -7486,8 +7498,6 @@
     "@octane-xplat/verification/@types/node": ["@types/node@24.10.1", "", { "dependencies": { "undici-types": "7.16.0" } }, "sha512-GNWcUTRBgIRJD5zj+Tq0fKOJ5XZajIiBroOF0yvj2bSU1WvNdYS/dn9UxwsujGW4JX06dnHyjV2y9rRaybH0iQ=="],
 
     "@octane-xplat/windows/@nativescript/core": ["@nativescript/core@https://pkg.pr.new/@nativescript/core@abae298", { "dependencies": { "@csstools/css-calc": "2.1.4", "@csstools/css-color-parser": "3.1.0", "@csstools/css-parser-algorithms": "3.0.5", "@csstools/css-tokenizer": "3.0.4", "@nativescript/hook": "3.0.5", "acorn": "8.19.0", "css-tree": "3.2.1", "css-what": "7.0.0", "emoji-regex": "10.6.0", "semver": "7.8.5", "source-map": "0.7.6", "source-map-js": "1.2.1", "tslib": "2.8.1" } }, "sha512-y+yYu/shQ7C9u1l9ydHcshZ4SQNywotJhbOx4hx7JP6j2hgAckyU9FsYeOPyds7Zeey5+Yw7CsvgLe9L4c7Kgw=="],
-
-    "@octane-xplat/windows/@nativescript/font-manager": ["@nativescript/font-manager@1.0.22", "", {}, "sha512-1g7guVH7b7sogRVznK4U5rySu2a10b6tU3SmmRVRihXHBATBVtJc7bERqz3fXMgYNanvLJXuDUfHL6f7CT7Dqg=="],
 
     "@octane-xplat/windows/@nativescript/vite": ["@nativescript/vite@https://pkg.pr.new/@nativescript/vite@abae298", { "dependencies": { "@babel/core": "7.29.7", "@babel/generator": "7.29.8", "@babel/parser": "7.29.9", "@babel/plugin-transform-typescript": "7.29.9", "@babel/plugin-transform-unicode-property-regex": "7.29.7", "@babel/traverse": "7.29.8", "@babel/types": "7.29.8", "@rollup/plugin-alias": "6.0.0", "@rollup/plugin-commonjs": "29.0.3", "@rollup/plugin-replace": "6.0.3", "css": "3.0.0", "esbuild": "0.27.7", "minimist": "1.2.8", "sass": "1.104.1", "vite": "8.3.0", "vite-plugin-static-copy": "4.1.1", "ws": "8.21.3" }, "peerDependencies": { "@analogjs/vite-plugin-angular": "^2.0.0", "@angular/build": "^21.0.0 || ^22.0.0", "@vitejs/plugin-vue": "^6.0.5", "@vitejs/plugin-vue-jsx": "^5.1.5", "@vue/compiler-sfc": "^3.5.0", "react-reconciler": "^0.32.0", "typescript": "*", "vite-plugin-solid": "^2.11.11", "vue-tsc": "^3.2.0" }, "optionalPeers": ["@analogjs/vite-plugin-angular", "@angular/build", "@vitejs/plugin-vue", "@vitejs/plugin-vue-jsx", "@vue/compiler-sfc", "react-reconciler", "typescript", "vite-plugin-solid", "vue-tsc"] }, "sha512-b4lW9meFZ3UIMDjp4Q2Agj0h9BteaTCp4bPx7antgtPaYDwrwM638mOnDJMd2u6BnDEGpqM4cnBqdM9YDEmbtw=="],
 

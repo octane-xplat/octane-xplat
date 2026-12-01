@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, resolve } from 'node:path'
 import { build } from 'vite'
@@ -87,9 +96,7 @@ export async function runRendererFixture({
   }
 
   async function buildFixture() {
-    if (packageArchive) {
-      writeFileSync(resolve(outDir, 'app.tar.gz'), readFileSync(packageArchive))
-    } else {
+    if (!packageArchive) {
       const preset = await linuxGtk('production', {
         root,
         entry: entryFile,
@@ -136,7 +143,12 @@ export async function runRendererFixture({
 
       let runtime = engine === 'gjs' ? ['gjs', '-m'] : [executable]
       if (packageArchive) {
-        ssh(`tar -C ${quote(remote)} -xzf ${quote(remote + '/app.tar.gz')}`)
+        const input = openSync(packageArchive, 'r')
+        try {
+          ssh(`tar -C ${quote(remote)} -xzf -`, { stdio: [input, 'pipe', 'pipe'] })
+        } finally {
+          closeSync(input)
+        }
         runtime = [packageLauncher]
       }
       if (projected && missingMason) {

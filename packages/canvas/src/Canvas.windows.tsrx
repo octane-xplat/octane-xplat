@@ -1,18 +1,8 @@
 /** @jsxImportSource @octane-xplat/jsx */
 import { NativeCanvas } from './native/NativeCanvas.tsrx'
-import { getGPU } from './gpu.windows'
+import { getGPU } from './native/napi-gpu'
 import type { CanvasReady, CanvasProps } from './props'
-
-function layoutStyle({ width, height, style }: CanvasProps): CanvasProps['style'] {
-  if (typeof style !== 'string') {
-    return { width, height, ...style }
-  }
-
-  const declaration = (property: string, value: number | string | undefined) =>
-    value === undefined ? '' : `${property}: ${typeof value === 'number' ? `${value}dip` : value};`
-
-  return declaration('width', width) + declaration('height', height) + style
-}
+import { layoutStyle } from './native/layout-style'
 
 export function Canvas(props: CanvasProps): unknown @{
   const ready = ({ canvas }: CanvasReady) => {

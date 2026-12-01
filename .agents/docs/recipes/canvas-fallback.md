@@ -1,7 +1,7 @@
 # Keep an illustration when Canvas drawing is unavailable
 
 ID: canvas-fallback
-Targets: web, ios, android, macos
+Targets: web, ios, android, macos, windows, linux
 Related APIs: @octane-xplat/canvas, Canvas, CanvasReady, getContext, getGPU
 
 ## Starting point

@@ -4,7 +4,7 @@ type NativeNavigator = { gpu?: GPU }
 const host = globalThis as typeof globalThis & { navigator?: NativeNavigator }
 let gpu: GPU | undefined
 
-/** The Windows Canvas add-on uses the native GPU singleton via navigator.gpu. */
+/** The desktop NativeScript Canvas add-on reads its GPU singleton from navigator.gpu. */
 export function getGPU(): any {
   const navigator = host.navigator
   if (navigator?.gpu instanceof GPU) {

@@ -14,6 +14,7 @@ import {
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
+import { gtkCanvasBuildMarker, stageGtkCanvasRuntime } from '../linux-gtk/canvas.ts'
 import { gtkRuntimeBuildMarker } from '../linux-gtk/native-gi-projection.ts'
 import { inspectLinuxPackageConfig } from './config.ts'
 import {
@@ -152,6 +153,11 @@ function buildGtkApp(config, vite, appRoot, appDir, gtkRuntimeRoot) {
     )
   }
   rmSync(marker)
+  const canvasMarker = join(appDir, gtkCanvasBuildMarker)
+  if (existsSync(canvasMarker)) {
+    stageGtkCanvasRuntime(appRoot, payload, architecture)
+    rmSync(canvasMarker)
+  }
   renameSync(payload, join(appDir, 'runtime'))
   writeGtkRuntimeLauncher(appDir, config.executableName, bundle, architecture)
   writeFileSync(

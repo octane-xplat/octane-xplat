@@ -86,6 +86,9 @@ export type { GtkComponent, GtkRoot } from './root-types.js'
 
 export const GTK_RENDERER_ID = 'gtk'
 
+declare const __XPLAT_GTK_LINUX_CORE__: boolean
+const useLinuxCore = typeof __XPLAT_GTK_LINUX_CORE__ !== 'undefined' && __XPLAT_GTK_LINUX_CORE__
+
 const TEXT = '#text'
 
 type PropBag = Record<string, any>
@@ -5497,16 +5500,32 @@ class GtkCoreEvent {
   }
 }
 
+// Registered Canvas views share Core's lifecycle and provide their own GTK
+// widget. The renderer still owns that widget's style and layout record.
+const gtkCanvasNodes = new WeakMap<ViewBase, {
+  container: GtkContainer
+  source: NativeScriptTextNode
+  node?: ElementNode
+}>()
+
+function gtkCoreNode(view: ViewBase | undefined) {
+  return view instanceof GtkCoreLayout ? view.node : view && gtkCanvasNodes.get(view)?.node
+}
+
 /** Core owns logical parentage and loaded/unloaded delivery. GTK owns native
  * widget allocation, CSS, and Mason's layout-manager callbacks. */
 class GtkCoreLayout extends LayoutBase {
-  readonly gtkChildren: GtkCoreLayout[] = []
+  readonly gtkChildren: View[] = []
   node: ElementNode | undefined
   hostWidget: GtkView | undefined
 
   override createNativeView() {
+    const widget = this.node?.view ?? this.hostWidget
     // Core permits a viewless node at runtime even though its declaration requires Object.
-    return this.node?.view ?? this.hostWidget ?? (undefined as never)
+    if (useLinuxCore) {
+      return widget?.__native
+    }
+    return widget ?? (undefined as never)
   }
 
   override eachChild(callback: (child: ViewBase) => boolean) {
@@ -5522,11 +5541,11 @@ class GtkCoreLayout extends LayoutBase {
   }
 
   override getChildIndex(child: View) {
-    return child instanceof GtkCoreLayout ? this.gtkChildren.indexOf(child) : -1
+    return this.gtkChildren.indexOf(child)
   }
 
   override insertChild(child: View, index: number) {
-    if (!(child instanceof GtkCoreLayout)) {
+    if (!(child instanceof GtkCoreLayout) && !gtkCanvasNodes.has(child)) {
       throw new TypeError('Expected a GTK Core child')
     }
     this.gtkChildren.splice(index, 0, child)
@@ -5543,7 +5562,7 @@ class GtkCoreLayout extends LayoutBase {
     this._removeView(child)
   }
 
-  moveChildInPlace(child: GtkCoreLayout, index: number) {
+  moveChildInPlace(child: View, index: number) {
     const previous = this.gtkChildren.indexOf(child)
     if (previous === -1) {
       throw new Error('Cannot move a detached GTK Core child')
@@ -5557,15 +5576,29 @@ class GtkCoreLayout extends LayoutBase {
   }
 
   override _addViewToNativeVisualTree(child: ViewBase, index?: number) {
-    if (!(child instanceof GtkCoreLayout)) {
-      return false
+    let node = gtkCoreNode(child)
+    const canvas = gtkCanvasNodes.get(child)
+    if (canvas && !node) {
+      const projectWidget: unknown = Reflect.get(Gtk, 'xplatProjectWidget')
+      const widget: unknown = typeof projectWidget === 'function'
+        ? projectWidget(child.nativeViewProtected)
+        : undefined
+      if (!(widget instanceof Gtk.Widget)) {
+        throw new Error('linux-gtk: could not project the native Canvas widget')
+      }
+      const { source, container } = canvas
+      node = createNodeState(container, source.id, source.type, {}, widget)
+      canvas.node = node
+      container.nodes.set(node.id, node)
+      initializeGtkNode(node)
+      applyUpdate(node, source.props)
     }
-    const node = child.node
     if (!node) {
       return false
     }
-    const next = this.gtkChildren[(index ?? this.gtkChildren.indexOf(child)) + 1]
-    insert(node.container, this.node ?? null, node, next?.node?.id ?? null)
+    const children: readonly ViewBase[] = this.gtkChildren
+    const next = children[(index ?? children.indexOf(child)) + 1]
+    insert(node.container, this.node ?? null, node, gtkCoreNode(next)?.id ?? null)
     return true
   }
 
@@ -5573,6 +5606,11 @@ class GtkCoreLayout extends LayoutBase {
     const node = child instanceof GtkCoreLayout ? child.node : undefined
     if (node) {
       detach(node.container, node)
+    }
+    const canvas = gtkCanvasNodes.get(child)
+    if (canvas?.node) {
+      releaseGtkNode(canvas.node)
+      canvas.node = undefined
     }
     super._removeViewFromNativeVisualTree(child)
   }
@@ -5640,6 +5678,9 @@ function createCoreGtkHost(container: GtkContainer) {
       create(source) {
         const owner = source.view
         if (!(owner instanceof GtkCoreLayout)) {
+          if (useLinuxCore && owner && source.type === 'nscanvas') {
+            gtkCanvasNodes.set(owner, { source, container })
+          }
           return
         }
         const widget = VIEWLESS.has(source.type) ? null : instantiate(source.type)
@@ -5650,9 +5691,9 @@ function createCoreGtkHost(container: GtkContainer) {
         initializeGtkNode(node)
       },
       update(source, props) {
-        const view = source.view
-        if (view instanceof GtkCoreLayout && view.node) {
-          applyUpdate(view.node, props)
+        const node = source.view && gtkCoreNode(source.view)
+        if (node) {
+          applyUpdate(node, props)
         }
       },
       release(view) {
@@ -5661,6 +5702,11 @@ function createCoreGtkHost(container: GtkContainer) {
           releaseGtkNode(view.node)
           view.node = undefined
         }
+        const canvas = gtkCanvasNodes.get(view)
+        if (canvas?.node) {
+          releaseGtkNode(canvas.node)
+        }
+        gtkCanvasNodes.delete(view)
       },
     },
     publicInstance(source) {

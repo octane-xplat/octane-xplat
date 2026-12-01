@@ -2,9 +2,8 @@
 
 > Canvas/GPU surface for Octane xplat — web <canvas> + @nativescript/canvas (2D, WebGL/WebGL2, WebGPU/WGSL)
 
-A GPU/canvas surface for Octane xplat apps: the DOM `<canvas>` on web and
-`@nativescript/canvas` on iOS, Android, and Windows — 2D, WebGL/WebGL2, and
-WebGPU/WGSL context kinds behind one `getContext` contract.
+Use one drawing component for 2D, WebGL, WebGL2, and WebGPU on web, iOS,
+Android, Windows, and Linux GTK.
 
 ```sh
 bun add @octane-xplat/canvas
@@ -35,8 +34,8 @@ export function Drawing() {
 
 Pass `context` to have the leaf resolve it before `onReady`, or omit it and
 call `getContext` yourself — one kind per canvas, decided on first call.
-`onReady` fires after mount on web and on the plugin's `ready` event on
-iOS, Android, and Windows (earlier `getContext` calls can return null). For WebGPU,
+`onReady` fires after mount on web, on the plugin's `ready` event on
+iOS, Android, and Windows, and after the native widget loads on Linux GTK. For WebGPU,
 `getGPU()` normalizes adapter/device acquisition across targets.
 
 ```tsx
@@ -57,8 +56,8 @@ const adapter = await gpu?.requestAdapter()
 const device = await adapter?.requestDevice()
 ```
 
-On Windows, start with positive `width` and `height` values. They size the
-drawing buffer and set the view's layout size in device-independent pixels.
+On Windows and Linux GTK, start with positive `width` and `height` values.
+They size the drawing buffer and set the view's layout size.
 Use `style.width` and `style.height` to override the layout size.
 
 ```tsx
@@ -75,6 +74,14 @@ reload.
 
 ```sh
 bun run xplat patches apply
+```
+
+For Linux, [configure a GTK app](../platform/linux-gtk.md) and package it with
+`xplat build linux`. The archive includes the Canvas and FontManager libraries.
+Drawing uses the system EGL/GLES driver for 2D and WebGL and Vulkan for WebGPU.
+
+```sh
+bun run xplat build linux
 ```
 
 [Generated API reference](https://octane-xplat.goddardai.org/api-canvas).

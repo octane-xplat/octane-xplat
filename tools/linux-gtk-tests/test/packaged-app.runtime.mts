@@ -5,10 +5,13 @@ import test from 'node:test'
 import { packageLinux } from '../../../packages/cli/src/linux/package.ts'
 import { runRendererFixture } from '../renderer-fixture-core.mjs'
 
-test('the Linux CLI archive launches with its packaged GTK and ICU runtime', async () => {
+const repo = resolve(import.meta.dirname, '../../..')
+const fixtures = resolve(import.meta.dirname, '../fixtures')
+
+async function checkPackagedApp(entry: string, marker: string, checks: number) {
   const root = mkdtempSync(resolve(import.meta.dirname, '../.consumer-'))
   try {
-    const sourceRenderer = resolve(import.meta.dirname, '../../../packages/linux-gtk-renderer')
+    const sourceRenderer = join(repo, 'packages/linux-gtk-renderer')
     const renderer = join(root, 'node_modules/@octane-xplat/linux-gtk')
     const payloads = join(renderer, 'platforms/linux/runtime')
     mkdirSync(join(renderer, 'platforms/linux'), { recursive: true })
@@ -25,32 +28,38 @@ test('the Linux CLI archive launches with its packaged GTK and ICU runtime', asy
       '--output',
       payloads,
     ])
-    const payload = join(payloads, 'x86_64')
-    for (const name of ['installed-app.gtk.tsx', 'native-sdk-smoke.ts']) {
-      cpSync(resolve(import.meta.dirname, '../fixtures', name), join(root, name))
+    cpSync(join(fixtures, entry), join(root, entry))
+    if (entry === 'canvas-app.gtk.tsrx') {
+      symlinkSync(
+        join(repo, 'packages/canvas'),
+        join(root, 'node_modules/@octane-xplat/canvas'),
+        'dir',
+      )
+    } else {
+      cpSync(join(fixtures, 'native-sdk-smoke.ts'), join(root, 'native-sdk-smoke.ts'))
+      execFileSync(
+        'bun',
+        [
+          'x',
+          '--no-install',
+          'tsc',
+          '--ignoreConfig',
+          '--noEmit',
+          '--strict',
+          '--skipLibCheck',
+          '--module',
+          'esnext',
+          '--moduleResolution',
+          'bundler',
+          '--jsx',
+          'preserve',
+          '--allowImportingTsExtensions',
+          join(payloads, 'x86_64/typings/index.d.ts'),
+          join(root, entry),
+        ],
+        { cwd: root, stdio: 'inherit' },
+      )
     }
-    execFileSync(
-      'bun',
-      [
-        'x',
-        '--no-install',
-        'tsc',
-        '--ignoreConfig',
-        '--noEmit',
-        '--strict',
-        '--skipLibCheck',
-        '--module',
-        'esnext',
-        '--moduleResolution',
-        'bundler',
-        '--jsx',
-        'preserve',
-        '--allowImportingTsExtensions',
-        join(payload, 'typings/index.d.ts'),
-        join(root, 'installed-app.gtk.tsx'),
-      ],
-      { cwd: root, stdio: 'inherit' },
-    )
 
     writeFileSync(
       join(root, 'package.json'),
@@ -77,21 +86,27 @@ test('the Linux CLI archive launches with its packaged GTK and ICU runtime', asy
       join(root, 'vite.gtk.config.ts'),
       `
       import { linuxGtk } from '@octane-xplat/build/linux-gtk/vite'
-      export default ({ mode }) => linuxGtk(mode, { root: import.meta.dirname, entry: 'installed-app.gtk.tsx' })
+      export default ({ mode }) => linuxGtk(mode, { root: import.meta.dirname, entry: ${JSON.stringify(entry)} })
     `,
     )
     const { archive } = await packageLinux(root)
     await runRendererFixture({
       engine: 'native',
-      stem: 'packaged-app',
+      stem: entry === 'canvas-app.gtk.tsrx' ? 'packaged-canvas' : 'packaged-app',
       title: 'GTK Runtime Consumer',
-      marker: 'GTK_PACKAGED_APP',
+      marker,
       input: false,
-      checks: 3,
+      checks,
       packageArchive: archive,
       packageLauncher: './gtk-runtime-consumer/gtk-runtime-consumer',
     })
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
-})
+}
+
+test('the Linux CLI archive launches with its packaged GTK and ICU runtime', () =>
+  checkPackagedApp('installed-app.gtk.tsx', 'GTK_PACKAGED_APP', 3))
+
+test('the Linux CLI archive stages Canvas and draws with the packaged GTK runtime', () =>
+  checkPackagedApp('canvas-app.gtk.tsrx', 'GTK_PACKAGED_CANVAS', 6))

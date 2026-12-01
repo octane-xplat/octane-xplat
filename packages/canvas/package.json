@@ -24,6 +24,7 @@
 	},
 	"files": [
 		"types/generated",
+		"platforms/linux/fontmanager.bin",
 		"src",
 		"!src/**/*.test.*",
 		"!src/**/*.spec.*"
@@ -33,6 +34,7 @@
 		".": {
 			"types": "./types/generated/index.d.ts",
 			"web": "./src/index.web.ts",
+			"gtk": "./src/index.gtk.ts",
 			"macos": "./src/index.macos.ts",
 			"native": "./src/index.ts",
 			"default": "./src/index.ts"
@@ -51,6 +53,7 @@
 	},
 	"dependencies": {
 		"@nativescript/canvas": "3.0.17",
+		"@nativescript/font-manager": "1.0.22",
 		"@octane-xplat/jsx": "workspace:*"
 	},
 	"devDependencies": {

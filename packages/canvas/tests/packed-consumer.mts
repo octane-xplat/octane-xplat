@@ -55,6 +55,7 @@ const dependencies = [
   '@nativescript/core',
   '@nativescript/types',
   '@nativescript/canvas',
+  '@nativescript/font-manager',
   '@octane-xplat/macos-appkit',
   '@octanejs/vite-plugin',
 ]
@@ -72,6 +73,15 @@ void getGPU
   native: `import { Canvas, getGPU, type CanvasProps } from '@octane-xplat/canvas'
 const canvas = <Canvas context="webgl" onReady={() => {}} />
 // @ts-expect-error context follows the published union
+const badContext = <Canvas context="3d" />
+void canvas
+void badContext
+void getGPU
+`,
+  gtk: `import { Canvas, getGPU, type CanvasReady } from '@octane-xplat/canvas'
+const canvas = <Canvas context="webgpu" width={320} height={200}
+  onReady={({ canvas, context }: CanvasReady) => void (context || canvas.getContext('webgpu'))} />
+// @ts-expect-error context follows the published union on GTK too
 const badContext = <Canvas context="3d" />
 void canvas
 void badContext
@@ -111,6 +121,12 @@ const targetConfig = {
     moduleSuffixes: ['.ios', '.android', '.mobile', ''],
     customConditions: ['native'],
     types: ['@nativescript/types'],
+  },
+  gtk: {
+    jsxImportSource: 'octane',
+    moduleSuffixes: ['.gtk', ''],
+    customConditions: ['gtk', 'native'],
+    types: [],
   },
   macos: {
     jsxImportSource: 'octane',
@@ -268,6 +284,8 @@ try {
     './src/index.macos.ts',
     'bun pm pack retains the published macOS entry',
   )
+  assert.equal(packedManifest.exports['.'].gtk, './src/index.gtk.ts')
+  assert.ok(existsSync(join(packedRoot, 'platforms/linux/fontmanager.bin')))
 
   const exportMaps = [
     workspaceManifest.exports,
@@ -324,7 +342,7 @@ try {
   }
 
   console.log(
-    'canvas packed consumer: web/native/macos exports typecheck in Bundler and NodeNext; AppKit bundles exclude mobile backends',
+    'canvas packed consumer: web/native/macos/gtk exports typecheck in Bundler and NodeNext; AppKit bundles exclude mobile backends',
   )
 } finally {
   rmSync(temporary, { recursive: true, force: true })
