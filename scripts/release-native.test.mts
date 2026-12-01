@@ -8,6 +8,12 @@ import { parse } from 'yaml'
 
 const workflow = parse(readFileSync('.github/workflows/release.yml', 'utf8'))
 
+test('publishing a stable release can trigger the standalone CLI workflow', () => {
+  const publish = workflow.jobs.lockstep.steps.find((step) => step.name === 'Publish GitHub Release')
+
+  assert.equal(publish.env.GH_TOKEN, '${{ secrets.RELEASE_TOKEN }}')
+})
+
 for (const job of ['lockstep', 'nightly']) {
   test(`${job} builds every native payload through Turbo and stops on failure`, (t) => {
     const directory = mkdtempSync(join(tmpdir(), 'release-native-'))

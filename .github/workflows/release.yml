@@ -597,7 +597,7 @@ jobs:
       - name: Publish GitHub Release
         if: steps.unpublished.outputs.exists != 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
           cat > .release-notes.md <<EOF
           **Octane Xplat $VERSION** is published to npm.

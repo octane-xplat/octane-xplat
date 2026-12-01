@@ -61,9 +61,10 @@ gh secret set RELEASE_TOKEN --repo octane-xplat/octane-xplat
 Every job that uses the token checks that the secret is present first. The
 token maintains the release PR (push, create, edit — `GITHUB_TOKEN`-authored
 events would not trigger the `pull_request` workflows that qualify the
-branch), pushes the `vX.Y.Z` and moving `nightly` tags, updates the nightly
-prerelease, and pushes the tsrx-typegen release commit to `main` so CI and
-`release-pr.yml` run on it. Workflows persist it through checkout's `token:`
+branch), pushes the `vX.Y.Z` and moving `nightly` tags, and publishes the
+stable release and nightly prerelease so their release events trigger CLI
+executable builds. It also pushes the tsrx-typegen release commit to `main`
+so CI and `release-pr.yml` run on it. Workflows persist it through checkout's `token:`
 input. The default `GITHUB_TOKEN` cannot gain `workflows` permission through
 YAML, and GitHub can reject tagging a tested commit that changes workflow
 files. See
