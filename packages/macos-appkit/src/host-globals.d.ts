@@ -11,6 +11,11 @@ declare global {
   // (hover, popups, menus, sheets) and the VirtualList offset channel.
   var __xplatAppKit: {
     coreViewForHost?: (host: object) => object | undefined
+    setSmoothCorners?: (
+      host: object,
+      path: import('./box-paint-state').SmoothCornerPath | null,
+      clip: boolean,
+    ) => void
     announce?: (text: string) => void
     /** Renderer-owned heading snapshot; no mutation tracking or navigation proof. */
     readOutlineHeadings?: (

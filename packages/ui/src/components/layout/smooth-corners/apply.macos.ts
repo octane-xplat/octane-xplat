@@ -1,4 +1,4 @@
-import { NSThread } from '@octane-xplat/platform/macos'
+import { NSThread, type CAShapeLayer as AppKitShapeLayer } from '@octane-xplat/platform/macos'
 import { packMasonCorners, writeMasonPath } from './mason-commands'
 import { colorChannels } from './validation.ts'
 import type { CornerOptions, SmoothCornersProps } from './props'
@@ -19,8 +19,15 @@ function colorValue(input: string | undefined): any {
   return NSColor.colorWithSRGBRedGreenBlueAlpha(r / 255, g / 255, b / 255, a)
 }
 
+export type AppKitCornerPath = NonNullable<AppKitShapeLayer['path']>
+
 /** Mason uses y-down coordinates. Mirror them once into AppKit layer space. */
-export function createMasonCornerPath(width: number, height: number, options: CornerOptions): any {
+export function createMasonCornerPath(
+  width: number,
+  height: number,
+  options: CornerOptions,
+  offset = 0,
+): AppKitCornerPath {
   const host = NSThread.mainThread.threadDictionary.objectForKey('xplatMasonHost')
   const commands = host?.performSelectorWithObjectWithObject(
     'invoke:args:',
@@ -37,12 +44,17 @@ export function createMasonCornerPath(width: number, height: number, options: Co
   const path = CGPathCreateMutable()
   const rad = (degrees: number) => (degrees * Math.PI) / 180
   writeMasonPath(values, {
-    moveTo: (x, y) => CGPathMoveToPoint(path, null, x, height - y),
-    lineTo: (x, y) => CGPathAddLineToPoint(path, null, x, height - y),
+    moveTo: (x, y) => CGPathMoveToPoint(path, null, x + offset, height - y + offset),
+    lineTo: (x, y) => CGPathAddLineToPoint(path, null, x + offset, height - y + offset),
     cubicTo: (x1, y1, x2, y2, x, y) =>
-      CGPathAddCurveToPoint(path, null, x1, height - y1, x2, height - y2, x, height - y),
+      CGPathAddCurveToPoint(
+        path, null, x1 + offset, height - y1 + offset, x2 + offset, height - y2 + offset,
+        x + offset, height - y + offset,
+      ),
     arcTo(cx, cy, radius, start, sweep) {
-      CGPathAddArc(path, null, cx, height - cy, radius, rad(-start), rad(-start - sweep), sweep > 0)
+      CGPathAddArc(
+        path, null, cx + offset, height - cy + offset, radius, rad(-start), rad(-start - sweep), sweep > 0,
+      )
     },
     close: () => CGPathCloseSubpath(path),
   })

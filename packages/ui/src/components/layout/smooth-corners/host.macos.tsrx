@@ -1,84 +1,59 @@
-import './host-surface.css'
-import {
-  CAShapeLayer,
-  CATransaction,
-  NSNotificationCenter,
-  NSViewFrameDidChangeNotification,
-  type NSView,
-} from '@octane-xplat/platform/macos'
-
-import { createMasonCornerPath } from './apply.macos'
+import { hostGlobal } from '../../../internal/platform/host-bridge'
+import { createMasonCornerPath, type AppKitCornerPath } from './apply.macos'
 import type { CornerOptions } from './props'
 import { useCornerBinding, type CornerHostRef } from './host-binding.tsrx'
+import { overflowEvents, readOverflowStyle } from './overflow.macos'
+import { clipsChildren } from './surface'
 
-function isAppKitView(view: unknown): view is NSView {
-  return typeof view === 'object' && view !== null && 'postsFrameChangedNotifications' in view
+type MasonCornerPath = (width: number, height: number, offset?: number) => AppKitCornerPath
+
+interface CornerHostBridge {
+  setSmoothCorners(host: object, path: MasonCornerPath | null, clip: boolean): void
 }
 
 function bindCorners(host: object, options: CornerOptions) {
-  const view = 'nativeViewProtected' in host ? host.nativeViewProtected : host
-
-  if (!isAppKitView(view)) {
-    throw new TypeError('Smooth corners require an AppKit view')
+  const bridge = hostGlobal<Partial<CornerHostBridge>>('__xplatAppKit')
+  if (typeof bridge?.setSmoothCorners !== 'function') {
+    throw new Error('Smooth corners require the AppKit box paint bridge')
   }
 
-  view.wantsLayer = true
+  const setSmoothCorners = bridge.setSmoothCorners.bind(bridge)
+  const style = readOverflowStyle(host)
+  let geometry: { width: number; height: number; path: AppKitCornerPath } | undefined
 
-  const layer = view.layer
-  const mask = CAShapeLayer.alloc().init()
-  let previous = layer.mask
+  const path: MasonCornerPath = (width, height, offset = 0) => {
+    if (offset !== 0) {
+      return createMasonCornerPath(width, height, options, offset)
+    }
+    if (geometry?.width !== width || geometry.height !== height) {
+      geometry = { width, height, path: createMasonCornerPath(width, height, options) }
+    }
+    return geometry.path
+  }
 
   const apply = () => {
-    const { width, height } = view.bounds.size
-
-    if (width <= 0 || height <= 0) {
-      return
-    }
-
-    if (layer.mask !== mask) {
-      previous = layer.mask
-    }
-
-    const path = createMasonCornerPath(width, height, options)
-
-    CATransaction.begin()
-    try {
-      CATransaction.setDisableActions(true)
-      mask.frame = { origin: { x: 0, y: 0 }, size: { width, height } }
-      mask.path = path
-      if (layer.mask !== mask) {
-        layer.mask = mask
-      }
-    } finally {
-      CATransaction.commit()
-    }
+    const clip = clipsChildren(style?.overflowX ?? style?.overflow, style?.overflowY ?? style?.overflow)
+    setSmoothCorners(host, path, clip)
   }
 
-  // AppKit Core and the direct renderer both expose the underlying NSView.
-  // Leave notifications enabled for other paint and layout observers.
-  view.postsFrameChangedNotifications = true
-
-  const center = NSNotificationCenter.defaultCenter
-
   apply()
-
-  const token = center.addObserverForNameObjectQueueUsingBlock(
-    NSViewFrameDidChangeNotification,
-    view,
-    null,
-    apply,
-  )
+  for (const event of overflowEvents) {
+    style?.on(event, apply)
+  }
 
   return {
     update(next: CornerOptions) {
-      options = next
-      apply()
+      if (options !== next) {
+        options = next
+        geometry = undefined
+        apply()
+      }
     },
     dispose() {
-      center.removeObserver(token)
-      if (layer.mask === mask) {
-        layer.mask = previous
+      for (const event of overflowEvents) {
+        style?.off(event, apply)
       }
+      setSmoothCorners(host, null, false)
     },
   }
 }

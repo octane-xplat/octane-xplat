@@ -3,38 +3,14 @@ import './SmoothCorners.css'
 import { validateSurfaceProps } from './validation.ts'
 import { useCallback, useLayoutEffect, useRef } from 'octane'
 import { NSNotificationCenter, NSView, NSViewFrameDidChangeNotification } from '@octane-xplat/platform/macos'
-import { coreViewForHost } from '../../../internal/platform/core-view-for-host.macos'
+import { overflowEvents, readOverflowStyle } from './overflow.macos'
 import { outerLayoutProps, paintedStyle } from './layout-child'
 import { applySmoothClip, applySmoothShadow } from './apply.macos'
 import type { SmoothCornersProps } from './props'
 import { clipsChildren, contentLayout, contentPaintReset, surfaceLayout } from './surface'
 
-interface OverflowStyle {
-  overflow?: unknown
-  overflowX?: unknown
-  overflowY?: unknown
-  on(event: string, apply: () => void): void
-  off(event: string, apply: () => void): void
-}
-
-const overflowEvents = ['overflowChange', 'overflowXChange', 'overflowYChange'] as const
 // AppKit's NativeScript style parser uses auto for an unconstrained maximum.
 const unboundedSize = { maxWidth: 'auto', maxHeight: 'auto' } as const
-
-function readOverflowStyle(view: NSView): OverflowStyle | undefined {
-  // The raw AppKit ref has no CSS state. Get the Core owner from the renderer.
-  const owner = coreViewForHost(view)
-  if (!owner || typeof owner !== 'object' || !('style' in owner)) {
-    return undefined
-  }
-
-  const style = owner.style
-  if (!style || typeof style !== 'object' || !('on' in style) || typeof style.on !== 'function' ||
-      !('off' in style) || typeof style.off !== 'function') {
-    return undefined
-  }
-  return style as OverflowStyle
-}
 
 type SurfacePart = 'content' | 'surface' | 'frame'
 

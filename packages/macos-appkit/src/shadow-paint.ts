@@ -9,7 +9,7 @@ import {
 } from './box-geometry.ts'
 
 import { splitStyleTokens, splitTopLevelCommas } from './css-text.ts'
-import { CALayer, CAShapeLayer, CGPathCreateMutable, NSView } from '@octane-xplat/platform/macos'
+import { CALayer, CAShapeLayer, CGPathAddPath, CGPathCreateMutable, NSView } from '@octane-xplat/platform/macos'
 import { correctProjectionRadii, correctProjectionShadows } from './projection-paint'
 
 // ---- box-shadow --------------------------------------------------------------
@@ -138,6 +138,7 @@ export function createShadowPaint() {
     const size = view.frame?.size ?? { width: 0, height: 0 }
     const w = Math.max(0, Number(size.width) || 0)
     const h = Math.max(0, Number(size.height) || 0)
+    const smoothPath = node.smoothCorners?.path
     const radii = scaleBorderRadii(
       correctProjectionRadii(
         view,
@@ -173,7 +174,11 @@ export function createShadowPaint() {
           bottomLeft: Math.max(0, radii.bottomLeft + s2),
         }
 
-        host.shadowPath = roundedBoxCGPath(w + 2 * s2, h + 2 * s2, grown)
+        const width = w + 2 * s2
+        const height = h + 2 * s2
+        host.shadowPath = smoothPath && width > 0 && height > 0
+          ? smoothPath(width, height)
+          : roundedBoxCGPath(width, height, grown)
         host.shadowColor = borderNSColor(node, s.color)?.CGColor ?? null
         host.shadowOffset = { width: s.dx - s2, height: -s.dy - s2 }
         host.shadowRadius = s.blur
@@ -201,7 +206,11 @@ export function createShadowPaint() {
         bottomLeft: Math.max(0, radii.bottomLeft + s2),
       }
 
-      layer.shadowPath = roundedBoxCGPath(w + 2 * s2, h + 2 * s2, grown)
+      const width = w + 2 * s2
+      const height = h + 2 * s2
+      layer.shadowPath = smoothPath && width > 0 && height > 0
+        ? smoothPath(width, height)
+        : roundedBoxCGPath(width, height, grown)
       layer.shadowColor = borderNSColor(node, s.color)?.CGColor ?? null
       layer.shadowOffset = { width: s.dx - s2, height: -s.dy - s2 }
       layer.shadowRadius = s.blur
@@ -233,10 +242,19 @@ export function createShadowPaint() {
       const host = (state.insetShadowHost ??= CALayer.alloc().init())
 
       if (host.superlayer !== layer) {
-        layer.insertSublayerAtIndex(host, state.bgHost ? 1 : 0)
+        layer.insertSublayerAtIndex(host, (state.bgHost ? 1 : 0) + (state.smoothFill ? 1 : 0))
       }
 
       host.frame = { origin: { x: 0, y: 0 }, size: { width: w, height: h } }
+      if (smoothPath && w > 0 && h > 0) {
+        const mask = (state.insetSmoothMask ??= CAShapeLayer.alloc().init())
+        mask.frame = { origin: { x: 0, y: 0 }, size: { width: w, height: h } }
+        mask.path = smoothPath(w, h)
+        host.mask = mask
+      } else if (state.insetSmoothMask) {
+        Object.assign(host, { mask: null })
+        state.insetSmoothMask = undefined
+      }
 
       const shapes = (state.insetShadowShapes ??= [])
 
@@ -267,14 +285,13 @@ export function createShadowPaint() {
         const pad = Math.abs(s.dx) + Math.abs(s.dy) + Math.abs(s.blur) * 4 + Math.abs(spread) + 32
 
         roundedBoxCGPath(w + 2 * pad, h + 2 * pad, ZERO_RADII, -pad, -pad, path)
-        roundedBoxCGPath(
-          Math.max(0, w - 2 * spread),
-          Math.max(0, h - 2 * spread),
-          inner,
-          spread,
-          spread,
-          path,
-        )
+        const width = Math.max(0, w - 2 * spread)
+        const height = Math.max(0, h - 2 * spread)
+        if (smoothPath && width > 0 && height > 0) {
+          CGPathAddPath(path, null, smoothPath(width, height, spread))
+        } else {
+          roundedBoxCGPath(width, height, inner, spread, spread, path)
+        }
 
         shape.path = path
         shape.fillRule = 'even-odd'
@@ -293,6 +310,7 @@ export function createShadowPaint() {
     } else if (state.insetShadowHost) {
       state.insetShadowHost.removeFromSuperlayer()
       state.insetShadowHost = null
+      state.insetSmoothMask = undefined
       state.insetShadowShapes = undefined
     }
   }
@@ -320,6 +338,7 @@ export function createShadowPaint() {
     state.boxShadowSpec = undefined
     state.outsetShadowHosts = undefined
     state.insetShadowHost = null
+    state.insetSmoothMask = undefined
     state.insetShadowShapes = undefined
     for (const host of hosts) {
       failures.run('outset shadow', () => host.removeFromSuperlayer())

@@ -20,7 +20,7 @@ export type StyleProp = string | CSSProperties
 
 /** Options for shaping an existing primitive surface. */
 export interface CornerSurfaceProps {
-  /** A smooth curve in logical pixels. On iOS and Android, overflow controls child clipping. Web and macOS apply a host clip. */
+  /** A smooth curve in logical pixels. On iOS, Android, and AppKit, overflow controls child clipping. Web applies a host clip. */
   corners?: CornerOptions
 }
 

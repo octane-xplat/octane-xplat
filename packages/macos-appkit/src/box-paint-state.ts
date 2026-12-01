@@ -12,6 +12,12 @@ import type { BackgroundSpec } from './background-layers'
 import type { BgPainted } from './background-paint'
 import type { StyleSource } from './style-values'
 
+export type SmoothCornerPath = (
+  width: number,
+  height: number,
+  offset?: number,
+) => NonNullable<CAShapeLayer['path']>
+
 /** Host and style state the AppKit paint algorithms read and update. */
 export interface BoxPaintNode extends StyleSource {
   view: AppKitView | null
@@ -20,6 +26,8 @@ export interface BoxPaintNode extends StyleSource {
   animatedStyle?: PropBag
   styleBg?: unknown
   bgApplied?: boolean
+  smoothCorners?: { path: SmoothCornerPath; clip: boolean }
+  smoothBackgroundColor?: CALayer['backgroundColor']
 }
 
 export interface BoxFrameLease {
@@ -76,9 +84,12 @@ export interface BoxPaintState {
   shadowApplied?: boolean
   shadowWarnings?: Set<string>
   insetShadowHost?: CALayer | null
+  insetSmoothMask?: CAShapeLayer
   insetShadowShapes?: CAShapeLayer[]
   outsetShadowHosts?: CALayer[]
   bgHost?: CALayer
+  smoothFill?: CAShapeLayer
+  smoothBackgroundMask?: CAShapeLayer
   bgPainted?: BgPainted[]
   bgSpec?: BackgroundSpec | null
   bgWarnings?: Set<string>

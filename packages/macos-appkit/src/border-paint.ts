@@ -250,6 +250,8 @@ export function createBorderPaint() {
     const size = view.frame?.size ?? { width: 0, height: 0 }
     const w = Number.isFinite(Number(size.width)) ? Math.max(0, Number(size.width)) : 0
     const h = Number.isFinite(Number(size.height)) ? Math.max(0, Number(size.height)) : 0
+    const smooth = node.smoothCorners
+    const smoothPath = w > 0 && h > 0 ? smooth?.path(w, h) : undefined
     const spec = state.borderSpec
     const resolvedStyle = effectiveStyle(node)
     const sideStyles = borderStyleSides(resolvedStyle)
@@ -304,7 +306,7 @@ export function createBorderPaint() {
     // loses to the shadow (same CALayer constraint UIKit has). Sibling shadow
     // hosts keep clipping on.
     const outsetShadow = outsetShadowOnSelf(state.boxShadowSpec, view)
-    const perCorner = maxRadius > 0 && !uniformRadius && layers && !outsetShadow
+    const perCorner = !smooth && maxRadius > 0 && !uniformRadius && layers && !outsetShadow
     const patterned = BORDER_SIDES.some(
       (side) => borderStrokeStyle(sideStyles[side], widths[side]) != null,
     )
@@ -326,7 +328,7 @@ export function createBorderPaint() {
     )
 
     const layered =
-      maxWidth > 0 && (!(uniformWidth && uniformColor) || patterned || banded) && layers
+      maxWidth > 0 && (smooth || !(uniformWidth && uniformColor) || patterned || banded) && layers
 
     if (patterned && !layers) {
       console.warn('[macos-css] Patterned border layers unavailable; drawing solid')
@@ -350,26 +352,29 @@ export function createBorderPaint() {
 
     // Corners: a uniform radius stays on cornerRadius; per-corner radii clip
     // through a mask path instead.
-    if (perCorner) {
+    if (perCorner || (smoothPath && smooth?.clip)) {
       const mask = (state.cornerMask ??= CAShapeLayer.alloc().init())
 
-      mask.path = roundedBoxCGPath(w, h, scaled)
+      mask.frame = { origin: { x: 0, y: 0 }, size: { width: w, height: h } }
+      mask.path = smoothPath ?? roundedBoxCGPath(w, h, scaled)
       layer.mask = mask
       layer.cornerRadius = 0
       state.cornerMaskApplied = true
     } else {
       if (state.cornerMaskApplied) {
-        layer.mask = null as any
+        if (layer.mask === state.cornerMask) {
+          Object.assign(layer, { mask: state.baseline?.mask ?? null })
+        }
         state.cornerMaskApplied = false
       }
 
       // The fast path writes the raw value — CA caps the radius internally,
       // and a 0×0 pre-layout frame must not zero it (the observer-less
       // uniform case never resyncs).
-      layer.cornerRadius = maxRadius
+      layer.cornerRadius = smooth ? 0 : maxRadius
     }
 
-    const clip = maxRadius > 0 && !outsetShadow
+    const clip = !smooth && maxRadius > 0 && !outsetShadow
 
     if (clip || state.radiusApplied) {
       layer.masksToBounds = clip
@@ -384,18 +389,18 @@ export function createBorderPaint() {
         state.borderLayer = CALayer.alloc().init()
         layer.insertSublayerAtIndex(
           state.borderLayer,
-          (state.bgHost ? 1 : 0) + (state.insetShadowHost ? 1 : 0),
+          (state.bgHost ? 1 : 0) + (state.smoothFill ? 1 : 0) + (state.insetShadowHost ? 1 : 0),
         )
       }
 
       const box = state.borderLayer
 
       box.frame = { origin: { x: 0, y: 0 }, size: { width: w, height: h } }
-      if (maxRadius > 0) {
+      if (smoothPath || maxRadius > 0) {
         const outline = (state.borderOutline ??= CAShapeLayer.alloc().init())
 
         outline.frame = { origin: { x: 0, y: 0 }, size: { width: w, height: h } }
-        outline.path = roundedBoxCGPath(w, h, scaled)
+        outline.path = smoothPath ?? roundedBoxCGPath(w, h, scaled)
         box.mask = outline
       } else {
         box.mask = null as any
@@ -406,11 +411,11 @@ export function createBorderPaint() {
 
         shape.fillColor = null
         shape.strokeColor = color
-        shape.lineWidth = width
+        shape.lineWidth = smoothPath ? width * 2 : width
         shape.lineDashPattern = stroke.pattern.map((value) => NSNumber.numberWithDouble(value))
         shape.lineDashPhase = 0
         shape.lineCap = stroke.cap
-        shape.path = borderStrokeCGPath(w, h, scaled, width)
+        shape.path = smoothPath ?? borderStrokeCGPath(w, h, scaled, width)
       }
 
       // Chromium Color::Dark() shading for 3D border bands — pattern colors
@@ -436,7 +441,10 @@ export function createBorderPaint() {
         }
       }
 
-      if (uniformPattern) {
+      const smoothSolid = smoothPath && uniformWidth && uniformColor &&
+        BORDER_SIDES.every((side) => sideStyles[side] === 'solid')
+
+      if (uniformPattern || smoothSolid) {
         const stroke = (state.borderStroke ??= CAShapeLayer.alloc().init())
 
         if (stroke.superlayer !== box) {
@@ -445,12 +453,16 @@ export function createBorderPaint() {
 
         stroke.frame = { origin: { x: 0, y: 0 }, size: { width: w, height: h } }
         stroke.hidden = false
-        paintStroke(
-          stroke,
-          sideStyles.top,
-          widths.top,
-          borderNSColor(node, spec?.colors?.top)?.CGColor ?? null,
-        )
+        const color = borderNSColor(node, spec?.colors?.top)?.CGColor ?? null
+        if (smoothSolid) {
+          stroke.fillColor = null
+          stroke.strokeColor = color
+          stroke.lineWidth = widths.top * 2
+          Object.assign(stroke, { lineDashPattern: null })
+          stroke.path = smoothPath
+        } else {
+          paintStroke(stroke, sideStyles.top, widths.top, color)
+        }
 
         for (const shape of Object.values(state.borderSides ?? {}) as any[]) {
           shape.hidden = true

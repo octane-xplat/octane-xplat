@@ -97,6 +97,7 @@ export function createBackgroundPaint() {
     state.bgPainted = undefined
     state.bgHost = undefined
     state.bgSpec = undefined
+    state.smoothBackgroundMask = undefined
     for (const painted of paintedLayers) {
       painted.active = false
     }
@@ -252,7 +253,7 @@ export function createBackgroundPaint() {
     const view = node.view
     const painted = state.bgPainted
 
-    if (!view || !painted?.length || !state.bgSpec) {
+    if (!view || (!state.bgHost && !node.smoothCorners && !state.smoothFill)) {
       return
     }
 
@@ -260,9 +261,40 @@ export function createBackgroundPaint() {
     const w = Number(bounds?.size?.width ?? 0)
     const h = Number(bounds?.size?.height ?? 0)
     const host = state.bgHost
+    const frame = { origin: { x: 0, y: 0 }, size: { width: w, height: h } }
+    const color = node.smoothBackgroundColor
+    const path = (host || color != null) && w > 0 && h > 0
+      ? node.smoothCorners?.path(w, h)
+      : undefined
+
+    if (path && color != null) {
+      const fill = (state.smoothFill ??= CAShapeLayer.alloc().init())
+      if (fill.superlayer !== view.layer) {
+        view.layer.insertSublayerAtIndex(fill, 0)
+      }
+      fill.frame = frame
+      fill.path = path
+      fill.fillColor = color
+    } else if (state.smoothFill) {
+      state.smoothFill.removeFromSuperlayer()
+      state.smoothFill = undefined
+    }
 
     if (host) {
-      host.frame = { origin: { x: 0, y: 0 }, size: { width: w, height: h } }
+      host.frame = frame
+      if (path) {
+        const mask = (state.smoothBackgroundMask ??= CAShapeLayer.alloc().init())
+        mask.frame = frame
+        mask.path = path
+        host.mask = mask
+      } else if (state.smoothBackgroundMask) {
+        Object.assign(host, { mask: null })
+        state.smoothBackgroundMask = undefined
+      }
+    }
+
+    if (!painted?.length || !state.bgSpec) {
+      return
     }
 
     const flipped = view.flipped === true
@@ -369,7 +401,7 @@ export function createBackgroundPaint() {
     const parentLayer = view.layer
 
     if (host.superlayer !== parentLayer) {
-      parentLayer.insertSublayerAtIndex(host, 0)
+      parentLayer.insertSublayerAtIndex(host, state.smoothFill ? 1 : 0)
     }
 
     // Reconcile children against the spec — layer kind/order changes rebuild,

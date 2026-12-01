@@ -21,6 +21,7 @@ import { createPopover } from './popover'
 import { createSheetBridge } from './sheet-bridge'
 import { showWindowLayer, type WindowLayerOptions } from './layer'
 import { installPresentationBridge, type SurfaceOptions } from './presentation'
+import { setNativeScriptSmoothCorners } from './nativescript-paint.macos'
 
 const keyboard = createAppKitKeyboardDispatcher(() => ({ NSEvent }))
 
@@ -82,6 +83,12 @@ export function installNativeScriptHostServices() {
   }
 
   appKitBridge.coreViewForHost ??= appKitHostBoundary.coreView
+  appKitBridge.setSmoothCorners ??= (host, path, clip) => {
+    const view = appKitView(host)
+    if (view) {
+      setNativeScriptSmoothCorners(view, path, clip)
+    }
+  }
   appKitBridge.announce ??= (text) => announceAppKit(text, NSApplication.sharedApplication)
   appKitBridge.gestureSurface ??= appKitGestureSurface
   if (!appKitBridge.observeViewKeys) {

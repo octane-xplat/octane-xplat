@@ -192,6 +192,7 @@ export function createBoxPaint() {
 
     const needed =
       state.borderNeedsFrame ||
+      node.smoothCorners !== undefined ||
       (state.boxShadowSpec?.length ?? 0) > 0 ||
       state.bgHost != null ||
       state.transformApplied ||
@@ -325,7 +326,7 @@ export function createBoxPaint() {
       return
     }
 
-    if (!boxPaintStates.has(node) && !Object.keys(next).some(isPaintStyle)) {
+    if (!boxPaintStates.has(node) && !node.smoothCorners && !Object.keys(next).some(isPaintStyle)) {
       return
     }
 
@@ -448,6 +449,7 @@ export function createBoxPaint() {
     try {
       failures.run('box frame', () => clearBoxFrameObserver(state))
       failures.run('background paint', () => background.clearBackgrounds(node, state))
+      failures.run('smooth fill', () => state.smoothFill?.removeFromSuperlayer())
       failures.run('outline paint', () => outlines.clearOutline(node, state))
       failures.run('border paint', () => border.disposeBorder(node, state))
       failures.run('shadow paint', () => shadow.disposeShadow(node, state))

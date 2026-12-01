@@ -148,7 +148,7 @@ export function TripActions(props: { save: () => void }) {
 }
 ```
 
-Built-in scrollable surfaces keep scrolling inside the curve. Omitting `corners`
+Built-in scrollable surfaces keep their scroll behavior. Omitting `corners`
 restores the usual border radius and overflow. Native Windows and GTK reject
 the prop.
 
@@ -166,11 +166,11 @@ export function SavedTrips() {
 }
 ```
 
-On iOS and Android, use `overflow: hidden` to clip children to the curve.
-Web and macOS currently clip the entire primitive surface, which can also cut
-off its shadow. The example below clips an image on all four targets. Use
-[SmoothCorners](../packages/package-smooth-corners.md#shape-a-panel) for a
-panel with an inside border that follows the curve or a separate shadow.
+On iOS, Android, and macOS AppKit, use `overflow: hidden` to clip children to
+the curve. Web clips the entire primitive surface, which can also cut off its
+shadow. The example below clips an image on all four targets. Use
+[SmoothCorners](../packages/package-smooth-corners.md#shape-a-panel) if you
+need explicit border or shadow options across renderers.
 
 ```tsx
 import { Image, View } from '@octane-xplat/ui'

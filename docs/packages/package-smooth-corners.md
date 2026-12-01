@@ -9,8 +9,8 @@ iOS, Android, and experimental macOS AppKit.
 [Generated API reference](https://octane-xplat.goddardai.org/api-ui).
 
 Use the [primitive `corners` prop](../app/primitives.md#shape-the-corners-of-a-ui-primitive)
-to shape an existing UI surface. On iOS and Android, set `overflow: hidden`
-when the primitive should also clip its children.
+to shape an existing UI surface. On iOS, Android, and macOS AppKit, set
+`overflow: hidden` when the primitive should also clip its children.
 
 ```tsx
 import { Button } from '@octane-xplat/ui'

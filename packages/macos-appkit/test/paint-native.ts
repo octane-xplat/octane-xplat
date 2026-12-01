@@ -77,6 +77,8 @@ export class CAGradientLayer extends CALayer {
 }
 
 export const CGPathCreateMutable = () => []
+export const CGPathAddPath = (path: unknown[], _matrix: unknown, other: unknown[]) =>
+  path.push(...other)
 export const CGPathMoveToPoint = (path: unknown[], _matrix: unknown, ...values: number[]) =>
   path.push(['move', ...values])
 

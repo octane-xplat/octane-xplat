@@ -15,7 +15,7 @@ import type { Background } from '@nativescript/core/ui/styling/background-common
 import { layout } from '@nativescript/core/utils'
 import { CATransaction, type CALayer } from '@octane-xplat/platform/macos'
 import { createBoxPaint } from './box-paint'
-import type { BoxPaintNode } from './box-paint-state'
+import type { BoxPaintNode, SmoothCornerPath } from './box-paint-state'
 import type { AppKitView, PropBag } from './model'
 import { splitStyleTokens } from './css-text'
 import { nativeColor } from './native-colors'
@@ -205,21 +205,48 @@ export function paintNativeScriptBackground(
   }
   const state = acquirePaint(view)
   state.backgroundStyle = style
+  state.background = background
+  syncSolidBackground(view, state)
   applyStyle(state)
+}
 
-  if (background.color) {
+function syncSolidBackground(view: AppKitView, state: CoreBoxPaint) {
+  const color = state.background?.color
+  const smooth = state.node.smoothCorners !== undefined
+  state.node.smoothBackgroundColor = smooth && color
+    ? nativeColor(colorCss(color)).CGColor
+    : undefined
+
+  if (color && !smooth) {
     view.wantsLayer = true
     const layer = view.layer
     if (layer) {
       state.solid ??= { layer, original: layer.backgroundColor }
-      layer.backgroundColor = nativeColor(colorCss(background.color)).CGColor
+      layer.backgroundColor = nativeColor(colorCss(color)).CGColor
     }
   } else if (state.solid) {
     const { layer, original } = state.solid
     state.solid = undefined
     layer.backgroundColor = original
   }
-  state.background = background
+}
+
+/** Give the existing AppKit box painter ownership of the Mason path. */
+export function setNativeScriptSmoothCorners(view: AppKitView, path: SmoothCornerPath | null, clip: boolean) {
+  if (!path && !views.has(view)) {
+    return
+  }
+
+  const state = acquirePaint(view)
+  state.node.smoothCorners = path ? { path, clip } : undefined
+  CATransaction.begin()
+  try {
+    CATransaction.setDisableActions(true)
+    syncSolidBackground(view, state)
+    applyStyle(state)
+  } finally {
+    CATransaction.commit()
+  }
 }
 
 function translateInPoints(value: Style['translateX']) {

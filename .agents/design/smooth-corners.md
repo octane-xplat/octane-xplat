@@ -29,12 +29,13 @@ preserve scrolling. The default styling returns when the prop is removed.
 NativeScript label, image, and other foreign hosts require their own clipping
 integration. A surrounding `View` can own the clip today.
 
-The web binding uses the browser path generator. AppKit paints Core Graphics paths
-from Mason's native commands. The mobile binding uses Mason's setter and leaves
-authored overflow and radii with Mason. Web and AppKit apply a host clip that can cut
-off outer paint. Those host clips do not redraw a CSS border as a stroked path.
-Use the standalone component for independent surface, content, border, and
-shadow ownership. Native Windows and GTK reject the primitive prop.
+The web binding uses the browser path generator and clips the host. The mobile
+binding uses Mason's setter and leaves authored overflow and radii with Mason.
+On AppKit, the box painter receives a Core Graphics path from Mason. It shapes
+the background, uniform solid border, and box shadow, and masks the whole view only
+while its resolved overflow is hidden. Visible overflow keeps descendants
+outside that mask. The standalone component provides explicit border and
+shadow options. Native Windows and GTK reject the primitive prop.
 
 ## Why Lisse
 

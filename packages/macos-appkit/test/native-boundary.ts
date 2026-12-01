@@ -31,6 +31,7 @@ export class CATransform3DRotate extends NativeObject {}
 export class CATransform3DScale extends NativeObject {}
 export class CATransform3DTranslate extends NativeObject {}
 export class CGPathAddArcToPoint extends NativeObject {}
+export class CGPathAddPath extends NativeObject {}
 export class CGPathAddLineToPoint extends NativeObject {}
 export class CGPathCloseSubpath extends NativeObject {}
 export class CGPathCreateMutable extends NativeObject {}
