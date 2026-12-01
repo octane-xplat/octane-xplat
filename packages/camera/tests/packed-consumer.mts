@@ -92,7 +92,7 @@ void badFacing
 
 consumers.legacyNative = consumers.native
 consumers.native = ''
-consumers.linux = consumers.web
+consumers.gtk = consumers.web
 consumers.macos = ''
 consumers.windows = ''
 
