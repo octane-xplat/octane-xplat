@@ -5,6 +5,7 @@ import type { JSX } from 'octane/jsx-runtime'
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'octane'
 import { outerLayoutProps, paintedStyle } from './layout-child.web'
 import { smoothPathD } from './path'
+import { observeCornerBox } from './measure.web'
 import { clipsChildren, contentLayout, contentPaintReset, surfaceLayout } from './surface'
 import type { SmoothCornersProps } from './props'
 
@@ -16,7 +17,7 @@ export function SmoothCorners(props: SmoothCornersProps): JSX.Element @{
   const ref = useRef<HTMLDivElement | null>(null)
   const [box, setBox] = useState({ w: 0, h: 0, clip: false })
 
-  const update = () => {
+  const read = () => {
     const el = ref.current
 
     if (!el) {
@@ -29,51 +30,19 @@ export function SmoothCorners(props: SmoothCornersProps): JSX.Element @{
     const style = getComputedStyle(el)
     const clip = clipsChildren(style.overflowX, style.overflowY)
 
-    setBox((prev) => (prev.w === w && prev.h === h && prev.clip === clip ? prev : { w, h, clip }))
+    return () => {
+      setBox((prev) => (prev.w === w && prev.h === h && prev.clip === clip ? prev : { w, h, clip }))
+    }
   }
 
   useLayoutEffect(() => {
     const el = ref.current
-
-    if (!el) {
-      return
-    }
-
-    let pending: number | undefined
-    const scheduleUpdate = () => {
-      if (pending !== undefined) {
-        return
-      }
-
-      pending = window.requestAnimationFrame(() => {
-        pending = undefined
-        update()
-      })
-    }
-
-    const resize = new ResizeObserver(scheduleUpdate)
-
-    resize.observe(el)
-
-    // Ancestor classes can change the selected overflow rule as well.
-    const mutations = new MutationObserver(scheduleUpdate)
-
-    for (let node: Element | null = el; node; node = node.parentElement) {
-      mutations.observe(node, { attributes: true, attributeFilter: ['class', 'style'] })
-    }
-
-    window.addEventListener('resize', scheduleUpdate)
-    return () => {
-      resize.disconnect()
-      mutations.disconnect()
-      window.removeEventListener('resize', scheduleUpdate)
-      if (pending !== undefined) {
-        window.cancelAnimationFrame(pending)
-      }
-    }
+    return el ? observeCornerBox(el, read, true) : undefined
   }, [])
 
-  useLayoutEffect(update, null)
+  useLayoutEffect(() => {
+    read()?.()
+  }, null)
 
   const d = useMemo(() => smoothPathD(box.w, box.h, props.corners), [box.w, box.h, props.corners])
   const path = box.w > 0 && box.h > 0 ? `path("${d}")` : undefined

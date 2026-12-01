@@ -1,6 +1,7 @@
 import './host-surface.css'
 import './host-clip.web.css'
 import { smoothPathD } from './path'
+import { observeCornerBox } from './measure.web'
 import type { CornerOptions } from './props'
 import { useCornerBinding, type CornerHostRef } from './host-binding.tsrx'
 
@@ -12,27 +13,31 @@ function bindCorners(host: object, options: CornerOptions) {
   const property = '--vx-corner-host-path'
   const { style } = host
 
-  const apply = () => {
+  let measured: { width: number; height: number; options: CornerOptions } | undefined
+
+  const read = () => {
     // The local border box excludes transforms, which also move the clip.
     const { offsetWidth: width, offsetHeight: height } = host
 
-    if (width > 0 && height > 0) {
-      style.setProperty(property, `path("${smoothPathD(width, height, options)}")`)
+    if (width <= 0 || height <= 0 ||
+        (measured?.width === width && measured.height === height && measured.options === options)) {
+      return
     }
+    measured = { width, height, options }
+    const path = `path("${smoothPathD(width, height, options)}")`
+    return () => style.setProperty(property, path)
   }
 
-  const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(apply) : undefined
-
-  resize?.observe(host, { box: 'border-box' })
-  apply()
+  const stop = observeCornerBox(host, read)
+  read()?.()
 
   return {
     update(next: CornerOptions) {
       options = next
-      apply()
+      read()?.()
     },
     dispose() {
-      resize?.disconnect()
+      stop?.()
       style.removeProperty(property)
     },
   }
