@@ -45,7 +45,7 @@ The Android OS-input task sends real `adb shell input tap` events to the owned p
 bun run turbo run test:smooth-corners:android-input --filter=@octane-xplat/ui -- --device DEVICE_SERIAL
 ```
 
-Record the exact revision, target, device/API/density, artifact, assertions, and limitations in Silo. Geometry, native mask reads, OS input, accessibility, pixel parity, and dense-panel performance are separate evidence. Current fixtures do not qualify all of those areas. Native GTK and Windows adapters remain unsupported; do not promote package import/build results into support claims.
+Record the exact revision, target, device/API/density, artifact, assertions, and limitations in Silo. Geometry, native mask reads, OS input, accessibility, pixel parity, and dense-panel performance are separate evidence. Current fixtures do not qualify all of those areas. Native Windows remains unsupported.
 
 On Linux with GTK 4.14, GJS, and Xvfb, verify the packaged GTK facade's path
 conversion. This checks the engine and typelib before a widget uses the path.
@@ -53,6 +53,10 @@ conversion. This checks the engine and typelib before a widget uses the path.
 ```sh
 bun run turbo run test:mason-corners:gtk --filter=@octane-xplat/linux-gtk
 ```
+
+The [GTK widget fixture](../../packages/linux-gtk-renderer/test/fixtures/src/ui-smooth-corners-main.ts) inspects GSK render nodes for a shaped gradient, a uniform border, blurred shadows, child clipping, and a pill's authored focus outline. It uses real GTK focus and calls the native pick API. Programmatic focus and picks are separate from OS input.
+
+GTK 4.18.6 picks descendants before calling the parent widget's `contains` vfunc. A runtime probe saw a child remain pickable in a corner excluded by the Mason path. The built-in ancestor pick clip uses GTK's rounded padding box. The Xplat shape uses GSK snapshot clipping, so a child can still receive pointer input in a visually clipped corner. The rendered shadow and outline stay outside the child clip. [GTK picking implementation](https://github.com/GNOME/gtk/blob/4.18.6/gtk/gtkwidget.c#L9697-L9772)
 
 ## Mason core beta.11 Android binding
 

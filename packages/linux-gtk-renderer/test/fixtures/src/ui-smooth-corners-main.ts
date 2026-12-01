@@ -1,0 +1,145 @@
+import '@octane-xplat/ui/theme/tokens.css'
+import '@octane-xplat/ui/theme/chrome.css'
+import Gtk from 'gi://Gtk?version=4.0'
+import Gsk from 'gi://Gsk?version=4.0'
+import GLib from 'gi://GLib'
+import { createGtkRoot } from '@octane-xplat/linux-gtk'
+import { App } from './ui-smooth-corners.gtk.tsrx'
+import './ui-smooth-corners.css'
+
+Gtk.init()
+
+const host = new Gtk.Box()
+const window = new Gtk.Window({ child: host })
+const { root, container } = createGtkRoot(host, {
+  onUncaughtError(error) {
+    throw error
+  },
+})
+const loop = GLib.MainLoop.new(null, false)
+let failure: unknown
+let checks = 0
+function check(name: string, pass: boolean) {
+  if (!pass) {
+    throw new Error(name)
+  }
+  checks++
+}
+
+function widget(id: string) {
+  return [...container.nodes.values()].find((node) => node.props.id === id)!.view!
+}
+
+function frame() {
+  return new Promise<void>((resolve) =>
+    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 70, () => {
+      resolve()
+      return false
+    }),
+  )
+}
+
+function renderTree(view: Gtk.Widget) {
+  const snapshot = new Gtk.Snapshot()
+  view.vfunc_snapshot(snapshot)
+  return snapshot.to_node()
+}
+
+function nodesBelow(node, parents: number[] = []): { node: any; parents: number[] }[] {
+  if (!node) {
+    return []
+  }
+  const type = node.get_node_type()
+  const next = [...parents, type]
+  const children = type === Gsk.RenderNodeType.CONTAINER_NODE
+    ? Array.from({ length: node.get_n_children() }, (_, index) => node.get_child(index))
+    : node.get_child ? [node.get_child()] : []
+  return [{ node, parents }, ...children.flatMap((child) => nodesBelow(child, next))]
+}
+
+function inspect(view: Gtk.Widget, hidden: boolean, gradient: boolean) {
+  const { FILL_NODE, STROKE_NODE, BLUR_NODE, LINEAR_GRADIENT_NODE, COLOR_NODE } = Gsk.RenderNodeType
+  const tree = nodesBelow(renderTree(view))
+  const has = (type: number) => tree.some(({ node }) => node.get_node_type() === type)
+  check('Mason fill node clips the authored surface', has(FILL_NODE))
+  check('Mason stroke paints the authored border', has(STROKE_NODE))
+  check('GSK paints a blurred shadow', has(BLUR_NODE))
+  if (gradient) {
+    check('authored GTK gradient survives shaping', has(LINEAR_GRADIENT_NODE))
+  }
+
+  const child = tree.find(({ node }) => {
+    if (node.get_node_type() !== COLOR_NODE) {
+      return false
+    }
+    const color = node.get_color()
+    return color.green === 1 && color.red === 0 && color.blue === 0
+  })
+  check('the child renders', child !== undefined)
+  check('only hidden overflow clips the child render node', child!.parents.includes(FILL_NODE) === hidden)
+}
+
+async function run() {
+  root.render(App, { hidden: false, enabled: true })
+  window.present()
+  await frame()
+
+  const primitive = widget('primitive')
+  const standalone = widget('standalone')
+  const pill = widget('pill')
+  inspect(primitive, false, true)
+  inspect(standalone, false, false)
+  check('the pill button paints a Mason shape', nodesBelow(renderTree(pill)).some(
+    ({ node }) => node.get_node_type() === Gsk.RenderNodeType.FILL_NODE,
+  ))
+  check('idle pill has no authored focus stroke', !nodesBelow(renderTree(pill)).some(
+    ({ node }) => node.get_node_type() === Gsk.RenderNodeType.STROKE_NODE,
+  ))
+  window.set_focus_visible(true)
+  check('a pill button accepts focus', pill.grab_focus())
+  await frame()
+  const focusStroke = nodesBelow(renderTree(pill)).find(({ node }) =>
+    node.get_node_type() === Gsk.RenderNodeType.STROKE_NODE &&
+    node.get_child().get_node_type() === Gsk.RenderNodeType.COLOR_NODE &&
+    node.get_child().get_color().red === 1,
+  )
+  check('focus-visible paints the authored focus ring', focusStroke !== undefined)
+  check('the focus stroke uses the requested width', focusStroke!.node.get_stroke().get_line_width() === 3)
+  check('the focus stroke stays outside the child clip', !focusStroke!.parents.includes(Gsk.RenderNodeType.FILL_NODE))
+  check('the focus stroke extends beyond the pill', focusStroke!.node.get_bounds().size.width > pill.get_width())
+  check('visible overflow accepts edge picking', primitive.pick(1, 1, Gtk.PickFlags.DEFAULT) === widget('primitive-child'))
+
+  root.render(App, { hidden: true, enabled: true })
+  await frame()
+  check('overflow updates preserve GTK widget identity', widget('primitive') === primitive && widget('standalone') === standalone)
+  inspect(primitive, true, true)
+  inspect(standalone, true, false)
+  check('the path excludes the primitive corner', !primitive.contains(1, 1))
+  check('GTK picking reaches the child at the center', primitive.pick(80, 24, Gtk.PickFlags.DEFAULT) === widget('primitive-child'))
+
+  root.render(App, { hidden: false, enabled: false })
+  await frame()
+  check('removing corners preserves GTK widget identity', widget('primitive') === primitive)
+  check('removing corners restores native paint ownership', !nodesBelow(renderTree(primitive)).some(
+    ({ node }) => node.get_node_type() === Gsk.RenderNodeType.FILL_NODE,
+  ))
+  check('removing corners restores rectangular picking', primitive.pick(1, 1, Gtk.PickFlags.DEFAULT) === widget('primitive-child'))
+  root.unmount()
+  window.close()
+  print('GTK_SMOOTH_CORNERS ' + JSON.stringify({
+    checks,
+    gtk: [Gtk.get_major_version(), Gtk.get_minor_version(), Gtk.get_micro_version()].join('.'),
+  }))
+}
+
+GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+  void run().then(() => loop.quit(), (error) => {
+    failure = error
+    loop.quit()
+  })
+  return false
+})
+loop.run()
+if (failure) {
+  throw failure
+}

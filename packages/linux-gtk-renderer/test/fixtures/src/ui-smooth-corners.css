@@ -1,0 +1,10 @@
+.smooth-pill {
+  --focus-outline-width: 3px;
+  --focus-outline-color: #ff0000;
+  --focus-outline-offset: 5px;
+}
+
+.smooth-pill:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  outline-offset: var(--focus-outline-offset);
+}

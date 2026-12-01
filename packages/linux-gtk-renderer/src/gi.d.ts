@@ -141,6 +141,8 @@ declare module 'gi://Gtk?version=4.0' {
       update_property(properties: number[], values: unknown[]): void
       reset_property(property: number): void
       reset_relation(relation: number): void
+      contains(x: number, y: number): boolean
+      get_color(): import('gi://Gdk?version=4.0').default.RGBA
       grab_focus(): boolean
       compute_point(
         target: Widget,
@@ -512,6 +514,10 @@ declare module 'gi://GLib' {
 
 declare module 'gi://Gdk?version=4.0' {
   namespace Gdk {
+    class RGBA {
+      parse(value: string): boolean
+    }
+
     const InputSource: { MOUSE: number; TOUCHPAD: number }
     class Device {
       get_source(): number

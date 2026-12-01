@@ -26,6 +26,12 @@ import { physicalView } from './physical-view.js'
 import { focusRadioGroup, focusSelf } from './radio-keyboard.js'
 import { resolveClipPath, type ClipPath } from '@octane-xplat/css-engine'
 import { paintOrder, resolveTransform, transformSteps, zIndexOf } from './transform-style.ts'
+import {
+  createGtkCornerPaint,
+  type GtkCornerPaint,
+  type GtkCornerPaintOptions,
+} from './smooth-corner-paint.js'
+import type { ElementNode } from './index.js'
 
 type NodeLike = any
 
@@ -854,6 +860,40 @@ export function releaseMasonNodes(node: NodeLike) {
 // ---------------------------------------------------------------------------
 
 const nodesByView = new WeakMap<object, NodeLike>()
+const smoothCornerPaint = new WeakMap<object, GtkCornerPaint>()
+
+export function gtkSmoothCornerPaint(view: Gtk.Widget): GtkCornerPaint | undefined {
+  return smoothCornerPaint.get(view)
+}
+
+export function setGtkSmoothCorners(
+  view: Gtk.Widget,
+  corners: number[] | null,
+  paint?: GtkCornerPaintOptions,
+): ElementNode | undefined {
+  const node = nodesByView.get(view)
+  if (corners && (!node || node.destroyed)) {
+    throw new Error('GTK smooth corners require a Mason view')
+  }
+  if (!node || node.destroyed) {
+    return
+  }
+  if (corners) {
+    masonEngine()
+    if (typeof mason.smooth_corner_path !== 'function') {
+      throw new Error('GTK smooth corners require the Mason beta.15 typelib')
+    }
+    smoothCornerPaint.set(view, createGtkCornerPaint(
+      view,
+      (width, height) => mason.smooth_corner_path(width, height, corners),
+      paint,
+    ))
+  } else {
+    smoothCornerPaint.delete(view)
+  }
+  view.queue_draw()
+  return node
+}
 /** Any mason-laid-out child widget → its logical node (transform, z-index
  *  and clip-path read the node's style at allocate/snapshot time). */
 const nodesByChildView = new WeakMap<object, NodeLike>()
@@ -893,7 +933,15 @@ const MasonView = GObject.registerClass(
       )
     }
     vfunc_snapshot(snapshot: any) {
-      snapshotChildren(this, snapshot)
+      const paint = smoothCornerPaint.get(this)
+      if (paint) {
+        paint.snapshot(snapshot, () => snapshotChildren(this, snapshot))
+      } else {
+        snapshotChildren(this, snapshot)
+      }
+    }
+    vfunc_contains(x: number, y: number) {
+      return smoothCornerPaint.get(this)?.contains(x, y) ?? super.vfunc_contains(x, y)
     }
   },
 )

@@ -4,7 +4,7 @@ import { stripTypeScriptTypes } from 'node:module'
 import { runInNewContext } from 'node:vm'
 import { test } from 'node:test'
 
-for (const target of ['windows', 'gtk', 'default']) {
+for (const target of ['windows', 'default']) {
   test(`${target}: unsupported renderer fails instead of drawing ordinary corners`, () => {
     const leaf = target === 'default' ? 'SmoothCorners.tsrx' : `SmoothCorners.${target}.tsrx`
     const source = stripTypeScriptTypes(

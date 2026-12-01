@@ -15,7 +15,7 @@ Two tiers coexist:
   optional clipping of descendants. Required when pixels must match iOS (sheets, cards, hero
   surfaces) or when the caller wants exact smoothing control.
 
-Import `SmoothCorners` from `@octane-xplat/ui`. Web builds use Lisse geometry. The mobile and AppKit adapters use Mason.
+Import `SmoothCorners` from `@octane-xplat/ui`. Web builds use Lisse geometry. The mobile, AppKit, and GTK adapters use Mason.
 
 ## Clipping an existing UI host
 
@@ -35,7 +35,7 @@ On AppKit, the box painter receives a Core Graphics path from Mason. It shapes
 the background, uniform solid border, solid CSS outline, and box shadow, and masks the whole view only
 while its resolved overflow is hidden. Visible overflow keeps descendants
 outside that mask. The standalone component provides explicit border and
-shadow options. Native Windows and GTK reject the primitive prop.
+shadow options. GTK shapes Mason view backgrounds, uniform solid borders, solid CSS outlines, and box shadows in its widget snapshot. Hidden overflow masks the child snapshot. GTK's pointer picking limits are covered in [verification](../docs/smooth-corners-verification.md). Native Windows rejects the primitive prop.
 
 ## Why Lisse
 
@@ -78,7 +78,7 @@ packages/ui/src/components/layout/smooth-corners/
   SmoothCorners.tsrx          explicit unsupported default
   SmoothCorners.mobile.tsrx   Mason surface and content ownership; platform shadow adapters
   SmoothCorners.windows.tsrx  explicit unsupported WinUI boundary
-  SmoothCorners.gtk.tsrx      explicit unsupported GTK boundary
+  SmoothCorners.gtk.tsrx      Mason view with GTK snapshot paint
   apply.ios.ts                legacy clip/border adapter and iOS shadowPath
   apply.android.ts            legacy clip/border adapter and outline for explicit elevation
   layout-child.ts             layout-prop split: parent metadata → outer, flex props → inner
@@ -161,25 +161,25 @@ export function ClippedCard() {
 | iOS | Mason smooth-corner surface and style-painted inside border | Hidden content requests the Mason outline; outer shadowPath stays unclipped |
 | Android | Mason smooth-corner surface and style-painted inside border | Mason owns optional child clipping and curved-region touch exclusion; outer android.elevation uses an outline |
 | macOS (AppKit) | Core Graphics/CAShapeLayer masks the decorative surface | Resolved hidden overflow enables the content mask; the outer shadowPath stays unclipped |
+| Linux GTK | GSK paints a Mason path on the original Mason view | Hidden overflow clips the child snapshot. The outer shadow remains visible. |
 | Linux / Windows webview | Uses the web leaf | Same browser implementation; native desktop renderer support is separate |
 
 Mason owns mobile smooth surface painting and hidden-overflow clipping. The iOS shadow and Android elevation adapters also ask Mason for geometry. iOS passes the spread-adjusted logical bounds to the exported C function and builds a Core Graphics path. Android requests logical geometry from JNI, then scales the complete path once for its elevation outline provider. See [verification](../docs/smooth-corners-verification.md) for the runtime evidence limits.
 
-`shadow` is explicitly supported on web/iOS/AppKit and throws on Android. `android.elevation` is native elevation in DIPs, with OS-controlled appearance. Web spread regenerates the larger/smaller silhouette, matching the native shadow-path approach. Portable border/shadow color syntax is CSS hex (alpha last), comma-separated rgb()/rgba(), or transparent; reject unsupported syntax rather than substituting black. Numeric validation rejects non-finite/negative radii and widths, smoothing outside [0,1], exponents below 2, and invalid shadow values before native drawing.
+`shadow` is explicitly supported on web/iOS/AppKit/GTK and throws on Android. `android.elevation` is native elevation in DIPs, with OS-controlled appearance. Web spread regenerates the larger/smaller silhouette, matching the native shadow-path approach. Portable border/shadow color syntax is CSS hex (alpha last), comma-separated rgb()/rgba(), or transparent; reject unsupported syntax rather than substituting black. Numeric validation rejects non-finite/negative radii and widths, smoothing outside [0,1], exponents below 2, and invalid shadow values before native drawing.
 
 The AppKit component observes its native frame and the Core owner’s resolved
 overflow so layout and style changes refresh the appropriate paint layer.
 The AppKit facade pins Mason Core beta.15 and uses
 `mason_smooth_corners_path` for corner geometry. GTK also pins beta.15 and
-exposes its paths as `Gsk.Path` through the `XplatMason` typelib. The widget
-paint and clipping integration is still pending on GTK. Windows Mason
+exposes its paths as `Gsk.Path` through the `XplatMason` typelib. Windows Mason
 Core beta.15 has a WinUI adapter. Xplat's Windows host still selects full
 MasonKit, so using that adapter requires qualifying the Windows engine switch
 and the existing scroll and overflow behavior with the matching DLL and WinMD.
 
 The AppKit bridge does not expose NSBezierPath.CGPath: on the actual macos-node-api host that property is undefined, leaving CAShapeLayer.path null. Build the shared commands directly with CGPathCreateMutable/CGPathAdd* instead, following the renderer's existing Core Graphics path convention. The maintained AppKit fixture checks real mask/shadow paths; source mocks alone did not catch this seam.
 
-Native Windows/GTK have explicit throwing leaves until their path adapters are implemented and qualified. Do not treat a package import or the previous ordinary-corner Windows shell as smooth-corner support.
+Native Windows has an explicit throwing leaf pending qualification of its path adapter.
 
 On iOS, the generated curve goes through Mason’s CSS clip ownership. Do not
 substitute a direct CALayer mask or a redraw wrapper: overflow layout is a

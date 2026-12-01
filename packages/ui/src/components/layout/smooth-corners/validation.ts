@@ -90,7 +90,7 @@ export function colorChannels(value: string): readonly [number, number, number, 
 
 export function validateSurfaceProps(
   props: SmoothCornersProps,
-  target: 'web' | 'ios' | 'android' | 'macos',
+  target: 'web' | 'ios' | 'android' | 'macos' | 'gtk',
 ): void {
   validateCorners(props.corners)
   for (const key of ['row', 'col', 'rowSpan', 'colSpan', 'order'] as const) {

@@ -149,8 +149,8 @@ export function TripActions(props: { save: () => void }) {
 ```
 
 Built-in scrollable surfaces keep their scroll behavior. Omitting `corners`
-restores the usual border radius and overflow. Native Windows and GTK reject
-the prop.
+restores the usual border radius and overflow. Native Windows rejects the prop.
+On GTK, use it on Mason-backed surfaces such as `View` and `Button`.
 
 ```tsx
 import { Stack, Text } from '@octane-xplat/ui'
@@ -166,9 +166,7 @@ export function SavedTrips() {
 }
 ```
 
-On iOS, Android, and macOS AppKit, use `overflow: hidden` to clip children to
-the curve. Web clips the entire primitive surface, which can also cut off its
-shadow. The example below clips an image on all four targets. Use
+Use `overflow: hidden` to clip children to the curve on iOS, Android, macOS AppKit, and GTK. On GTK this affects drawing, and children can still receive pointer input in a clipped-off corner. Web clips the entire primitive surface, which can also cut off its shadow. Use
 [SmoothCorners](../packages/package-smooth-corners.md#shape-a-panel) if you
 need explicit border or shadow options across renderers.
 
@@ -186,8 +184,7 @@ export function TripPhoto(props: { src: string }) {
 
 [See the complete example](../../examples/styling/primitive-corners.tsrx).
 
-On macOS AppKit, a solid CSS outline follows the smooth curve and can extend
-outside the child clip. Set its width, color, and gap with the usual outline
+On macOS AppKit and GTK, a solid CSS outline follows the smooth curve and can extend outside the child clip. GTK shapes uniform solid CSS borders and box shadows as well. Set its width, color, and gap with the usual outline
 properties.
 
 ```tsx
@@ -202,6 +199,23 @@ export function SelectedTrip() {
       <Text>Kyoto</Text>
     </View>
   )
+}
+```
+
+For a GTK button, set a radius larger than half its height to make a pill. Style the smooth keyboard focus ring with a `:focus-visible` rule.
+
+```tsx
+import { Button } from '@octane-xplat/ui'
+
+export function SavePill(props: { save: () => void }) {
+  return <Button className="save-pill" corners={1000} label="Save trip" onPress={props.save} />
+}
+```
+
+```css
+.save-pill:focus-visible {
+  outline: var(--focus-outline-width, 2px) solid var(--focus-outline-color, #245);
+  outline-offset: var(--focus-outline-offset, 3px);
 }
 ```
 

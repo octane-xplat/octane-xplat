@@ -1,7 +1,7 @@
 import type { CornerOptions } from './props'
 import { validateCorners } from './validation.ts'
 
-/** Marshal AppKit options to the Mason desktop C ABI (TL, TR, BR, BL). */
+/** Marshal corner options to the Mason desktop C ABI (TL, TR, BR, BL). */
 export function packMasonCorners(options: CornerOptions): number[] {
   validateCorners(options)
   const corners = typeof options === 'number' || 'radius' in options

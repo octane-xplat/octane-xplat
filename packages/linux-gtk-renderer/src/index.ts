@@ -15,14 +15,17 @@ import { bindPressKeys } from './press-keyboard.js'
 import { INTERACTIVE_FOCUS_ROLES } from './radio-keyboard.js'
 import {
   bindMasonView,
+  gtkSmoothCornerPaint,
   isMasonHostView,
   isMasonView,
   makeMasonView,
   masonEngine,
   queueMasonLayout,
   releaseMasonNodes,
+  setGtkSmoothCorners,
   MASON_STYLE_KEYS,
 } from './mason.js'
+import type { GtkCornerPaintOptions } from './smooth-corner-paint.js'
 
 import {
   computeCascade,
@@ -471,7 +474,9 @@ function syncCss(node: ElementNode, style: PropBag | null | undefined) {
           transformBox: { width: view.get_width(), height: view.get_height() },
         }
 
-  let css = gtkStyleCss(`.xplat-n${node.id}`, style, node.type, options)
+  const smooth = gtkSmoothCornerPaint(view)
+  const cssStyle = smooth ? smooth.updateStyle(style ?? {}, options) : style
+  let css = gtkStyleCss(`.xplat-n${node.id}`, cssStyle, node.type, options)
   const transform = composite && !isMasonChild(node) ? resolveTransform(style) : null
 
   if (transform) {
@@ -1979,7 +1984,14 @@ function applyStyleExtras(node: ElementNode, view: GtkView, style: PropBag | nul
 
   const overflow = source.overflow
 
-  if (overflow === 'hidden' || overflow === 'clip' || overflow === 'visible') {
+  if (gtkSmoothCornerPaint(view)) {
+    // Let the snapshot clip children. The native rectangular clip would
+    // otherwise cut off the independent shadow.
+    node.originalOverflow ??= view.get_overflow()
+    view.set_overflow(Gtk.Overflow.VISIBLE)
+    node.styleOverflow = true
+    view.queue_draw()
+  } else if (overflow === 'hidden' || overflow === 'clip' || overflow === 'visible') {
     node.originalOverflow ??= view.get_overflow()
     view.set_overflow(overflow === 'visible' ? Gtk.Overflow.VISIBLE : Gtk.Overflow.HIDDEN)
     node.styleOverflow = true
@@ -5226,6 +5238,12 @@ export function createGtkContainer(
   bindOverlayHost(contentHost, container)
 
   ;(globalThis as any).__octaneGtkHost = {
+    setSmoothCorners: (view: GtkView, corners: number[] | null, paint?: GtkCornerPaintOptions) => {
+      const node = setGtkSmoothCorners(view, corners, paint)
+      if (node) {
+        applyStyle(node, node.computedStyle ?? {})
+      }
+    },
     gestureSurface: (view: GtkView) => {
       const node = [...liveGtkContainers]
         .flatMap((root) => [...root.nodes.values()])
