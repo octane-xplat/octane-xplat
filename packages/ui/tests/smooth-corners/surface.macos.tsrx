@@ -1,6 +1,6 @@
 /** @jsxImportSource @octane-xplat/jsx */
 import { useState } from 'octane'
-import { SmoothCorners, View } from '@octane-xplat/ui'
+import { SmoothCorners, Stack, View } from '@octane-xplat/ui'
 import { applySmoothClip, applySmoothShadow } from '../../src/components/layout/smooth-corners/apply.macos'
 import type { ProbeContext } from '../../../../tools/probe/context'
 
@@ -48,6 +48,9 @@ export default function SurfaceProbe() @{
         boxShadow: 'inset 0 1px 3px 2px rgba(0, 0, 0, 0.5)',
       }}
     />
+    <Stack id="smooth-scroll" corners={12} isScrollable width={150} height={72}>
+      <View style={{ height: 180, flexShrink: 0 }} />
+    </Stack>
   </masonview>
 }
 
@@ -115,6 +118,18 @@ export async function run(ctx: ProbeContext) {
   ctx.assert('inset shadow uses the smooth background outline', CGPathEqualToPath(inset.mask.path, background.mask.path), true)
   ctx.assert('inset shadow paints a path with a hole', Boolean(inset.sublayers.objectAtIndex(0).path), true)
   ctx.assert('gradient and inset shadow leave the primitive unmasked', Boolean(gradient.layer.mask), false)
+
+  const scroll = await ctx.waitFor(() => {
+    const host = ctx.find('smooth-scroll')
+    return host?.documentView?.frame.size.height > host?.contentView?.bounds.size.height
+      ? host
+      : undefined
+  })
+  const clipView = scroll.contentView
+  const start = clipView.bounds.origin.y
+  clipView.scrollToPoint({ x: 0, y: start > 0 ? 0 : 80 })
+  scroll.reflectScrolledClipView(clipView)
+  ctx.assert('rounded viewport still scrolls its document', clipView.bounds.origin.y !== start, true)
 
   const view = NSView.alloc().initWithFrame({
     origin: { x: 0, y: 0 },
