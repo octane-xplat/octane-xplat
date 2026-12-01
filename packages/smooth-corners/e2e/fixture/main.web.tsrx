@@ -39,12 +39,14 @@ function App() @{
         />
       </div>
       <SmoothCorners id="class-only" className="panel" corners={24} />
-      <SmoothCorners
-        id="transformed"
-        className="panel"
-        corners={24}
-        style={{ transform: 'scale(1.2)', opacity: 0.5 }}
-      />
+      <div style={{ paddingBottom: 24 }}>
+        <SmoothCorners
+          id="transformed"
+          className="panel"
+          corners={24}
+          style={{ transform: 'scale(1.2)', opacity: 0.5 }}
+        />
+      </div>
       <output id="clicks">{clicks}</output>
       <button id="layout-block" onClick={() => setLayout('block')}>
         Block

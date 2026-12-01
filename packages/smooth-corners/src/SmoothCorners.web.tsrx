@@ -92,6 +92,10 @@ export function SmoothCorners(props: SmoothCornersProps): JSX.Element @{
       className={['vx-smooth-corners-frame', props.className]}
       style={{
         display: 'grid',
+        // The caller's grid tracks belong to the content host.
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gridTemplateRows: 'auto',
+        gridTemplateAreas: 'none',
         position: 'relative',
         ...contentPaintReset,
         padding: 0,
