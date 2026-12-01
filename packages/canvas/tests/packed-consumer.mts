@@ -15,6 +15,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { runInNewContext } from 'node:vm'
 import { build } from 'vite'
 import { macos } from '../../cli/src/macos/vite.ts'
 
@@ -267,6 +268,45 @@ export { getGPU }
   )
 }
 
+async function checkWindowsGPU(root) {
+  const entry = join(root, 'windows-gpu.ts')
+  writeFileSync(entry, "export { getGPU } from '@octane-xplat/canvas'\n")
+  const gpuModule = '\0test-native-canvas'
+  const result = await build({
+    root,
+    configFile: false,
+    logLevel: 'error',
+    resolve: { conditions: ['native'], extensions: ['.windows.ts', '.ts', '.js'] },
+    plugins: [
+      {
+        name: 'test-native-canvas',
+        enforce: 'pre',
+        resolveId: (id) => (id === '@nativescript/canvas' ? gpuModule : null),
+        load: (id) => (id === gpuModule ? 'export class GPU {}' : null),
+      },
+    ],
+    build: {
+      write: false,
+      lib: { entry, formats: ['cjs'], fileName: 'windows-gpu' },
+      rollupOptions: {
+        external: (id) => id.endsWith('.tsrx'),
+        treeshake: { moduleSideEffects: 'no-external' },
+      },
+    },
+  })
+  const chunks = (Array.isArray(result) ? result : [result]).flatMap(({ output }) => output ?? [])
+  const entryChunk = chunks.find((chunk) => chunk.type === 'chunk' && chunk.isEntry)
+  assert.ok(entryChunk)
+
+  const module = { exports: {} }
+  const navigator = {}
+  runInNewContext(entryChunk.code, { module, exports: module.exports, navigator })
+  const { getGPU } = module.exports
+  const gpu = getGPU()
+  assert.equal(gpu, getGPU(), 'Windows package exports one GPU instance')
+  assert.equal(gpu, navigator.gpu, 'Windows Canvas reads the same instance through navigator.gpu')
+}
+
 try {
   run('bun', ['pm', 'pack', '--destination', packOutput], packageRoot)
 
@@ -337,12 +377,15 @@ try {
         if (target === 'macos' && mode.name === 'bundler') {
           await checkMacOSResolution(root, exportsMap['.'].macos.slice(1))
         }
+        if (target === 'native' && mode.name === 'bundler') {
+          await checkWindowsGPU(root)
+        }
       }
     }
   }
 
   console.log(
-    'canvas packed consumer: web/native/macos/gtk exports typecheck in Bundler and NodeNext; AppKit bundles exclude mobile backends',
+    'canvas packed consumer: web/native/macos/gtk types, AppKit resolution, and Windows GPU singleton passed',
   )
 } finally {
   rmSync(temporary, { recursive: true, force: true })
