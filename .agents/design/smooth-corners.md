@@ -28,8 +28,9 @@ NativeScript label, image, and other foreign hosts require their own clipping
 integration. A surrounding `View` can own the clip today.
 
 The host bindings share the browser path generator between DOM and AppKit
-Core Graphics. The mobile binding uses Mason's setter. Primitive clipping
-can cut off outer paint and does not redraw a CSS border as a stroked path.
+Core Graphics. The mobile binding uses Mason's setter and leaves authored
+overflow and radii with Mason. Web and AppKit apply a host clip that can cut
+off outer paint. Those host clips do not redraw a CSS border as a stroked path.
 Use the standalone component for independent surface, content, border, and
 shadow ownership. Native Windows and GTK reject the primitive prop.
 

@@ -1,5 +1,6 @@
 /** @jsxImportSource @octane-xplat/jsx */
 import { SmoothCorners } from '../src/index'
+import { useCornerHost } from '../src/host.mobile.tsrx'
 import type { ProbeContext } from '../../../tools/probe/context'
 
 interface ProbeView {
@@ -11,12 +12,20 @@ interface ProbeView {
 }
 
 export default function ClippingProbe() @{
+  const primitiveRef = useCornerHost(24)
+
   return (
-    <SmoothCorners id="smooth-owner" corners={{ radius: 24, curve: 'squircle', smoothing: 0.6 }}
-      border={{ width: 2, color: '#0000ff' }} shadow={{ blur: 8 }}
-      style={{ width: 200, height: 120, backgroundColor: '#dbeafe' }}>
-      <label text="Mason-owned clipping" />
-    </SmoothCorners>
+    <masonview>
+      <SmoothCorners id="smooth-owner" corners={{ radius: 24, curve: 'squircle', smoothing: 0.6 }}
+        border={{ width: 2, color: '#0000ff' }} shadow={{ blur: 8 }}
+        style={{ width: 200, height: 120, backgroundColor: '#dbeafe' }}>
+        <label text="Mason-owned clipping" />
+      </SmoothCorners>
+      <masonview id="smooth-primitive" ref={primitiveRef} className="vx-corner-host"
+        style={{ width: 200, height: 120, backgroundColor: '#dbeafe' }}>
+        <label text="Primitive with authored overflow" />
+      </masonview>
+    </masonview>
   )
 }
 
@@ -47,4 +56,16 @@ export async function run(ctx: ProbeContext) {
   layout(content)
   await ctx.waitFor(() => !content.ios.layer.mask)
   ctx.assert('visible content is unmasked again', Boolean(content.ios.layer.mask), false)
+
+  const primitive: ProbeView = await ctx.waitFor(() => ctx.find('smooth-primitive'))
+  await ctx.waitFor(() => primitive.getActualSize().width === 200)
+  ctx.assert('primitive leaves overflow visible by default', Boolean(primitive.ios.layer.mask), false)
+  primitive.style.overflow = 'hidden'
+  layout(primitive)
+  await ctx.waitFor(() => Boolean(primitive.ios.layer.mask))
+  ctx.assert('hidden overflow clips the primitive', Boolean(primitive.ios.layer.mask), true)
+  primitive.style.overflow = 'visible'
+  layout(primitive)
+  await ctx.waitFor(() => !primitive.ios.layer.mask)
+  ctx.assert('visible overflow clears the primitive clip', Boolean(primitive.ios.layer.mask), false)
 }

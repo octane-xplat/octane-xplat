@@ -1,6 +1,7 @@
 /** @jsxImportSource @octane-xplat/jsx */
 import { Utils } from '@nativescript/core'
 import { SmoothCorners } from '../src/index'
+import { useCornerHost } from '../src/host.mobile.tsrx'
 import type { ProbeContext } from '../../../tools/probe/context'
 
 declare const android: any
@@ -14,12 +15,20 @@ interface ProbeView {
 }
 
 export default function ClippingProbe() @{
+  const primitiveRef = useCornerHost(24)
+
   return (
-    <SmoothCorners id="smooth-owner" corners={{ radius: 24, curve: 'squircle', smoothing: 0.6 }}
-      border={{ width: 2, color: '#0000ff' }} android={{ elevation: 8 }}
-      style={{ width: 200, height: 120, backgroundColor: '#dbeafe' }}>
-      <label text="Mason-owned clipping" />
-    </SmoothCorners>
+    <masonview>
+      <SmoothCorners id="smooth-owner" corners={{ radius: 24, curve: 'squircle', smoothing: 0.6 }}
+        border={{ width: 2, color: '#0000ff' }} android={{ elevation: 8 }}
+        style={{ width: 200, height: 120, backgroundColor: '#dbeafe' }}>
+        <label text="Mason-owned clipping" />
+      </SmoothCorners>
+      <masonview id="smooth-primitive" ref={primitiveRef} className="vx-corner-host"
+        style={{ width: 200, height: 120, backgroundColor: '#dbeafe' }}>
+        <label text="Primitive with authored overflow" />
+      </masonview>
+    </masonview>
   )
 }
 
@@ -33,10 +42,10 @@ export async function run(ctx: ProbeContext) {
   const listener = new android.view.View.OnTouchListener({ onTouch() { touches++; return true } })
   content.android.setOnTouchListener(listener)
   ctx.onCleanup(() => content.android?.setOnTouchListener(null))
-  const dispatch = (x: number, y: number) => {
+  const dispatch = (x: number, y: number, view = content) => {
     const now = android.os.SystemClock.uptimeMillis()
     const event = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, y, 0)
-    try { content.android.dispatchTouchEvent(event) } finally { event.recycle() }
+    try { view.android.dispatchTouchEvent(event) } finally { event.recycle() }
   }
   dispatch(1, 1)
   ctx.assert('visible corner accepts native down', touches, 1)
@@ -59,4 +68,22 @@ export async function run(ctx: ProbeContext) {
   surface.style.width = '100%'
   surface.requestLayout()
   await ctx.waitFor(() => surface.getActualSize().width === 200)
+
+  const primitive: ProbeView = await ctx.waitFor(() => ctx.find('smooth-primitive'))
+  await ctx.waitFor(() => primitive.getActualSize().width === 200)
+  primitive.android.setOnTouchListener(listener)
+  ctx.onCleanup(() => primitive.android?.setOnTouchListener(null))
+  touches = 0
+  dispatch(1, 1, primitive)
+  ctx.assert('primitive accepts corner input with visible overflow', touches, 1)
+  primitive.style.overflow = 'hidden'
+  primitive.requestLayout()
+  await ctx.waitFor(() => primitive.style.overflow === 'hidden')
+  dispatch(1, 1, primitive)
+  ctx.assert('hidden overflow rejects corner input on primitive', touches, 1)
+  primitive.style.overflow = 'visible'
+  primitive.requestLayout()
+  await ctx.waitFor(() => primitive.style.overflow === 'visible')
+  dispatch(1, 1, primitive)
+  ctx.assert('visible overflow restores primitive corner input', touches, 2)
 }

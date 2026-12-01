@@ -61,9 +61,10 @@ export function TripCard() @{
 }
 ```
 
-Use CSS `border-radius` for ordinary rounded corners. Use the standalone
-`SmoothCorners` component when children need to extend outside the curve or
-when the surface needs a border that follows the curve or a separate shadow.
+Use CSS `border-radius` for ordinary rounded corners. On iOS and Android, set
+`overflow: hidden` to clip a primitive’s children to its smooth curve. Use
+`SmoothCorners` for visible overflow across all supported targets, a border
+that follows the curve, or a separate shadow.
 See the [primitive corners guide](https://octane-xplat.goddardai.org/primitives#shape-the-corners-of-a-ui-primitive).
 
 ## Tokens and dark mode

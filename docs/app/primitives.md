@@ -123,8 +123,8 @@ export function Choices() {
 ## Shape the corners of a UI primitive
 
 Use `corners` for smooth corners on a styled UI primitive. A number such as
-`corners={24}` clips the surface and its contents to a continuous curve
-with a radius of 24 logical pixels. Pass an object to choose another curve.
+`corners={24}` shapes the surface with a continuous curve and a radius of 24
+logical pixels. Pass an object to choose another curve.
 This works on web, iOS, Android, and macOS on components such as `Stack`,
 `Card`, `Button`, `TextInput`, and `Badge`.
 
@@ -166,8 +166,9 @@ export function SavedTrips() {
 }
 ```
 
-The clip can cut off outer paint such as a shadow. Use a shaped `View` around
-content that owns its own rendering, such as an image or native widget. Use
+On iOS and Android, use `overflow: hidden` to clip children to the curve.
+Web and macOS currently clip the entire primitive surface, which can also cut
+off its shadow. The example below clips an image on all four targets. Use
 [SmoothCorners](../packages/package-smooth-corners.md#shape-a-panel) for a
 panel with an inside border that follows the curve or a separate shadow.
 
@@ -176,7 +177,7 @@ import { Image, View } from '@octane-xplat/ui'
 
 export function TripPhoto(props: { src: string }) {
   return (
-    <View corners={16} style={{ width: 144, height: 96 }}>
+    <View corners={16} style={{ width: 144, height: 96, overflow: 'hidden' }}>
       <Image src={props.src} style={{ width: 144, height: 96 }} />
     </View>
   )

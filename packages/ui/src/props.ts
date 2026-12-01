@@ -18,9 +18,9 @@ export type { ClassValue } from 'octane/jsx-runtime'
  *  or an inline CSS string. Static styles belong in `className`. */
 export type StyleProp = string | CSSProperties
 
-/** Options for a component whose existing host can be clipped to a smooth curve. */
+/** Options for shaping an existing primitive surface. */
 export interface CornerSurfaceProps {
-  /** A curved clip in logical pixels. Supported on web, iOS, Android, and macOS. */
+  /** A smooth curve in logical pixels. On iOS and Android, overflow controls child clipping. Web and macOS apply a host clip. */
   corners?: CornerOptions
 }
 

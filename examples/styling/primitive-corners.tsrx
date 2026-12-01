@@ -2,7 +2,7 @@ import { Badge, Button, Card, Stack, Text } from '@octane-xplat/ui'
 
 export function TripActions(props: { save: () => void }) {
   return (
-    <Card corners={24} variant="muted" padding={4}>
+    <Card corners={24} variant="muted" padding={4} style={{ overflow: 'hidden' }}>
       {/* 1. Shape the panel and keep the contents inside its edges. */}
       <Text>Weekend in Kyoto</Text>
 

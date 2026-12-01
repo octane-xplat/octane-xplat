@@ -1,4 +1,3 @@
-import './host-surface.css'
 import { setSmoothCorners } from '@octane-xplat/nativescript-mason-core'
 import type { CornerOptions } from './props'
 import { useCornerBinding, type CornerHostRef } from './host-binding.tsrx'
