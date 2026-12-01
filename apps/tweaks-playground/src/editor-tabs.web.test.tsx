@@ -135,6 +135,75 @@ it('renders separate editors and scopes their save and revert actions', async ()
   connection.close()
 })
 
+it('adds the first property from a pending Bamboo source', async () => {
+  const { sent, socket, emit } = panelSocket()
+  const connection = connectDevtools(record, { socket })
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  const sendFromBackend = (data: unknown) =>
+    emit({ type: 'channel', from: 'backend', channel: 'tweaks', targetId: 'web', data })
+
+  try {
+    emit(ready)
+    root.render(StylesPanel, { connection, state: 'live' })
+    await vi.waitFor(() => expect(sent.at(-1)?.data?.type).toBe('hello'))
+    sendFromBackend({
+      type: 'state',
+      server: { name: 'fixture', root: '/fixture' },
+      clients: [{ clientId: 'c', label: 'web' }],
+      entries: [],
+      styles: [],
+      unmountedDirty: [],
+      picking: false,
+    })
+    sendFromBackend({
+      type: 'picked',
+      clientId: 'c',
+      ids: ['new-style'],
+      element: { tag: 'p', id: '', classes: [], path: 'main > p', styleIds: ['new-style'] },
+    })
+    expect(sent.at(-1)?.data).toEqual({ type: 'styleSources', ids: ['new-style'] })
+    sendFromBackend({
+      type: 'styleSources',
+      entries: [
+        {
+          id: 'new-style',
+          kind: 'bamboo',
+          file: 'App.tsrx.style.ts',
+          line: 4,
+          label: 'p',
+          properties: [],
+          writable: true,
+          pendingSource: true,
+          draft: { set: {}, delete: [] },
+          dirty: false,
+          mountedBy: [],
+          preview: 'live',
+        },
+      ],
+    })
+
+    const add = () => container.querySelector<HTMLElement>('[aria-label="Add Bamboo property"]')
+    await vi.waitFor(() => expect(add()).not.toBeNull())
+    add()!.click()
+    const padding = () =>
+      document.querySelector<HTMLElement>('[role="option"][aria-label="paddingLeft"]')
+    await vi.waitFor(() => expect(padding()).not.toBeNull())
+    padding()!.click()
+    expect(sent.at(-1)?.data).toEqual({
+      type: 'styleSet',
+      id: 'new-style',
+      path: ['paddingLeft'],
+      value: '0',
+    })
+  } finally {
+    root.unmount()
+    container.remove()
+    connection.close()
+  }
+})
+
 it('resubscribes the open editor when the shared panel gets a new socket', async () => {
   const first = panelSocket()
   const second = panelSocket()

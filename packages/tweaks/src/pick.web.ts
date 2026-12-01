@@ -8,6 +8,7 @@ import type { SelectedElement } from '@octane-xplat/devtools/panel'
 
 // marker class → style-site id, for bamboo sites (dev.web.ts registers).
 export const markerSiteIds = new Map<string, string>()
+export const pendingMarkers = new Set<string>()
 // inline --tw-site value → style-site id (dev.web.ts registers).
 export const inlineSiteIds = new Map<string, string>()
 
@@ -30,10 +31,13 @@ function ensureOverlay(): HTMLElement {
   return overlay
 }
 
-function siteIdsOn(el: Element): string[] {
+function siteIdsOn(el: Element, includePending: boolean): string[] {
   const ids: string[] = []
 
   for (const cls of el.classList) {
+    if (!includePending && pendingMarkers.has(cls)) {
+      continue
+    }
     const id = markerSiteIds.get(cls)
 
     if (id && !ids.includes(id)) {
@@ -58,7 +62,7 @@ function hitTest(target: EventTarget | null): { el: Element | null; ids: string[
   let el = target instanceof Element ? target : null
 
   while (el) {
-    const ids = siteIdsOn(el)
+    const ids = siteIdsOn(el, el === target)
 
     if (ids.length) {
       return { el, ids }

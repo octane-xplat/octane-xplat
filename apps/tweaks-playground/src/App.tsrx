@@ -2,6 +2,7 @@ import { useState } from 'octane'
 import { useTweak } from '@octane-xplat/tweaks'
 import { View, Text, Pressable } from '@octane-xplat/ui'
 import styles from './App.style'
+import { PlainCard } from './PlainCard'
 
 // A default that isn't a literal: the panel shows it read-only.
 const DEFAULT_MESSAGE = 'hello tweaks'
@@ -46,6 +47,7 @@ export function App() @{
 
   return (
     <View className={styles.screen}>
+      <PlainCard />
       <View
         testID="card.box"
         className={styles.card}

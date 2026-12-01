@@ -42,6 +42,8 @@ Bamboo style drafts preview on web only.
   plus a `defineDevtoolsPanel` module (or several subpaths for several tabs); the selected project build discovers it from
   project or umbrella dependencies and skips invalid entries with a
   warning.
+- AC6: In a Bamboo project, pick an eligible unstyled element, preview its first
+  property, then save the compiled class to source or revert the draft.
 
 ## Documentation
 
@@ -50,3 +52,4 @@ Bamboo style drafts preview on web only.
 - AC3: [Devtools guide](../../../docs/packages/package-devtools.md), [discovery regressions](../../../packages/devtools/tests/panels.test.mts)
 - AC4: [Save/Revert](../../../docs/packages/package-tweaks.md#edit-a-running-app), [packed consumer regression](../../../packages/toolchain/test/packed.mts)
 - AC5: [Panel plugin API](../../../docs/packages/package-devtools.md#add-a-panel-plugin), [discovery regressions](../../../packages/devtools/tests/panels.test.mts)
+- AC6: [Add the first Bamboo property](../../../docs/packages/package-tweaks.md#add-the-first-bamboo-property), [transport e2e](../../../apps/tweaks-playground/test/e2e.mts)

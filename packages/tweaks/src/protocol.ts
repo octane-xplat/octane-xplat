@@ -85,6 +85,7 @@ export type PanelToServer =
   // First message a panel sends: the backend answers with a `state` frame
   // to that panel only.
   | { type: 'hello' }
+  | { type: 'styleSources'; ids: string[] }
   | { type: 'set'; id: string; value: TweakValue }
   | EditorPreview
   | EditorTokenWrite
@@ -122,6 +123,7 @@ export interface StyleEntry {
   line: number
   label: string
   properties: StyleProperty[]
+  pendingSource?: true
   writable: boolean
   reason?: string
 }
@@ -145,6 +147,7 @@ export type ServerToAppStyles = Record<
 >
 
 export type ServerToPanel =
+  | { type: 'styleSources'; entries: PanelStyleEntry[] }
   | {
       type: 'editorTokenResult'
       category: EditorTokenWrite['category']

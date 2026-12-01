@@ -15,6 +15,8 @@ const XPLAT = path.resolve(ROOT, '../../research/go-cli/xplat-go-darwin-arm64-cl
 const CACHE = fs.mkdtempSync(path.join(os.tmpdir(), 'xplat-dev-cache-'))
 const RECORDS = path.join(CACHE, 'dev-servers-v1')
 const APP_FILE = path.join(ROOT, 'src/App.tsrx')
+const PLAIN_FILE = path.join(ROOT, 'src/PlainCard.tsx')
+const COMPANION_FILE = path.join(ROOT, 'src/App.tsrx.style.ts')
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -51,6 +53,8 @@ process.on('unhandledRejection', (e) => {
 
 async function main() {
   const originalSource = fs.readFileSync(APP_FILE, 'utf8')
+  const originalPlain = fs.readFileSync(PLAIN_FILE, 'utf8')
+  assert.equal(fs.existsSync(COMPANION_FILE), false, 'fixture companion path must be free')
   const dev = spawn(XPLAT, ['dev', 'web'], {
     cwd: ROOT,
     env: { ...process.env, XPLAT_DEV_CACHE: CACHE },
@@ -64,7 +68,11 @@ async function main() {
 
   let browser
   let conn = null
-  const restore = () => fs.writeFileSync(APP_FILE, originalSource)
+  const restore = () => {
+    fs.writeFileSync(APP_FILE, originalSource)
+    fs.writeFileSync(PLAIN_FILE, originalPlain)
+    fs.rmSync(COMPANION_FILE, { force: true })
+  }
 
   try {
     // 1. Discovery record written once the hub is up.
@@ -220,15 +228,14 @@ async function main() {
     // 3. Unmount: hide details → entry disappears from state.
     await page.locator('[data-testid="details.toggle"]').click()
 
-    const afterUnmount = await next('state')
-
-    assert.ok(
-      !afterUnmount.entries.some((e) => e.id === 'src/App.tsrx#details/detailText'),
-      'unmounted entry still in state',
+    const detailTweak = 'src/App.tsrx#details/detailText'
+    await waitFor(
+      () => latest && !latest.entries.some((e) => e.id === detailTweak),
+      'detail tweak unmounts',
     )
 
     await page.locator('[data-testid="details.toggle"]').click()
-    await next('state')
+    await waitFor(() => latest?.entries.some((e) => e.id === detailTweak), 'detail tweak remounts')
 
     // 3b. Overrides survive remount: set detailText, hide, show again.
     panel.send({ type: 'set', id: 'src/App.tsrx#details/detailText', value: 'tweaked!' })
@@ -301,14 +308,16 @@ async function main() {
 
     // Details site leaves state when unmounted.
     await page.locator('[data-testid="details.toggle"]').click()
-    await waitFor(async () => {
-      const st = await next('state')
-
-      return !st.styles.some((e) => e.id === detailSite) ? true : null
-    }, 'details style site unmounts')
+    await waitFor(
+      () => latest && !latest.styles.some((e) => e.id === detailSite),
+      'details style site unmounts',
+    )
 
     await page.locator('[data-testid="details.toggle"]').click()
-    await next('state')
+    await waitFor(
+      () => latest?.styles.some((e) => e.id === detailSite),
+      'details style site remounts',
+    )
     console.log('· inline style set/add/delete apply; conditional sites unmount')
 
     // Same-component conditional: flag site toggles in/out of state.styles.
@@ -426,7 +435,7 @@ async function main() {
     await overlay.waitFor({ state: 'visible', timeout: 5000 })
     // Click the counter button: the click is swallowed (count stays 0) AND
     // the pick reports its bamboo site id (counter.increment uses css:button).
-    await page.locator('[data-testid="counter.increment"]').click()
+    await page.locator('[data-testid="counter.increment"]').click({ position: { x: 2, y: 2 } })
     assert.equal(await page.locator('[data-testid="counter.value"]').innerText(), '0')
     await waitFor(() => (pickedMsgs.length === 1 ? true : null), 'picked message')
     assert.ok(pickedMsgs[0].ids.includes(cardButtonSite), JSON.stringify(pickedMsgs[0].ids))
@@ -607,6 +616,87 @@ async function main() {
     }, 'manual edit reaches the browser')
 
     console.log('· manual edits still HMR')
+
+    // Add the first Bamboo rule to an unstyled child and to plain TSX.
+    for (const [testId, sourceFile, expectedFiles] of [
+      ['card.message', APP_FILE, ['src/App.tsrx', 'src/App.tsrx.style.ts']],
+      ['plain-card', PLAIN_FILE, ['src/PlainCard.tsx']],
+    ]) {
+      const element = page.locator(`[data-testid="${testId}"]`)
+      const before = fs.readFileSync(sourceFile, 'utf8')
+      const count = pickedMsgs.length
+      panel.send({ type: 'pick', active: true })
+      await waitFor(
+        () => page.evaluate(() => globalThis.document.documentElement.style.cursor === 'crosshair'),
+        'pick for first Bamboo property',
+      )
+      await element.click()
+      const picked = await waitFor(() => pickedMsgs[count], 'first Bamboo property selection')
+      assert.equal(picked.ids.length, 1, 'selection targets the child')
+      panel.send({ type: 'styleSources', ids: picked.ids })
+      const { entries } = await next('styleSources')
+      assert.equal(entries.length, 1, `pending source for ${testId}: ${picked.ids.join(', ')}`)
+      const entry = entries[0]
+      assert.ok(entry.pendingSource && entry.writable)
+
+      const padding = () => element.evaluate((el) => globalThis.getComputedStyle(el).paddingLeft)
+      const initial = await padding()
+      panel.send({ type: 'styleSet', id: entry.id, path: ['paddingLeft'], value: '17px' })
+      await waitFor(
+        async () => (await padding()) === '17px',
+        'new Bamboo class appears in live preview',
+      )
+      panel.send({ type: 'revert', ids: [entry.id], scope: 'styles' })
+      await waitFor(async () => (await padding()) === initial, 'new Bamboo draft reverts')
+      assert.equal(fs.readFileSync(sourceFile, 'utf8'), before)
+      if (sourceFile === APP_FILE) {
+        assert.equal(fs.existsSync(COMPANION_FILE), false)
+      }
+
+      panel.send({ type: 'styleSet', id: entry.id, path: ['paddingLeft'], value: '17px' })
+      await waitFor(
+        () => latest?.styles.some((site) => site.id === entry.id && site.dirty),
+        'new style is dirty',
+      )
+      panel.send({ type: 'savePreview', scope: 'styles' })
+      const preview = await next('savePreview')
+      assert.deepEqual(preview.errors, [])
+      assert.deepEqual(preview.files.map((file) => file.file).sort(), expectedFiles)
+      assert.equal(fs.readFileSync(sourceFile, 'utf8'), before)
+      panel.send({ type: 'save', scope: 'styles' })
+      const saved = await next('saveResult')
+      assert.equal(saved.ok, true, JSON.stringify(saved.errors))
+      assert.deepEqual(saved.saved.sort(), expectedFiles)
+      panel.send({ type: 'revert', ids: [entry.id], scope: 'styles' })
+      let actual
+      const hasSavedStyle = async () => {
+        actual = await element.evaluate((el) => ({
+          padding: globalThis.getComputedStyle(el).paddingLeft,
+          classes: [...el.classList],
+          preview: globalThis.document
+            .getElementById('octane-tweaks-preview')
+            ?.textContent?.includes('17px'),
+          styles: [...globalThis.document.querySelectorAll('style')]
+            .filter((style) => style.textContent?.includes('17px'))
+            .map((style) => style.getAttribute('data-vite-dev-id') ?? style.id),
+        }))
+        return actual.padding === '17px' && !actual.preview
+      }
+      try {
+        // Let Vite publish the source and stylesheet before reloading the
+        // page. A reload can otherwise miss the in-flight HMR notifications.
+        await waitFor(hasSavedStyle, `saved Bamboo CSS applies after HMR on ${testId}`)
+        await page.reload()
+        await waitFor(hasSavedStyle, `saved Bamboo CSS applies after reload on ${testId}`)
+      } catch (error) {
+        console.error('Saved style state:', actual)
+        throw error
+      }
+      if (sourceFile === PLAIN_FILE) {
+        assert.ok(await element.evaluate((el) => el.classList.contains('plain-card')))
+      }
+    }
+    console.log('· first Bamboo properties preview, revert and save in TSRX and TSX')
   } finally {
     restore()
     if (browser) {

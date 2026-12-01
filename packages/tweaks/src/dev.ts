@@ -3,6 +3,6 @@
 // shared useTweakStyles implementation (it is renderer-agnostic).
 export { useTweakStyles } from './useTweakStyles'
 
-export function __twCss(_id: string, className: string): string {
+export function __twCss(_id: string, className: string, _pending?: boolean): string {
   return className
 }

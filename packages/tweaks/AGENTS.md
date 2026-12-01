@@ -69,4 +69,9 @@ imports from its own package.
   The backend cannot see panel disconnects — the panel sends `pick:false` on
   unmount to end a pick. Styles requires an element selection. A browser
   pick and the DevTools shortcut share the runtime lookup for tagged style
-  sources. A selection with no matching source keeps the editor empty.
+  sources. For Bamboo projects, eligible JSX tags carry a dev-only marker
+  for a pending source. The panel requests pending sources by selection so
+  they do not inflate the mounted-site snapshot. Save writes a static
+  `css()` call inline for scanned TSX or to a sibling `.style.ts` module
+  for TSRX, and checks the original template before creating the rule.
+  Creation takes the normal HMR path so the new import and CSS are compiled.

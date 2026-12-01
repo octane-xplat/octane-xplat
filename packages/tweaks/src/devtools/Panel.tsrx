@@ -449,7 +449,7 @@ function AddProperty(props: {
     <>
       <Action
         id={`style-add-${props.site.id}`}
-        label="Add property"
+        label={props.site.pendingSource ? 'Add Bamboo property' : 'Add property'}
         className="panel-style-add"
         icon={tabler.plus}
         anchor={anchor}
@@ -755,6 +755,9 @@ function StyleSite(props: {
 
   // Filtering reveals matches without overwriting the user's disclosure choice.
   const expanded = open || !!props.query.trim()
+  const source = site.pendingSource
+    ? `New Bamboo style · ${site.file}`
+    : `${site.kind === 'inline' ? 'Inline' : 'Bamboo'} · ${props.showFile ? `${site.file}:${site.line}` : `line ${site.line}`}`
 
   return (
     <VStack id={`stylesite-${site.id}`} className="panel-style-site">
@@ -787,10 +790,9 @@ function StyleSite(props: {
           />
         ) : null}
       </HStack>
-      <Text
-        className="panel-source"
-        maxLines={1}
-      >{`${site.kind === 'inline' ? 'Inline' : 'Bamboo'} · ${props.showFile ? `${site.file}:${site.line}` : `line ${site.line}`}`}</Text>
+      <Text className="panel-source" maxLines={1}>
+        {source}
+      </Text>
       {expanded ? (
         <>
           {site.preview === 'unavailable' ? (

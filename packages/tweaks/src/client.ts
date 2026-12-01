@@ -226,6 +226,10 @@ class Client {
     return this.styles[id] ?? null
   }
 
+  startStyleInspection() {
+    this.connect()
+  }
+
   // Click-to-pick: web installs a listener (native leaves none — the
   // messages are ignored there). Returns an unsubscribe.
   // No connect() here: pick listeners only matter once a site mounted and

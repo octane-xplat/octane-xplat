@@ -126,6 +126,39 @@ discards unsaved style edits. Neither action changes pending Tweaks values.
 Each tab's unsaved count and Save include its own edits to components that
 are no longer on screen. Property and element filters do not narrow Save.
 
+### Add the first Bamboo property
+
+In a [Bamboo project](./package-bamboo.md), pick an element with no editable
+style source and choose **Add Bamboo property**. For example, pick a
+`Text` that has no style declaration of its own.
+
+```tsrx
+import { Text } from '@octane-xplat/ui'
+
+export function PlainLabel() @{
+  <Text>Pick this label in Styles</Text>
+}
+```
+
+Choose a property such as `paddingLeft` and enter `17px`. You can see the
+change in the running web app. **Revert** removes the preview, and
+**Save to source** shows which files will change before you confirm. In a
+Bamboo-scanned `.tsx` file, Save adds an inline `css()` call through
+`className`. In `.tsrx`, Save adds the call to a sibling style module and
+imports its class into the template. Bamboo must scan that style module.
+
+```ts
+// In the sibling style module
+import { css } from './styled-system/css'
+
+export const labelStyle = css({ paddingLeft: '17px' })
+```
+
+The picker can add a rule to web JSX elements and common Xplat primitives
+such as `View` and `Text`. A rule applies to every instance of that source
+tag. Tags with prop spreads and custom component wrappers may require adding
+the class in source.
+
 ### Pick and edit Bamboo tokens
 
 When DevTools can load your Bamboo configuration, its Styles editor lists

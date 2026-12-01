@@ -103,6 +103,7 @@ export class TweaksPanelModel {
   clients: PanelSnapshot['clients'] = []
   entries: PanelEntry[] = []
   styles: PanelStyleEntry[] = []
+  private pendingStyles: PanelStyleEntry[] = []
   editorTokens: EditorTokens = { colors: [], fonts: [] }
   editorTokenMessage: string | undefined
   unmountedDirty: UnmountedDirtyEntry[] = []
@@ -284,6 +285,7 @@ export class TweaksPanelModel {
     this.clients = []
     this.entries = []
     this.styles = []
+    this.pendingStyles = []
     this.editorTokens = { colors: [], fonts: [] }
     this.editorTokenMessage = undefined
     this.unmountedDirty = []
@@ -334,6 +336,13 @@ export class TweaksPanelModel {
   private hello() {
     if (this.targetId && this.connState === 'live') {
       this.send({ type: 'hello' })
+      this.requestStyleSources()
+    }
+  }
+
+  private requestStyleSources() {
+    if (this.scope === 'styles' && this.pickFilter?.length) {
+      this.send({ type: 'styleSources', ids: this.pickFilter })
     }
   }
 
@@ -366,13 +375,18 @@ export class TweaksPanelModel {
       if (message.element) {
         this.selectedElement = message.element
         this.pickFilter = message.ids
+        this.pendingStyles = []
+        this.requestStyleSources()
         this.notify()
       }
 
       return
     }
 
-    if (message.type === 'state') {
+    if (message.type === 'styleSources' && this.scope === 'styles') {
+      this.pendingStyles = message.entries.filter((entry) => this.pickFilter?.includes(entry.id))
+      this.notify()
+    } else if (message.type === 'state') {
       this.gotState = true
       this.serverName = message.server.name
       this.serverRoot = message.server.root
@@ -397,6 +411,9 @@ export class TweaksPanelModel {
     } else if (message.type === 'saveResult' && message.scope === this.scope && this.saving) {
       this.saving = false
       this.saveResult = { ok: message.ok, saved: message.saved, errors: message.errors }
+      if (message.ok) {
+        this.requestStyleSources()
+      }
       this.notify()
     } else if (message.type === 'savePreview' && message.scope === this.scope && this.previewing) {
       this.previewing = false
@@ -517,6 +534,8 @@ export class TweaksPanelModel {
 
     this.selectedElement = element
     this.pickFilter = element.styleIds
+    this.pendingStyles = []
+    this.requestStyleSources()
     this.notify()
   }
 
@@ -554,7 +573,7 @@ export class TweaksPanelModel {
   }
 
   styleSet(id: string, path: string[], text: string): boolean {
-    const site = this.styles.find((e) => e.id === id)
+    const site = this.styles.find((e) => e.id === id) ?? this.pendingStyles.find((e) => e.id === id)
 
     if (!site || !site.writable || !path.length || path.some((p) => !p)) {
       return false
@@ -651,9 +670,15 @@ export class TweaksPanelModel {
     }
 
     const order = new Map(this.pickFilter.map((id, i) => [id, i]))
-    const styles = [...this.styles]
-      .filter((site) => order.has(site.id))
-      .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
+    const styles = this.styles.filter((site) => order.has(site.id))
+    if (!styles.some((site) => site.writable && !site.pendingSource)) {
+      for (const site of this.pendingStyles) {
+        if (order.has(site.id) && !styles.some((current) => current.id === site.id)) {
+          styles.push(site)
+        }
+      }
+    }
+    styles.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
 
     const groups = new Map<string, PanelStyleEntry[]>()
 

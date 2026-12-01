@@ -2,11 +2,11 @@
 // bamboo css() sites. __twCss appends a marker class; a MutationObserver tracks
 // marked elements as mounted sites and applies override {className, css}.
 import { createUseTweakStyles } from './useTweakStyles'
-import { markerSiteIds, inlineSiteIds } from './pick.web'
+import { markerSiteIds, inlineSiteIds, pendingMarkers } from './pick.web'
 import { client } from './client'
 
 const MARKER_PREFIX = 'tw_'
-const sites = new Map<string, { id: string; classes: string[] }>()
+const sites = new Map<string, { id: string; classes: string[]; pending: boolean }>()
 const seen = new Map<string, number>() // marker -> element count
 // Override tokens each element currently carries, so revert/updates can strip
 // exactly what we added and no more.
@@ -28,35 +28,23 @@ function markerFor(id: string): string {
   return `${MARKER_PREFIX}${hash(id)}`
 }
 
-function siteForMarker(marker: string) {
-  for (const s of sites.values()) {
-    if (markerFor(s.id) === marker) {
-      return s
-    }
-  }
-
-  return null
-}
-
 function sitesOn(el: Element) {
-  const tokens = el.className.split(/\s+/).filter(Boolean)
-
-  return [...sites.values()].filter((s) => tokens.includes(markerFor(s.id)))
+  return Array.from(el.classList).flatMap((token) => sites.get(token) ?? [])
 }
 
 function scan() {
   const now = new Map<string, number>()
 
   for (const el of document.querySelectorAll(`[class*="${MARKER_PREFIX}"]`)) {
-    for (const cls of el.className.split(/\s+/)) {
-      if (cls.startsWith(MARKER_PREFIX)) {
+    for (const cls of el.classList) {
+      if (sites.get(cls)?.pending === false) {
         now.set(cls, (now.get(cls) ?? 0) + 1)
       }
     }
   }
 
   for (const marker of now.keys()) {
-    const site = siteForMarker(marker)
+    const site = sites.get(marker)
 
     if (site && !seen.has(marker)) {
       client.mountStyle(site.id)
@@ -65,7 +53,7 @@ function scan() {
 
   for (const marker of seen.keys()) {
     if (!now.has(marker)) {
-      const site = siteForMarker(marker)
+      const site = sites.get(marker)
 
       if (site) {
         client.unmountStyle(site.id)
@@ -104,7 +92,7 @@ function applyOverrides() {
     const css = new Map<string, string>()
 
     for (const el of document.querySelectorAll(`[class*="${MARKER_PREFIX}"]`)) {
-      const tokens = el.className.split(/\s+/).filter(Boolean)
+      const tokens = Array.from(el.classList)
       const before = applied.get(el) ?? new Set<string>()
       // Original classes contributed by ANY tw site on this element are kept
       // even when another site's original set overlaps them.
@@ -141,8 +129,8 @@ function applyOverrides() {
 
       const text = [...next].join(' ')
 
-      if (el.className !== text) {
-        el.className = text
+      if (tokens.join(' ') !== text) {
+        el.setAttribute('class', text)
       }
 
       // Record what is now on the element beyond tw-site originals.
@@ -193,13 +181,23 @@ function ensureObserver() {
   client.onStyles(() => applyOverrides())
 }
 
-export function __twCss(id: string, className: string): string {
-  sites.set(id, { id, classes: className.split(/\s+/).filter(Boolean) })
-  markerSiteIds.set(markerFor(id), id)
+export function __twCss(id: string, className: string, pending = false): string {
+  const marker = markerFor(id)
+  sites.set(marker, { id, classes: className.split(/\s+/).filter(Boolean), pending })
+  markerSiteIds.set(marker, id)
+  if (pending) {
+    pendingMarkers.add(marker)
+  } else {
+    pendingMarkers.delete(marker)
+  }
   ensureObserver()
   // Mounting is the observer's job once the marker lands on an element.
-  scan()
-  return `${className} ${markerFor(id)}`
+  if (pending) {
+    client.startStyleInspection()
+  } else {
+    scan()
+  }
+  return className ? `${className} ${marker}` : marker
 }
 
 // Inline style sites tag via the --tw-site custom property; the marker

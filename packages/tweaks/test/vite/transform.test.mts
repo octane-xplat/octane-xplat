@@ -13,7 +13,11 @@ function setup(command: 'serve' | 'build', mode = 'production') {
   plugin.config?.call({} as never, {}, { command, mode } as never)
   plugin.configResolved?.call(
     {} as never,
-    { root: '/proj', isProduction: command === 'build' && mode === 'production' } as never,
+    {
+      root: '/proj',
+      plugins: [],
+      isProduction: command === 'build' && mode === 'production',
+    } as never,
   )
 
   const transform = (code: string, id = FILE) =>

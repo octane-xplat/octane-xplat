@@ -20,7 +20,7 @@ export interface StyleSite {
 
 const BAMBOO_CSS_DEFAULT = /(^|\/)styled-system\/css(\.[mc]?[jt]s)?$/
 
-function* walk(node: unknown, parent?: EstreeNode): Generator<EstreeNode> {
+export function* walk(node: unknown, parent?: EstreeNode): Generator<EstreeNode> {
   if (!node || typeof node !== 'object') {
     return
   }
@@ -52,7 +52,7 @@ function* walk(node: unknown, parent?: EstreeNode): Generator<EstreeNode> {
   }
 }
 
-function propName(k: EstreeNode | undefined): string | null {
+export function propName(k: EstreeNode | undefined): string | null {
   if (!k) {
     return null
   }
@@ -194,6 +194,13 @@ function enclosingComponent(node: EstreeNode): { name: string; body: EstreeNode 
   return null
 }
 
+export const CREATED_CSS_BINDING = 'devtoolsCss_'
+
+export interface StyleExtractionOptions {
+  bambooCssModules?: RegExp
+  isProjectCssImport?(specifier: string, file: string): boolean
+}
+
 export interface ExtractStylesResult {
   sites: StyleSite[]
   cssImport: boolean // file has a bamboo css() import (for transform context)
@@ -202,7 +209,7 @@ export interface ExtractStylesResult {
 export function extractStyles(
   code: string,
   file: string,
-  opts: { bambooCssModules?: RegExp } = {},
+  opts: StyleExtractionOptions = {},
 ): ExtractStylesResult {
   const program = parseSource(code, file)
   const matcher = opts.bambooCssModules ?? BAMBOO_CSS_DEFAULT
@@ -214,10 +221,11 @@ export function extractStyles(
 
   // Collect css() import specifiers first.
   for (const n of walk(program)) {
-    if (
-      n.type === 'ImportDeclaration' &&
-      matcher.test(String((n.source as EstreeNode | undefined)?.value))
-    ) {
+    if (n.type !== 'ImportDeclaration') {
+      continue
+    }
+    const specifier = String((n.source as EstreeNode | undefined)?.value)
+    if (matcher.test(specifier) || opts.isProjectCssImport?.(specifier, file)) {
       for (const sp of (n.specifiers as EstreeNode[]) ?? []) {
         const imported = sp.type === 'ImportSpecifier' ? propName(sp.imported as EstreeNode) : null
 
@@ -237,7 +245,7 @@ export function extractStyles(
         bambooN++
 
         const args = (n.arguments as EstreeNode[]) ?? []
-        const site = bambooSite(code, file, n, args, bambooN, sites)
+        const site = bambooSite(code, file, n, args, bambooN, callee.name as string)
 
         if (site) {
           sites.push(site)
@@ -306,7 +314,7 @@ function bambooSite(
   call: EstreeNode,
   args: EstreeNode[],
   n: number,
-  _sites: StyleSite[],
+  callee: string,
 ): StyleSite | null {
   if (args.length !== 1) {
     // Several arguments → read-only listing. Label still best-effort.
@@ -361,7 +369,7 @@ function bambooSite(
     label = (parent.id as EstreeNode)?.name as string
   }
 
-  label ??= `css #${n}`
+  label ??= callee.startsWith(CREATED_CSS_BINDING) ? callee : `css #${n}`
 
   const id = `${file}#css:${label}`
   const { props, reason } = flattenObject(obj, true)

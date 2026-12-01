@@ -22,6 +22,7 @@
 		"../src/protocol.ts",
 		"../src/useTweak.tsx",
 		"../src/useTweakStyles.tsx",
+		"../src/vite/bamboo-create.ts",
 		"../src/vite/bamboo.ts",
 		"../src/vite/diff.ts",
 		"../src/vite/editor-tokens.ts",

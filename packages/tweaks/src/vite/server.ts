@@ -235,11 +235,10 @@ export class TweaksServer {
       this.picking = false
       this.broadcastPick(false)
 
-      const mountedStyles = new Set(
-        [...this.mountedBy.keys()].filter((id) => this.deps.getStyleEntry?.(id)),
-      )
-
-      const ids = message.ids.filter((id) => mountedStyles.has(id))
+      const ids = message.ids.slice(0, 16).filter((id) => {
+        const entry = this.deps.getStyleEntry(id)
+        return entry && (entry.pendingSource || this.mountedBy.get(id)?.has(sessionId))
+      })
 
       this.port.sendToPanels({ type: 'picked', clientId: sessionId, ids, element: message.element })
       this.broadcastState()
@@ -331,6 +330,18 @@ export class TweaksServer {
       this.overrides.set(message.id, message.value)
       void this.asyncBroadcastValues()
       this.broadcastState()
+    } else if (message.type === 'styleSources') {
+      if (!Array.isArray(message.ids)) {
+        return
+      }
+      const entries: PanelStyleEntry[] = []
+      for (const id of new Set(message.ids.slice(0, 16))) {
+        const entry = this.deps.getStyleEntry(id)
+        if (entry?.pendingSource) {
+          entries.push({ ...this.panelStyle(entry), draft: { set: {}, delete: [] }, dirty: false })
+        }
+      }
+      this.sendToPanel({ type: 'styleSources', entries }, panel)
     } else if (message.type === 'styleSet') {
       const entry = this.deps.getStyleEntry(message.id)
       const valid =
@@ -338,8 +349,8 @@ export class TweaksServer {
         entry.writable &&
         Array.isArray(message.path) &&
         message.path.length > 0 &&
-        message.path.every((p) => typeof p === 'string' && p.length > 0) &&
-        (typeof message.value === 'string' || typeof message.value === 'number') &&
+        message.path.every((p) => typeof p === 'string' && p.length > 0 && p !== '__proto__') &&
+        (typeof message.value === 'string' || Number.isFinite(message.value)) &&
         (entry.kind !== 'inline' || message.path.length === 1) &&
         // An added property can't target a path under a read-only/dynamic one.
         !entry.properties.some(
@@ -535,6 +546,17 @@ export class TweaksServer {
     }
   }
 
+  private panelStyle(entry: StyleEntry): PanelStyleEntry {
+    const { id } = entry
+    return {
+      ...entry,
+      draft: this.styleDrafts.get(id) ?? { set: {}, delete: [] },
+      dirty: this.isStyleDirty(id),
+      mountedBy: [...(this.mountedBy.get(id) ?? [])],
+      preview: entry.kind === 'bamboo' && this.stylePreviewFailed.has(id) ? 'unavailable' : 'live',
+    }
+  }
+
   private stateMessage(): ServerToPanel {
     const entries: PanelEntry[] = []
 
@@ -582,16 +604,7 @@ export class TweaksServer {
         continue
       }
 
-      const draft = this.styleDrafts.get(id) ?? { set: {}, delete: [] }
-
-      styles.push({
-        ...entry,
-        draft,
-        dirty: this.isStyleDirty(id),
-        mountedBy: [...(this.mountedBy.get(id) ?? [])],
-        preview:
-          entry.kind === 'bamboo' && this.stylePreviewFailed.has(id) ? 'unavailable' : 'live',
-      })
+      styles.push(this.panelStyle(entry))
     }
 
     const unmountedDirty: UnmountedDirtyEntry[] = []
@@ -606,16 +619,18 @@ export class TweaksServer {
       }
 
       const entry = this.deps.getStyleEntry(id)
-
-      if (!entry) {
+      // Unstyled elements never mount a style site. Expose only active drafts
+      // in the shared state, and look up clean candidates on demand.
+      if (entry?.pendingSource) {
+        styles.push(this.panelStyle(entry))
         continue
       }
 
       unmountedDirty.push({
         id,
         kind: 'style',
-        file: entry.file,
-        name: entry.label,
+        file: entry?.file ?? id.split('#')[0],
+        name: entry?.label ?? id.split('#')[1] ?? id,
         group: null,
         override: JSON.stringify(this.styleDrafts.get(id)),
         value: null,

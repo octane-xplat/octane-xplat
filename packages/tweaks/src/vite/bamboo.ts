@@ -3,31 +3,14 @@
 // through its Builder API — absent or failing, the site previews as
 // 'unavailable' and Save still works.
 
-import type { EditorTokens } from '../protocol.ts'
+import path from 'node:path'
+import type { BambooContext } from '@bamboocss/node'
+import type { EditorTokens, StyleValue } from '../protocol.ts'
+import type { BambooSourceConfig } from './bamboo-create.ts'
 
 export interface BambooCompile {
   className: string
   css: string
-}
-
-interface BambooContext {
-  tokens?: {
-    allTokens: readonly {
-      path: string[]
-      value: unknown
-      originalValue: unknown
-      isConditional: boolean
-    }[]
-  }
-  utility?: { getClassName(prop: string, value: unknown): string }
-  encoder: { clone(): { processAtomic(obj: unknown, kind: string): void } }
-  decoder: {
-    clone(): {
-      collectAtomic(enc: unknown): void
-      classNames: Map<string, unknown> | string[]
-    }
-  }
-  createSheet(): { processDecoder(dec: unknown): void; toCss(): string }
 }
 
 let ctxPromise: Promise<BambooContext | null> | null = null
@@ -41,17 +24,36 @@ async function getContext(root: string): Promise<BambooContext | null> {
   if (!ctxPromise || ctxRoot !== root) {
     ctxRoot = root
     ctxPromise = import('@bamboocss/node')
-      .then((m) =>
-        (
-          m as unknown as {
-            loadConfigAndCreateContext(o: { cwd: string; dev: boolean }): Promise<BambooContext>
-          }
-        ).loadConfigAndCreateContext({ cwd: root, dev: true }),
+      .then(({ loadConfigAndCreateContext }) =>
+        loadConfigAndCreateContext({ cwd: root, dev: true }),
       )
       .catch(() => null)
   }
 
   return ctxPromise
+}
+
+export async function bambooSourceConfig(root: string): Promise<BambooSourceConfig | null> {
+  const ctx = await getContext(root)
+  if (!ctx) {
+    return null
+  }
+
+  const { sourceMatcher } = await import('@bamboocss/node')
+  if (typeof sourceMatcher !== 'function') {
+    return null
+  }
+  const cwd = path.resolve(root, ctx.config.cwd ?? root)
+  const cssDirectory = path.relative(
+    root,
+    path.resolve(cwd, ctx.config.outdir ?? 'styled-system', 'css'),
+  )
+  const matches = sourceMatcher(ctx.config.include, ctx.config.exclude, cwd)
+  return {
+    cssDirectory: cssDirectory.split(path.sep).join('/'),
+    includes: (file) =>
+      matches(path.relative(cwd, path.resolve(root, file)).split(path.sep).join('/')),
+  }
 }
 
 export async function bambooEditorTokens(root: string): Promise<EditorTokens> {
@@ -76,23 +78,45 @@ export async function bambooEditorTokens(root: string): Promise<EditorTokens> {
   return result
 }
 
+export interface BambooStyleObject {
+  [property: string]: StyleValue | BambooStyleObject
+}
+
+function writeProperty(
+  object: BambooStyleObject,
+  key: string,
+  value: StyleValue | BambooStyleObject,
+) {
+  Object.defineProperty(object, key, {
+    value,
+    enumerable: true,
+    configurable: true,
+    writable: true,
+  })
+}
+
 // Rebuild the draft-applied object as a real value: draft set entries merge
 // over the site's editable properties, deletes drop them, nested condition
 // paths keep their parent shape.
 export function draftObject(
   properties: { path: string[]; value: string | number | null; editable: boolean }[],
   draft: { set: Record<string, string | number>; delete: string[] },
-): Record<string, unknown> {
+): BambooStyleObject {
   const deleted = new Set(draft.delete)
-  const root: Record<string, unknown> = {}
-  function setAt(obj: Record<string, unknown>, segs: string[], v: unknown) {
-    let cur = obj
-
-    for (const seg of segs.slice(0, -1)) {
-      cur = (cur[seg] ??= {}) as Record<string, unknown>
+  const root: BambooStyleObject = {}
+  function setAt(segs: string[], value: StyleValue) {
+    let current = root
+    for (const segment of segs.slice(0, -1)) {
+      const child = Object.hasOwn(current, segment) ? current[segment] : undefined
+      if (typeof child === 'object') {
+        current = child
+      } else {
+        const nested: BambooStyleObject = {}
+        writeProperty(current, segment, nested)
+        current = nested
+      }
     }
-
-    cur[segs[segs.length - 1]] = v
+    writeProperty(current, segs[segs.length - 1], value)
   }
 
   for (const p of properties) {
@@ -100,11 +124,11 @@ export function draftObject(
       continue
     }
 
-    setAt(root, p.path, p.value)
+    setAt(p.path, p.value)
   }
 
   for (const [key, v] of Object.entries(draft.set)) {
-    setAt(root, key.split('.'), v)
+    setAt(key.split('.'), v)
   }
 
   return root
@@ -129,7 +153,7 @@ export async function compileBambooObject(
   try {
     const enc = ctx.encoder.clone()
 
-    enc.processAtomic(draftObject(site.properties, site.draft), 'atomic')
+    enc.processAtomic(draftObject(site.properties, site.draft))
 
     const dec = ctx.decoder.clone()
 
@@ -144,7 +168,7 @@ export async function compileBambooObject(
         if (v && typeof v === 'object') {
           walk(v as Record<string, unknown>, [...cond, k])
         } else if (ctx.utility?.getClassName) {
-          const cls = ctx.utility.getClassName(k, v)
+          const cls = ctx.utility.getClassName(k, String(v))
 
           if (cls) {
             names.push(cond.length ? `${cond.join(':')}:${cls}` : cls)

@@ -16,8 +16,19 @@ import type {
 } from '../protocol.ts'
 
 import { extract, type ExtractedTweak } from './extract.ts'
-import { extractStyles, type StyleSite } from './styles.ts'
-import { bambooEditorTokens, compileBambooObject, invalidateBambooEditorContext } from './bamboo.ts'
+import { extractStyles, type StyleExtractionOptions } from './styles.ts'
+import {
+  addClass,
+  findBambooCreations,
+  type BambooSourceConfig,
+  type StyleSource,
+} from './bamboo-create.ts'
+import {
+  bambooEditorTokens,
+  bambooSourceConfig,
+  compileBambooObject,
+  invalidateBambooEditorContext,
+} from './bamboo.ts'
 import { createEditorTokenFile } from './editor-tokens.ts'
 import { saveOverrides, type PlanOptions } from './save.ts'
 import { previewSave } from './preview.ts'
@@ -59,7 +70,20 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
   let serverName = 'app'
   // id → manifest slot. Ranges always refer to the file on disk.
   const manifest = new Map<string, ManifestSlot>()
-  const styleManifest = new Map<string, StyleSite>()
+  const styleManifest = new Map<string, StyleSource>()
+  let bamboo: BambooSourceConfig | null = null
+  let hasBambooPlugin = false
+  const styleExtraction: StyleExtractionOptions = {
+    bambooCssModules: options.bambooCssModules,
+    isProjectCssImport(specifier, file) {
+      return Boolean(
+        bamboo &&
+        specifier.startsWith('.') &&
+        path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) ===
+          bamboo.cssDirectory,
+      )
+    },
+  }
   // absPath → sha256 of content the plugin itself wrote (HMR suppression).
   const writtenFiles = new Map<string, string>()
   let hub: TweaksServer | null = null
@@ -85,14 +109,22 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
     }
 
     for (const [id] of styleManifest) {
-      if (styleManifest.get(id)?.entry.file === file) {
+      const site = styleManifest.get(id)
+      if (site && ('template' in site ? site.template === file : site.entry.file === file)) {
         styleManifest.delete(id)
       }
     }
 
-    for (const site of extractStyles(code, file, { bambooCssModules: options.bambooCssModules })
-      .sites) {
+    const styles = extractStyles(code, file, styleExtraction).sites
+    for (const site of styles) {
       styleManifest.set(site.entry.id, site)
+    }
+    if (bamboo) {
+      for (const site of findBambooCreations(code, file, bamboo, styles)) {
+        if (!styleManifest.has(site.entry.id)) {
+          styleManifest.set(site.entry.id, site)
+        }
+      }
     }
 
     for (const tweak of extract(code, file).tweaks) {
@@ -173,6 +205,7 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
       scope,
       manifest,
       styleManifest,
+      styleExtraction,
       overrides: hub?.overrides ?? new Map(),
       styleDrafts: hub?.styleDrafts ?? new Map(),
       isDirty,
@@ -181,13 +214,23 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
   }
 
   async function save(scope?: EditorScope) {
+    const creatingStyles =
+      scope !== 'tweaks' &&
+      [...(hub?.styleDrafts.keys() ?? [])].some((id) => {
+        const site = styleManifest.get(id)
+        return site && 'template' in site && isStyleDirty(id)
+      })
     const result = await saveOverrides(planOptions(scope))
 
     // Record what we wrote so the resulting file-change event does not HMR
     // (the running module still holds the old literal; a reload would lose
     // app state and revert the visible value).
     for (const [file, code] of result.writes) {
-      writtenFiles.set(path.join(root, file), contentHash(code))
+      if (creatingStyles) {
+        writtenFiles.delete(path.join(root, file))
+      } else {
+        writtenFiles.set(path.join(root, file), contentHash(code))
+      }
     }
 
     // Refresh the manifest from the new content: value = saved value, so
@@ -219,6 +262,7 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
     configResolved(config) {
       root = config.root
       isProduction = config.isProduction
+      hasBambooPlugin = config.plugins.some((plugin) => plugin.name === 'bamboocss:css')
       try {
         serverName = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).name
       } catch {
@@ -311,8 +355,13 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
       )
 
       server.httpServer?.once('close', () => hub?.close())
+      if (hasBambooPlugin) {
+        return bambooSourceConfig(root).then((config) => {
+          bamboo = config
+        })
+      }
     },
-    transform(code, id) {
+    transform(code, id, transformOptions) {
       const file = id.split('?')[0]
 
       if (!SOURCE_RE.test(file)) {
@@ -349,6 +398,15 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
       }
 
       if (command === 'serve') {
+        const conditions = this.environment?.config.resolve.conditions ?? []
+        const previewBamboo =
+          hub &&
+          hasBambooPlugin &&
+          !transformOptions?.ssr &&
+          !conditions.some((condition) =>
+            ['native', 'ios', 'android', 'macos', 'windows', 'gtk'].includes(condition),
+          )
+        const styles = extractStyles(code, rel, styleExtraction)
         // Manifest is built from the file on DISK so Save writeback ranges
         // are true source offsets; ids are position-independent, so the
         // transform-time extraction and the disk extraction agree.
@@ -356,17 +414,25 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
         // a file must not leave stale manifest entries behind.
         const hasManifestEntries =
           [...manifest.values()].some((s) => s.entry.file === rel) ||
-          [...styleManifest.values()].some((s) => s.entry.file === rel)
+          [...styleManifest.values()].some(
+            (s) => ('template' in s ? s.template : s.entry.file) === rel,
+          )
 
-        if (hasManifestEntries || result.tweaks.length || extractStyles(code, rel).sites.length) {
+        if (bamboo || hasManifestEntries || result.tweaks.length || styles.sites.length) {
           refreshManifestFromDisk(file)
         }
 
-        const styles = extractStyles(code, rel, { bambooCssModules: options.bambooCssModules })
+        const creations =
+          previewBamboo && bamboo
+            ? findBambooCreations(code, rel, bamboo, styles.sites).filter((site) =>
+                styleManifest.has(site.entry.id),
+              )
+            : []
 
         if (
           !result.tweaks.length &&
           !result.imports.specifier &&
+          !creations.length &&
           !styles.sites.some(
             (x) =>
               (x.entry.kind === 'inline' && x.componentBody) ||
@@ -382,6 +448,21 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
           s.appendLeft(tweak.call.end - 1, `, ${JSON.stringify(tweak.id)}`)
         }
 
+        if (creations.length) {
+          for (const site of creations) {
+            for (const edit of addClass(
+              site,
+              `__twCss(${JSON.stringify(site.entry.id)}, '', true)`,
+            )) {
+              if (edit.start === edit.end) {
+                s.appendLeft(edit.start, edit.text)
+              } else {
+                s.overwrite(edit.start, edit.end, edit.text)
+              }
+            }
+          }
+        }
+
         const bambooWrap = styles.sites.filter((x) => x.entry.kind === 'bamboo' && x.call)
 
         for (const site of bambooWrap) {
@@ -389,7 +470,7 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
           s.prependRight(site.call!.end, `)`)
         }
 
-        if (bambooWrap.length) {
+        if (bambooWrap.length || creations.length) {
           s.prepend(`import { __twCss } from '@octane-xplat/tweaks/dev'\n`)
         }
 
@@ -417,7 +498,7 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
           s.prepend(`import { useTweakStyles } from '@octane-xplat/tweaks/dev'\n`)
         }
 
-        return result.tweaks.length || inline.length || bambooWrap.length
+        return result.tweaks.length || inline.length || bambooWrap.length || creations.length
           ? { code: s.toString(), map: s.generateMap({ hires: true }) }
           : null
       }

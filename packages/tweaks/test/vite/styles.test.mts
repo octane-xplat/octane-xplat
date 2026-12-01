@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { extractStyles } from '../../src/vite/styles.ts'
 import { applySplices, planStyleEdit } from '../../src/vite/stylewrite.ts'
-import { saveOverrides } from '../../src/vite/save.ts'
+import { planSave, saveOverrides } from '../../src/vite/save.ts'
+import { findBambooCreations } from '../../src/vite/bamboo-create.ts'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -218,4 +219,56 @@ test('bamboo parity: unedited object compiles to the static class string', async
   assert.ok(r, 'compile should succeed against the playground')
   // Same class string the static compiler emits for this call (served module).
   assert.equal(r!.className, 'p_6 bd-w_1 bd-c_primary bg-c_surface _web:c_primary')
+})
+
+test('create Bamboo sources for two tags in a shared companion and reject stale selections', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tw-create-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const file = 'App.tsrx'
+  const original = `export function App() @{ <div><p className="note" /><span /></div> }\n`
+  fs.writeFileSync(path.join(root, file), original)
+  const sites = findBambooCreations(
+    original,
+    file,
+    {
+      cssDirectory: 'styled-system/css',
+      includes: (file) => file.endsWith('.ts'),
+    },
+    [],
+  )
+  const selected = sites.filter((site) => site.entry.label !== 'div')
+  assert.equal(selected.length, 2)
+  const options = {
+    root,
+    manifest: new Map(),
+    styleManifest: new Map(selected.map((site) => [site.entry.id, site])),
+    styleDrafts: new Map(
+      selected.map((site) => [
+        site.entry.id,
+        {
+          set: { padding: '3', '_hover.color': 'primary' },
+          delete: [],
+        },
+      ]),
+    ),
+    overrides: new Map(),
+    isDirty: () => false,
+    isStyleDirty: () => true,
+  }
+
+  const { writes, errors } = await planSave(options)
+  assert.deepEqual(errors, [])
+  assert.equal(writes.length, 2)
+  assert.equal(writes[0].file, 'App.tsrx.style.ts')
+  assert.equal(writes[0].create, true)
+  assert.equal(extractStyles(writes[0].after, writes[0].file).sites.length, 2)
+  assert.match(writes[1].after, /className=\{\["note", devtoolsStyle_/)
+  assert.equal(fs.existsSync(path.join(root, writes[0].file)), false)
+
+  fs.writeFileSync(path.join(root, file), original.replace('<p', '<div'))
+  const result = await saveOverrides(options)
+  assert.equal(result.ok, false)
+  assert.deepEqual(result.saved, [])
+  assert.match(result.errors[0].message, /element changed on disk/)
+  assert.equal(fs.existsSync(path.join(root, writes[0].file)), false)
 })
