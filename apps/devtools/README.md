@@ -38,3 +38,27 @@ target app's `xplat dev` session in a separate terminal.
 cd apps/devtools
 bun run dev
 ```
+
+## Try the floating DevTools prototype
+
+Start the preview in its floating mode. Open `/floating.html` on the loopback
+URL Vite prints.
+
+```sh
+bun run turbo run dev:web --filter=@octane-xplat/devtools-desktop -- --mode floating
+```
+
+Press **Alt+Shift+L** to open the preloaded panel for the simulated storefront.
+Run **Refresh catalog**, then open **Tweaks** and click the **Accent** swatch.
+The picker opens inside the floating panel’s shadow root. Close the panel and
+**Alt+Shift+click** the catalog card to open **Styles** for that element.
+
+Run the smoke test against the preview while Vite is running.
+
+```sh
+node tools/web-verification/scripts/floating-devtools-smoke.mjs http://127.0.0.1:5173/floating.html
+```
+
+This prototype uses the preview’s simulated connection and the same shortcut
+handler as `xplat dev web`. Live-project integration needs session-scoped
+authorization for the embedded panel.

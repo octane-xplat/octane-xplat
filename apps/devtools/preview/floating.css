@@ -1,0 +1,29 @@
+.floating-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--dt-color-border);
+  border-radius: 8px;
+  background: var(--dt-color-surface);
+  color: var(--dt-color-text);
+  font: 13px system-ui, sans-serif;
+}
+
+.floating-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--dt-color-border);
+}
+
+.floating-close {
+  font: inherit;
+}
+
+.floating-shell > .dt-root {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}

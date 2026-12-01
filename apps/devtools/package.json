@@ -20,6 +20,7 @@
 		"octane": "catalog:"
 	},
 	"devDependencies": {
+		"@alloc/isolet": "0.1.0",
 		"@octane-xplat/cli": "workspace:*",
 		"@octane-xplat/jsx": "workspace:*",
 		"@octane-xplat/macos-build": "workspace:*",

@@ -24,9 +24,14 @@ function topScope(): Scope | undefined {
 }
 
 /** Resolve child portals from their actual anchor, including service roots. */
-export function modalPortalOwner(anchor: HTMLElement): { target: HTMLElement; depth?: number } {
+export function modalPortalOwner(anchor: HTMLElement): {
+  target: HTMLElement | ShadowRoot
+  depth?: number
+} {
+  const root = anchor.getRootNode()
   const target =
-    anchor.closest<HTMLElement>('dialog[open],[data-vx-modal-layer]') ?? anchor.ownerDocument.body
+    anchor.closest<HTMLElement>('dialog[open],[data-vx-modal-layer]') ??
+    (root instanceof ShadowRoot ? root : anchor.ownerDocument.body)
 
   const scope = [...scopes].reverse().find((scope) => scope.layer.contains(anchor))
 

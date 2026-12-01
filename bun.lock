@@ -93,6 +93,7 @@
         "octane": "catalog:",
       },
       "devDependencies": {
+        "@alloc/isolet": "0.1.0",
         "@octane-xplat/cli": "workspace:*",
         "@octane-xplat/jsx": "workspace:*",
         "@octane-xplat/macos-build": "workspace:*",
@@ -3664,6 +3665,8 @@
     "@adobe/css-tools": ["@adobe/css-tools@4.5.0", "", {}, "sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q=="],
 
     "@alloc/cmd-ts": ["@alloc/cmd-ts@0.17.1", "", { "dependencies": { "@bomb.sh/tab": "0.0.19", "didyoumean": "1.2.2", "obug": "2.2.1" } }, "sha512-Yf6mbnWXmi+E5XbCLKAi3A2da03qQfnrBeZcz0XQVzxJ6lH1i1chuo57+Y9wXaRZde16ddNjh0DKDxW6UIJ2cA=="],
+
+    "@alloc/isolet": ["@alloc/isolet@0.1.0", "", { "peerDependencies": { "preact": ">=10", "react": ">=18", "react-dom": ">=18", "solid-js": ">=1.0.0", "svelte": ">=5", "vue": ">=3" }, "optionalPeers": ["preact", "react", "react-dom", "solid-js", "svelte", "vue"] }, "sha512-DkuyJ4Q1zpG4e4xHd0bu2W/U7D3S9RJ9tw0XfGBPJf4vrJ1WMTod86GcIygsxFGfj7VUYGSDyBr1dNODPxu4Ag=="],
 
     "@alloc/quick-lru": ["@alloc/quick-lru@5.3.0", "", {}, "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA=="],
 

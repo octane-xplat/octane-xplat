@@ -22,6 +22,7 @@ export type PreviewHub = {
   socketFor(scenario: Scenario): DevSocketFactory
   configure(settings: PreviewSettings): void
   run(command: PreviewCommand): void
+  present(data: unknown): boolean
 }
 
 export const previewRecord: DevtoolsServerRecord = {
@@ -329,8 +330,25 @@ export function createPreviewHub(): PreviewHub {
     }
   }
 
+  function present(data: unknown): boolean {
+    if (!active) {
+      return false
+    }
+
+    active.emit({
+      type: 'channel',
+      channel: 'xplat-devtools-shortcut',
+      from: 'app',
+      session: 'web',
+      data,
+    })
+
+    return true
+  }
+
   return {
     socketFor,
+    present,
     configure(next) {
       settings = next
     },
@@ -340,17 +358,7 @@ export function createPreviewHub(): PreviewHub {
           active?.emitLogs(1000)
           break
         case 'inspect':
-          active?.emit({
-            type: 'channel',
-            channel: 'xplat-devtools-shortcut',
-            from: 'app',
-            session: 'web',
-            data: {
-              tab: 'elements',
-              element: previewElement,
-            },
-          })
-
+          present({ tab: 'elements', element: previewElement })
           break
         case 'drop':
           active?.close()
