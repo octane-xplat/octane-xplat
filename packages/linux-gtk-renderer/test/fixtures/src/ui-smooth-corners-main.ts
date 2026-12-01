@@ -39,10 +39,48 @@ function frame() {
   )
 }
 
+// The projected GI binding rejects Gsk.RenderNode. Call the pinned runtime's
+// same underlying C API for fixture-only reads. No live rendered pixels.
+const native = globalThis
+const ownedSnapshots = []
 function renderTree(view: Gtk.Widget) {
   const snapshot = new Gtk.Snapshot()
   view.vfunc_snapshot(snapshot)
-  return snapshot.to_node()
+  if (typeof native.gtk_snapshot_to_node !== 'function') {
+    return snapshot.to_node()
+  }
+  const node = native.gtk_snapshot_to_node(snapshot.__native)
+  if (node) ownedSnapshots.push(node)
+  return readNode(node)
+}
+
+function readNode(node) {
+  if (!node) return null
+  const type = native.gsk_render_node_get_node_type(node)
+  const { CONTAINER_NODE, FILL_NODE, STROKE_NODE, BLUR_NODE, CLIP_NODE, TRANSFORM_NODE } = Gsk.RenderNodeType
+  const prefix = {
+    [FILL_NODE]: 'fill', [STROKE_NODE]: 'stroke', [BLUR_NODE]: 'blur',
+    [CLIP_NODE]: 'clip', [TRANSFORM_NODE]: 'transform',
+  }[type]
+  return {
+    get_node_type: () => type,
+    get_n_children: () => native.gsk_container_node_get_n_children(node),
+    get_child: type === CONTAINER_NODE
+      ? (i) => readNode(native.gsk_container_node_get_child(node, i))
+      : prefix ? () => readNode(native['gsk_' + prefix + '_node_get_child'](node)) : undefined,
+    get_color() {
+      const color = native.gsk_color_node_get_color(node)
+      return 'green' in color ? color : new interop.Reference(native._GdkRGBA, color).value
+    },
+    get_stroke: () => ({
+      get_line_width: () => native.gsk_stroke_get_line_width(native.gsk_stroke_node_get_stroke(node)),
+    }),
+    get_bounds() {
+      const bounds = new native._graphene_rect_t()
+      native.gsk_render_node_get_bounds(node, bounds)
+      return bounds
+    },
+  }
 }
 
 function nodesBelow(node, parents: number[] = []): { node: any; parents: number[] }[] {
@@ -139,6 +177,7 @@ async function run() {
   check('removing corners restores rectangular picking', primitive.pick(1, 1, Gtk.PickFlags.DEFAULT) === widget('primitive-child'))
   root.unmount()
   window.close()
+  for (const node of ownedSnapshots) native.gsk_render_node_unref(node)
   print('GTK_SMOOTH_CORNERS ' + JSON.stringify({
     checks,
     gtk: [Gtk.get_major_version(), Gtk.get_minor_version(), Gtk.get_micro_version()].join('.'),

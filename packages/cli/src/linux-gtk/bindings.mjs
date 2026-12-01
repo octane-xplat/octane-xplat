@@ -90,6 +90,10 @@ function fromNative(value,type,transfer=0){
         return wrapStruct(transfer===2?value:C.g_bytes_ref(value),ref,true,true)
       }
       if(ref.ns==='Gsk'&&ref.name==='Transform'){return wrapStruct(transfer===2?value:C.gsk_transform_ref(value),ref,true,true)}
+      if(ref.ns==='Gsk'&&transfer===2){
+        const dispose = {Path:C.gsk_path_unref,PathBuilder:C.gsk_path_builder_unref,Stroke:C.gsk_stroke_free}[ref.name]
+        if(typeof dispose==='function'){return wrapStruct(interop.adopt(value,dispose),ref)}
+      }
       if(ref.ns==='Gtk'&&ref.name==='AccessibleList'){return wrapStruct(value,ref,transfer===2,true)}
       return wrapStruct(value,ref)
     }
@@ -379,6 +383,7 @@ function prepareArray(value,type,cleanup,hints){
   }
   if([6,7].includes(type.element.tag)||[5,6].includes(type.element.interface?.kind)){return new Int32Array(value)}
   if(type.element.tag===3){return new Uint8Array(value)}
+  if(type.element.tag===11){return new Float64Array(value)}
   // guint64/gint64 element arrays (XplatMason child handles) carry plain numbers.
   if(type.element.tag===8){return new BigInt64Array(value.map(v=>BigInt(v)))}
   if(type.element.tag===9){return new BigUint64Array(value.map(v=>BigInt(v)))}

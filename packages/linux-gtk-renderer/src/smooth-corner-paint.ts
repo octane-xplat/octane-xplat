@@ -134,7 +134,7 @@ function solidOutline(style: Style, currentColor: Rgba | undefined) {
 }
 
 function invertPath(path: GtkCornerPath | null, width: number, height: number, pad: number) {
-  const builder = new Gsk.PathBuilder()
+  const builder = Gsk.PathBuilder.new()
   builder.add_rect(new Graphene.Rect().init(-pad, -pad, width + pad * 2, height + pad * 2))
   if (path) {
     builder.add_path(path)
