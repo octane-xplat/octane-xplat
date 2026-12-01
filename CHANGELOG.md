@@ -5,13 +5,6 @@ in the [fixlog](FIXLOG.md).
 Earlier releases retain their original combined notes; older independent
 releases remain in the [tsrx-typegen changelog](packages/tsrx-typegen/CHANGELOG.md).
 
-# Changelog
-
-Selected features and breaking changes, newest release first. Bug fixes appear
-in the [fixlog](FIXLOG.md).
-Earlier releases retain their original combined notes; older independent
-releases remain in the [tsrx-typegen changelog](packages/tsrx-typegen/CHANGELOG.md).
-
 ## [tsrx-typegen 0.7.0](https://github.com/octane-xplat/octane-xplat/releases/tag/tsrx-typegen-v0.7.0) - 2026-11-30
 
 ### Reuse package export paths for declaration generation
@@ -26,7 +19,210 @@ Keep the source that owns a declaration in `tsrx-typegen.json`. Typegen can read
 
 [Configure declaration entrypoints](https://octane-xplat.goddardai.org/package-tsrx-typegen).
 
-## [Octane Xplat 0.21.0](https://github.com/octane-xplat/octane-xplat/releases/tag/v0.21.0) - 2026-11-22
+## [Octane Xplat 0.21.0](https://github.com/octane-xplat/octane-xplat/releases/tag/v0.21.0) - 2026-12-01
+
+### Balance the lines of a short title
+
+`BalancedText` evens out the length of wrapped lines in titles and short captions. Give it a limited width and set a heading level when it introduces a section.
+
+```tsx
+import { BalancedText } from '@octane-xplat/ui'
+
+<BalancedText level={2} style={{ maxWidth: 280 }} text="Make room for the work that matters" />
+```
+
+[Balance lines in a short heading](https://octane-xplat.goddardai.org/components#balance-lines-in-a-short-heading)
+
+### Highlight a working surface with BorderBeam
+
+`BorderBeam` adds a traveling light around a card, input, or other surface. Set `active` from your app's work state. People who prefer reduced motion see a steady highlight. Available on web, iOS, Android, and macOS.
+
+```tsx
+import { Text } from '@octane-xplat/ui'
+import { BorderBeam } from '@octane-xplat/ui/border-beam'
+
+<BorderBeam active={exporting} radius={12}>
+  <Text>{exporting ? 'Exporting report…' : 'Ready to export'}</Text>
+</BorderBeam>
+```
+
+[Highlight a working surface with BorderBeam](https://octane-xplat.goddardai.org/components#highlight-a-working-surface-with-borderbeam)
+
+### Buttons keep focus while an action runs
+
+A busy Button keeps keyboard focus on the web and blocks repeat presses by default. Quick actions can finish before the spinner appears. Web tooltips now open on hover and keyboard focus.
+
+Icon-only buttons now require a `label` or `accessibilityLabel`.
+
+```tsx
+import { Button } from '@octane-xplat/ui'
+
+export function ClosePanel({ close }: { close(): void }) {
+  return <Button isIconOnly icon="xplat-close" label="Close panel" onPress={close} />
+}
+```
+
+[Button states and actions](https://octane-xplat.goddardai.org/interactive-actions#button-states-and-actions)
+
+### A more compact DevTools window
+
+DevTools stays with the project you launched it from. The project menu can copy its path or show it in Finder. Sessions leads with app names and platforms, Actions groups runs and results by target, and Tweaks and Styles keep your place as you switch tabs.
+
+[DevTools documentation](https://octane-xplat.goddardai.org/package-devtools#inspect-a-project-and-run-actions)
+
+### DevTools follows your light or dark appearance
+
+The browser and macOS DevTools panels match your appearance setting, including the server picker, tab indicators, status badges, and log messages.
+
+[DevTools guide](https://octane-xplat.goddardai.org/package-devtools)
+
+### Scan DevTools with platform logos and clearer actions
+
+Session rows and Tweaks target pickers show platform logos. Common controls use Tabler icons with tooltips. Actions such as Run and Save to source show both an icon and a label. The connection banner appears while DevTools connects or when it disconnects. App sessions show a spinner or warning icon when they need attention.
+
+[DevTools documentation](https://octane-xplat.goddardai.org/package-devtools)
+
+### Jump to the latest DevTools logs
+
+When you scroll up in the Logs tab, a down-arrow button stays in the corner. Click it to jump to the newest entry and resume following incoming logs.
+
+[DevTools documentation](https://octane-xplat.goddardai.org/package-devtools)
+
+### Find and copy DevTools logs
+
+Find messages in the Logs tab, click or Shift-click to select rows, and copy them with the standard clipboard shortcut. Warning and error rows have distinct icons and tints, and long messages wrap while preserving their line breaks.
+
+[DevTools documentation](https://octane-xplat.goddardai.org/package-devtools#find-and-copy-logs)
+
+### Slow down motion while debugging
+
+In DevTools, open **Tweaks** and turn on **Slow animations** for your app to inspect transitions at quarter speed. Motion and its related delays slow down together. You can also set any rate from above zero through one with the CLI.
+
+```sh
+xplat motion set-rate --rate 0.25 --json
+```
+
+[Set motion speed](https://octane-xplat.goddardai.org/package-devtools#slow-down-motion-in-a-running-app)
+
+### Open DevTools from the app
+
+Hold **Alt+Shift** while clicking an element to open its editable sources in **Styles**, or press **Alt+Shift+I** to arm your next click. Styles requires an element selection and shows the element’s DOM identity alongside its component name when available. Press **Alt+Shift+L** to run an action in the browser tab where you pressed the shortcut, or **Alt+Shift+K** to open Managed Dev when your project provides that panel. On macOS, DevTools opens or brings its window forward.
+
+[Open DevTools from the app](https://octane-xplat.goddardai.org/package-devtools#open-devtools-from-the-app)
+
+### Build native Linux GTK apps with NativeScript Core
+
+**Breaking change.** Linux GTK apps now use the shared NativeScript Octane renderer with GTK4 controls and Mason layout. Update the CLI and GTK renderer together. Keep `runtime: "gtk"` in your app manifest, apply the new toolchain patches, and use the generated app launcher in place of a custom `gjs -m` script.
+
+```sh
+bun run xplat patches apply
+bun install
+bun run xplat build --targets linux
+./dist/linux/my-app/my-app
+```
+
+Build output includes NativeScript, Mason, and native bindings for x86_64 and ARM64. The GTK root now reports `nativescript` as its renderer ID.
+
+[Set up the Linux GTK target](https://octane-xplat.goddardai.org/linux-gtk)
+
+### macOS runs on NativeScript Core
+
+The existing `macos` target now runs NativeScript Core on AppKit. The target still uses the same window host and packaging command. Apply the updated framework patches before rebuilding.
+
+```sh
+xplat patches apply
+bun install
+xplat build --targets macos
+```
+
+**Breaking change:** Custom macOS elements use NativeScript Core and the NativeScript Octane element registry. Declare `@nativescript/core` and `@octane-xplat/nativescript-octane` in your app's dependencies. Use the Core version from the toolchain setup.
+
+```ts
+import { View } from '@nativescript/core'
+import { registerElement } from '@octane-xplat/nativescript-octane'
+import { NSView } from '@octane-xplat/platform/macos'
+
+class AppKitBadge extends View {
+  createNativeView() {
+    return NSView.alloc().init()
+  }
+}
+
+registerElement('appkitbadge', AppKitBadge)
+```
+
+[Configure the macOS target](https://octane-xplat.goddardai.org/package-macos-appkit#configure-an-app) · [Toolchain setup](https://octane-xplat.goddardai.org/package-toolchain)
+
+### Upgrade to Octane 0.23.2
+
+The managed toolchain pairs Octane 0.23.2 with `@tsrx/oxc` 0.24.0 and the Octane Vite plugin 0.6.6. Upgrade the packages and patches from your app directory, then rebuild your app. Output compiled with Octane versions before 0.22 imports helpers from paths that have changed.
+
+```sh
+bunx @octane-xplat/cli@latest upgrade
+bun run xplat doctor
+```
+
+[Upgrade framework packages](https://octane-xplat.goddardai.org/toolchain#upgrade-framework-packages)
+
+### Open DevTools from a web-only project on macOS
+
+The first run downloads the DevTools app from GitHub Releases. Later launches reuse the download, and the window includes the Tweaks and Styles tabs.
+
+```sh
+xplat devtools
+```
+
+**Breaking change** for project-contributed panels. Use `xplat devtools --web` to open them in the browser or build them into the native window with your project's macOS toolchain.
+
+```sh
+xplat devtools --build-panels
+```
+
+[DevTools guide](https://octane-xplat.goddardai.org/package-devtools)
+
+### Give UI primitives smooth corners
+
+Use the same `corners` prop on views, stacks, cards, buttons, badges, form controls, and other styled surfaces on web, iOS, Android, and macOS.
+
+```tsx
+import { Button } from '@octane-xplat/ui'
+
+export function SaveButton(props: { save: () => void }) {
+  return <Button corners={12} label="Save" onPress={props.save} />
+}
+```
+
+[Shape the corners of a UI primitive](https://octane-xplat.goddardai.org/primitives#shape-the-corners-of-a-ui-primitive).
+
+### Use platform blocks for browser-only CSS
+
+**Breaking change.** The `xplat-web-only:start` and `xplat-web-only:end` comments no longer exclude rules from native builds. Wrap those rules in an `@platform web` block in shared stylesheets.
+
+```css
+@platform web {
+  .card {
+    cursor: pointer;
+  }
+}
+```
+
+See [styling one platform](https://octane-xplat.goddardai.org/styling#style-one-platform).
+
+### Use an isolated Windows toolchain
+
+Keep an experimental Windows NativeScript project separate from your app's mobile dependencies while selecting Windows on the same app.
+
+```json
+{
+  "xplat": {
+    "targets": {
+      "windows": { "toolchain": "../../tools/windows-host" }
+    }
+  }
+}
+```
+
+See the [CLI guide](https://octane-xplat.goddardai.org/package-cli) and [Windows support status](https://octane-xplat.goddardai.org/windows-setup). Windows remains experimental, and downstream setup is not yet documented.
 
 ### Edit running-app values with Tweaks
 
@@ -376,16 +572,6 @@ export function GlassIcon({ icon }: { icon: string }) {
 
 [LiquidGlass layout guide](https://octane-xplat.goddardai.org/liquid-glass#lay-out-centered-content)
 
-### Open native devtools on macOS
-
-Use `xplat devtools` in a second terminal while your app is running under `xplat dev`. It finds the current project or offers a picker when it needs you to choose a server. View sessions, actions, and logs from the native window.
-
-```sh
-bun run xplat devtools
-```
-
-[Devtools guide](https://octane-xplat.goddardai.org/package-devtools)
-
 ### Open secondary windows in native macOS apps
 
 Use `setWindowContentResolver` to choose the component that `openWindow` renders. For native views outside Octane, use the host’s `createHostedWindow`.
@@ -520,17 +706,6 @@ Breakpoints now use the same dimensions as `useWindowSize$`. On iOS and Android,
 
 [Measuring elements](https://octane-xplat.goddardai.org/primitives#when-a-screen-needs-more) · [Platform services](https://octane-xplat.goddardai.org/platform-services)
 
-### Use Octane 0.17 with its matching compiler
-
-The managed toolchain now pairs Octane 0.17.0 with `@tsrx/oxc` 0.23.0 and the Octane Vite plugin 0.6.0. Upgrade the framework packages and patches together from your app directory.
-
-```sh
-bunx @octane-xplat/cli@latest upgrade
-bun run xplat doctor
-```
-
-[Upgrade framework packages](https://octane-xplat.goddardai.org/toolchain#upgrade-framework-packages)
-
 ### Install the NativeScript renderer from Octane Xplat
 
 **Breaking change**
@@ -595,7 +770,7 @@ If your manifest checks web and native, move browser libraries into the web envi
 }
 ```
 
-Move any old `linux` manifest entry into `gtk` and replace its solution reference with `gtk.json`. The GTK check uses native GJS declarations.
+Move any old `linux` manifest entry into `gtk` and replace its solution reference with `gtk.json`. The GTK check uses the NativeScript Linux declarations.
 
 ```json
 {

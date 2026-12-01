@@ -14,7 +14,55 @@ Earlier fixes remain in the original [combined changelog](CHANGELOG.md) and
 
 See [publish checks](https://octane-xplat.goddardai.org/package-tsrx-typegen#publish-checks).
 
-## [Octane Xplat 0.21.0](https://github.com/octane-xplat/octane-xplat/releases/tag/v0.21.0) - 2026-11-22
+## [Octane Xplat 0.21.0](https://github.com/octane-xplat/octane-xplat/releases/tag/v0.21.0) - 2026-12-01
+
+### Keep Android Switch accessibility state in sync
+
+The shared `Switch` on Android now updates the on/off text in its accessibility description after a toggle. Disabling the switch preserves its checked state and blocks touches.
+
+See [form components](https://octane-xplat.goddardai.org/components).
+
+### Keep AppKit state updates from focus and layout events
+
+When an AppKit control receives focus or a layout notification while it is being mounted, its event handler can update the screen. For example, focusing a newly mounted text input can update a status label without raising a renderer error.
+
+[Text input documentation](https://octane-xplat.goddardai.org/text-entry)
+
+### Read default code-diff colors from a theme
+
+`resolveThemeTokens` now returns the default colors for added and removed lines, diff headers, and line markers in light and dark mode. A custom theme can override those colors.
+
+See [CodeBlock](https://octane-xplat.goddardai.org/content-display#code-highlighting-and-copy).
+
+### GTK roots detach from their window when unmounted
+
+On Linux GTK, `root.unmount()` now disconnects the window and surface signal handlers and removes the keyboard and pointer controllers that the root added to its window. Previously they stayed attached, so mounting again into the same window, for example after a hot reload, added another set each time, and the old handlers kept running against the unmounted root.
+
+```ts
+const { root } = createGtkRoot(host)
+root.render(App, {})
+root.unmount() // also detaches the root's window handlers and controllers
+```
+
+[Linux GTK host exports](https://octane-xplat.goddardai.org/package-linux-gtk-renderer#exports)
+
+### Keep the current screen intact when a native render is invalid
+
+On iOS and Android, an unregistered native element or invalid parent could leave a screen partly updated and cause the next valid render to fail. The renderer now rejects these changes before applying them.
+
+[NativeScript renderer documentation](https://octane-xplat.goddardai.org/package-nativescript-octane)
+
+### Match text input heights on web and mobile
+
+Small, default, and large text inputs now use the same box heights on web, iOS, and Android. The box keeps its height when a placeholder gives way to text. Web number inputs also pass their size through to the text editor.
+
+See [text entry](https://octane-xplat.goddardai.org/text-entry#control-a-field).
+
+### Match the default web Selector to adjacent controls
+
+With the stock theme, the default web Selector is 32 px tall with 14 px text and a surface fill.
+
+See [selecting from a finite list](https://octane-xplat.goddardai.org/search-selection#choose-from-a-finite-list).
 
 ### Clip SmoothCorners content with a CSS class
 
