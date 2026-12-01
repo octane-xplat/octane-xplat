@@ -1,1 +1,1 @@
-export * from './virtual-list-benchmark-nativescript.mobile'
+export * from './virtual-list-benchmark-nativescript'
