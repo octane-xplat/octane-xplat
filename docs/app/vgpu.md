@@ -208,10 +208,10 @@ compatibility. Device creation, sizing, frame presentation, and disposal still
 need to be verified together before replacing the phone fallback. Do not move
 the browser file into shared code or install the Node backend in a phone app.
 
-Native AppKit and Windows Canvas implementations have no drawing backend.
-Other experimental desktop hosts are not qualified for this integration. An
-app running in a browser or WebView depends on that engine's WebGPU support;
-desktop packaging by itself does not provide it. See [known limits](../testing/known-limits.md).
+This vgpu example currently runs on web. Native Windows Canvas is available
+through the [Canvas package](../packages/package-canvas.md). The example still
+requires Windows qualification. An app running in a browser or WebView depends
+on that engine's WebGPU support. See [known limits](../testing/known-limits.md).
 
 ## Continue with vgpu
 

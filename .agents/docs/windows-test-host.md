@@ -165,7 +165,7 @@ fixtures, not WinUI hit testing or OS input.
 
 ## Windows runtime beta pin
 
-The Windows runtime pin is `@nativescript/windows@1.0.0-beta.24` while
+The Windows runtime pin is `@nativescript/windows@1.0.0-beta.28` while
 core and Vite stay on `abae298` and the `nativescript` CLI dev pin is
 unchanged, superseding the interim alpha.146 bump (a small maintenance delta
 over alpha.144: nullable annotations, a `SupportedOSPlatform` attribute,
@@ -178,6 +178,16 @@ manifest is unaffected). Its storage projection fixes pair with later core
 PR #11272 commits that are not in `abae298`; with `abae298` the service,
 storage and secure-storage drivers passed on beta.20. Beta.18+
 adds `JsTypedArray` marshaling that targets the Mason `byte[]` gap below.
+
+Canvas `3.0.17` requires the paired Windows runtime and FontManager `1.0.22`.
+Canvas `3.0.1` failed during Node-API lookup with `0xc0000409`. Canvas `3.0.17`
+with runtime `beta.24` failed in `nativescript.dll` with `0x80000003`.
+The Canvas patch recreates the WinUI panel when Core remounts the same Canvas
+view and clears the cached size and scale so the replacement gets its first
+layout. The [Windows Core fixture](https://github.com/octane-xplat/octane-xplat/pull/316)
+verified 2D, WebGL, and WebGL2 readback, WebGPU submission, and a 2D redraw after
+hot reload on x64 on that branch. See the upstream [Node-API lookup fix](https://github.com/NativeScript/canvas/pull/201)
+and [FontManager registration fix](https://github.com/NativeScript/font-manager/pull/8).
 
 The last qualified runtime was beta.20. Its packaged x64 build
 (MSIX 1.0.0.229) passed the layout,
