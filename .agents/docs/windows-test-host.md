@@ -246,7 +246,12 @@ original descriptors and Style prototype. Review these workarounds when the
 Windows runtime pin changes; remove them only after equivalent native
 geometry, buffer, ownership and input checks pass with the replacement.
 
-The current registry betas `.4` and `.5` omit Windows files. A local package
-and successful MSIX build do not qualify the default Windows harness or its
-managed pin. See the [extraction record](../design/mason-core-extraction.md#windows-core-host-status-2026-10-27)
-for the asserted values and remaining cutover gates.
+The published Mason Core beta.15 tarball contains `index.windows.js`,
+the Windows x64 DLL and WinMD, and the plugin targets. The Windows harness
+still uses full MasonKit. Qualify the registry package with the maintained
+consumer and rerun the framework's layout, scroll, and overflow fixtures
+before switching the native preset and managed pin.
+[Mason Core beta.15 release](https://github.com/octane-xplat/nativescript-mason/releases/tag/core-v1.0.0-beta.15)
+
+The [extraction record](../design/mason-core-extraction.md#windows-core-host-status-2026-10-27)
+covers the earlier relocated-package MSIX evidence.

@@ -701,12 +701,12 @@ transport and all nine Windows leaves. Every packed file hash verifies on
 Windows. This is a distinct local artifact; installed registry betas `.4` and
 `.5` still contain neither `index.windows.js` nor `platforms/windows`.
 
-The default Windows cutover remains gated on a Windows-bearing managed package
-pin. Under the no-push/no-release constraint, keep the full MasonKit harness
-pin, doctor/upgrade rules and `mason-engine.ts` rejection together. A local
-artifact does not repair the registry beta selected by a catalog. After a
-qualified package is available through a usable managed spec, migrate those
-pins and checks together with the rejection removal and preset regression.
+The published beta.15 tarball now supplies the Windows x64 engine and WinMD.
+The default Windows cutover still needs native qualification of that registry
+package and the framework harness. Migrate the full MasonKit harness pin,
+doctor and upgrade rules, and `mason-engine.ts` together once the maintained
+consumer and the harness layout, scroll, and overflow checks pass.
+[Mason Core beta.15 release](https://github.com/octane-xplat/nativescript-mason/releases/tag/core-v1.0.0-beta.15)
 
 Arthur's `6c42c9036` is not on Xplat main. Its code-only patches to
 `mason-engine.ts` and `vite.ts` pass `git apply --check`; the full patch fails at
