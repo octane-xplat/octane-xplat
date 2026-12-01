@@ -54,6 +54,7 @@ const dependencies = [
   '@nativescript/core',
   '@nativescript/types',
   '@octane-xplat/macos-appkit',
+  '@octane-xplat/platform',
   '@octane-xplat/jsx',
   '@octane-xplat/ui',
   'motion-dom',
@@ -72,14 +73,16 @@ void refDrag
 void badDrag
 const config = <MotionConfig reducedMotion="user" />
 const presence = <Presence present={true} />
-// @ts-expect-error useMotionValue seeds a number
-const badSeed = useMotionValue('zero')
+const length: MotionValue<string> = useMotionValue('0px')
+// @ts-expect-error motion values accept numbers or strings
+const badSeed = useMotionValue({ x: 0 })
 // @ts-expect-error reducedMotion follows the published union
 const badMotion = <MotionConfig reducedMotion="sometimes" />
 void view
 void config
 void presence
 void sprung
+void length
 void badSeed
 void badMotion
 `,
@@ -115,11 +118,13 @@ const variants: Variants = { show: (custom: number) => ({ x: custom, transition:
 const labels: AnimationDefinition = ['show']
 const timing: TransitionInput = { default: { duration: 0.2 }, x: { delay: 0.1 }, delayChildren: 0.1, when: 'afterChildren' }
 const variantHost = <motion.View variants={variants} custom={20} initial="show" animate={labels} exit="show" whileTap="show" whileFocus={['show']} transition={timing} />
-// @ts-expect-error arbitrary values are outside the numeric target contract
-const invalidVariant: Variants = { show: { x: '10px' } }
+const unitVariant: Variants = { show: { x: '10px' } }
+// @ts-expect-error variant destinations do not accept booleans
+const invalidVariant: Variants = { show: { x: true } }
 // @ts-expect-error when has a bounded vocabulary
 const invalidWhen: TransitionInput = { when: 'together' }
 void variantHost
+void unitVariant
 void invalidVariant
 void invalidWhen
 `

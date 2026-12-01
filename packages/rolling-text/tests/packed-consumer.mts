@@ -54,6 +54,7 @@ const dependencies = [
   '@nativescript/core',
   '@nativescript/types',
   '@octane-xplat/macos-appkit',
+  '@octane-xplat/platform',
   '@octane-xplat/jsx',
 ]
 

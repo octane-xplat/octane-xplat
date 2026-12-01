@@ -211,6 +211,7 @@ export async function checkMacOSMotionConsumer({
         [
           'LayoutGroup',
           'MotionConfig',
+          'MotionTargetError',
           'Presence',
           'motion',
           'useAnimate',

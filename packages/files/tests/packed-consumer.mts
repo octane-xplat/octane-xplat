@@ -270,7 +270,7 @@ import { FileInput } from '@octane-xplat/files/FileInput'; console.log(files, Fi
           external: [
             /^octane(?:\/|$)/,
             /^@nativescript(?:-community)?\//,
-            /^@octane-xplat\/(?:ui|platform)(?:\/|$)/,
+            /^@octane-xplat\/(?:ui|platform|nativescript-octane)(?:\/|$)/,
           ],
           output: { paths: (id) => (native && id === 'octane' ? 'octane/universal/native' : id) },
         },

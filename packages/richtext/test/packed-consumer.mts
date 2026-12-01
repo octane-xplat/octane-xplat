@@ -37,6 +37,7 @@ for (const name of [
   'css-engine',
   'jsx',
   'macos-appkit',
+  'nativescript-octane',
   'macos-build',
   'docs-search',
   'lib',

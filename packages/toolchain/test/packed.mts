@@ -115,6 +115,11 @@ try {
   const template = json(join(app, 'package.json'))
   const pins = template.workspaces.catalogs.xplat
 
+  // Remove the starter's source and platform programs for this minimal app.
+  for (const path of ['src', 'tsconfig.envs.json', 'xplat-typecheck']) {
+    rmSync(join(app, path), { recursive: true, force: true })
+  }
+
   // A minimal app isolates the development toolchain from framework UI features.
   write(join(app, 'package.json'), {
     name: 'toolchain-consumer',
