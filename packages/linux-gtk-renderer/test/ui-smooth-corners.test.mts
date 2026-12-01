@@ -6,5 +6,5 @@ test('GTK Mason corners shape the surface and clip children only on request', (t
     stem: 'ui-smooth-corners',
     marker: 'GTK_SMOOTH_CORNERS',
     title: 'Octane GTK Smooth Corners test',
-    minChecks: { properties: 70, os: 72 },
+    minChecks: { properties: 71, os: 73 },
   }))

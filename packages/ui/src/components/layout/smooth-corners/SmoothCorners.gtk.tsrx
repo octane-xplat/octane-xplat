@@ -19,7 +19,7 @@ export function SmoothCorners(props: SmoothCornersProps): unknown @{
     return {
       border,
       shadow: {
-        color: `rgba(${red}, ${green}, ${blue}, ${alpha / 255 * (shadow.opacity ?? 0.35)})`,
+        color: `rgba(${red}, ${green}, ${blue}, ${alpha * (shadow.opacity ?? 0.35)})`,
         offsetX: shadow.offsetX ?? 0,
         offsetY: shadow.offsetY ?? 0,
         blur: shadow.blur ?? 0,

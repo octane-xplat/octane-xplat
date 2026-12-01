@@ -4,7 +4,7 @@ import type { CornerOptions } from '@octane-xplat/ui'
 
 const pill: CornerOptions = { radius: 1000, curve: 'continuous' }
 const border = { width: 2, color: '#185abc' }
-const shadow = { offsetX: 0, offsetY: 4, blur: 4, spread: 2 }
+const shadow = { color: 'rgba(0, 0, 0, 0.6)', opacity: 0.5, offsetY: 4, blur: 4, spread: 2 }
 const childStyle = { width: 180, height: 44, backgroundColor: '#00ff00', boxShadow: '0px 0px 2px #123456' } as const
 
 export function App(props: { overflow: 'visible' | 'hidden' | 'clip'; enabled: boolean }) @{

@@ -142,6 +142,20 @@ async function run() {
   check('the native viewport can scroll while shaped', scroll.get_value() === 27)
   inspect(primitive, 'visible', true)
   inspect(standalone, 'visible', false)
+  const shadowColor = nodesBelow(renderTree(standalone)).find(({ node, parents }) => {
+    if (
+      node.get_node_type() !== Gsk.RenderNodeType.COLOR_NODE ||
+      !parents.includes(Gsk.RenderNodeType.BLUR_NODE)
+    ) {
+      return false
+    }
+    const color = node.get_color()
+    return color.red === 0 && color.green === 0 && color.blue === 0
+  })?.node.get_color()
+  check(
+    'standalone shadow multiplies color alpha by opacity once',
+    Math.abs((shadowColor?.alpha ?? 0) - 0.3) < 0.001,
+  )
   check('the pill button paints a Mason shape', nodesBelow(renderTree(pill)).some(
     ({ node }) => node.get_node_type() === Gsk.RenderNodeType.FILL_NODE,
   ))
