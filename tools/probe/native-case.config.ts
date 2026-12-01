@@ -53,6 +53,9 @@ export default async function nativeCaseConfig(project, target) {
       // Plugins with a windows target (masonkit) guard on this global.
       __WINDOWS__: 'false',
       __APPLE__: JSON.stringify(target === 'ios'),
+      // The host preset already maps this legacy loader to NativeScript's
+      // require. Canvas uses it to load its Android system library.
+      __non_webpack_require__: 'globalThis.require',
       'global.isAndroid': JSON.stringify(target === 'android'),
       'global.isIOS': JSON.stringify(target === 'ios'),
     },
