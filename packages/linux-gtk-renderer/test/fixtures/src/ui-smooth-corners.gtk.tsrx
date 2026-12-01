@@ -5,9 +5,9 @@ import type { CornerOptions } from '@octane-xplat/ui'
 const pill: CornerOptions = { radius: 1000, curve: 'continuous' }
 const border = { width: 2, color: '#185abc' }
 const shadow = { offsetX: 0, offsetY: 4, blur: 4, spread: 2 }
-const childStyle = { width: 160, height: 44, backgroundColor: '#00ff00' } as const
+const childStyle = { width: 180, height: 44, backgroundColor: '#00ff00', boxShadow: '0px 0px 2px #123456' } as const
 
-export function App(props: { hidden: boolean; enabled: boolean }) @{
+export function App(props: { overflow: 'visible' | 'hidden' | 'clip'; enabled: boolean }) @{
   <View style={{ width: 250, height: 260 }}>
     <View
       id="primitive"
@@ -17,7 +17,7 @@ export function App(props: { hidden: boolean; enabled: boolean }) @{
         height: 48,
         borderWidth: 2,
         borderColor: '#185abc',
-        overflow: props.hidden ? 'hidden' : 'visible',
+        overflow: props.overflow,
         backgroundImage: 'linear-gradient(to right, #123456, #456789)',
         boxShadow: '0px 4px 4px 2px rgba(0, 0, 0, 0.6), inset 0px 0px 2px #fedcba',
       }}
@@ -26,6 +26,7 @@ export function App(props: { hidden: boolean; enabled: boolean }) @{
     </View>
     <SmoothCorners
       id="standalone"
+      className={props.overflow === 'clip' ? 'smooth-corners-rectangular-clip' : undefined}
       corners={pill}
       {border}
       {shadow}
@@ -33,7 +34,7 @@ export function App(props: { hidden: boolean; enabled: boolean }) @{
         width: 160,
         height: 48,
         backgroundColor: '#e8f0fe',
-        overflow: props.hidden ? 'hidden' : 'visible',
+        overflow: props.overflow === 'clip' ? undefined : props.overflow,
       }}
     >
       <View id="standalone-child" style={childStyle} />

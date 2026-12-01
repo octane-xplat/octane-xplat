@@ -150,7 +150,7 @@ export function TripActions(props: { save: () => void }) {
 
 Built-in scrollable surfaces keep their scroll behavior. Omitting `corners`
 restores the usual border radius and overflow. Native Windows rejects the prop.
-On GTK, use it on Mason-backed surfaces such as `View` and `Button`.
+On GTK with GJS, use it on Mason-backed surfaces such as `View` and `Button`. The packaged NativeScript Linux runner lacks the smooth-corner binding.
 
 ```tsx
 import { Stack, Text } from '@octane-xplat/ui'
@@ -166,7 +166,7 @@ export function SavedTrips() {
 }
 ```
 
-Use `overflow: hidden` to clip children to the curve on iOS, Android, macOS AppKit, and GTK. On GTK this affects drawing, and children can still receive pointer input in a clipped-off corner. Web clips the entire primitive surface, which can also cut off its shadow. Use
+Use `overflow: hidden` to clip children to the curve on iOS, Android, macOS AppKit, and GTK with GJS. On GTK this affects drawing, and children can still receive pointer input in a clipped-off corner. Web clips the entire primitive surface, which can also cut off its shadow. Use
 [SmoothCorners](../packages/package-smooth-corners.md#shape-a-panel) if you
 need explicit border or shadow options across renderers.
 
@@ -184,7 +184,7 @@ export function TripPhoto(props: { src: string }) {
 
 [See the complete example](../../examples/styling/primitive-corners.tsrx).
 
-On macOS AppKit and GTK, a solid CSS outline follows the smooth curve and can extend outside the child clip. GTK shapes uniform solid CSS borders and box shadows as well. Set its width, color, and gap with the usual outline
+On macOS AppKit and GTK with GJS, a solid CSS outline follows the smooth curve and can extend outside the child clip. GTK shapes uniform solid CSS borders and box shadows as well. Set its width, color, and gap with the usual outline
 properties.
 
 ```tsx
@@ -204,7 +204,7 @@ export function SelectedTrip() {
 
 For a Web pill with a smooth ring outside its content clip, use [SmoothCorners with a focus ring](../packages/package-smooth-corners.md#add-a-smooth-keyboard-focus-ring-on-web).
 
-For a GTK button, set a radius larger than half its height to make a pill. Style the smooth keyboard focus ring with a `:focus-visible` rule.
+For a GTK button running on GJS, set a radius larger than half its height to make a pill. Style the smooth keyboard focus ring with a `:focus-visible` rule.
 
 ```tsx
 import { Button } from '@octane-xplat/ui'

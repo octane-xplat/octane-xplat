@@ -149,7 +149,7 @@ export function createGtkCornerPaint(
 ) {
   let borderBox: CornerBox | undefined
   const paths = new Map<string, GtkCornerPath | null>()
-  let clip = false
+  let clip: 'shape' | 'rectangle' | undefined
   let borderColor: Rgba | undefined
   let explicitWidth: number | undefined
   let shadows: ShadowPaint[] = []
@@ -194,8 +194,11 @@ export function createGtkCornerPaint(
   }
 
   function updateStyle(style: Style, options?: GtkStyleOptions) {
-    clip = (style.overflowX ?? style.overflow) === 'hidden' &&
-      (style.overflowY ?? style.overflow) === 'hidden'
+    const overflowX = style.overflowX ?? style.overflow
+    const overflowY = style.overflowY ?? style.overflow
+    clip = overflowX === 'hidden' && overflowY === 'hidden'
+      ? 'shape'
+      : overflowX === 'clip' && overflowY === 'clip' ? 'rectangle' : undefined
     const currentColor = colorValue(style.color) ?? widget.get_color()
     const candidate = style.borderColor ?? style.borderTopColor
     const sides = [style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor]
@@ -312,8 +315,17 @@ export function createGtkCornerPaint(
     if (visibleBorder > 0 && borderColor) {
       snapshot.append_stroke(silhouette, Gsk.Stroke.new(visibleBorder * 2), borderColor)
     }
-    if (!clip) {
+    if (clip !== 'shape') {
       snapshot.pop()
+    }
+    if (clip === 'rectangle') {
+      // GTK's ordinary overflow clip uses the padding box.
+      snapshot.push_clip(new Graphene.Rect().init(
+        borders.left,
+        borders.top,
+        Math.max(0, width - borders.left - borders.right),
+        Math.max(0, height - borders.top - borders.bottom),
+      ))
     }
     snapshot.translate(new Graphene.Point({ x: -x, y: -y }))
     paintChildren()
@@ -335,7 +347,7 @@ export function createGtkCornerPaint(
   }
 
   function contains(x: number, y: number) {
-    if (!clip) {
+    if (clip !== 'shape') {
       return
     }
     const box = geometry()

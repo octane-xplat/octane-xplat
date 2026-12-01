@@ -57,8 +57,8 @@ function nodesBelow(node, parents: number[] = []): { node: any; parents: number[
   return [{ node, parents }, ...children.flatMap((child) => nodesBelow(child, next))]
 }
 
-function inspect(view: Gtk.Widget, hidden: boolean, gradient: boolean) {
-  const { FILL_NODE, STROKE_NODE, BLUR_NODE, LINEAR_GRADIENT_NODE, COLOR_NODE } = Gsk.RenderNodeType
+function inspect(view: Gtk.Widget, overflow: 'visible' | 'hidden' | 'clip', gradient: boolean) {
+  const { FILL_NODE, STROKE_NODE, BLUR_NODE, LINEAR_GRADIENT_NODE, COLOR_NODE, CLIP_NODE } = Gsk.RenderNodeType
   const tree = nodesBelow(renderTree(view))
   const has = (type: number) => tree.some(({ node }) => node.get_node_type() === type)
   check('Mason fill node clips the authored surface', has(FILL_NODE))
@@ -76,19 +76,25 @@ function inspect(view: Gtk.Widget, hidden: boolean, gradient: boolean) {
     return color.green === 1 && color.red === 0 && color.blue === 0
   })
   check('the child renders', child !== undefined)
-  check('only hidden overflow clips the child render node', child!.parents.includes(FILL_NODE) === hidden)
+  check('only hidden overflow clips the child to the curve', child!.parents.includes(FILL_NODE) === (overflow === 'hidden'))
+  if (overflow === 'clip') {
+    check('clip overflow bounds the child to the padding rectangle', child!.parents.includes(CLIP_NODE))
+    check('the outer shadow stays outside the rectangular clip', tree.some(
+      ({ node, parents }) => node.get_node_type() === BLUR_NODE && !parents.includes(CLIP_NODE),
+    ))
+  }
 }
 
 async function run() {
-  root.render(App, { hidden: false, enabled: true })
+  root.render(App, { overflow: 'visible', enabled: true })
   window.present()
   await frame()
 
   const primitive = widget('primitive')
   const standalone = widget('standalone')
   const pill = widget('pill')
-  inspect(primitive, false, true)
-  inspect(standalone, false, false)
+  inspect(primitive, 'visible', true)
+  inspect(standalone, 'visible', false)
   check('the pill button paints a Mason shape', nodesBelow(renderTree(pill)).some(
     ({ node }) => node.get_node_type() === Gsk.RenderNodeType.FILL_NODE,
   ))
@@ -109,15 +115,22 @@ async function run() {
   check('the focus stroke extends beyond the pill', focusStroke!.node.get_bounds().size.width > pill.get_width())
   check('visible overflow accepts edge picking', primitive.pick(1, 1, Gtk.PickFlags.DEFAULT) === widget('primitive-child'))
 
-  root.render(App, { hidden: true, enabled: true })
+  root.render(App, { overflow: 'hidden', enabled: true })
   await frame()
   check('overflow updates preserve GTK widget identity', widget('primitive') === primitive && widget('standalone') === standalone)
-  inspect(primitive, true, true)
-  inspect(standalone, true, false)
+  inspect(primitive, 'hidden', true)
+  inspect(standalone, 'hidden', false)
   check('the path excludes the primitive corner', !primitive.contains(1, 1))
   check('GTK picking reaches the child at the center', primitive.pick(80, 24, Gtk.PickFlags.DEFAULT) === widget('primitive-child'))
 
-  root.render(App, { hidden: false, enabled: false })
+  root.render(App, { overflow: 'clip', enabled: true })
+  await frame()
+  inspect(primitive, 'clip', true)
+  inspect(standalone, 'clip', false)
+  check('rectangular clipping preserves GTK widget identity', widget('primitive') === primitive && widget('standalone') === standalone)
+  check('rectangular clipping keeps the curved cutaway in the host bounds', primitive.contains(1, 1))
+
+  root.render(App, { overflow: 'visible', enabled: false })
   await frame()
   check('removing corners preserves GTK widget identity', widget('primitive') === primitive)
   check('removing corners restores native paint ownership', !nodesBelow(renderTree(primitive)).some(

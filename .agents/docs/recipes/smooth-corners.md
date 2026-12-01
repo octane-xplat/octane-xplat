@@ -8,7 +8,7 @@ Related APIs: @octane-xplat/ui, SmoothCorners, CornerOptions, SmoothBorderConfig
 
 For clipping a primitive in place, see [primitive corners](../../../docs/app/primitives.md#shape-the-corners-of-a-ui-primitive).
 
-A configured Xplat app uses a supported web, mobile Mason, AppKit, or GTK Mason host. Native Windows has no supported adapter. The developer needs a shared curve with independently controlled descendant clipping. Pixel parity, OS input and accessibility require their own qualification; native mask reads are not substitutes.
+A configured Xplat app uses a supported web, mobile Mason, AppKit, or GTK GJS Mason host. Native Windows and the packaged NativeScript Linux runner lack a working adapter. The developer needs a shared curve with independently controlled descendant clipping. Pixel parity, OS input and accessibility require their own qualification; native mask reads are not substitutes.
 
 ## Requirements
 
@@ -24,7 +24,7 @@ A configured Xplat app uses a supported web, mobile Mason, AppKit, or GTK Mason 
 - AC1: Valid corner configurations generate finite, closed geometry at small and ordinary sizes; invalid radii, smoothing, exponents and dimensions fail consistently. Device density scales the complete native geometry once.
 - AC2: Background updates and resize retain the exact shaped surface and inside border. Removing the border or unmounting restores component-owned decorative resources without clearing another owner's replacements.
 - AC3: Visible overflow permits descendants outside the shape; hidden overflow clips them to the same curve. Removing an authored inline or class rule restores visible overflow. Record native dispatch, OS input and pixels as separate evidence.
-- AC4: Web/iOS/AppKit/GTK custom shadows accept the documented inputs; web honors spread. Android custom shadow requests fail clearly and explicit elevation follows its native outline. Unsupported native Windows rendering fails clearly.
+- AC4: Web/iOS/AppKit and GTK GJS custom shadows accept the documented inputs; web honors spread. Android custom shadow requests fail clearly and explicit elevation follows its native outline. Unsupported native Windows rendering fails clearly.
 - AC5: Typed dynamic styles, parent placement and inner shared layouts follow the public contract. Packed declarations reject removed flex-container props and string styles. Runtime lifecycle and performance qualification remain distinct from compilation.
 
 - AC6: Web keyboard focus belongs to the real control. The opt-in ring follows the panel shape outside the clip, honors the outline color, width, and offset, and stays out of hit-testing. Pointer focus keeps the ring hidden.
