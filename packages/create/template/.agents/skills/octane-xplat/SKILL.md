@@ -1,6 +1,6 @@
 ---
 name: octane-xplat
-description: Build, check, and troubleshoot Octane Xplat apps for web and NativeScript iOS/Android. Use for the first screen in a scaffolded app, shared components and styles, routing, platform-specific files, or device services.
+description: Build, check, and troubleshoot Octane Xplat apps for web and NativeScript iOS/Android. Use for the first screen in a scaffolded app, shared components and styles, routing, platform-specific files, device services, or dev actions for QA.
 ---
 
 # Octane Xplat app
@@ -203,6 +203,60 @@ export function BrowserGreeting() @{
   <p>Hello</p>
 }
 ```
+
+## Set up QA shortcuts with dev actions
+
+Use dev actions to seed local fixtures, reset state, or open a specific scenario
+in the running app. Use real input to verify taps, gestures, and keyboard paths.
+The generated router already registers `xplat.navigate` in development.
+Register app-wide shortcuts once in a module the app loads. Give each action a
+stable, unique ID and declare its inputs, results, and effects for discovery.
+For example, put this in `src/counter-state.ts` and use `counterState` in the
+counter screen.
+
+```ts
+import { registerDevAction } from '@octane-xplat/platform/dev-actions'
+import { createStore } from '@octane-xplat/ui/data'
+
+export const counterState = createStore(0)
+
+if (import.meta.env.DEV) {
+  const action = registerDevAction({
+    id: 'fixtures.reset-counter',
+    title: 'Reset counter',
+    description: 'Restore the counter to zero before checking the screen.',
+    result: { fields: { count: { type: 'integer' } } },
+    effects: { summary: 'Resets the local counter to zero', appState: true },
+    run() {
+      counterState.set(0)
+      return { count: 0 }
+    },
+  })
+  import.meta.hot?.dispose(() => action.dispose())
+}
+```
+
+Keep declarations and handlers behind `import.meta.env.DEV`. Load any
+fixture-only modules with a dynamic import inside that gate. Check that the
+fixture code is absent from the production bundle. Keep actions scoped to
+local test data. For shortcuts that depend on a mounted screen, see the
+[component action example](https://octane-xplat.goddardai.org/development-actions#attach-actions-from-components).
+
+Registration starts the app-side bridge using the starter's dev tooling.
+On web, start `bun run dev`, open the app, and use a second terminal in the
+app directory to discover and run the action. If several instances are ready,
+pass the intended `appInstanceId` from the listing as `--instance`. The reset
+returns `count: 0` and updates the counter screen.
+
+```sh
+bun run xplat actions list --json
+bun run xplat actions run --action fixtures.reset-counter --json
+```
+
+Open the DevTools launcher with `bun run xplat devtools` and select **Actions**
+to use the same registry. In a browser app running under `xplat dev web`,
+**Alt+Shift+L** opens Actions for that tab.
+See the [DevTools Actions guide](https://octane-xplat.goddardai.org/package-devtools#inspect-a-project-and-run-actions).
 
 ## Verify
 
