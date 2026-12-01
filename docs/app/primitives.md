@@ -202,6 +202,8 @@ export function SelectedTrip() {
 }
 ```
 
+For a Web pill with a smooth ring outside its content clip, use [SmoothCorners with a focus ring](../packages/package-smooth-corners.md#add-a-smooth-keyboard-focus-ring-on-web).
+
 For a GTK button, set a radius larger than half its height to make a pill. Style the smooth keyboard focus ring with a `:focus-visible` rule.
 
 ```tsx

@@ -29,7 +29,11 @@ preserve scrolling. The default styling returns when the prop is removed.
 NativeScript label, image, and other foreign hosts require their own clipping
 integration. A surrounding `View` can own the clip today.
 
-The web binding uses the browser path generator and clips the host. The mobile
+The web primitive binding uses the browser path generator and clips the host.
+The standalone web frame can put a keyboard focus ring outside its content
+clip with `web.focusRing`. It keeps the direct control as the focus target
+and mounts its SVG and geometry observer only while that control is
+focused. The standard focus-outline CSS tokens style its stroke. The mobile
 binding uses Mason's setter and leaves authored overflow and radii with Mason.
 On AppKit, the box painter receives a Core Graphics path from Mason. It shapes
 the background, uniform solid border, solid CSS outline, and box shadow, and masks the whole view only

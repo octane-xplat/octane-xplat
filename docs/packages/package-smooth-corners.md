@@ -66,6 +66,41 @@ Add `overflow: hidden` to the panel’s class when its children should stay insi
 
 **Breaking change:** earlier versions always clipped children. Add the rule above to thumbnails and other panels that relied on that behavior.
 
+## Add a smooth keyboard focus ring on web
+
+Set `web={{ focusRing: true }}` around a single control that fills the panel. The ring follows the panel’s curve when the control receives keyboard focus. It stays visible outside the panel even when the content is clipped.
+
+```tsx
+import { Button, SmoothCorners } from '@octane-xplat/ui'
+
+export function SavePill(props: { save: () => void }) {
+  return (
+    <SmoothCorners
+      className="save-pill"
+      corners={1000}
+      web={{ focusRing: true }}
+      style={{ width: 160, height: 44, overflow: 'hidden', backgroundColor: '#dbeafe' }}
+    >
+      <Button
+        label="Save trip"
+        onPress={props.save}
+        style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }}
+      />
+    </SmoothCorners>
+  )
+}
+```
+
+Set the color, thickness, and distance from the panel’s edge in its CSS class. A negative offset moves the ring inward.
+
+```css
+.save-pill {
+  --focus-outline-color: #245;
+  --focus-outline-width: 2px;
+  --focus-outline-offset: 3px;
+}
+```
+
 ## Platform boundaries
 
 Web uses Lisse for the curves. iOS, Android, AppKit, and GTK use Mason.

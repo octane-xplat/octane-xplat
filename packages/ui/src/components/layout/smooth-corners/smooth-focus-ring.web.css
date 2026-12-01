@@ -1,0 +1,58 @@
+.vx-smooth-focus-ring {
+  --vx-ring-width: max(0px, var(--focus-outline-width, 2px));
+  --vx-ring-offset: var(--focus-outline-offset, 3px);
+  --vx-ring-end: calc(var(--vx-ring-offset) + var(--vx-ring-width));
+  --vx-ring-padding: max(1px, var(--vx-ring-end));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  display: none;
+}
+
+.vx-smooth-corners-frame:has(> .vx-smooth-corners > :focus-visible) > .vx-smooth-focus-ring {
+  display: block;
+}
+
+.vx-smooth-corners-frame:has(> .vx-smooth-focus-ring) > .vx-smooth-corners > :focus-visible {
+  outline: none;
+}
+
+.vx-smooth-focus-ring__bounds {
+  x: calc(-1 * var(--vx-ring-padding));
+  y: calc(-1 * var(--vx-ring-padding));
+  width: calc(100% + 2 * var(--vx-ring-padding));
+  height: calc(100% + 2 * var(--vx-ring-padding));
+}
+
+.vx-smooth-focus-ring__outer-stroke,
+.vx-smooth-focus-ring__inner-stroke {
+  fill: none;
+  stroke: var(--focus-outline-color, currentColor);
+  stroke-linejoin: round;
+}
+
+.vx-smooth-focus-ring__outer-stroke {
+  stroke-width: max(0px, calc(2 * var(--vx-ring-end)));
+}
+
+.vx-smooth-focus-ring__inner-stroke {
+  stroke-width: max(0px, calc(-2 * var(--vx-ring-offset)));
+}
+
+.vx-smooth-focus-ring__outer-cutout {
+  stroke-linejoin: round;
+  stroke-width: max(0px, calc(2 * var(--vx-ring-offset)));
+}
+
+.vx-smooth-focus-ring__inner-cutout {
+  stroke-linejoin: round;
+  stroke-width: max(0px, calc(-2 * var(--vx-ring-end)));
+}
+
+@media (forced-colors: active) {
+  .vx-smooth-focus-ring {
+    forced-color-adjust: none;
+    --focus-outline-color: Highlight;
+  }
+}

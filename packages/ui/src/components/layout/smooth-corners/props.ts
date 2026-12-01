@@ -122,11 +122,17 @@ export interface SmoothCornersProps extends LayoutChildProps {
   corners: CornerOptions
   /** Border drawn inside the smoothed edge. */
   border?: SmoothBorderConfig
-  /** Path-shaped shadow on web, iOS and AppKit macOS. Throws on Android;
+  /** Path-shaped shadow on web, iOS, macOS AppKit, and GTK. Throws on Android;
    * use `android.elevation` there. Blur rendering is native to each engine. */
   shadow?: SmoothShadowConfig
   /** Explicit Android-only rendering options; ignored on other targets. */
   android?: SmoothAndroidConfig
+  /** Web-only rendering options. */
+  web?: {
+    /** Draw a smooth focus-visible outline around this surface when its direct
+     * control receives keyboard focus. Use a single control that fills the surface. */
+    focusRing?: boolean
+  }
   /** Class list applied to the container element. */
   className?: ClassValue
   /** Dynamic CSS property object. Use className for static CSS. `border-radius` is ignored —

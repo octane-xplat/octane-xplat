@@ -16,7 +16,8 @@ A configured Xplat app uses a supported web, mobile Mason, AppKit, or GTK Mason 
 - Preserve background painting and inside borders through updates and resizing.
 - Keep child overflow visible by default and respect authored hidden overflow without clipping the component's own shadow.
 - Distinguish custom shadows from Android elevation and reject invalid inputs or unsupported native renderers clearly.
-- Preserve parent placement and owned-resource cleanup; arrange children with an inner shared layout.
+- Preserve parent placement and owned-resource cleanup. Arrange children with an inner shared layout.
+- On web, let a single direct control have a smooth keyboard focus ring outside the clip.
 
 ## Acceptance criteria
 
@@ -26,6 +27,8 @@ A configured Xplat app uses a supported web, mobile Mason, AppKit, or GTK Mason 
 - AC4: Web/iOS/AppKit/GTK custom shadows accept the documented inputs; web honors spread. Android custom shadow requests fail clearly and explicit elevation follows its native outline. Unsupported native Windows rendering fails clearly.
 - AC5: Typed dynamic styles, parent placement and inner shared layouts follow the public contract. Packed declarations reject removed flex-container props and string styles. Runtime lifecycle and performance qualification remain distinct from compilation.
 
+- AC6: Web keyboard focus belongs to the real control. The opt-in ring follows the panel shape outside the clip, honors the outline color, width, and offset, and stays out of hit-testing. Pointer focus keeps the ring hidden.
+
 ## Documentation
 
 - AC1: [Valid inputs](../../../docs/packages/package-smooth-corners.md#valid-inputs-and-unsupported-hosts), [geometry checks](../../../packages/ui/tests/smooth-corners/path.test.mts), [validation cases](../../../packages/ui/tests/smooth-corners/validation.test.mts), and [native geometry adapter checks](../../../packages/ui/tests/smooth-corners/overflow.test.mts).
@@ -33,3 +36,5 @@ A configured Xplat app uses a supported web, mobile Mason, AppKit, or GTK Mason 
 - AC3: [Clip content](../../../docs/packages/package-smooth-corners.md#clip-an-image-or-other-content), [browser hit-testing suite](../../../packages/ui/tests/smooth-corners/e2e/overflow.web.mts), [authored mobile classes](../../../apps/harness/src/tests/smooth-corners-overflow.spec.tsrx), [GTK snapshot fixture](../../../packages/linux-gtk-renderer/test/fixtures/src/ui-smooth-corners-main.ts), and the native runtime fixtures above. Gap: GTK clipping applies to paint, and descendants can still receive pointer input outside the shape. Pixel parity and full OS-input/accessibility qualification are separate work.
 - AC4: [Choose a shadow](../../../docs/packages/package-smooth-corners.md#choose-a-shadow), [AppKit fixture](../../../packages/ui/tests/smooth-corners/surface.macos.tsrx), [validation](../../../packages/ui/tests/smooth-corners/validation.test.mts), [GTK snapshot fixture](../../../packages/linux-gtk-renderer/test/fixtures/src/ui-smooth-corners-main.ts), and [unsupported renderer cases](../../../packages/ui/tests/smooth-corners/unsupported.test.mts). Gap: the native Windows adapter and custom Android shadows are unsupported.
 - AC5: [Arrange content](../../../docs/packages/package-smooth-corners.md#arrange-content-and-set-a-border), [public type checks](../../../packages/ui/tests/smooth-corners/public-types.ts), and [layout helper cases](../../../packages/ui/tests/smooth-corners/layout-child.test.mts). Gap: dense-panel performance and the complete layout/platform matrix need qualification before broad production claims.
+
+- AC6: [Add a smooth keyboard focus ring](../../../docs/packages/package-smooth-corners.md#add-a-smooth-keyboard-focus-ring-on-web) and [browser focus fixture](../../../packages/ui/tests/smooth-corners/e2e/overflow.web.mts). The test covers real keyboard navigation, activation, dynamic CSS tokens, and cleanup. Pixels are outside its scope.

@@ -30,3 +30,9 @@ body {
     overflow: hidden;
   }
 }
+
+.focus-panel {
+  --focus-outline-width: 2px;
+  --focus-outline-offset: 3px;
+  --focus-outline-color: rgb(34, 76, 170);
+}

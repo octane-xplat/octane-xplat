@@ -15,7 +15,7 @@ bun run turbo run typecheck --filter=...@octane-xplat/ui
 
 ## Check real browsers
 
-The browser suite checks computed styles, percentage and class sizing, transforms, opacity, child hit-testing, authored overflow removal, resize, and shadow separation. The packed suite runs the same behavior from a tarball in an isolated consumer with pinned dependencies. Both are local checks outside lightweight PR CI; they do not capture images.
+The browser suite checks computed styles, percentage and class sizing, transforms, opacity, child hit-testing, authored overflow removal, resize, and shadow separation. The opt-in focus fixture uses keyboard navigation and activation on a direct Button. It inspects the shared SVG path, live color, width and signed offset, mask bounds, cleanup after blur or child removal, and scroll-time geometry reads. The packed suite runs the same behavior from a tarball in an isolated consumer with pinned dependencies. Both are local checks outside lightweight PR CI; they do not capture images.
 
 ```sh
 bun run turbo run test:smooth-corners:web test:smooth-corners:packed:web --filter=@octane-xplat/ui

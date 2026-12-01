@@ -9,10 +9,16 @@ function App() @{
   const [layeredClip, setLayeredClip] = useState(false)
   const [wide, setWide] = useState(false)
   const [clicks, setClicks] = useState(0)
+  const [hasFocusPill, setHasFocusPill] = useState(true)
+  const [focusPillPresses, setFocusPillPresses] = useState(0)
   const [layout, setLayout] = useState<'block' | 'flex' | 'grid'>('block')
 
   return (
-    <div>
+    <div onKeyDown={(event) => {
+      if (event.key === 'Delete') {
+        setHasFocusPill(false)
+      }
+    }}>
       <button id="hide" onClick={() => setOverflow('hidden')}>
         Hide
       </button>
@@ -80,6 +86,25 @@ function App() @{
         <span>Content</span>
       </SmoothCorners>
       <Button id="pill" corners={999} label="Pill" />
+      <input id="before-focus-pill" />
+      <SmoothCorners
+        id="focus-panel"
+        className="focus-panel"
+        corners={1000}
+        web={{ focusRing: true }}
+        style={{ width: 150, height: 40, overflow: 'hidden', backgroundColor: '#dbeafe' }}
+      >
+        @if (hasFocusPill) {
+          <Button
+            id="focus-pill"
+            label="Save"
+            onPress={() => setFocusPillPresses((count) => count + 1)}
+            style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }}
+          />
+        }
+      </SmoothCorners>
+      <input id="after-focus-pill" />
+      <output id="focus-pill-presses">{focusPillPresses}</output>
     </div>
   )
 }

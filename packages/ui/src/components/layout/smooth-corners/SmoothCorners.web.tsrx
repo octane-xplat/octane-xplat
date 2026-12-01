@@ -1,10 +1,12 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
 import './SmoothCorners.css'
+import './smooth-focus-ring.web.css'
 import { validateSurfaceProps } from './validation.ts'
 import type { JSX } from 'octane/jsx-runtime'
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'octane'
 import { outerLayoutProps, paintedStyle } from './layout-child.web'
 import { smoothPathD } from './path'
+import { SmoothFocusRing } from './SmoothFocusRing.web.tsrx'
 import { observeCornerBox } from './measure.web'
 import { clipsChildren, contentLayout, contentPaintReset, surfaceLayout } from './surface'
 import type { SmoothCornersProps } from './props'
@@ -14,8 +16,31 @@ export function SmoothCorners(props: SmoothCornersProps): JSX.Element @{
   validateSurfaceProps(props, 'web')
 
   const shadowId = useId()
+  const [focusWithin, setFocusWithin] = useState(false)
+  const focusRing = props.web?.focusRing === true
   const ref = useRef<HTMLDivElement | null>(null)
   const [box, setBox] = useState({ w: 0, h: 0, clip: false })
+
+  useLayoutEffect(() => {
+    setFocusWithin(focusRing && Boolean(ref.current?.querySelector(':scope > :focus')))
+  }, [focusRing])
+
+  useLayoutEffect(() => {
+    const content = ref.current
+    const view = content?.ownerDocument.defaultView
+    if (!focusRing || !focusWithin || !content || !view) {
+      return
+    }
+
+    // Removing a focused child can skip its blur event.
+    const observer = new view.MutationObserver(() => {
+      if (!content.querySelector(':scope > :focus')) {
+        setFocusWithin(false)
+      }
+    })
+    observer.observe(content, { childList: true })
+    return () => observer.disconnect()
+  }, [focusRing, focusWithin])
 
   const read = () => {
     const el = ref.current
@@ -108,6 +133,10 @@ export function SmoothCorners(props: SmoothCornersProps): JSX.Element @{
       )}
       <div
         ref={ref}
+        onFocus={focusRing ? (event) => {
+          setFocusWithin(event.target instanceof Element && event.target.parentElement === ref.current)
+        } : undefined}
+        onBlur={focusRing ? () => setFocusWithin(false) : undefined}
         id={props.id}
         className={['vx-smooth-corners', props.className]}
         style={{
@@ -145,6 +174,9 @@ export function SmoothCorners(props: SmoothCornersProps): JSX.Element @{
         </div>
         {props.children}
       </div>
+      @if (focusRing && focusWithin && box.w > 0 && box.h > 0) {
+        <SmoothFocusRing path={d} width={box.w} height={box.h} />
+      }
     </div>
   )
 }

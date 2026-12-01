@@ -190,9 +190,109 @@ try {
     () => getComputedStyle(document.getElementById('panel')).clipPath === 'none',
   )
 
+  // The standalone frame already owns separate paint and content. Keep the
+  // real focus target and mount a single sibling ring only while it is active.
+  const pill = page.locator('#focus-pill')
+  const pillHost = await pill.elementHandle()
+  const focusFrame = page.locator('#focus-panel').locator('..')
+  const ring = focusFrame.locator('.vx-smooth-focus-ring')
+  const mask = ring.locator('mask').first()
+  const outerStroke = ring.locator('.vx-smooth-focus-ring__outer-stroke')
+  const innerStroke = ring.locator('.vx-smooth-focus-ring__inner-stroke')
+  assert.equal(await ring.count(), 0)
+  await page.locator('#before-focus-pill').focus()
+  await page.keyboard.press(engine === webkit ? 'Alt+Tab' : 'Tab')
+  await ring.waitFor({ state: 'visible' })
+  await page.waitForFunction(() =>
+    document.querySelector('.vx-smooth-focus-ring mask')?.getAttribute('x') === '-5',
+  )
+  assert.equal(await pill.evaluate((node) => node.matches(':focus-visible')), true)
+  assert.equal(await pillHost.evaluate((node) => document.activeElement === node), true)
+  await page.keyboard.press('Enter')
+  assert.equal(await page.locator('#focus-pill-presses').textContent(), '1')
+  assert.equal(await outerStroke.evaluate((node) => getComputedStyle(node).stroke), 'rgb(34, 76, 170)')
+  assert.equal(await outerStroke.evaluate((node) => getComputedStyle(node).strokeWidth), '10px')
+  assert.equal(await innerStroke.evaluate((node) => getComputedStyle(node).strokeWidth), '0px')
+  assert.deepEqual(await ring.evaluate((svg) => {
+    const content = document.getElementById('focus-panel')
+    const border = svg.querySelector('.vx-smooth-focus-ring__outer-stroke').getAttribute('d')
+    const box = content.getBoundingClientRect()
+    const expected = document.createElement('div').style
+    expected.clipPath = 'path("' + border + '")'
+    return {
+      outsideClip: svg.parentElement === content.parentElement,
+      samePath: content.style.clipPath === expected.clipPath,
+      pointerEvents: getComputedStyle(svg).pointerEvents,
+      receivesInput: Boolean(
+        document.elementFromPoint(box.x + box.width / 2, box.y - 4)?.closest('.vx-smooth-focus-ring'),
+      ),
+    }
+  }), { outsideClip: true, samePath: true, pointerEvents: 'none', receivesInput: false })
+
+  await focusFrame.evaluate((element) => {
+    element.style.setProperty('--focus-outline-width', '4px')
+    element.style.setProperty('--focus-outline-offset', '44px')
+    element.style.setProperty('--focus-outline-color', 'tomato')
+  })
+  await page.waitForFunction(() =>
+    document.querySelector('.vx-smooth-focus-ring mask')?.getAttribute('x') === '-48',
+  )
+  assert.equal(await mask.getAttribute('width'), '246')
+  assert.equal(await outerStroke.evaluate((node) => getComputedStyle(node).stroke), 'rgb(255, 99, 71)')
+  assert.equal(await outerStroke.evaluate((node) => getComputedStyle(node).strokeWidth), '96px')
+
+  await focusFrame.evaluate((element) => {
+    element.style.setProperty('--focus-outline-offset', '-6px')
+    element.style.width = '190px'
+  })
+  await page.waitForFunction(() =>
+    document.querySelector('.vx-smooth-focus-ring')?.getAttribute('viewBox') === '0 0 190 40',
+  )
+  assert.equal(await outerStroke.evaluate((node) => getComputedStyle(node).strokeWidth), '0px')
+  assert.equal(await innerStroke.evaluate((node) => getComputedStyle(node).strokeWidth), '12px')
+  assert.equal(await ring.locator('.vx-smooth-focus-ring__inner-cutout').evaluate(
+    (node) => getComputedStyle(node).strokeWidth,
+  ), '4px')
+  assert.equal(await pillHost.evaluate((node) => document.activeElement === node), true)
+
+  const scrollReads = await page.evaluate(async () => {
+    const prototype = SVGGraphicsElement.prototype
+    const original = prototype.getBBox
+    let reads = 0
+    prototype.getBBox = function (...options) {
+      reads++
+      return original.apply(this, options)
+    }
+    try {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      reads = 0
+      for (let frame = 0; frame < 5; frame++) {
+        scrollBy(0, frame % 2 ? 4 : -4)
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+      }
+      return reads
+    } finally {
+      prototype.getBBox = original
+    }
+  })
+  assert.equal(scrollReads, 0)
+
+  await page.locator('#after-focus-pill').click()
+  await ring.waitFor({ state: 'detached' })
+  await pill.click()
+  await ring.waitFor({ state: 'hidden' })
+  assert.equal(await pill.evaluate((node) => node.matches(':focus-visible')), false)
+
+  await page.locator('#before-focus-pill').focus()
+  await page.keyboard.press(engine === webkit ? 'Alt+Tab' : 'Tab')
+  await ring.waitFor({ state: 'visible' })
+  await page.keyboard.press('Delete')
+  await pill.waitFor({ state: 'detached' })
+  await ring.waitFor({ state: 'detached' })
+
   assert.deepEqual(errors, [])
   console.log(
-    'SmoothCorners web: default visibility, child hit-testing, hidden clip, unlayered and layered class removal, resize and shadow separation passed.',
+    'SmoothCorners web: default visibility, child hit-testing, hidden clip, unlayered and layered class removal, resize, shadow separation, and shaped keyboard focus passed.',
   )
 } finally {
   await browser?.close()
