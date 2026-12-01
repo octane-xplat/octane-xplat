@@ -1,5 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
-import { Button, SmoothCorners, View } from '@octane-xplat/ui'
+import { Button, SmoothCorners, Stack, View } from '@octane-xplat/ui'
 import type { CornerOptions } from '@octane-xplat/ui'
 
 const pill: CornerOptions = { radius: 1000, curve: 'continuous' }
@@ -8,7 +8,7 @@ const shadow = { offsetX: 0, offsetY: 4, blur: 4, spread: 2 }
 const childStyle = { width: 180, height: 44, backgroundColor: '#00ff00', boxShadow: '0px 0px 2px #123456' } as const
 
 export function App(props: { overflow: 'visible' | 'hidden' | 'clip'; enabled: boolean }) @{
-  <View style={{ width: 250, height: 260 }}>
+  <View style={{ width: 250, height: 320 }}>
     <View
       id="primitive"
       corners={props.enabled ? pill : undefined}
@@ -39,6 +39,22 @@ export function App(props: { overflow: 'visible' | 'hidden' | 'clip'; enabled: b
     >
       <View id="standalone-child" style={childStyle} />
     </SmoothCorners>
+    <Stack
+      id="scroller"
+      isScrollable
+      corners={props.enabled ? pill : undefined}
+      style={{
+        width: 160,
+        height: 64,
+        borderWidth: 2,
+        borderColor: '#185abc',
+        overflow: props.overflow,
+        backgroundColor: '#e8f0fe',
+        boxShadow: '0px 4px 4px 2px #0006',
+      }}
+    >
+      <View id="scroll-content" style={{ width: 140, height: 200, flexShrink: 0, backgroundColor: '#00ff00' }} />
+    </Stack>
     <Button
       id="pill"
       label="Save"

@@ -39,7 +39,7 @@ On AppKit, the box painter receives a Core Graphics path from Mason. It shapes
 the background, uniform solid border, solid CSS outline, and box shadow, and masks the whole view only
 while its resolved overflow is hidden. Visible overflow keeps descendants
 outside that mask. The standalone component provides explicit border and
-shadow options. GTK shapes Mason view backgrounds, uniform solid borders, solid CSS outlines, and box shadows in its widget snapshot. Hidden overflow masks the child snapshot. GTK's pointer picking limits are covered in [verification](../docs/smooth-corners-verification.md). Native Windows rejects the primitive prop.
+shadow options. GTK shapes Mason view backgrounds, uniform solid borders, solid CSS outlines, and box shadows in its widget snapshot. Hidden overflow masks the child snapshot. For a scrollable primitive, the GTK viewport remains a `Gtk.ScrolledWindow`. Its subclass wraps the original snapshot in the Mason painter and leaves measurement, scroll adjustments, and content ownership with GTK. GTK's pointer picking limits are covered in [verification](../docs/smooth-corners-verification.md). Native Windows rejects the primitive prop.
 
 ## Why Lisse
 

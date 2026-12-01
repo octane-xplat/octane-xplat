@@ -14,10 +14,12 @@ import { bindAccessibilityMapping, syncAccessibilityState } from './accessibilit
 import { bindPressKeys } from './press-keyboard.js'
 import { INTERACTIVE_FOCUS_ROLES } from './radio-keyboard.js'
 import {
+  bindCornerScrollView,
   bindMasonView,
   gtkSmoothCornerPaint,
   isMasonHostView,
   isMasonView,
+  makeCornerScrollView,
   makeMasonView,
   masonEngine,
   queueMasonLayout,
@@ -394,10 +396,7 @@ function instantiate(type: string): GtkView {
     case 'button':
       return new Gtk.Button()
     case 'scrollview':
-      return new Gtk.ScrolledWindow({
-        hscrollbar_policy: Gtk.PolicyType.NEVER,
-        vscrollbar_policy: Gtk.PolicyType.AUTOMATIC,
-      })
+      return makeCornerScrollView()
     case 'image':
     case 'svgview':
       return new Gtk.Picture({ can_shrink: true })
@@ -4725,6 +4724,8 @@ function initializeGtkNode(node: ElementNode) {
     // The layout manager's vfuncs resolve the logical node from the
     // widget — link them before props land so style writes find it.
     bindMasonView(view, node)
+  } else if (view !== null && type === 'scrollview') {
+    bindCornerScrollView(view, node)
   }
 
   if (type === 'image' || type === 'svgview') {
@@ -5019,6 +5020,8 @@ function applyCommand(container: GtkContainer, command: UniversalHostCommand) {
 
       if (node.view !== null && isMasonHostView(node.view)) {
         bindMasonView(node.view, node)
+      } else if (node.view !== null && node.type === 'scrollview') {
+        bindCornerScrollView(node.view, node)
       }
 
       node.disposePublicInstance = bindNodePublicInstance(node)

@@ -10,7 +10,7 @@ import './ui-smooth-corners.css'
 Gtk.init()
 
 const host = new Gtk.Box()
-const window = new Gtk.Window({ child: host })
+const window = new Gtk.Window({ child: host, title: 'Octane GTK Smooth Corners test', decorated: false })
 const { root, container } = createGtkRoot(host, {
   onUncaughtError(error) {
     throw error
@@ -131,6 +131,15 @@ async function run() {
   const primitive = widget('primitive')
   const standalone = widget('standalone')
   const pill = widget('pill')
+  const viewport = widget('scroller')
+  check('the scroll primitive keeps a native Gtk.ScrolledWindow', viewport instanceof Gtk.ScrolledWindow)
+  const scroll = viewport.get_vadjustment()
+  const range = scroll.get_upper() - scroll.get_page_size()
+  check('the viewport measures its real scroll range', range > 80)
+  inspect(viewport, 'visible', false)
+  scroll.set_value(27)
+  await frame()
+  check('the native viewport can scroll while shaped', scroll.get_value() === 27)
   inspect(primitive, 'visible', true)
   inspect(standalone, 'visible', false)
   check('the pill button paints a Mason shape', nodesBelow(renderTree(pill)).some(
@@ -158,8 +167,35 @@ async function run() {
   check('overflow updates preserve GTK widget identity', widget('primitive') === primitive && widget('standalone') === standalone)
   inspect(primitive, 'hidden', true)
   inspect(standalone, 'hidden', false)
+  inspect(viewport, 'hidden', false)
+  check('hiding overflow retains the scrolled widget and its adjustment',
+    widget('scroller') === viewport && viewport.get_vadjustment() === scroll)
+  check('hiding overflow preserves the scroll offset and range',
+    scroll.get_value() === 27 && scroll.get_upper() - scroll.get_page_size() === range)
+  scroll.set_value(42)
+  await frame()
+  check('a shaped hidden viewport still scrolls', scroll.get_value() === 42)
   check('the path excludes the primitive corner', !primitive.contains(1, 1))
   check('GTK picking reaches the child at the center', primitive.pick(80, 24, Gtk.PickFlags.DEFAULT) === widget('primitive-child'))
+
+  const osInput = GLib.getenv('GTK_SMOOTH_CORNERS_OS') === '1'
+  if (osInput) {
+    const [measured, bounds] = viewport.compute_bounds(window)
+    check('the shaped scroller has native window coordinates', measured)
+    print('GTK_SMOOTH_CORNERS_READY ' + JSON.stringify({
+      x: bounds.origin.x + bounds.size.width / 2,
+      y: bounds.origin.y + bounds.size.height / 2,
+      scroll: 1,
+    }))
+    for (let attempt = 0; attempt < 55 && scroll.get_value() <= 42; attempt++) {
+      await frame()
+    }
+    check('actual X11 wheel input scrolls the shaped hidden viewport', scroll.get_value() > 42)
+    for (let index = 0; index < 8; index++) {
+      await frame()
+    }
+  }
+  const settledOffset = scroll.get_value()
 
   root.render(App, { overflow: 'clip', enabled: true })
   await frame()
@@ -174,12 +210,16 @@ async function run() {
   check('removing corners restores native paint ownership', !nodesBelow(renderTree(primitive)).some(
     ({ node }) => node.get_node_type() === Gsk.RenderNodeType.FILL_NODE,
   ))
+  check('removing corners retains the scroller and its scroll state',
+    widget('scroller') === viewport && viewport.get_vadjustment() === scroll &&
+    scroll.get_value() === settledOffset && scroll.get_upper() - scroll.get_page_size() === range)
   check('removing corners restores rectangular picking', primitive.pick(1, 1, Gtk.PickFlags.DEFAULT) === widget('primitive-child'))
   root.unmount()
   window.close()
   for (const node of ownedSnapshots) native.gsk_render_node_unref(node)
   print('GTK_SMOOTH_CORNERS ' + JSON.stringify({
     checks,
+    osInput,
     gtk: [Gtk.get_major_version(), Gtk.get_minor_version(), Gtk.get_micro_version()].join('.'),
   }))
 }

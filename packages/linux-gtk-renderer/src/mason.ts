@@ -860,6 +860,7 @@ export function releaseMasonNodes(node: NodeLike) {
 // ---------------------------------------------------------------------------
 
 const nodesByView = new WeakMap<object, NodeLike>()
+const nodesByScrollView = new WeakMap<object, ElementNode>()
 const smoothCornerPaint = new WeakMap<object, GtkCornerPaint>()
 
 export function gtkSmoothCornerPaint(view: Gtk.Widget): GtkCornerPaint | undefined {
@@ -871,7 +872,7 @@ export function setGtkSmoothCorners(
   corners: number[] | null,
   paint?: GtkCornerPaintOptions,
 ): ElementNode | undefined {
-  const node = nodesByView.get(view)
+  const node = nodesByView.get(view) ?? nodesByScrollView.get(view)
   if (corners && (!node || node.destroyed)) {
     throw new Error('GTK smooth corners require a Mason view')
   }
@@ -945,6 +946,38 @@ const MasonView = GObject.registerClass(
     }
   },
 )
+
+const CornerScrollView = GObject.registerClass(
+  { GTypeName: 'XplatCornerScrollView' },
+  class XplatCornerScrollView extends (Gtk as any).ScrolledWindow {
+    vfunc_snapshot(snapshot: any) {
+      const paint = smoothCornerPaint.get(this)
+      if (paint) {
+        paint.snapshot(snapshot, () => super.vfunc_snapshot(snapshot))
+      } else {
+        super.vfunc_snapshot(snapshot)
+      }
+    }
+    vfunc_contains(x: number, y: number) {
+      return smoothCornerPaint.get(this)?.contains(x, y) ?? super.vfunc_contains(x, y)
+    }
+  },
+)
+
+/** Keep the real GTK scroller as the public viewport, including its native
+ * adjustments, scrollbars, and child layout. */
+export function makeCornerScrollView(): GtkView {
+  return new CornerScrollView({
+    hscrollbar_policy: Gtk.PolicyType.NEVER,
+    vscrollbar_policy: Gtk.PolicyType.AUTOMATIC,
+  })
+}
+
+export function bindCornerScrollView(view: Gtk.Widget, node: ElementNode): void {
+  if (view instanceof CornerScrollView) {
+    nodesByScrollView.set(view, node)
+  }
+}
 
 type GtkView = any
 

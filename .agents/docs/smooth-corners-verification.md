@@ -54,7 +54,7 @@ conversion. This checks the engine and typelib before a widget uses the path.
 bun run turbo run test:mason-corners:gtk --filter=@octane-xplat/linux-gtk
 ```
 
-The [GTK widget fixture](../../packages/linux-gtk-renderer/test/fixtures/src/ui-smooth-corners-main.ts) inspects GSK render nodes for a shaped gradient, a uniform border, blurred shadows, child clipping, and a pill's authored focus outline. It checks curved `overflow: hidden` and padding-box `overflow: clip`, including stylesheet rules and shadows outside both clips. It uses real GTK focus and calls the native pick API. Programmatic focus and picks are separate from OS input.
+The [GTK widget fixture](../../packages/linux-gtk-renderer/test/fixtures/src/ui-smooth-corners-main.ts) inspects GSK render nodes for a shaped gradient, a uniform border, blurred shadows, child clipping, and a pill's authored focus outline. It checks curved `overflow: hidden` and padding-box `overflow: clip`, including stylesheet rules and shadows outside both clips. It verifies a scrollable Stack’s native adjustments, range, and retained offset through corner and overflow changes. With the X11 driver enabled, a real wheel event scrolls the shaped hidden viewport. Focus and pick assertions use GTK APIs.
 
 GTK 4.18.6 picks descendants before calling the parent widget's `contains` vfunc. A runtime probe saw a child remain pickable in a corner excluded by the Mason path. The built-in ancestor pick clip uses GTK's rounded padding box. The Xplat shape uses GSK snapshot clipping, so a child can still receive pointer input in a visually clipped corner. The rendered shadow and outline stay outside the child clip. [GTK picking implementation](https://github.com/GNOME/gtk/blob/4.18.6/gtk/gtkwidget.c#L9697-L9772)
 

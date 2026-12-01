@@ -587,12 +587,19 @@ function registerClass(options,klass){
   if(typeof options==='function'){klass=options;options={}}
   const parent=Object.getPrototypeOf(klass),ref=parent.__ref,record=data[ref.ns][ref.name]
   const query=new _GTypeQuery();g_type_query(parent.__gtype,query)
+  const virtualOverrides=[]
+  for(const name of Object.getOwnPropertyNames(klass.prototype)){
+    if(!name.startsWith('vfunc_')){continue}
+    const virtual=name.slice(6)
+    let owner=record
+    while(!owner.vfuncs?.[virtual]&&owner.parent){owner=data[owner.parent.ns][owner.parent.name]}
+    const info=owner.vfuncs?.[virtual]
+    if(!info){throw Error(`Unsupported inherited vfunc ${ref.ns}.${ref.name}.${virtual}`)}
+    virtualOverrides.push({name,virtual,owner,info})
+  }
   const owned=[]
   const init=classPointer=>{
-    for(const name of Object.getOwnPropertyNames(klass.prototype)){
-      if(!name.startsWith('vfunc_')){continue}
-      const virtual=name.slice(6);let owner=record;while(!owner.vfuncs?.[virtual]&&owner.parent){owner=data[owner.parent.ns][owner.parent.name];}const info=owner.vfuncs?.[virtual]
-      if(!info){throw Error(`Unsupported inherited vfunc ${ref.ns}.${ref.name}.${virtual}`)}
+    for(const {name,virtual,owner,info} of virtualOverrides){
       const cb=(self,...args)=>{
         const instance=wrapObject(self,klass.__ref)
         const inputs=[],outputs=[]
@@ -610,8 +617,20 @@ function registerClass(options,klass){
   installGType(klass,gtype);Object.defineProperty(klass,'__ref',{value:ref})
   permanent.callbacks.add(init);owned.forEach(f=>permanent.callbacks.add(f))
   // super.vfunc_focus must call the actual parent's slot rather than recurse.
-  if(record.classStruct){const parentPointer=g_type_class_ref(parent.__gtype);const native=new interop.Reference(rawCtor(record.classStruct.ns,record.classStruct.name),parentPointer).value
+  let parentPointer
+  if(record.classStruct){parentPointer=g_type_class_ref(parent.__gtype);const native=new interop.Reference(rawCtor(record.classStruct.ns,record.classStruct.name),parentPointer).value
     for(const [name,info]of Object.entries(record.vfuncs??{})){if(!parent.prototype['vfunc_'+name]){parent.prototype['vfunc_'+name]=function(...args){return fromNative(native[name](this.__native,...args.map(pointer)),info.returns)}}}
+  }
+  // Some immediate parents have opaque class structs, even when they
+  // override a slot declared by an ancestor. Chain to the immediate
+  // parent's class pointer using the ancestor's known slot layout.
+  for(const {name,virtual,owner,info} of virtualOverrides){
+    if(Object.hasOwn(parent.prototype,name)){continue}
+    parentPointer??=g_type_class_ref(parent.__gtype)
+    const native=new interop.Reference(rawCtor(owner.classStruct.ns,owner.classStruct.name),parentPointer).value
+    Object.defineProperty(parent.prototype,name,{value:function(...args){
+      return fromNative(native[virtual](this.__native,...args.map(pointer)),info.returns)
+    },writable:true})
   }
   return klass
 }

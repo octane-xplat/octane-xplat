@@ -150,7 +150,7 @@ export function TripActions(props: { save: () => void }) {
 
 Built-in scrollable surfaces keep their scroll behavior. Omitting `corners`
 restores the usual border radius and overflow. Native Windows rejects the prop.
-On GTK, use it on Mason-backed surfaces such as `View` and `Button`.
+On GTK, use it on Mason-backed surfaces such as `View` and `Button`, or on a native scrollable `Stack` as shown below.
 
 ```tsx
 import { Stack, Text } from '@octane-xplat/ui'

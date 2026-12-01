@@ -1,6 +1,6 @@
 ### Use smooth corners on Linux GTK
 
-Use `corners` on a GTK `View` or `Button`, or import `SmoothCorners` to set an explicit border and shadow. Mason shapes the background, uniform solid borders, shadows, and solid outlines. Set `overflow: 'hidden'` to clip child drawing while keeping the outer shadow visible. GTK can still send pointer input to a child in a clipped corner.
+Use `corners` on a GTK `View`, `Button`, or scrollable `Stack`. Import `SmoothCorners` to set an explicit border and shadow. Mason shapes the background, uniform solid borders, shadows, and solid outlines. Set `overflow: 'hidden'` to clip child drawing while keeping the outer shadow visible. GTK can still send pointer input to a child in a clipped corner.
 
 ```tsx
 import { Button } from '@octane-xplat/ui'
