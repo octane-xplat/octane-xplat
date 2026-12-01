@@ -78,6 +78,9 @@ export function Card() @{
 }
 ```
 
+Use **Filter tweaks** to find a tweak by name or show every tweak in a named
+group. Tweaks and Styles remember their own filters when you switch tabs.
+
 Edits apply live to every mounted instance. When you have unsaved changes,
 click **Save to source** to write the new values back to the source literals.
 **Revert** drops unsaved value edits and returns to the literals in your files.

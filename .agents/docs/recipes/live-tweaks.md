@@ -33,9 +33,10 @@ Bamboo style drafts preview on web only.
   Tweaks and Styles at the start of the tab row. Open an editor, select a
   backend when several exist, and read the empty state when none is running.
   In Styles, pick an element before editing and show only its matched sources.
+  Filter Tweaks by name or group and retain each editor’s query when switching tabs.
 - AC4: Persist edits: Save writes source literals and style sites back to
   files for the selected editor only, including unmounted entries; Revert
-  discards only that editor's drafts. Property/pick filters do not narrow Save.
+  discards only that editor's drafts. Tweak, property, and pick filters do not narrow Save.
   Production bundles contain no tweaks client or instrumentation.
 - AC5: A package ships a devtools panel via `octaneXplat.devtoolsPanel`
   plus a `defineDevtoolsPanel` module (or several subpaths for several tabs); the selected project build discovers it from

@@ -35,8 +35,7 @@
 .panel-section-heading { min-height: 26px; }
 .panel-tweak-group { gap: 4px; }
 .panel-tweak-group + .panel-tweak-group { margin-top: 8px; }
-.panel-entry,
-.panel-style-property { gap: 6px; border-left-width: 2px; border-left-color: transparent; padding-left: 6px; }
+.panel-entry { gap: 6px; border-left-width: 2px; border-left-color: transparent; padding-left: 6px; }
 .panel-entry-dirty { border-left-color: var(--dt-color-tab-active); }
 .panel-row { min-height: 30px; }
 .panel-code,

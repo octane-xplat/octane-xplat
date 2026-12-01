@@ -17,6 +17,7 @@ import {
   useTheme,
   View,
   VStack,
+  type Renderable,
   type TextInputHandle,
   type ScrollableAreaHandle,
 } from '@octane-xplat/ui'
@@ -166,6 +167,60 @@ function Action(props: {
   )
 }
 
+function EditorRow(props: {
+  label: string
+  id?: string
+  labelId?: string
+  controlId?: string
+  dirty?: boolean
+  deleted?: boolean
+  disabled?: boolean
+  onRevert?: () => void
+  revertId?: string
+  restoreLabel?: boolean
+  onDelete?: () => void
+  deleteId?: string
+  feedback?: Renderable
+  children?: Renderable
+}) @{
+  <VStack id={props.id} className={['panel-entry', props.dirty && 'panel-entry-dirty']}>
+    <HStack className="panel-row">
+      <Text
+        id={props.labelId}
+        className={['panel-property-name', props.deleted && 'panel-property-name--deleted']}
+        maxLines={1}
+      >
+        {props.label}
+      </Text>
+      <HStack id={props.controlId} className="panel-control">
+        {props.children}
+      </HStack>
+      @if (props.onRevert) {
+        <Action
+          id={props.revertId}
+          label={`${props.restoreLabel ? 'Restore' : 'Revert'} ${props.label}`}
+          icon={tabler.revert}
+          iconOnly
+          disabled={props.disabled}
+          onPress={props.onRevert}
+        />
+      } @else if (props.onDelete) {
+        <Action
+          id={props.deleteId}
+          label={`Delete ${props.label}`}
+          icon={tabler.trash}
+          iconOnly
+          disabled={props.disabled}
+          onPress={props.onDelete}
+        />
+      } @else {
+        <View className="panel-action-slot" />
+      }
+    </HStack>
+    {props.feedback}
+  </VStack>
+}
+
 function TweakRow(props: {
   model: TweaksPanelModel
   entry: PanelEntry
@@ -180,98 +235,101 @@ function TweakRow(props: {
   const shown = invalidColor ?? String(current)
   const numeric = e.input.type === 'number' ? e.input : null
 
-  return (
-    <VStack id={`row-${e.id}`} className={['panel-entry', e.dirty && 'panel-entry-dirty']}>
-      <HStack className="panel-row">
-        <Text className="panel-property-name" maxLines={1}>
-          {e.name}
-        </Text>
-        <HStack id={`control-${e.id}`} className="panel-control">
-          @if (numeric) {
-            <ValueNumber
-              min={numeric.min}
-              max={numeric.max}
-              step={numeric.step}
-              value={Number(current)}
-              label={e.name}
-              disabled={props.disabled}
-              onValueChange={(value) => model.set(e.id, value)}
-            />
-          } @else if (e.input.type === 'boolean') {
-            <DevtoolsSwitch
-              value={Boolean(current)}
-              onChange={(v: boolean) => model.set(e.id, v)}
-              isDisabled={props.disabled}
-              accessibilityLabel={e.name}
-            />
-          } @else if (e.input.type === 'select') {
-            const options = e.input.options
-            const idFor = (option: number | string) => `${typeof option}:${option}`
-
-            <ValueChoices
-              label={e.name}
-              value={String(current)}
-              selectedId={typeof current === 'boolean' ? undefined : idFor(current)}
-              disabled={props.disabled}
-              options={options.map((option) => ({
-                id: idFor(option),
-                label: String(option),
-                value: String(option),
-              }))}
-              onChange={() => {}}
-              onSelect={({ id }) => {
-                const option = options.find((value) => idFor(value) === id)
-                if (option !== undefined) model.set(e.id, option)
-              }}
-              onPreview={(_, option) => {
-                const value = option && options.find((value) => idFor(value) === option.id)
-                model.previewTweak(e.id, value ?? null)
-              }}
-            />
-          } @else if (e.input.type === 'color') {
-            <ValueColor
-              label={e.name}
-              value={shown}
-              disabled={props.disabled}
-              onChange={(value) => {
-                setInvalidColor(HEX_COLOR_RE.test(value) ? null : value)
-                if (HEX_COLOR_RE.test(value)) model.set(e.id, value)
-              }}
-              onPreview={(value) => model.previewTweak(e.id, value)}
-            />
-          } @else {
-            <ValueText
-              label={e.name}
-              value={String(current)}
-              disabled={props.disabled}
-              onChange={(value) => model.set(e.id, value)}
-            />
-          }
-        </HStack>
-        {e.dirty ? (
-          <Action
-            id={`revert-${e.id}`}
-            label={`Revert ${e.name}`}
-            icon={tabler.revert}
-            iconOnly
-            disabled={props.disabled}
-            onPress={() => {
-              setInvalidColor(null)
-              model.revert(e.id)
-            }}
-          />
-        ) : (
-          <View className="panel-action-slot" />
-        )}
-      </HStack>
+  const feedback = (
+    <>
       @if (invalidColor !== null) {
         <Text className="panel-error">Enter a hex color.</Text>
       }
-      {!e.writable ? (
+      @if (!e.writable) {
         <Text className="panel-note">Live only — {e.reason ?? 'not a literal'}</Text>
-      ) : null}
-    </VStack>
+      }
+    </>
   )
+
+  <EditorRow
+    id={`row-${e.id}`}
+    controlId={`control-${e.id}`}
+    label={e.name}
+    dirty={e.dirty}
+    disabled={props.disabled}
+    revertId={`revert-${e.id}`}
+    onRevert={
+      e.dirty
+        ? () => {
+            setInvalidColor(null)
+            model.revert(e.id)
+          }
+        : undefined
+    }
+    {feedback}
+  >
+    @if (numeric) {
+      <ValueNumber
+        min={numeric.min}
+        max={numeric.max}
+        step={numeric.step}
+        value={Number(current)}
+        label={e.name}
+        disabled={props.disabled}
+        onValueChange={(value) => model.set(e.id, value)}
+      />
+    } @else if (e.input.type === 'boolean') {
+      <DevtoolsSwitch
+        value={Boolean(current)}
+        onChange={(v: boolean) => model.set(e.id, v)}
+        isDisabled={props.disabled}
+        accessibilityLabel={e.name}
+      />
+    } @else if (e.input.type === 'select') {
+      const options = e.input.options
+      const idFor = (option: number | string) => `${typeof option}:${option}`
+
+      <ValueChoices
+        label={e.name}
+        value={String(current)}
+        selectedId={typeof current === 'boolean' ? undefined : idFor(current)}
+        disabled={props.disabled}
+        options={options.map((option) => ({
+          id: idFor(option),
+          label: String(option),
+          value: String(option),
+        }))}
+        onChange={() => {}}
+        onSelect={({ id }) => {
+          const option = options.find((value) => idFor(value) === id)
+
+          if (option !== undefined) {
+            model.set(e.id, option)
+          }
+        }}
+        onPreview={(_, option) => {
+          const value = option && options.find((value) => idFor(value) === option.id)
+
+          model.previewTweak(e.id, value ?? null)
+        }}
+      />
+    } @else if (e.input.type === 'color') {
+      <ValueColor
+        label={e.name}
+        value={shown}
+        disabled={props.disabled}
+        onChange={(value) => {
+          setInvalidColor(HEX_COLOR_RE.test(value) ? null : value)
+          if (HEX_COLOR_RE.test(value)) {
+            model.set(e.id, value)
+          }
+        }}
+        onPreview={(value) => model.previewTweak(e.id, value)}
+      />
+    } @else {
+      <ValueText
+        label={e.name}
+        value={String(current)}
+        disabled={props.disabled}
+        onChange={(value) => model.set(e.id, value)}
+      />
+    }
+  </EditorRow>
 }
 
 function TweakGroup(props: {
@@ -279,12 +337,13 @@ function TweakGroup(props: {
   group: string
   view: EditorViewState
   entries: PanelEntry[]
-  showTarget: boolean
+  filtering: boolean
   disabled: boolean
   motionSessionId?: string
   motionRate?: number
 }) @{
   const [open, setOpen] = useState(() => !props.view.collapsed.has(props.group))
+  const expanded = props.filtering || open
   const dirty = props.entries.filter((e) => e.dirty).length
 
   return (
@@ -292,8 +351,9 @@ function TweakGroup(props: {
       <HStack className="panel-section-heading">
         <Action
           label={props.group}
-          icon={open ? tabler.chevronDown : tabler.chevronRight}
-          expanded={open}
+          icon={expanded ? tabler.chevronDown : tabler.chevronRight}
+          expanded={expanded}
+          disabled={props.filtering}
           className="panel-disclosure"
           onPress={() => {
             if (open) {
@@ -305,36 +365,25 @@ function TweakGroup(props: {
             setOpen(!open)
           }}
         />
-        @if (!open && dirty) {
+        @if (!expanded && dirty) {
           <Text className="panel-note">{`${dirty} modified`}</Text>
         }
-        @if (props.showTarget) {
-          <PanelTarget model={props.model} />
-        }
       </HStack>
-      @if (open) {
+      @if (expanded) {
         <>
           @if (props.motionSessionId) {
             const sessionId = props.motionSessionId
 
-            <VStack className="panel-entry">
-              <HStack className="panel-row">
-                <Text className="panel-property-name" maxLines={1}>
-                  Slow animations
-                </Text>
-                <HStack className="panel-control">
-                  <DevtoolsSwitch
-                    accessibilityLabel="Slow animations"
-                    value={props.motionRate !== undefined && props.motionRate < 1}
-                    isDisabled={props.motionRate === undefined}
-                    onChange={(slow) =>
-                      props.model.requestMotionRate(sessionId, slow ? 0.25 : 1)
-                    }
-                  />
-                </HStack>
-                <View className="panel-action-slot" />
-              </HStack>
-            </VStack>
+            <EditorRow label="Slow animations">
+              <DevtoolsSwitch
+                accessibilityLabel="Slow animations"
+                value={props.motionRate !== undefined && props.motionRate < 1}
+                isDisabled={props.motionRate === undefined}
+                onChange={(slow) =>
+                  props.model.requestMotionRate(sessionId, slow ? 0.25 : 1)
+                }
+              />
+            </EditorRow>
           }
           {props.entries.map((entry) => (
             <TweakRow
@@ -610,7 +659,9 @@ function StylePropRow(props: {
 }) @{
   const input = useRef<TextInputHandle | null>(null)
   const model = props.model
+
   useStore(model.tick$)
+
   const site = props.site
   const key = props.path.join('.')
   const prop = site.properties.find((p) => p.path.join('.') === key)
@@ -643,61 +694,41 @@ function StylePropRow(props: {
     }
   }, [props.focus])
 
-  return (
-    <HStack
-      className={['panel-row', 'panel-style-property', (changed || deleted) && 'panel-entry-dirty']}
-    >
-      <Text
-        id={`style-path-${site.id}-${key}`}
-        className={['panel-property-name', deleted && 'panel-property-name--deleted']}
-        maxLines={1}
-      >
-        {key}
-      </Text>
-      <HStack className="panel-control">
-        <StyleValueEditor
-          property={props.path.at(-1) ?? key}
-          inputRef={input}
-          autoOpen={props.focus && editable}
-          label={`${key}${dynamic ? ' (dynamic, read only)' : deleted ? ' (deleted)' : added ? ' (added)' : ''}`}
-          value={dynamic ? 'dynamic' : value == null ? '' : String(value)}
-          disabled={!editable}
-          colors={site.kind === 'bamboo' ? model.editorTokens.colors : []}
-          fonts={site.kind === 'bamboo' ? model.editorTokens.fonts : []}
-          writeToken={
-            site.kind === 'bamboo' && model.editorTokens.canWrite
-              ? (edit) => model.writeEditorToken(edit)
-              : undefined
-          }
-          tokenMessage={model.editorTokenMessage}
-          onChange={(next) => model.styleSet(site.id, props.path, next)}
-          onPreview={(next) => model.previewStyle(site.id, props.path, next)}
-          onDelete={() => model.styleDelete(site.id, props.path)}
-        />
-      </HStack>
-      {dynamic || !site.writable ? (
-        <View className="panel-action-slot" />
-      ) : deleted || changed ? (
-        <Action
-          id={`style-undo-${site.id}-${key}`}
-          label={`Restore ${key}`}
-          icon={tabler.revert}
-          iconOnly
-          disabled={props.disabled}
-          onPress={() => model.styleRestore(site.id, props.path)}
-        />
-      ) : (
-        <Action
-          id={`style-delete-${site.id}-${key}`}
-          label={`Delete ${key}`}
-          icon={tabler.trash}
-          iconOnly
-          disabled={props.disabled}
-          onPress={() => model.styleDelete(site.id, props.path)}
-        />
-      )}
-    </HStack>
-  )
+  const canEdit = !dynamic && site.writable
+  const dirty = changed || deleted
+
+  <EditorRow
+    label={key}
+    labelId={`style-path-${site.id}-${key}`}
+    {deleted}
+    {dirty}
+    disabled={props.disabled}
+    restoreLabel
+    revertId={`style-undo-${site.id}-${key}`}
+    onRevert={canEdit && dirty ? () => model.styleRestore(site.id, props.path) : undefined}
+    deleteId={`style-delete-${site.id}-${key}`}
+    onDelete={canEdit && !dirty ? () => model.styleDelete(site.id, props.path) : undefined}
+  >
+    <StyleValueEditor
+      property={props.path.at(-1) ?? key}
+      inputRef={input}
+      autoOpen={props.focus && editable}
+      label={`${key}${dynamic ? ' (dynamic, read only)' : deleted ? ' (deleted)' : added ? ' (added)' : ''}`}
+      value={dynamic ? 'dynamic' : value == null ? '' : String(value)}
+      disabled={!editable}
+      colors={site.kind === 'bamboo' ? model.editorTokens.colors : []}
+      fonts={site.kind === 'bamboo' ? model.editorTokens.fonts : []}
+      writeToken={
+        site.kind === 'bamboo' && model.editorTokens.canWrite
+          ? (edit) => model.writeEditorToken(edit)
+          : undefined
+      }
+      tokenMessage={model.editorTokenMessage}
+      onChange={(next) => model.styleSet(site.id, props.path, next)}
+      onPreview={(next) => model.previewStyle(site.id, props.path, next)}
+      onDelete={() => model.styleDelete(site.id, props.path)}
+    />
+  </EditorRow>
 }
 
 function StyleSite(props: {
@@ -823,7 +854,7 @@ function PanelHeader(props: { model: TweaksPanelModel }) @{
   const snap = model.snapshot()
   const connected = snap.status === 'connected'
 
-  if (!model.backends.length || model.scope === 'styles' || (connected && snap.entries.length)) {
+  if (!model.backends.length || model.scope === 'styles' || connected) {
     return null
   }
 
@@ -934,11 +965,22 @@ function PanelContent(props: { model: TweaksPanelModel; view: EditorViewState })
   }, [connected, props.view])
 
   const disabled = !connected || snap.saving
-  const groups = model.groupedEntries()
+  const filter = query.trim().toLowerCase()
+  const matches = (name: string) => name.toLowerCase().includes(filter)
+  const tweakGroups = model.groupedEntries()
   const motionSessionId = model.motionSession?.sessionId
-  if (motionSessionId && !groups.some(({ group }) => group === FRAMEWORK_GROUP)) {
-    groups.unshift({ group: FRAMEWORK_GROUP, entries: [] })
+  const showMotion = motionSessionId && (matches(FRAMEWORK_GROUP) || matches('Slow animations'))
+
+  if (showMotion && !tweakGroups.some(({ group }) => group === FRAMEWORK_GROUP)) {
+    tweakGroups.unshift({ group: FRAMEWORK_GROUP, entries: [] })
   }
+
+  const groups = tweakGroups
+    .map(({ group, entries }) => ({
+      group,
+      entries: matches(group) ? entries : entries.filter(({ name }) => matches(name)),
+    }))
+    .filter(({ group, entries }) => entries.length || (group === FRAMEWORK_GROUP && showMotion))
 
   useEffect(() => {
     if (motionSessionId) {
@@ -957,47 +999,60 @@ function PanelContent(props: { model: TweaksPanelModel; view: EditorViewState })
 
   return (
     <>
-      @if (model.scope === 'styles' && model.backends.length > 0) {
+      @if (
+        model.backends.length > 0 &&
+        (model.scope === 'styles' || connected)
+      ) {
+        const styles = model.scope === 'styles'
+        const label = styles ? 'Filter properties' : 'Filter tweaks'
+
         <HStack className="panel-toolbar panel-style-toolbar">
-          @if (model.selectedElement) {
+          @if (!styles || model.selectedElement) {
             <HStack className="panel-input-frame panel-property-filter">
               <TextInput
-                id="style-filter"
+                id={styles ? 'style-filter' : 'tweak-filter'}
                 className="panel-field"
                 size="sm"
                 value={query}
-                placeholder="Filter properties"
-                accessibilityLabel="Filter properties"
+                placeholder={label}
+                accessibilityLabel={label}
                 onChange={(value) => {
                   props.view.query = value
                   setQuery(value)
                 }}
-                onSubmit={() => {
-                  // The map can hold a handle whose row already unmounted —
-                  // focus() on it throws, so take the first live handle.
-                  for (const [key, handle] of inputs.current) {
-                    try {
-                      handle.focus()
-                      break
-                    } catch {
-                      inputs.current.delete(key)
-                    }
-                  }
-                }}
+                onSubmit={
+                  styles
+                    ? () => {
+                        // Skip a handle whose row unmounted before its ref was cleared.
+                        for (const [key, handle] of inputs.current) {
+                          try {
+                            handle.focus()
+                            break
+                          } catch {
+                            inputs.current.delete(key)
+                          }
+                        }
+                      }
+                    : undefined
+                }
               />
             </HStack>
           } @else {
             <View className="panel-spacer" />
           }
           <PanelTarget {model} />
-          <Action
-            id="pick"
-            label={snap.picking ? 'Cancel pick' : 'Pick element'}
-            icon={tabler.crosshair}
-            active={snap.picking}
-            disabled={disabled || !snap.clients.some((client) => client.label === 'web')}
-            onPress={() => model.pick(!snap.picking)}
-          />
+          @if (styles) {
+            <Action
+              id="pick"
+              label={snap.picking ? 'Cancel pick' : 'Pick element'}
+              icon={tabler.crosshair}
+              active={snap.picking}
+              disabled={
+                disabled || !snap.clients.some((client) => client.label === 'web')
+              }
+              onPress={() => model.pick(!snap.picking)}
+            />
+          }
         </HStack>
       }
       <ScrollableArea
@@ -1027,18 +1082,29 @@ function PanelContent(props: { model: TweaksPanelModel; view: EditorViewState })
               No tweaks on screen. Open a screen that calls useTweak.
             </Text>
           ) : null}
+          @if (
+            connected &&
+            model.scope === 'tweaks' &&
+            filter &&
+            groups.length === 0 &&
+            (snap.entries.length || motionSessionId)
+          ) {
+            <Text className="panel-note panel-empty">No tweaks match your filter.</Text>
+          }
           {groups.length ? (
             <VStack className="panel-section">
-              {groups.map((g, index) => (
+              {groups.map((g) => (
                 <TweakGroup
                   key={g.group}
                   model={props.model}
                   group={g.group}
                   view={props.view}
                   entries={g.entries}
-                  showTarget={index === 0 && connected}
+                  filtering={Boolean(filter)}
                   disabled={disabled}
-                  motionSessionId={g.group === FRAMEWORK_GROUP ? motionSessionId : undefined}
+                  motionSessionId={
+                    g.group === FRAMEWORK_GROUP && showMotion ? motionSessionId : undefined
+                  }
                   motionRate={g.group === FRAMEWORK_GROUP ? model.motionRate : undefined}
                 />
               ))}
