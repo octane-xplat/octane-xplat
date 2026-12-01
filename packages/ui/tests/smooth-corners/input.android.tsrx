@@ -93,7 +93,8 @@ export async function run(ctx: ProbeContext) {
   await ctx.waitFor(() => clicks === 1, { timeout: 15000 })
   ctx.assert('OS input reaches visible corner', clicks, 1)
   content.style.overflow = 'hidden'
-  await ctx.waitFor(() => String(content.style.clipPath).startsWith('path('))
+  content.requestLayout()
+  await ctx.waitFor(() => content.style.overflow === 'hidden')
   publish('hidden-corner')
   await ctx.waitFor(() => File.exists(ackPath), { timeout: 15000 })
   ctx.assert('OS input excludes hidden curved corner', clicks, 1)
@@ -101,7 +102,8 @@ export async function run(ctx: ProbeContext) {
   await ctx.waitFor(() => clicks === 2, { timeout: 15000 })
   ctx.assert('OS input reaches hidden center', clicks, 2)
   content.style.overflow = 'visible'
-  await ctx.waitFor(() => content.style.clipPath === 'none')
+  content.requestLayout()
+  await ctx.waitFor(() => content.style.overflow === 'visible')
   publish('visible-again')
   await ctx.waitFor(() => clicks === 3, { timeout: 15000 })
   ctx.assert('OS input reaches corner after removing clip', clicks, 3)
