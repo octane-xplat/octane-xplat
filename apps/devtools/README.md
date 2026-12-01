@@ -50,8 +50,9 @@ bun run turbo run dev:web --filter=@octane-xplat/devtools-desktop -- --mode floa
 
 Press **Alt+Shift+L** to open the preloaded panel for the simulated storefront.
 Run **Refresh catalog**, then open **Tweaks** and click the **Accent** swatch.
-The picker opens inside the floating panel’s shadow root. Close the panel and
-**Alt+Shift+click** the catalog card to open **Styles** for that element.
+The picker opens inside the floating panel’s shadow root. Use the chevron to
+move the panel to the opposite edge and **X** to close it. **Alt+Shift+click**
+the catalog card to reopen **Styles** for that element.
 
 Run the smoke test against the preview while Vite is running.
 

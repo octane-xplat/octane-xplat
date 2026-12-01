@@ -18,8 +18,21 @@
   border-bottom: 1px solid var(--dt-color-border);
 }
 
-.floating-close {
-  font: inherit;
+.floating-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.floating-control.vx-button {
+  border-radius: 50%;
+  background-color: transparent;
+  background-image: none;
+}
+
+@media (hover: hover) {
+  .floating-control.vx-button:hover {
+    background-color: var(--dt-color-surface-hover);
+  }
 }
 
 .floating-shell > .dt-root {

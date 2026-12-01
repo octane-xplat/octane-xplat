@@ -33,6 +33,34 @@ try {
 
   await card.focus()
   await page.keyboard.press('Alt+Shift+l')
+
+  const close = host.getByRole('button', { name: 'Close panel', exact: true })
+  const moveLeft = host.getByRole('button', { name: 'Move panel to left edge', exact: true })
+  const moveRight = host.getByRole('button', { name: 'Move panel to right edge', exact: true })
+
+  await close.waitFor()
+  assert.equal(await close.locator('svg').count(), 1)
+  assert.equal(await close.evaluate((node) => node.textContent.trim()), '')
+  assert.deepEqual(
+    await close.evaluate((node) => {
+      const { width, height, backgroundColor, borderRadius } = getComputedStyle(node)
+
+      return [width === height, backgroundColor, borderRadius]
+    }),
+    [true, 'rgba(0, 0, 0, 0)', '50%'],
+  )
+
+  await close.hover()
+  assert.notEqual(
+    await close.evaluate((node) => getComputedStyle(node).backgroundColor),
+    'rgba(0, 0, 0, 0)',
+  )
+
+  await moveLeft.click()
+  assert.equal(await host.evaluate((node) => node.getBoundingClientRect().left), 16)
+  await moveRight.click()
+  assert.equal(await host.evaluate((node) => innerWidth - node.getBoundingClientRect().right), 16)
+  await moveLeft.click()
   await host.getByRole('button', { name: /Run Refresh catalog/ }).click()
   await host.getByRole('button', { name: /Run Refresh catalog.*, Succeeded/ }).waitFor()
   await host.getByRole('tab', { name: 'Tweaks', exact: true }).click()
@@ -51,13 +79,14 @@ try {
   assert.equal(await page.evaluate(() => !!document.querySelector('.panel-editor-popover')), false)
   await page.keyboard.press('Escape')
   await picker.waitFor({ state: 'hidden' })
-  await host.getByRole('button', { name: 'Close panel' }).click()
+  await close.click()
   assert.equal(await card.evaluate((node) => node === document.activeElement), true)
   await card.click({ modifiers: ['Alt', 'Shift'] })
   await host.getByRole('textbox', { name: 'Filter properties' }).waitFor()
+  assert.equal(await host.evaluate((node) => node.getBoundingClientRect().left), 16)
   assert.deepEqual(errors, [])
   console.log(
-    'Floating shortcut, action invocation, shadow-root color picker, focus restoration, and element inspection passed.',
+    'Floating shortcuts, header controls, side switching, action invocation, shadow-root color picker, focus restoration, and element inspection passed.',
   )
 } finally {
   await browser.close()

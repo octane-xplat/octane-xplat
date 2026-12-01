@@ -1,14 +1,50 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
 import { createIsolet } from '@alloc/isolet'
 import { App } from '@octane-xplat/devtools/panel'
-import { applyThemeClasses } from '@octane-xplat/ui'
-import { createRoot } from 'octane'
+import { applyThemeClasses, IconButton } from '@octane-xplat/ui'
+import { createRoot, useState } from 'octane'
 import { installDevtoolsShortcuts } from '../../../packages/cli/src/mcp/devtools-shortcuts.web'
 import floating from './floating.css?inline'
 import { shadowStyles } from './floating-styles'
 import plugins from 'virtual:octane-devtools-panels'
 import { createPreviewHub, previewRecord } from './hub'
 import { previewElement } from './tweaks'
+
+function FloatingHeader(props: {
+  onMove: (edge: 'left' | 'right') => void
+  onClose: () => void
+}) @{
+  const [edge, setEdge] = useState<'left' | 'right'>('right')
+  const destination = edge === 'right' ? 'left' : 'right'
+  const moveLabel = `Move panel to ${destination} edge`
+
+  <header class="floating-title">
+    <strong>DevTools</strong>
+    <div class="floating-controls">
+      <IconButton
+        className="floating-control"
+        icon={destination === 'left' ? 'xplat-chevron-left' : 'xplat-chevron-right'}
+        label={moveLabel}
+        tooltip={moveLabel}
+        size="sm"
+        variant="ghost"
+        onPress={() => {
+          props.onMove(destination)
+          setEdge(destination)
+        }}
+      />
+      <IconButton
+        className="floating-control floating-close"
+        icon="xplat-close"
+        label="Close panel"
+        tooltip="Close panel"
+        size="sm"
+        variant="ghost"
+        onPress={props.onClose}
+      />
+    </div>
+  </header>
+}
 
 export function preloadFloatingDevtools() {
   const hub = createPreviewHub()
@@ -54,12 +90,17 @@ export function preloadFloatingDevtools() {
 
       root.render(
         <>
-          <header class="floating-title">
-            <strong>DevTools</strong>
-            <button class="floating-close" type="button" onClick={close}>
-              Close panel
-            </button>
-          </header>
+          <FloatingHeader
+            onClose={close}
+            onMove={(edge) => {
+              const host = isolate.host
+
+              if (host) {
+                host.style.left = edge === 'left' ? '16px' : 'auto'
+                host.style.right = edge === 'right' ? '16px' : 'auto'
+              }
+            }}
+          />
           <App record={previewRecord} {plugins} {socket} onPresent={present} />
         </>,
       )
