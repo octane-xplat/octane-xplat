@@ -56,6 +56,8 @@ python3 tools/linux-runtime-release/stage-runtime-bundle.py \
   --licenses /path/to/licenses --output /path/to/new-payload
 ```
 
+When the Mason GTK facade adds a function, regenerate `metadata/xplatmason.bin` from the matching facade header on each architecture. Export its GI record from the new typelib and carry it into the common schema for both archives. The beta.15 path binding uses the `@nativescript/linux@0.1.0-alpha.8` metadata generator. The runtime executable and unrelated SDK metadata retained their existing pins.
+
 The payload includes the executable, its metadata and libraries, the GI schema, ICU data, notices, and TypeScript declarations. `manifest.json` records the architecture and SHA-256 of each file. Pass the staged `icu/` directory as `ICU_DATA` when running the executable directly. Pass `--archive /path/to/<arch>.tar.gz` to also write a release archive with stable entry order, ownership, permissions, and timestamps.
 
 ### Stage the runtime pair for the renderer package

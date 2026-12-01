@@ -54,11 +54,11 @@ conversion. This checks the engine and typelib before a widget uses the path.
 bun run turbo run test:mason-corners:gtk --filter=@octane-xplat/linux-gtk
 ```
 
-The GJS [GTK widget fixture](../../packages/linux-gtk-renderer/test/fixtures/src/ui-smooth-corners-main.ts) inspects GSK render nodes for a shaped gradient, a uniform border, blurred shadows, child clipping, and a pill's authored focus outline. It checks curved `overflow: hidden` and padding-box `overflow: clip`, including stylesheet rules and shadows outside both clips. It uses real GTK focus and calls the native pick API. Programmatic focus and picks are separate from OS input.
+The [GTK widget fixture](../../packages/linux-gtk-renderer/test/fixtures/src/ui-smooth-corners-main.ts) inspects GSK render nodes for a shaped gradient, a uniform border, blurred shadows, child clipping, and a pill's authored focus outline. It checks curved `overflow: hidden` and padding-box `overflow: clip`, including stylesheet rules and shadows outside both clips. It uses real GTK focus and calls the native pick API. Programmatic focus and picks are separate from OS input.
 
 GTK 4.18.6 picks descendants before calling the parent widget's `contains` vfunc. A runtime probe saw a child remain pickable in a corner excluded by the Mason path. The built-in ancestor pick clip uses GTK's rounded padding box. The Xplat shape uses GSK snapshot clipping, so a child can still receive pointer input in a visually clipped corner. The rendered shadow and outline stay outside the child clip. [GTK picking implementation](https://github.com/GNOME/gtk/blob/4.18.6/gtk/gtkwidget.c#L9697-L9772)
 
-The same fixture started under the packaged ARM64 NativeScript Linux payload pinned to runtime `158da846` on the same GTK host. The shipped `gi.json` and XplatMason metadata lack `smooth_corner_path`. Binding the prop throws under that runner. The GJS fixture uses the updated typelib beside its bundle. The projected runner also rejects returning `Gsk.RenderNode` from `Gtk.Snapshot.to_node`, so that snapshot assertion needs a native observer. Qualify a payload with the matching facade library, metadata, and GI schema before extending GTK support to the packaged runner.
+The packaged NativeScript Linux runner uses the matching beta.15 facade, regenerated XplatMason metadata, and a common GI schema on ARM64 and x64. The projection passes corner settings as doubles and owns the transfer-full GSK path records. The fixture reads `Gsk.RenderNode` through raw C calls on the pinned NativeScript runtime `158da846` because its projected `Gtk.Snapshot.to_node` rejects this fundamental type. GJS uses the typelib and the regular snapshot API.
 
 ## Mason core beta.11 Android binding
 

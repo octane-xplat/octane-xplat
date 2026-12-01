@@ -39,7 +39,7 @@ On AppKit, the box painter receives a Core Graphics path from Mason. It shapes
 the background, uniform solid border, solid CSS outline, and box shadow, and masks the whole view only
 while its resolved overflow is hidden. Visible overflow keeps descendants
 outside that mask. The standalone component provides explicit border and
-shadow options. GTK on GJS shapes Mason view backgrounds, uniform solid borders, solid CSS outlines, and box shadows in its widget snapshot. Hidden overflow masks the child snapshot. GTK's pointer picking limits are covered in [verification](../docs/smooth-corners-verification.md). Native Windows rejects the primitive prop.
+shadow options. GTK shapes Mason view backgrounds, uniform solid borders, solid CSS outlines, and box shadows in its widget snapshot. Hidden overflow masks the child snapshot. GTK's pointer picking limits are covered in [verification](../docs/smooth-corners-verification.md). Native Windows rejects the primitive prop.
 
 ## Why Lisse
 
@@ -165,12 +165,12 @@ export function ClippedCard() {
 | iOS | Mason smooth-corner surface and style-painted inside border | Hidden content requests the Mason outline; outer shadowPath stays unclipped |
 | Android | Mason smooth-corner surface and style-painted inside border | Mason owns optional child clipping and curved-region touch exclusion; outer android.elevation uses an outline |
 | macOS (AppKit) | Core Graphics/CAShapeLayer masks the decorative surface | Resolved hidden overflow enables the content mask; the outer shadowPath stays unclipped |
-| Linux GTK with GJS | GSK paints a Mason path on the original Mason view | Hidden overflow clips the child snapshot. The outer shadow remains visible. |
+| Linux GTK | GSK paints a Mason path on the original Mason view | Hidden overflow clips the child snapshot. The outer shadow remains visible. |
 | Linux / Windows webview | Uses the web leaf | Same browser implementation; native desktop renderer support is separate |
 
 Mason owns mobile smooth surface painting and hidden-overflow clipping. The iOS shadow and Android elevation adapters also ask Mason for geometry. iOS passes the spread-adjusted logical bounds to the exported C function and builds a Core Graphics path. Android requests logical geometry from JNI, then scales the complete path once for its elevation outline provider. See [verification](../docs/smooth-corners-verification.md) for the runtime evidence limits.
 
-`shadow` is explicitly supported on web/iOS/AppKit and GTK with GJS and throws on Android. `android.elevation` is native elevation in DIPs, with OS-controlled appearance. Web spread regenerates the larger/smaller silhouette, matching the native shadow-path approach. Portable border/shadow color syntax is CSS hex (alpha last), comma-separated rgb()/rgba(), or transparent; reject unsupported syntax rather than substituting black. Numeric validation rejects non-finite/negative radii and widths, smoothing outside [0,1], exponents below 2, and invalid shadow values before native drawing.
+`shadow` is explicitly supported on web/iOS/AppKit/GTK and throws on Android. `android.elevation` is native elevation in DIPs, with OS-controlled appearance. Web spread regenerates the larger/smaller silhouette, matching the native shadow-path approach. Portable border/shadow color syntax is CSS hex (alpha last), comma-separated rgb()/rgba(), or transparent; reject unsupported syntax rather than substituting black. Numeric validation rejects non-finite/negative radii and widths, smoothing outside [0,1], exponents below 2, and invalid shadow values before native drawing.
 
 The AppKit component observes its native frame and the Core owner’s resolved
 overflow so layout and style changes refresh the appropriate paint layer.

@@ -1,15 +1,15 @@
 # SmoothCorners
 
-> Exact-match smooth corners for Octane xplat — one generated curve (Rosenfeld continuous, Figma squircle, superellipse, clothoid) painted natively with optional child clipping on web, iOS, Android, macOS, and Linux GTK with GJS
+> Exact-match smooth corners for Octane xplat — one generated curve (Rosenfeld continuous, Figma squircle, superellipse, clothoid) painted natively with optional child clipping on web, iOS, Android, macOS, and Linux GTK
 
 Give a panel a smooth corner curve while letting badges and other children extend beyond its edges by default. Use this when ordinary
 rounded corners do not give the shape you want. Implementations exist for web,
-iOS, Android, experimental macOS AppKit, and Linux GTK with GJS.
+iOS, Android, experimental macOS AppKit, and Linux GTK.
 
 [Generated API reference](https://octane-xplat.goddardai.org/api-ui).
 
 Use the [primitive `corners` prop](../app/primitives.md#shape-the-corners-of-a-ui-primitive)
-to shape an existing UI surface. On iOS, Android, macOS AppKit, and GTK Mason views running on GJS, set
+to shape an existing UI surface. On iOS, Android, macOS AppKit, and GTK Mason views, set
 `overflow: hidden` when the primitive should also clip its children.
 
 ```tsx
@@ -107,7 +107,7 @@ Web uses Lisse for the curves. iOS, Android, AppKit, and GTK use Mason.
 Android elevation cannot express custom shadow direction or
 spread; request it through `android.elevation`, separately from `shadow`.
 Content uses block flow by default. Select flex/grid through className/style or use an inner shared layout component to arrange children.
-On GTK with GJS, the smooth clip applies to drawing. Children can still receive pointer input in a clipped-off corner. Native Windows and GTK with the packaged NativeScript Linux runner currently lack a working adapter.
+On GTK, the smooth clip applies to drawing. Children can still receive pointer input in a clipped-off corner. Native Windows currently lacks a working adapter.
 
 ```tsx
 import { HStack, SmoothCorners, Text } from '@octane-xplat/ui'
@@ -152,10 +152,10 @@ export function ElevatedCard() {
 }
 ```
 
-On web, iOS, macOS AppKit, and GTK with GJS, `shadow` follows the generated silhouette and accepts color, opacity, offsets, blur, and spread. Native engines determine blur appearance; this is not a pixel-parity guarantee. Passing `shadow` on Android throws instead of substituting elevation. Choose it in a platform-specific screen or component.
+On web, iOS, macOS AppKit, and GTK, `shadow` follows the generated silhouette and accepts color, opacity, offsets, blur, and spread. Native engines determine blur appearance; this is not a pixel-parity guarantee. Passing `shadow` on Android throws instead of substituting elevation. Choose it in a platform-specific screen or component.
 
 ```tsx
-// A web, iOS, macOS AppKit, or GTK GJS component leaf.
+// A web, iOS, macOS AppKit, or GTK component leaf.
 import { SmoothCorners } from '@octane-xplat/ui'
 
 export function ShadowedCard() {
