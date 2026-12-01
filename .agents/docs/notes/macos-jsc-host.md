@@ -138,6 +138,17 @@ Remove this patch only when upstream reference deletion is safe during JSC
 finalization and the native regression passes on the replacement host. Keep
 all other pinned runtime patches and source revisions when rebuilding.
 
+### Native add-on weak references during shutdown
+
+The libjsc pin's symbol-backed weak references also crash when a Node-API
+add-on deletes one from a native finalizer during `JSContextGroupRelease`.
+The legacy Canvas add-on reproduced this in `napi_delete_reference` after
+repeated CPU 2D pixel readbacks. `patches/libjsc.patch` now backports
+[libjsc's JSWeakRef change](https://github.com/holepunchto/libjsc/pull/32)
+while retaining the existing null-reference guard. On arm64, the same
+readback and CPU bitmap presentation probes exited normally. The old
+Canvas add-on's Metal 2D autorelease failure is independent of this fix.
+
 ## Foreign-queue JS callbacks starved until the env loop pump (first-party, fixed)
 
 The starvation observed 2026-11-01 (gif probes under `research/gif-runtime/`)
