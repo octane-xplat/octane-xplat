@@ -2,7 +2,7 @@
 import './SmoothCorners.css'
 import { validateSurfaceProps } from './validation.ts'
 import type { JSX } from 'octane/jsx-runtime'
-import { useId, useLayoutEffect, useRef, useState } from 'octane'
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'octane'
 import { outerLayoutProps, paintedStyle } from './layout-child.web'
 import { smoothPathD } from './path'
 import { clipsChildren, contentLayout, contentPaintReset, surfaceLayout } from './surface'
@@ -39,30 +39,43 @@ export function SmoothCorners(props: SmoothCornersProps): JSX.Element @{
       return
     }
 
-    update()
+    let pending: number | undefined
+    const scheduleUpdate = () => {
+      if (pending !== undefined) {
+        return
+      }
 
-    const resize = new ResizeObserver(update)
+      pending = window.requestAnimationFrame(() => {
+        pending = undefined
+        update()
+      })
+    }
+
+    const resize = new ResizeObserver(scheduleUpdate)
 
     resize.observe(el)
 
     // Ancestor classes can change the selected overflow rule as well.
-    const mutations = new MutationObserver(update)
+    const mutations = new MutationObserver(scheduleUpdate)
 
     for (let node: Element | null = el; node; node = node.parentElement) {
       mutations.observe(node, { attributes: true, attributeFilter: ['class', 'style'] })
     }
 
-    window.addEventListener('resize', update)
+    window.addEventListener('resize', scheduleUpdate)
     return () => {
       resize.disconnect()
       mutations.disconnect()
-      window.removeEventListener('resize', update)
+      window.removeEventListener('resize', scheduleUpdate)
+      if (pending !== undefined) {
+        window.cancelAnimationFrame(pending)
+      }
     }
   }, [])
 
   useLayoutEffect(update, null)
 
-  const d = smoothPathD(box.w, box.h, props.corners)
+  const d = useMemo(() => smoothPathD(box.w, box.h, props.corners), [box.w, box.h, props.corners])
   const path = box.w > 0 && box.h > 0 ? `path("${d}")` : undefined
   const shadow = props.shadow
   const spread = shadow?.spread ?? 0
