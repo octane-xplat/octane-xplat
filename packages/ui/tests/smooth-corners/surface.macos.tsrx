@@ -1,9 +1,9 @@
 /** @jsxImportSource @octane-xplat/jsx */
 import { useState } from 'octane'
-import { SmoothCorners } from '../src/index.macos'
-import { applySmoothClip, applySmoothShadow } from '../src/apply.macos'
-import { useCornerHost } from '../src/host.macos.tsrx'
-import type { ProbeContext } from '../../../tools/probe/context'
+import { SmoothCorners } from '@octane-xplat/ui'
+import { applySmoothClip, applySmoothShadow } from '../../src/components/layout/smooth-corners/apply.macos'
+import { useCornerHost } from '../../src/components/layout/smooth-corners/host.macos.tsrx'
+import type { ProbeContext } from '../../../../tools/probe/context'
 
 declare const NSView: any
 declare function CGPathGetBoundingBox(path: unknown): { size: { width: number; height: number } }

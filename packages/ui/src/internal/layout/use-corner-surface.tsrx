@@ -1,5 +1,5 @@
 import { useMemo } from 'octane'
-import { useCornerHost } from '@octane-xplat/smooth-corners/host'
+import { useCornerHost } from '../../components/layout/smooth-corners/host.tsrx'
 import type { Octane } from 'octane/jsx-runtime'
 import type { CornerSurfaceProps } from '../../props'
 import { refList } from '../accessibility/ref-list'

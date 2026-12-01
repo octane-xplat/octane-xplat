@@ -5,7 +5,7 @@ import {
   smoothPathD,
   parsePath,
   commandsToD,
-} from '../src/path.ts'
+} from '../../src/components/layout/smooth-corners/path.ts'
 
 const R = 10
 const W = 100

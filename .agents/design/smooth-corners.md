@@ -1,4 +1,4 @@
-# Smooth corners (`@octane-xplat/smooth-corners`)
+# Smooth corners (`@octane-xplat/ui`)
 
 > Design record for a leaf package that renders the same smooth-corner curve on
 > every target, parameterized by the caller. The package separates surface painting from optional descendant clipping.
@@ -15,7 +15,7 @@ Two tiers coexist:
   optional clipping of descendants. Required when pixels must match iOS (sheets, cards, hero
   surfaces) or when the caller wants exact smoothing control.
 
-The app-facing import for the standalone component is `@octane-xplat/ui`. The renderer and shared geometry still live in the smooth-corners workspace until the native adapters can supply the geometry they need.
+Import `SmoothCorners` from `@octane-xplat/ui`. Web builds use Lisse geometry. The mobile and AppKit adapters use Mason.
 
 ## Clipping an existing UI host
 
@@ -67,13 +67,12 @@ Two findings from its own tooling
 
 ## Package shape
 
-`packages/smooth-corners` → `@octane-xplat/smooth-corners`. Same-props
-component resolved by suffix (the `packages/canvas` pattern, not subpaths):
+UI exports one component and resolves its implementation by platform suffix.
 
 ```text
-src/
+packages/ui/src/components/layout/smooth-corners/
   props.ts                    shared props + CornerConfig types
-  path.ts                     shared: generateCommands → PathCommand[]; 'continuous' (Rosenfeld)
+  path.ts                     web: generateCommands → PathCommand[]; 'continuous' (Rosenfeld)
                               builder + stitcher; delegates other curves to @lisse/core/path
   SmoothCorners.tsrx          explicit unsupported default
   SmoothCorners.mobile.tsrx   Mason surface and content ownership; platform shadow adapters
@@ -90,7 +89,7 @@ src/
 ```
 
 ```tsx
-import { SmoothCorners } from '@octane-xplat/smooth-corners'
+import { SmoothCorners } from '@octane-xplat/ui'
 import { Text } from '@octane-xplat/ui'
 
 export function Card() {
@@ -107,7 +106,7 @@ hand-off uses `curve: 'squircle', smoothing: 0.6` (`FIGMA_SMOOTHING`), and the
 whole Lisse matrix stays available.
 
 ```tsx
-import { SmoothCorners } from '@octane-xplat/smooth-corners'
+import { SmoothCorners } from '@octane-xplat/ui'
 import { Text } from '@octane-xplat/ui'
 
 export function FigmaCard() {
@@ -143,7 +142,7 @@ flattened layers (issue #204). Authored classes — layered or not — must alwa
 decide the content clip; explicit authored `visible` still suppresses it.
 
 ```tsx
-import { SmoothCorners } from '@octane-xplat/smooth-corners'
+import { SmoothCorners } from '@octane-xplat/ui'
 import { View } from '@octane-xplat/ui'
 
 export function ClippedCard() {
@@ -200,7 +199,7 @@ the separate Tier 1 option described above.
 
 Run the maintained [qualification commands](../docs/smooth-corners-verification.md). The package owns uncached device/browser tasks; pass existing device IDs and reserve host resources.
 
-`packages/smooth-corners/tests/clipping.ios.tsrx` exercises the actual iOS
+`packages/ui/tests/smooth-corners/clipping.ios.tsrx` exercises the actual iOS
 component: default visible content, a Mason-owned decorative clip, background
 updates and layout, resizing, hidden content, and returning to visible. Run it
 through the probe runner on an existing reserved simulator. Host regressions

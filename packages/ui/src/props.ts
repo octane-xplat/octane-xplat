@@ -1,4 +1,4 @@
-import type { CornerOptions } from '@octane-xplat/smooth-corners'
+import type { CornerOptions } from './components/layout/smooth-corners/props'
 import type { DerivedSignal } from 'octane/signals'
 import type { ClassValue, CSSProperties, Octane } from 'octane/jsx-runtime'
 import type { GestureHostProps, ActivationEvent, GestureSample } from './gestures/types'

@@ -1,8 +1,8 @@
 /** @jsxImportSource @octane-xplat/jsx */
 import { Utils } from '@nativescript/core'
-import { SmoothCorners } from '../src/index'
-import { useCornerHost } from '../src/host.mobile.tsrx'
-import type { ProbeContext } from '../../../tools/probe/context'
+import { SmoothCorners } from '@octane-xplat/ui'
+import { useCornerHost } from '../../src/components/layout/smooth-corners/host.mobile.tsrx'
+import type { ProbeContext } from '../../../../tools/probe/context'
 
 declare const android: any
 interface ProbeView {

@@ -1,6 +1,6 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
 import { createRoot, useState } from 'octane'
-import { SmoothCorners } from '@octane-xplat/smooth-corners'
+import { Button, SmoothCorners } from '@octane-xplat/ui'
 import './style.css'
 
 function App() @{
@@ -79,6 +79,7 @@ function App() @{
         </button>
         <span>Content</span>
       </SmoothCorners>
+      <Button id="pill" corners={999} label="Pill" />
     </div>
   )
 }

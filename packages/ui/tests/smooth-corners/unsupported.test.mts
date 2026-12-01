@@ -8,7 +8,7 @@ for (const target of ['windows', 'gtk', 'default']) {
   test(`${target}: unsupported renderer fails instead of drawing ordinary corners`, () => {
     const leaf = target === 'default' ? 'SmoothCorners.tsrx' : `SmoothCorners.${target}.tsrx`
     const source = stripTypeScriptTypes(
-      readFileSync(new URL(`../src/${leaf}`, import.meta.url), 'utf8'),
+      readFileSync(new URL(`../../src/components/layout/smooth-corners/${leaf}`, import.meta.url), 'utf8'),
     )
       .replace(/^import .*$/gm, '')
       .replace(/^export /gm, '')

@@ -5,6 +5,17 @@
 		"typegen": {
 			"dependsOn": ["^typegen", "//#submodules", "@octane-xplat/pretext#build"]
 		},
+		// Browser input/geometry checks run locally, outside the PR checks job.
+		"test:smooth-corners:web": {
+			"env": ["XPLAT_WEB_BROWSER"],
+			"dependsOn": ["^typegen", "^build"],
+			"cache": false
+		},
+		"test:smooth-corners:android": { "dependsOn": ["typegen", "@octane-xplat/cli#build"], "cache": false, "passThroughEnv": ["GODDARD_*", "TMPDIR", "ANDROID_HOME", "ANDROID_SDK_ROOT", "JAVA_HOME"] },
+		"test:smooth-corners:android-input": { "dependsOn": ["typegen", "@octane-xplat/cli#build"], "cache": false, "passThroughEnv": ["GODDARD_*", "TMPDIR", "ANDROID_HOME", "ANDROID_SDK_ROOT", "JAVA_HOME"] },
+		"test:smooth-corners:ios": { "dependsOn": ["typegen", "@octane-xplat/cli#build"], "cache": false, "passThroughEnv": ["GODDARD_*", "TMPDIR", "DEVELOPER_DIR"] },
+		"test:smooth-corners:macos": { "dependsOn": ["typegen", "@octane-xplat/cli#build"], "cache": false, "passThroughEnv": ["GODDARD_*", "TMPDIR"] },
+		"test:smooth-corners:packed:web": { "dependsOn": ["build", "typegen", "^typegen", "^build"], "cache": false, "env": ["XPLAT_WEB_BROWSER"], "passThroughEnv": ["TMPDIR"] },
 		"test:layout:web": {
 			"dependsOn": ["typegen", "^typegen", "^build"],
 			"cache": false,

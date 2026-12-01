@@ -3,13 +3,12 @@
 Paths in code spans refer to the repository root. Read this reference when its
 subject applies to your task; [AGENTS.md](../../AGENTS.md) is the entry point.
 
-`packages/ui` takes **no new dependencies and no new peers** — a feature
-needing a NativeScript plugin ships as its own leaf package instead
-(decision #53). `octane` is the only required peer; the remaining peers
-are optional, and `ui` has zero `dependencies` — the svg plugin is
-vendored as a git submodule at `src/vendor/ui-svg`
-(`octane-xplat/ui-svg` @ `xplat-vendored`) with its `platforms/` config
-carried on the package (#62).
+Keep new external dependencies out of `packages/ui` unless the feature has
+an approved exception. Plugin-backed features usually ship as leaf packages
+(decision #53). `SmoothCorners` uses `@lisse/core` in its web leaves and the
+Mason runtime where supported on native. `octane` is the only required peer.
+The SVG plugin lives in the `src/vendor/ui-svg` submodule with its `platforms/`
+config on the package (#62).
 
 1. One element vocabulary per file; platform divergence at file boundaries:
    `.web` for browser code, `.mobile` for shared iOS/Android variants, and

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createMasonSurfaceOwner } from '../src/mason-surface.ts'
+import { createMasonSurfaceOwner } from '../../src/components/layout/smooth-corners/mason-surface.ts'
 
 test('Mason surface owner applies changes once and clears only its own hosts', () => {
   const calls = []

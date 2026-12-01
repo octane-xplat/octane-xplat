@@ -9,8 +9,8 @@ Run these checks before widening SmoothCorners support or changing its geometry,
 The host suite checks finite geometry, density scaling, portable colors, invalid inputs, overflow ownership, inside borders, native outline initialization, and explicit unsupported renderer failures. Type checks include public misuse cases; the dependent check may also reveal failures outside this package.
 
 ```sh
-bun run turbo run test pack:check --filter=@octane-xplat/smooth-corners
-bun run turbo run typecheck --filter=...@octane-xplat/smooth-corners
+bun run turbo run test pack:check --filter=@octane-xplat/ui
+bun run turbo run typecheck --filter=...@octane-xplat/ui
 ```
 
 ## Check real browsers
@@ -18,9 +18,9 @@ bun run turbo run typecheck --filter=...@octane-xplat/smooth-corners
 The browser suite checks computed styles, percentage and class sizing, transforms, opacity, child hit-testing, authored overflow removal, resize, and shadow separation. The packed suite runs the same behavior from a tarball in an isolated consumer with pinned dependencies. Both are local checks outside lightweight PR CI; they do not capture images.
 
 ```sh
-bun run turbo run test:e2e test:packed:web --filter=@octane-xplat/smooth-corners
-XPLAT_WEB_BROWSER=firefox bun run turbo run test:e2e --filter=@octane-xplat/smooth-corners
-XPLAT_WEB_BROWSER=webkit bun run turbo run test:e2e --filter=@octane-xplat/smooth-corners
+bun run turbo run test:smooth-corners:web test:smooth-corners:packed:web --filter=@octane-xplat/ui
+XPLAT_WEB_BROWSER=firefox bun run turbo run test:smooth-corners:web --filter=@octane-xplat/ui
+XPLAT_WEB_BROWSER=webkit bun run turbo run test:smooth-corners:web --filter=@octane-xplat/ui
 ```
 
 Use the existing installed browser engines. A missing engine is unavailable evidence, not a pass.
@@ -30,15 +30,15 @@ Use the existing installed browser engines. A missing engine is unavailable evid
 Reserve the selected physical device or simulator and native build capacity with the host resource broker before invoking native tasks. Pass an existing device ID explicitly; the package tasks never create or select devices. The Android task checks Mason border ownership, the outer elevation outline, resize, overflow and synthetic native touch dispatch. The iOS task checks the outer shadow path bounds after spread, the authored blur radius and overflow mask transitions. The AppKit task checks the hosted component’s overflow transitions, shadow placement, and the native path bounds for a pill and a spread shadow. iOS runtime behavior, disposal, background changes and broader layout remain separate qualifications. Native dispatch is separate from OS input.
 
 ```sh
-bun run turbo run test:android --filter=@octane-xplat/smooth-corners -- --device DEVICE_SERIAL
-bun run turbo run test:ios --filter=@octane-xplat/smooth-corners -- --device SIMULATOR_UDID
-bun run turbo run test:macos-runtime --filter=@octane-xplat/smooth-corners
+bun run turbo run test:smooth-corners:android --filter=@octane-xplat/ui -- --device DEVICE_SERIAL
+bun run turbo run test:smooth-corners:ios --filter=@octane-xplat/ui -- --device SIMULATOR_UDID
+bun run turbo run test:smooth-corners:macos --filter=@octane-xplat/ui
 ```
 
 The Android OS-input task sends real `adb shell input tap` events to the owned probe app. It checks corner access before clipping, corner exclusion while hidden, center access while hidden, and restored corner access after removing clipping. It requires an unlocked device with the probe app focused; it does not unlock the device or tap another app.
 
 ```sh
-bun run turbo run test:android-input --filter=@octane-xplat/smooth-corners -- --device DEVICE_SERIAL
+bun run turbo run test:smooth-corners:android-input --filter=@octane-xplat/ui -- --device DEVICE_SERIAL
 ```
 
 Record the exact revision, target, device/API/density, artifact, assertions, and limitations in Silo. Geometry, native mask reads, OS input, accessibility, pixel parity, and dense-panel performance are separate evidence. Current fixtures do not qualify all of those areas. Native GTK and Windows adapters remain unsupported; do not promote package import/build results into support claims.

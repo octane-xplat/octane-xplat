@@ -1,4 +1,4 @@
-import type { SmoothCornersProps } from '../src/props'
+import type { SmoothCornersProps } from '@octane-xplat/ui'
 
 const valid: SmoothCornersProps = {
   corners: { radius: 24 },

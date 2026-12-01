@@ -112,7 +112,7 @@ export interface SmoothAndroidConfig {
  * Invalid numeric/color inputs throw before native drawing.
  * @example
  * ```tsx
- * import { SmoothCorners } from '@octane-xplat/smooth-corners'
+ * import { SmoothCorners } from '@octane-xplat/ui'
  * <SmoothCorners corners={24} style={{ width: 200, height: 120, backgroundColor: '#dbeafe' }} />
  * ```
  */

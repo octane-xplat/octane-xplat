@@ -1,27 +1,34 @@
 // DOM style, geometry and browser hit-testing only; no image capture.
 import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { tsrx } from '@octane-xplat/cli/vite'
 import { chromium, firefox, webkit } from 'playwright'
-import { createServer } from 'vite'
+import { build, preview } from 'vite'
 import { octane } from 'octane/compiler/vite'
 
-const server = await createServer({
+const outDir = mkdtempSync(join(tmpdir(), 'smooth-corners-web-'))
+const config = {
   configFile: false,
   root: process.env.XPLAT_SMOOTH_FIXTURE ?? fileURLToPath(new URL('./fixture', import.meta.url)),
-  plugins: [octane({ ssr: false })],
-  optimizeDeps: { exclude: ['@octane-xplat/smooth-corners'] },
+  plugins: [tsrx('web'), octane({ ssr: false })],
   resolve: {
     conditions: ['web'],
     dedupe: ['octane'],
     extensions: ['.web.tsrx', '.tsrx', '.web.ts', '.ts', '.mjs', '.js', '.json'],
   },
-  server: { host: '127.0.0.1', port: 0 },
-})
+  build: { outDir, emptyOutDir: true },
+  preview: { host: '127.0.0.1', port: 0 },
+}
 
 let browser
+let server
 
 try {
-  await server.listen()
+  await build(config)
+  server = await preview(config)
 
   const engine = { chromium, firefox, webkit }[process.env.XPLAT_WEB_BROWSER ?? 'chromium']
 
@@ -42,11 +49,14 @@ try {
     console.error(error.message)
   })
 
-  // Cold Vite compilation can overlap type generation on shared hosts.
   await page.goto(server.resolvedUrls.local[0], { waitUntil: 'domcontentloaded', timeout: 60000 })
   await page.waitForFunction(() =>
     document.querySelector('#panel [aria-hidden] div')?.style.clipPath.startsWith('path('),
   )
+  await page.waitForFunction(() =>
+    document.getElementById('pill')?.style.getPropertyValue('--vx-corner-host-path').startsWith('path('),
+  )
+  assert.equal(await page.locator('#pill').evaluate(node => node.tagName), 'BUTTON')
 
   const layoutHost = await page.locator('#layout-panel').elementHandle()
   const layoutFrames = () => page.evaluate(() => {
@@ -186,5 +196,6 @@ try {
   )
 } finally {
   await browser?.close()
-  await server.close()
+  await server?.close()
+  rmSync(outDir, { recursive: true, force: true })
 }

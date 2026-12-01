@@ -3,6 +3,7 @@ import './SmoothCorners.css'
 import { validateSurfaceProps } from './validation.ts'
 import { useCallback, useLayoutEffect, useRef } from 'octane'
 import { NSNotificationCenter, NSView, NSViewFrameDidChangeNotification } from '@octane-xplat/platform/macos'
+import { coreViewForHost } from '../../../internal/platform/core-view-for-host.macos'
 import { outerLayoutProps, paintedStyle } from './layout-child'
 import { applySmoothClip, applySmoothShadow } from './apply.macos'
 import type { SmoothCornersProps } from './props'
@@ -22,13 +23,7 @@ const unboundedSize = { maxWidth: 'auto', maxHeight: 'auto' } as const
 
 function readOverflowStyle(view: NSView): OverflowStyle | undefined {
   // The raw AppKit ref has no CSS state. Get the Core owner from the renderer.
-  const bridge = '__xplatAppKit' in globalThis ? globalThis.__xplatAppKit : undefined
-  if (!bridge || typeof bridge !== 'object' || !('coreViewForHost' in bridge) ||
-      typeof bridge.coreViewForHost !== 'function') {
-    return undefined
-  }
-
-  const owner: unknown = bridge.coreViewForHost(view)
+  const owner = coreViewForHost(view)
   if (!owner || typeof owner !== 'object' || !('style' in owner)) {
     return undefined
   }

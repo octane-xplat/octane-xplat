@@ -2617,41 +2617,6 @@
         "@nativescript/core",
       ],
     },
-    "packages/smooth-corners": {
-      "name": "@octane-xplat/smooth-corners",
-      "version": "0.21.0",
-      "dependencies": {
-        "@lisse/core": "0.7.3",
-        "@octane-xplat/jsx": "workspace:*",
-        "@octane-xplat/platform": "workspace:*",
-      },
-      "devDependencies": {
-        "@nativescript/core": "catalog:",
-        "@octane-xplat/cli": "workspace:*",
-        "@octane-xplat/css-engine": "workspace:*",
-        "@octane-xplat/macos-appkit": "workspace:*",
-        "@octane-xplat/nativescript-mason-core": "1.0.0-beta.15",
-        "@octane-xplat/nativescript-octane": "workspace:*",
-        "@octanejs/vite-plugin": "catalog:",
-        "@tsrx/content-mapper": "catalog:",
-        "octane": "catalog:",
-        "playwright": "1.63.0",
-        "tsrx-typegen": "workspace:*",
-        "typescript": "catalog:",
-        "vite": "catalog:",
-      },
-      "peerDependencies": {
-        "@nativescript/core": ">=9.1.0 <10",
-        "@octane-xplat/nativescript-mason-core": ">=1.0.0-beta.12 <2",
-        "@octane-xplat/nativescript-octane": "workspace:*",
-        "octane": ">=0.6.3 <1",
-      },
-      "optionalPeers": [
-        "@nativescript/core",
-        "@octane-xplat/nativescript-mason-core",
-        "@octane-xplat/nativescript-octane",
-      ],
-    },
     "packages/sounds": {
       "name": "@octane-xplat/sounds",
       "version": "0.21.0",
@@ -3008,24 +2973,27 @@
       "name": "@octane-xplat/ui",
       "version": "0.21.0",
       "dependencies": {
+        "@lisse/core": "0.7.3",
         "@octane-xplat/camera": "workspace:*",
         "@octane-xplat/jsx": "workspace:*",
         "@octane-xplat/lib": "workspace:*",
         "@octane-xplat/platform": "workspace:*",
         "@octane-xplat/pretext": "workspace:*",
-        "@octane-xplat/smooth-corners": "workspace:*",
       },
       "devDependencies": {
         "@nativescript/core": "catalog:",
         "@nativescript/types": "catalog:",
         "@octane-xplat/cli": "workspace:*",
+        "@octane-xplat/css-engine": "workspace:*",
         "@octane-xplat/macos-appkit": "workspace:*",
+        "@octane-xplat/nativescript-mason-core": "1.0.0-beta.15",
         "@octane-xplat/nativescript-octane": "workspace:*",
         "@octanejs/vite-plugin": "catalog:",
         "@tsrx/content-mapper": "catalog:",
         "@tsrx/core": "0.2.4",
         "jsdom": "catalog:",
         "octane": "catalog:",
+        "playwright": "1.63.0",
         "tsrx-typegen": "workspace:*",
         "typescript": "catalog:",
         "typescript-classic": "catalog:",
@@ -3034,10 +3002,12 @@
       },
       "peerDependencies": {
         "@nativescript/core": ">=9.1.0 <10",
+        "@octane-xplat/nativescript-mason-core": ">=1.0.0-beta.15 <2",
         "octane": ">=0.6.3 <1",
       },
       "optionalPeers": [
         "@nativescript/core",
+        "@octane-xplat/nativescript-mason-core",
       ],
     },
     "packages/updates": {
@@ -4713,8 +4683,6 @@
     "@octane-xplat/sheet": ["@octane-xplat/sheet@workspace:packages/sheet"],
 
     "@octane-xplat/shortcuts": ["@octane-xplat/shortcuts@workspace:packages/shortcuts"],
-
-    "@octane-xplat/smooth-corners": ["@octane-xplat/smooth-corners@workspace:packages/smooth-corners"],
 
     "@octane-xplat/sounds": ["@octane-xplat/sounds@workspace:packages/sounds"],
 

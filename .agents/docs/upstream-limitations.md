@@ -558,7 +558,7 @@ wrapper. NativeScript core’s basic clip-path API and Mason’s path-capable AP
 are different boundaries; do not infer Mason’s support from core’s shape list.
 Recheck this ownership contract when upgrading Mason. Host regressions cover
 CSS path forwarding, resizing, removal, and preserving unrelated clips. The
-actual iOS probe is `packages/smooth-corners/tests/clipping.ios.tsrx`; its
+actual iOS probe is `packages/ui/tests/smooth-corners/clipping.ios.tsrx`; its
 execution results belong in Silo. Tracking: [#153](https://github.com/octane-xplat/octane-xplat/issues/153).
 
 ## octane universal HMR: shifted hook slots corrupt live owners (0.16.3)
@@ -593,7 +593,7 @@ source-served dependency produces no file event: `handleHotUpdate` never runs
 and both `server.transformRequest`'s module cache and the shared `/ns/m`
 transform-result cache keep serving the pre-install output indefinitely —
 timestamp/`?v` suffixes canonicalize to the same key. Verified on Opals with
-`@octane-xplat/smooth-corners` (octane-xplat#161).
+`@octane-xplat/ui` (octane-xplat#161).
 
 Local patch scope: `packages/cli/patches/@nativescript__vite@8.0.20.patch`
 fingerprints each resolved `node_modules` file at `/ns/m` serve time

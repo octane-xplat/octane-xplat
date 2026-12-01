@@ -148,7 +148,7 @@
 	"scripts": {
 		"prepack": "bun run check:ui-barrels && bun run build && bun run typegen && tsrx-typegen --pack-check",
 		"test:packed": "node tests/packed-consumer.mts",
-		"test": "vitest run --config vitest.config.mts",
+		"test": "node --test tests/smooth-corners/*.test.mts && vitest run --config vitest.config.mts",
 		"test:windows": "node --test tests/windows-*.test.mts",
 		"test:liquid-glass": "node --test tests/liquid-glass.ios.test.mts",
 		"test:liquid-glass:ios": "node ../../tools/probe/cli.ts run tests/fixtures/liquid-glass.ios.tsrx --target ios --timeout 150000",
@@ -187,15 +187,21 @@
 		"test:layout:web": "node tests/layout-defaults.mts web",
 		"test:layout:ios": "node tests/layout-defaults.mts ios",
 		"test:layout:android": "node tests/layout-defaults.mts android",
-		"test:layout:macos": "node tests/layout-defaults.mts macos"
+		"test:layout:macos": "node tests/layout-defaults.mts macos",
+		"test:smooth-corners:web": "node tests/smooth-corners/e2e/overflow.web.mts",
+		"test:smooth-corners:packed:web": "node tests/smooth-corners/packed.web.mts",
+		"test:smooth-corners:android": "node tests/smooth-corners/run-native.mts android",
+		"test:smooth-corners:android-input": "node tests/smooth-corners/android-input.mts",
+		"test:smooth-corners:ios": "node tests/smooth-corners/run-native.mts ios",
+		"test:smooth-corners:macos": "node tests/smooth-corners/run-native.mts macos"
 	},
 	"dependencies": {
+		"@lisse/core": "0.7.3",
 		"@octane-xplat/camera": "workspace:*",
 		"@octane-xplat/jsx": "workspace:*",
 		"@octane-xplat/lib": "workspace:*",
 		"@octane-xplat/platform": "workspace:*",
-		"@octane-xplat/pretext": "workspace:*",
-		"@octane-xplat/smooth-corners": "workspace:*"
+		"@octane-xplat/pretext": "workspace:*"
 	},
 	"devDependencies": {
 		"@octane-xplat/nativescript-octane": "workspace:*",
@@ -212,14 +218,21 @@
 		"@tsrx/content-mapper": "catalog:",
 		"typescript-classic": "catalog:",
 		"@octane-xplat/cli": "workspace:*",
-		"@tsrx/core": "0.2.4"
+		"@tsrx/core": "0.2.4",
+		"@octane-xplat/css-engine": "workspace:*",
+		"@octane-xplat/nativescript-mason-core": "1.0.0-beta.15",
+		"playwright": "1.63.0"
 	},
 	"peerDependencies": {
 		"@nativescript/core": ">=9.1.0 <10",
-		"octane": ">=0.6.3 <1"
+		"octane": ">=0.6.3 <1",
+		"@octane-xplat/nativescript-mason-core": ">=1.0.0-beta.15 <2"
 	},
 	"peerDependenciesMeta": {
 		"@nativescript/core": {
+			"optional": true
+		},
+		"@octane-xplat/nativescript-mason-core": {
 			"optional": true
 		}
 	},

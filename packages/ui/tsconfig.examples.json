@@ -6,6 +6,7 @@
 	},
 	"include": [
 		"src/references.d.ts",
+		"tests/smooth-corners/public-types.ts",
 		"type-support/*.d.ts",
 		"../linux-gtk-renderer/src/gi.d.ts",
 		"../../examples/accessibility/AccessibleTripForm.tsx",

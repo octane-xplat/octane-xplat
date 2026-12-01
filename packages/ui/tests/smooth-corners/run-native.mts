@@ -25,7 +25,7 @@ const result = spawnSync(
   [
     'tools/probe/cli.ts',
     'run',
-    `packages/smooth-corners/tests/${cases[target]}`,
+    `packages/ui/tests/smooth-corners/${cases[target]}`,
     '--target',
     target,
     '--timeout',
@@ -33,7 +33,7 @@ const result = spawnSync(
     ...args,
   ],
   {
-    cwd: fileURLToPath(new URL('../../../', import.meta.url)),
+    cwd: fileURLToPath(new URL('../../../../', import.meta.url)),
     stdio: 'inherit',
     env: process.env,
   },

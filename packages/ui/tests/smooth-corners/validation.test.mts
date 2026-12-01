@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { colorChannels, validateSurfaceProps } from '../src/validation.ts'
-import { generateCommands, smoothPathD } from '../src/path.ts'
+import { colorChannels, validateSurfaceProps } from '../../src/components/layout/smooth-corners/validation.ts'
+import { generateCommands, smoothPathD } from '../../src/components/layout/smooth-corners/path.ts'
 
 test('invalid geometry never reaches a path serializer or native engine', () => {
   for (const radius of [-1, NaN, Infinity, -Infinity]) {

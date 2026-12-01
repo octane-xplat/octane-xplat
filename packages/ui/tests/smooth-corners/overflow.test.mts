@@ -4,12 +4,12 @@ import { stripTypeScriptTypes } from 'node:module'
 import { runInNewContext } from 'node:vm'
 import { test } from 'node:test'
 import { computeCascade, registerStylesheet, stylesheetScope } from '@octane-xplat/css-engine'
-import { colorChannels } from '../src/validation.ts'
-import { clipsChildren } from '../src/surface.ts'
-import { packMasonCorners, writeMasonPath } from '../src/mason-commands.ts'
+import { colorChannels } from '../../src/components/layout/smooth-corners/validation.ts'
+import { clipsChildren } from '../../src/components/layout/smooth-corners/surface.ts'
+import { packMasonCorners, writeMasonPath } from '../../src/components/layout/smooth-corners/mason-commands.ts'
 
 function load(platform, globals) {
-  const source = readFileSync(new URL(`../src/apply.${platform}.ts`, import.meta.url), 'utf8')
+  const source = readFileSync(new URL(`../../src/components/layout/smooth-corners/apply.${platform}.ts`, import.meta.url), 'utf8')
   const js = stripTypeScriptTypes(source)
     .replace(/^import .*$/gm, '')
     .replace(/^export /gm, '')
@@ -171,10 +171,10 @@ test('overflow defaults to visible and only hidden on both axes requests a curve
 // Whatever stylesheets the package ships right now — registered after the
 // authored sheet so a competing default loses only when it actually
 // outranks authored rules (the failure order the issue observed).
-const packageSheets = readdirSync(new URL('../src', import.meta.url))
+const packageSheets = readdirSync(new URL('../../src/components/layout/smooth-corners', import.meta.url))
   .filter((name) => name.endsWith('.css'))
   .sort()
-  .map((name) => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8'))
+  .map((name) => readFileSync(new URL(`../../src/components/layout/smooth-corners/${name}`, import.meta.url), 'utf8'))
 
 let sheetSeq = 0
 

@@ -1,7 +1,7 @@
 /** @jsxImportSource @octane-xplat/jsx */
 import { File, Utils } from '@nativescript/core'
-import { SmoothCorners } from '../src/index'
-import type { ProbeContext } from '../../../tools/probe/context'
+import { SmoothCorners } from '@octane-xplat/ui'
+import type { ProbeContext } from '../../../../tools/probe/context'
 
 declare const android: any
 let clicks = 0

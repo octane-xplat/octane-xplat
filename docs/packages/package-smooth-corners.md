@@ -6,7 +6,7 @@ Give a panel a smooth corner curve while letting badges and other children exten
 rounded corners do not give the shape you want. Implementations exist for web,
 iOS, Android, and experimental macOS AppKit.
 
-[Generated API reference](https://octane-xplat.goddardai.org/api-smooth-corners).
+[Generated API reference](https://octane-xplat.goddardai.org/api-ui).
 
 Use the [primitive `corners` prop](../app/primitives.md#shape-the-corners-of-a-ui-primitive)
 to shape an existing UI surface. On iOS and Android, set `overflow: hidden`
@@ -68,8 +68,8 @@ Add `overflow: hidden` to the panel’s class when its children should stay insi
 
 ## Platform boundaries
 
-The package shares curve generation, but native clipping and shadows have
-different limits. Android elevation cannot express custom shadow direction or
+Web uses Lisse for the curves. iOS, Android, and AppKit use Mason.
+Android elevation cannot express custom shadow direction or
 spread; request it through `android.elevation`, separately from `shadow`.
 Content uses block flow by default. Select flex/grid through className/style or use an inner shared layout component to arrange children.
 Source implementations do not establish pixel parity or device input behavior. Native Windows and GTK are explicitly unsupported.
@@ -82,7 +82,7 @@ export function StatusPanel() {
 }
 ```
 
-See the [public prop declarations](https://github.com/octane-xplat/octane-xplat/blob/main/packages/smooth-corners/src/props.ts)
+See the [public prop declarations](https://github.com/octane-xplat/octane-xplat/blob/main/packages/ui/src/components/layout/smooth-corners/props.ts)
 for curve and per-corner options, and [styling screens](https://octane-xplat.goddardai.org/styling)
 for the surrounding layout.
 

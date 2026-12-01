@@ -5,7 +5,7 @@ export { compete, simultaneous, prioritize } from './gestures/composition'
 // shared surface (`index.shared.ts`); AppKit-only contracts live under the
 // explicit `@octane-xplat/ui/macos` subpath instead.
 export type * from './index.shared'
-export { SmoothCorners } from '@octane-xplat/smooth-corners'
+export { SmoothCorners } from './components/layout/smooth-corners/SmoothCorners.macos.tsrx'
 export { View } from './components/layout/View.macos.tsrx'
 /** Vertical flow stack (Astryx `Stack` direction="vertical"). */
 export { VStack } from './components/layout/VStack.macos.tsrx'

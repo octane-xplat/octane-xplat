@@ -1,6 +1,6 @@
 ### Import SmoothCorners from UI
 
-Import `SmoothCorners` alongside your other UI components. Use it when a smooth surface needs a border or shadow drawn along its curve.
+**Breaking change**. Import `SmoothCorners` and its types from `@octane-xplat/ui`. Remove `@octane-xplat/smooth-corners` from your dependencies after updating your imports.
 
 ```tsx
 import { SmoothCorners, Text } from '@octane-xplat/ui'

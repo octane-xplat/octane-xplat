@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { outerLayoutProps, paintedStyle } from '../src/layout-child.ts'
+import { outerLayoutProps, paintedStyle } from '../../src/components/layout/smooth-corners/layout-child.ts'
 
 import {
   outerLayoutProps as outerLayoutPropsWeb,
   paintedStyle as paintedStyleWeb,
-} from '../src/layout-child.web.ts'
+} from '../../src/components/layout/smooth-corners/layout-child.web.ts'
 
 // GH#7: the leaf's two wrappers split the layout contract — parent-layout
 // metadata on the outer view and painting on its decorative surface.

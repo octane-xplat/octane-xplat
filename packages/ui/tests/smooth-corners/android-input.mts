@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout } from 'node:timers/promises'
-import { caseIdentity } from '../../../tools/probe/project.ts'
+import { caseIdentity } from '../../../../tools/probe/project.ts'
 
 const deviceIndex = process.argv.indexOf('--device')
 const device = deviceIndex < 0 ? undefined : process.argv[deviceIndex + 1]
@@ -12,8 +12,8 @@ if (!device || device.startsWith('-')) {
   throw new Error('Pass --device with an existing Android device serial')
 }
 
-const root = fileURLToPath(new URL('../../../', import.meta.url))
-const caseFile = join(root, 'packages/smooth-corners/tests/input.android.tsrx')
+const root = fileURLToPath(new URL('../../../../', import.meta.url))
+const caseFile = join(root, 'packages/ui/tests/smooth-corners/input.android.tsrx')
 const projectDir = join(root, 'research/probes', caseIdentity('android', caseFile))
 const adb = (args) => spawnSync('adb', ['-s', device, ...args], { encoding: 'utf8' })
 const deviceStart = Number(adb(['shell', 'date', '+%s']).stdout.trim()) * 1000
