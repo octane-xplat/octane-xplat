@@ -347,7 +347,7 @@ export function App(props: DevtoolsPanelProps) @{
 
         const session = selectPanelSession(
           model.current.sessions$.getSnapshot(),
-          selectedSessionRef.current,
+          shortcut.tab === 'managed-dev' ? shortcut.session : selectedSessionRef.current,
         )
         if (session?.sessionId !== shortcut.session) {
           props.onPresent?.()
@@ -362,6 +362,10 @@ export function App(props: DevtoolsPanelProps) @{
             : readLogAnchor(viewport, logRows.current)
         }
 
+        if (shortcut.tab === 'managed-dev') {
+          selectedSessionRef.current = session.sessionId
+          setSessionId(session.sessionId)
+        }
         setTab(destination)
         if (shortcut.tab === 'elements') {
           setInspection({
