@@ -73,6 +73,10 @@ const modules = {
   'octane/internal/universal-children': universalChildren,
 }
 
+export function registerProbeModule(name, module) {
+  modules[name] = module
+}
+
 gesturehandler.install()
 
 const frame = new Frame()

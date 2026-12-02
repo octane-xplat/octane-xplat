@@ -320,10 +320,12 @@ export async function prepare(
       })
     }
 
-    await writeFile(
-      join(root, 'src/index.ts'),
-      `import ${JSON.stringify(join(directory, 'mobile-host.mobile.ts'))}\n`,
-    )
+    const hostEntry = JSON.stringify(join(directory, 'mobile-host.mobile.ts'))
+    const hostSource =
+      target === 'android' && deps.resolved.has('@nativescript/canvas')
+        ? `import { registerProbeModule } from ${hostEntry}\nimport * as canvas from '@nativescript/canvas'\nregisterProbeModule('@nativescript/canvas', canvas)\n`
+        : `import ${hostEntry}\n`
+    await writeFile(join(root, 'src/index.ts'), hostSource)
 
     await writeFile(
       join(root, 'nativescript.config.ts'),

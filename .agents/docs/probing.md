@@ -16,6 +16,10 @@ bun run probe run examples/probes/counter.tsrx --target macos
 bun run probe run examples/probes/counter.tsrx --targets web,ios,android,macos,linux
 ```
 
+Android cases that declare Canvas use the plugin from the installed probe host.
+This lets NativeScript generate the Canvas and font-manager Java bindings when
+it builds the APK. The downloaded case bundle uses that same Canvas module.
+
 The doctor reports prerequisites and device IDs. Web needs Playwright Chromium
 (`bun run --cwd tools/web-verification playwright install chromium`). iOS needs Xcode, a
 booted simulator, and Ruby's `xcodeproj` gem. Android needs an authorized device,

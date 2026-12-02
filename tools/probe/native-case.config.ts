@@ -112,6 +112,8 @@ export default async function nativeCaseConfig(project, target) {
       rolldownOptions: {
         moduleTypes: { '.tsrx': 'tsx' },
         external: (id) =>
+          // The Android APK needs Canvas's Java/Kotlin bindings at build time.
+          (target === 'android' && id === '@nativescript/canvas') ||
           id === '@nativescript/core' ||
           id.startsWith('@nativescript/core/') ||
           id === '@octane-xplat/nativescript-mason-core' ||
