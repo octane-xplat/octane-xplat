@@ -14,17 +14,27 @@ class CoreLabel extends NSTextField {
     _layoutWidth = Infinity;
     get intrinsicContentSize() {
         const intrinsic = super.intrinsicContentSize;
+        const text = this.attributedStringValue;
         if (!this._lineHeight) {
+            if (this.cell.wraps && text.length && Number.isFinite(this._layoutWidth)) {
+                // Mason reads intrinsic size directly, so NSTextField has no
+                // Auto Layout width constraint. Measure wrapped height in the
+                // allocated frame while keeping the native preferred width.
+                const bounds = this.frameForAlignmentRect(
+                    NSMakeRect(0, 0, Math.max(1, this._layoutWidth), 1e7),
+                );
+                return NSMakeSize(intrinsic.width, this.cell.cellSizeForBounds(bounds).height);
+            }
             return intrinsic;
         }
-        if (this.maximumNumberOfLines === 1 || !this.attributedStringValue.length) {
+        if (this.maximumNumberOfLines === 1 || !text.length) {
             return NSMakeSize(intrinsic.width, this._lineHeight);
         }
         // NSTextField's own fitting size can ignore paragraph line heights.
         // Measure line fragments at the allocated width, keeping the native
         // preferred width so an auto-sized label can expand again.
         const width = Math.min(intrinsic.width, this._layoutWidth);
-        const rect = this.attributedStringValue.boundingRectWithSizeOptions(
+        const rect = text.boundingRectWithSizeOptions(
             NSMakeSize(Math.max(1, width), 1e7),
             3, // NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingUsesFontLeading
         );
@@ -88,7 +98,7 @@ export class Label extends TextBase {
         const width = layout.toDeviceIndependentPixels(right - left);
         if (view && view._layoutWidth !== width) {
             view._layoutWidth = width;
-            if (view._lineHeight && view.cell.wraps) {
+            if (view.cell.wraps) {
                 view.invalidateIntrinsicContentSize();
                 this.requestLayout();
             }

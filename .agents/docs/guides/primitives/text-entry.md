@@ -87,10 +87,12 @@ export function ShortNote() {
 In the AppKit Core provider, the TextArea fitting effect supplies row settings to
 the native TextView. Mason reads the scroll view's intrinsic size using the
 editor's resolved line height and padding. AppKit uses symmetric editor insets
-with the same total padding on each axis. Authored height constraints still
-apply through Mason. A width change refits the document and requests another pass
-so wrapped content can resize an auto-growing viewport. Core preserves layout
-requests that AppKit callbacks raise while placing the previous pass's frames.
+with the same total padding on each axis. Keep the default editor padding and
+line height in `theme/tokens.css` so tokens-only consumers get the same sizing.
+Mason applies authored height constraints. A width change refits the document
+and requests another pass so wrapped content can resize the viewport. Core
+preserves layout requests that AppKit callbacks raise while placing the previous
+pass's frames.
 
 ```tsx
 import { TextArea } from '@octane-xplat/ui'

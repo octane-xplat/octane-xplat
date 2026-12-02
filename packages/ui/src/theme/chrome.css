@@ -193,16 +193,6 @@
 		/* NS placeholder color; web uses the ::placeholder pseudo below. */
 		placeholder-color: var(--color-text-secondary);
 	}
-	@platform macos {
-		.vx-textarea {
-			line-height: 20px;
-			padding: 4px 8px;
-		}
-		.vx-textarea--size-lg {
-			padding-top: 8px;
-			padding-bottom: 8px;
-		}
-	}
 	.vx-input-shell--appkit,
 	.vx-textarea-shell--appkit {
 		border-color: var(--color-border-strong);

@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx */
+import '@octane-xplat/ui/theme/tokens.css'
 import '@octane-xplat/ui/theme/chrome.css'
 import './text-sizing.css'
 import { styled, Text, TextArea, View } from '@octane-xplat/ui'
@@ -15,6 +16,7 @@ type Sizing = {
   value: string
   maxRows?: number
   fixed?: boolean
+  label?: string
 }
 let update: (sizing: Sizing) => void
 
@@ -34,7 +36,7 @@ function Example() {
         className={['text-sizing-label', sizing.leading && 'text-sizing-leading']}
         style={{ width: sizing.width }}
       >
-        {sentence}
+        {sizing.label ?? sentence}
       </Text>
       <TextArea id="one-row" rows={1} className="text-sizing-area" placeholder="One row" />
       <TextArea id="three-rows" rows={3} className="text-sizing-area" placeholder="Three rows" />
@@ -76,7 +78,8 @@ export async function run(ctx: ProbeContext) {
       return { height, width, documentHeight: editor.scrollHeight }
     }
     const { width, height } = editor.enclosingScrollView.frame.size
-    return { height, width, documentHeight: editor.frame.size.height }
+    const { width: insetX, height: insetY } = editor.textContainerInset
+    return { height, width, documentHeight: editor.frame.size.height, insetX, insetY }
   }
   const settled = () => new Promise((resolve) => setTimeout(resolve, 100))
   const ids = ['one-row', 'three-rows', 'default-leading', 'controlled-rows', 'growing-rows']
@@ -99,6 +102,10 @@ export async function run(ctx: ProbeContext) {
   ctx.assert('three rows include editor padding', third.height, 71)
   ctx.assert('default chrome three-row height', area('default-leading').height, 68)
   ctx.assert('controlled and uncontrolled empty rows match', area('controlled-rows').height, third.height)
+  if (native) {
+    ctx.assert('native editor horizontal inset', first.insetX, 8)
+    ctx.assert('native editor vertical inset', first.insetY, 4)
+  }
 
   update({ rows: 2, leading: true, width: 120, value: longValue, maxRows: 3 })
   await settled()
@@ -139,4 +146,15 @@ export async function run(ctx: ProbeContext) {
   ctx.record('autoGrow on resize', { wide, narrow })
   ctx.assert('editor width follows an update', narrow.width, 120)
   ctx.assert('narrowing the editor grows wrapped content', narrow.height > wide.height, true)
+
+  const fixedWidth = { rows: 1, leading: true, width: 120, value: '' }
+  update({ ...fixedWidth, label: 'Alpha' })
+  await settled()
+  ctx.assert('short text takes one explicit line at fixed width', labelHeight('wrapping-label'), 30)
+  update(fixedWidth)
+  await settled()
+  ctx.assert('longer text wraps with explicit leading at the same width', labelHeight('wrapping-label'), 60)
+  update({ ...fixedWidth, label: 'Alpha' })
+  await settled()
+  ctx.assert('shorter text restores one explicit line at the same width', labelHeight('wrapping-label'), 30)
 }

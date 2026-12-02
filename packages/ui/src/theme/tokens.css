@@ -621,9 +621,15 @@
 		border-width: 1px;
 		border-radius: var(--radius-md);
 	}
-	.vx-textarea--appkit {
-		padding: 4px 8px;
-		line-height: 20px;
+	@platform macos {
+		.vx-textarea {
+			padding: 4px 8px;
+			line-height: 20px;
+		}
+		.vx-textarea--size-lg {
+			padding-top: 8px;
+			padding-bottom: 8px;
+		}
 	}
 	/* DOM-only reset: element UA chrome and the
    focus outline (normalized to the same thin ring on both). */
