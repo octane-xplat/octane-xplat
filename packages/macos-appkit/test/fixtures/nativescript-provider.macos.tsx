@@ -57,6 +57,9 @@ function Screen() {
       </actionbar>
       <masonview id="date-control-host" style={{ width: 150, height: 26 }} />
       <masonview id="paint" style={{ width: 40, height: 30 }} />
+      <masonview id="border-shorthand" className="provider-border" style={{ width: 40, height: 30 }} />
+      <masonview id="border-longhand" className="provider-border-control" style={{ width: 40, height: 30 }} />
+      <masonview id="border-one-point" className="provider-border-one-point" style={{ width: 40, height: 30 }} />
       <masonview id="flex-shorthand" style={{ flex: 1 }} />
       <scrollview id="viewport" style={{ width: 250, height: 80 }}>
         <masonview style={{ width: 200, height: 380 }}>
@@ -874,6 +877,87 @@ function checkCorePaint() {
   }
 }
 
+function checkCoreBorderShorthands() {
+  const view = host.getViewById('border-shorthand')
+  const control = host.getViewById('border-longhand')
+  const onePoint = host.getViewById('border-one-point')
+  type Side = 'Top' | 'Right' | 'Bottom' | 'Left'
+
+  function checkSide(target: typeof view, side: Side, width: number, style: string, color?: string) {
+    const length = target.style[`border${side}Width`]
+    const actualWidth = typeof length === 'object' ? length.value : length
+    const actualStyle = Reflect.get(target.style, `border${side}Style`)
+    const actualColor = target.style[`border${side}Color`]?.hex.toLowerCase()
+    if (actualWidth !== width || actualStyle !== style || actualColor !== color) {
+      throw new Error(`${target.id} ${side} border: expected ${width} ${style} ${color}, got ${actualWidth} ${actualStyle} ${actualColor}`)
+    }
+  }
+
+  function checkTopLayer(target: typeof view) {
+    const native = target.nativeViewProtected
+    const sides = native.layer?.sublayers?.firstObject?.sublayers
+    const top = sides?.firstObject
+    if (!(top instanceof CAShapeLayer) || top.hidden || !top.path || !top.fillColor) {
+      throw new Error(`${target.id} has no visible AppKit top-border shape`)
+    }
+    for (let index = 1; index < sides.count; index++) {
+      if (!sides.objectAtIndex(index).hidden) {
+        throw new Error(`${target.id} painted a border on another side`)
+      }
+    }
+    const { origin, size } = CGPathGetBoundingBox(top.path)
+    const color = NSColor.colorWithCGColor(top.fillColor)
+    if (size.height <= 0 || origin.y + size.height !== native.bounds.size.height ||
+      size.width !== native.bounds.size.width ||
+      [color.redComponent, color.greenComponent, color.blueComponent, color.alphaComponent]
+        .map((component) => Math.round(component * 255)).join() !== '235,236,236,255') {
+      throw new Error(`${target.id} projected the wrong AppKit top-border geometry or color`)
+    }
+    return size.height
+  }
+
+  checkSide(control, 'Top', 0.5, 'solid', '#ebecec')
+  checkSide(view, 'Top', 0.5, 'solid', '#ebecec')
+  checkSide(onePoint, 'Top', 1, 'solid', '#ebecec')
+  const projected = checkTopLayer(view)
+  if (projected !== checkTopLayer(control) || checkTopLayer(onePoint) !== 1) {
+    throw new Error('Core shorthand and longhand projected different top-border widths')
+  }
+
+  registerStylesheet('side-borders', `
+    #border-shorthand {
+      --edge: rgb(18, 52, 86) dashed 2px;
+      border-top-width: 9px;
+      border-top-style: dotted;
+      border-top-color: red;
+      border-top: var(--edge);
+      border-right: #ff0000 solid 3px;
+      border-right: 3px 4px solid;
+      border-bottom: 4px double #123456;
+      border-left: solid 5px #123456;
+      border-right-style: dotted;
+    }
+    #border-shorthand { border-bottom-width: 6px; border-left-color: #654321; }
+  `)
+  checkSide(view, 'Top', 2, 'dashed', '#123456')
+  checkSide(view, 'Right', 3, 'dotted', '#ff0000')
+  checkSide(view, 'Bottom', 6, 'double', '#123456')
+  checkSide(view, 'Left', 5, 'solid', '#654321')
+
+  registerStylesheet('side-borders', '#border-shorthand { border-top: solid; }')
+  checkSide(view, 'Top', 3, 'solid')
+  registerStylesheet('side-borders', '#border-shorthand { border-top: none; }')
+  checkSide(view, 'Top', 3, 'none')
+  const layer = view.nativeViewProtected.layer
+  if (layer.borderWidth || layer.sublayers?.count) {
+    throw new Error('Replacing a Core top-border shorthand with none left the native border active')
+  }
+  registerStylesheet('side-borders', '')
+  checkSide(view, 'Top', 0.5, 'solid', '#ebecec')
+  checkTopLayer(view)
+  console.log(`CORE_PROVIDER_BORDER_OK (fractional style 0.5pt, projected band ${projected}pt)`)
+}
+
 async function checkLayoutNotifications() {
   const target = host.getViewById('title')
   const contentView = Application.macos.window.contentView
@@ -1175,6 +1259,7 @@ setTimeout(async () => {
     if (native.font.pointSize !== 23) {
       throw new Error(`The bundled stylesheet did not reach the NativeScript title (class ${title.className}, Core font size ${title.style.fontSize}, native ${native.font.pointSize})`)
     }
+    checkCoreBorderShorthands()
     const replaceStylesheets = Reflect.get(globalThis, '__xplatReplaceCoreStylesheets')
     replaceStylesheets([
       ['replacement.css', '.provider-title { font-size: 19; }'],

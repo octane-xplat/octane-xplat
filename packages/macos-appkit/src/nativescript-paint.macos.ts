@@ -1,20 +1,30 @@
-import type { Color } from '@nativescript/core/color'
 import type { CoreTypes } from '@nativescript/core/core-types'
 /* oxlint-disable xplat/no-ns-deep-import -- The AppKit View loads this registry while Core initializes. Use the defining modules to avoid a cycle through the Core barrel. */
-import { CssProperty, ShorthandProperty } from '@nativescript/core/ui/core/properties'
+import { Color } from '@nativescript/core/color'
+import { CssProperty, ShorthandProperty, unsetValue } from '@nativescript/core/ui/core/properties'
+import { isResetValue } from '@nativescript/core/ui/core/properties/property-shared'
 import { Style } from '@nativescript/core/ui/styling/style'
 import {
+  borderBottomColorProperty,
   borderBottomLeftRadiusProperty,
   borderBottomRightRadiusProperty,
+  borderBottomWidthProperty,
+  borderLeftColorProperty,
+  borderLeftWidthProperty,
+  borderRightColorProperty,
+  borderRightWidthProperty,
+  borderTopColorProperty,
   borderTopLeftRadiusProperty,
   borderTopRightRadiusProperty,
+  borderTopWidthProperty,
 } from '@nativescript/core/ui/styling/style-properties'
-import { PercentLength } from '@nativescript/core/ui/styling/length-shared'
+import { Length, PercentLength } from '@nativescript/core/ui/styling/length-shared'
 /* oxlint-enable xplat/no-ns-deep-import */
 import type { Background } from '@nativescript/core/ui/styling/background-common'
 import { layout } from '@nativescript/core/utils'
 import { CATransaction, type CALayer } from '@octane-xplat/platform/macos'
 import { createBoxPaint } from './box-paint'
+import { borderLength, BORDER_STYLE_WORDS } from './box-geometry'
 import type { BoxPaintNode, SmoothCornerPath } from './box-paint-state'
 import type { AppKitView, PropBag } from './model'
 import { splitStyleTokens } from './css-text'
@@ -36,12 +46,80 @@ interface CoreBoxPaint {
 const paint = createBoxPaint()
 const views = new WeakMap<AppKitView, CoreBoxPaint>()
 
+const borderSideStyleProperties = ([
+  ['Top', borderTopWidthProperty, borderTopColorProperty],
+  ['Right', borderRightWidthProperty, borderRightColorProperty],
+  ['Bottom', borderBottomWidthProperty, borderBottomColorProperty],
+  ['Left', borderLeftWidthProperty, borderLeftColorProperty],
+] as const).map(([side, width, color]) => {
+  const cssName = `border-${side.toLowerCase()}`
+  const lineStyle = new CssProperty<Style, unknown>({
+    name: `border${side}Style`,
+    cssName: `${cssName}-style`,
+  })
+  lineStyle.register(Style)
+
+  // Core expands registered shorthands before the longhand cascade and
+  // repeats the conversion after resolving variables on the matching view.
+  new ShorthandProperty<Style, symbol>({
+    name: `border${side}`,
+    cssName,
+    getter(this: Style) {
+      const length = Length.convertToString(this[`border${side}Width`])
+      const style = Reflect.get(this, lineStyle.name) ?? 'none'
+      const edgeColor = this[`border${side}Color`]?.hex ?? 'currentcolor'
+      return `${length} ${style} ${edgeColor}`
+    },
+    converter(value) {
+      try {
+        const [edgeWidth, edgeStyle, edgeColor] = parseBorderSide(value)
+        return [[width, edgeWidth], [lineStyle, edgeStyle], [color, edgeColor]]
+      } catch {
+        // An empty expansion discards an invalid declaration during parsing.
+        return []
+      }
+    },
+  }).register(Style)
+  return lineStyle
+})
+
+function parseBorderSide(value: string | symbol) {
+  const keyword = typeof value === 'string' ? value.trim().toLowerCase() : value
+  if (isResetValue(keyword)) {
+    return [keyword, keyword, keyword] as const
+  }
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new Error('Expected a border width, style, or color')
+  }
+
+  let width: CoreTypes.LengthType | undefined
+  let style: string | undefined
+  let color: Color | 'currentcolor' | undefined
+  for (const token of splitStyleTokens(value)) {
+    const lower = token.toLowerCase()
+    if (style === undefined && BORDER_STYLE_WORDS.has(lower)) {
+      style = lower
+    } else if (width === undefined && /^(?:thin|medium|thick)$/.test(lower)) {
+      width = borderLength(lower)
+    } else if (width === undefined && /^\+?(?:\d+\.?\d*|\.\d+)(?:px|dip)?$/.test(lower)) {
+      width = Length.parse(lower)
+    } else if (color === undefined) {
+      color = lower === 'currentcolor' ? lower : new Color(token)
+    } else {
+      throw new Error(`Invalid border side: ${value}`)
+    }
+  }
+
+  // Without an explicit color, clear the cascaded color and use the painter's fallback.
+  return [
+    width ?? borderLength('medium'),
+    style ?? 'none',
+    color === 'currentcolor' || color === undefined ? unsetValue : color,
+  ] as const
+}
+
 const additionalPaintProperties = [
   ['borderStyle', 'border-style'],
-  ['borderTopStyle', 'border-top-style'],
-  ['borderRightStyle', 'border-right-style'],
-  ['borderBottomStyle', 'border-bottom-style'],
-  ['borderLeftStyle', 'border-left-style'],
   ['outline', 'outline'],
   ['outlineColor', 'outline-color'],
   ['outlineOffset', 'outline-offset'],
@@ -51,7 +129,7 @@ const additionalPaintProperties = [
   const property = new CssProperty<Style, unknown>({ name, cssName })
   property.register(Style)
   return property
-})
+}).concat(borderSideStyleProperties)
 
 const coreRadiusProperties = [
   borderTopLeftRadiusProperty,

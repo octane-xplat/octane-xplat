@@ -95,9 +95,13 @@ Core transform and opacity properties update the same AppKit layers.
 Core refreshes paint geometry after layout so percentage transforms can
 resolve against the new bounds. The painter owns its frame observers
 and layer disposal. Keep CSS parser coverage separate from paint coverage.
-Core CSS still needs explicit
-`border-width` and `border-color`. Bundled CSS uses the CLI's `px` to
-`dip` rewrite. Runtime stylesheet registration passes lengths through to Core.
+Core 9.1.3 has width and color longhands for individual border edges and
+lacks the corresponding `border-top`, `border-right`, `border-bottom`, and
+`border-left` shorthand registrations. The AppKit provider registers them
+with Core so imported and runtime-registered styles expand in declaration
+order before the cascade. Keep the [provider regression](../../packages/macos-appkit/test/fixtures/nativescript-provider.macos.tsx)
+when upgrading Core and remove the registrations if Core supplies equivalent
+expansion. Bundled and registered CSS both normalize `px` to `dip`.
 The AppKit measurement hook defers clearing its bounds when a ref receives
 null. A replacement callback can rebind the same view during the commit.
 Publishing null and then the same rectangle in one commit keeps the bounds

@@ -24,7 +24,7 @@ layout, resize and removal. State the supported subset and qualification limits.
 
 ## Documentation
 
-- AC1: [AppKit border guide](../../../docs/app/styling.md#appkit-borders), [renderer subset](../../../packages/macos-appkit/src/border-styles.ts), [paint/CSS models](../../../packages/macos-appkit/test/style-reconcile.test.ts) and [style model](../../../packages/macos-appkit/test/border-styles.test.ts).
+- AC1: [AppKit border guide](../../../docs/app/styling.md#appkit-borders), [Core provider regression](../../../packages/macos-appkit/test/fixtures/nativescript-provider.macos.tsx), [renderer subset](../../../packages/macos-appkit/src/border-styles.ts), [paint/CSS models](../../../packages/macos-appkit/test/style-reconcile.test.ts) and [style model](../../../packages/macos-appkit/test/border-styles.test.ts).
 - AC2: [Guide](../../../docs/app/styling.md#appkit-borders), [pure resolver](../../../packages/macos-appkit/src/border-styles.ts) and [Mason model](../../../packages/macos-appkit/test/mason-style.test.ts).
 - AC3: [Renderer ownership](../../../packages/macos-appkit/src/border-styles.ts), [owner models](../../../packages/macos-appkit/test/box-frame-owner.test.ts) and [target note](../exploration.md#operational-evidence).
 - AC4: [Idle fixture](../../../examples/probes/border-styles.macos.tsrx), [fixture CSS](../../../examples/probes/border-styles.macos.css), [contributor guide](../guides/styling.md#appkit-patterned-borders), [native AppKit borders](../../../docs/app/styling.md#appkit-borders) and [target note](../exploration.md#operational-evidence). All source tests, native fixture/compiler/build/OS/AX/visual/installed qualification require separate execution evidence.

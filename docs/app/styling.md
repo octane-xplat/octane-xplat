@@ -345,10 +345,19 @@ export function Amount() {
 
 ## AppKit borders
 
-This is an experimental source path; native painting and installed-app checks
-have not run. For native macOS attachment targets and other outlined boxes, use `border-style:
-dashed` or `dotted`. AppKit draws these through native shape-layer strokes and
-updates them when the box resizes. A uniform pattern uses one rounded path;
+Use `border-top`, `border-right`, `border-bottom`, or `border-left` to set
+the width, style, and color of one edge. A later declaration at the same
+cascade priority can override any of those values individually.
+
+```css
+.approved-row { border-top: 0.5px solid #ebecec; }
+.is-selected { border-top-color: #225588; }
+```
+
+Patterned borders are experimental. For native macOS attachment targets and
+other outlined boxes, use `border-style: dashed` or `dotted`. AppKit draws
+these through native shape-layer strokes and updates them when the box
+resizes. A uniform pattern uses one rounded path;
 side-specific styles keep separate widths and colors:
 
 ```css
