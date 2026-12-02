@@ -69,9 +69,26 @@ export async function run(ctx: ProbeContext) {
     )
 
     gl.readPixels(x, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, edge)
+    // The native back buffer can be clear after presentation. The scene
+    // already owns the current program, uniforms, and viewport.
+    if (edge[3] === 0) {
+      const previousError = gl.getError()
+
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      gl.readPixels(x, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, edge)
+      ctx.record('mobileWebGLReadback', {
+        width: gl.drawingBufferWidth,
+        height: gl.drawingBufferHeight,
+        alpha: edge[3],
+        previousError,
+        drawError: gl.getError(),
+        context: gl.getContextAttributes(),
+      })
+    }
+
     ctx.assert('mobile ring submitted a border pixel', edge[3] > 0, true)
     ctx.assert('mobile ring keeps the center transparent', center[3], 0)
-    ctx.assert('mobile canvas is excluded from hit-testing', canvas.isUserInteractionEnabled, false)
+    ctx.assert('mobile canvas disables native interaction', canvas.isUserInteractionEnabled, false)
   }
 
   await ctx.mount(RingFixture, { width: 180, paused: true })

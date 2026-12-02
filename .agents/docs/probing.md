@@ -20,6 +20,13 @@ Android cases that declare Canvas use the plugin from the installed probe host.
 This lets NativeScript generate the Canvas and font-manager Java bindings when
 it builds the APK. The downloaded case bundle uses that same Canvas module.
 
+The MetalFx probe checks the mobile WebGL framebuffer numerically. On the
+Android 35 emulator, Canvas 3.0.17 returned a clear edge after presentation
+with `preserveDrawingBuffer: true`. Redrawing with the scene's current shader
+and sampling immediately returned the expected border and clear center. This
+check covers shader output before desktop or mobile compositing.
+See the [MetalFx probe](../../packages/metal-fx/tests/render.tsrx).
+
 The doctor reports prerequisites and device IDs. Web needs Playwright Chromium
 (`bun run --cwd tools/web-verification playwright install chromium`). iOS needs Xcode, a
 booted simulator, and Ruby's `xcodeproj` gem. Android needs an authorized device,
