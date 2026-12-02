@@ -1725,11 +1725,12 @@ packages so `@octane-xplat/ui` keeps zero required plugin deps:
 | `@octane-xplat/video`   | `Video`                                                                                        | Embedded video player                                                                         |
 | `@octane-xplat/gif`     | `AnimatedImage`                                                                                | Animated images (GIF/webp)                                                                    |
 | `@octane-xplat/image`   | `Image`, `initializeImageCache`, `prefetch`, `evictImage`, `clearImageCaches`, `isImageCached` | Glide/SDWebImage on iOS/Android; AppKit shares the core Image path with engine/cache gaps |
-| `@octane-xplat/canvas`  | `Canvas`, `getGPU`                                                                             | Canvas/GPU surface (2D, WebGL/WebGPU)                                                         |
+| `@octane-xplat/canvas`  | `Canvas`, `Canvas2D`, `getGPU`                                                                             | Canvas/GPU surface (2D, WebGL/WebGPU)                                                         |
 | `@octane-xplat/audio`   | `createAudioPlayer`                                                                            | Long-form audio playback                                                                      |
 | `@octane-xplat/haptics` | `createHaptics`                                                                                | Capability-aware haptics                                                                      |
 | `@octane-xplat/sounds`  | `createSoundBank`                                                                              | Short UI sound effects                                                                        |
 | `@octane-xplat/effects` | `ShaderEffect` (`/ios`, `/android` only)                                                       | View-effect shaders (Metal stitch / AGSL)                                                     |
+| `@octane-xplat/thinking-orbs` | `ThinkingOrb` | [Animated dotted status indicators](../packages/package-thinking-orbs.md) |
 | `@octane-xplat/shaders` | `createShader`, `createSharedDevice`, `prefersReducedMotion`                                   | `shaders` engine on Canvas (WebGPU; iOS/Android experimental)                                 |
 | `@octane-xplat/auth`    | `appleAuth`, `googleAuth`, `AppleSignInButton`, `GoogleSignInButton`                           | Provider sign-in (Apple / Google SDKs)                                                        |
 

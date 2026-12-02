@@ -92,6 +92,7 @@
 		"@octane-xplat/stripe",
 		"@octane-xplat/table",
 		"@octane-xplat/tailwind",
+		"@octane-xplat/thinking-orbs",
 		"@octane-xplat/tiptap",
 		"@octane-xplat/tracking-transparency",
 		"@octane-xplat/tray",

@@ -10,6 +10,7 @@
 					"runtime": [
 						"./src/index.web.ts",
 						"./src/index.macos.ts",
+						"./src/index.gtk.ts",
 						"./src/index.ts"
 					],
 					"types": [

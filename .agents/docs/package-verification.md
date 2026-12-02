@@ -158,6 +158,26 @@ bun run probe run examples/probes/image-crop-selection.tsrx --target web --deps 
 bun run probe run packages/image-crop/tests/selection.macos.tsrx --target macos --deps @octane-xplat/image-crop
 ```
 
+## canvas and thinking-orbs
+
+Consumer guidance: [Canvas2D](../../docs/packages/package-canvas.md#draw-a-frame-of-circles-and-lines) and
+[ThinkingOrbs](../../docs/packages/package-thinking-orbs.md).
+
+```sh
+bun run turbo run test pack:check --filter=@octane-xplat/canvas --filter=@octane-xplat/thinking-orbs
+bun run probe doctor
+bun run probe run packages/thinking-orbs/tests/drawing.tsrx --target web --deps @octane-xplat/canvas,@octane-xplat/thinking-orbs --no-utilities
+bun run probe run packages/thinking-orbs/tests/drawing.tsrx --target macos --deps @octane-xplat/canvas,@octane-xplat/thinking-orbs --no-utilities
+```
+
+The geometry test checks 72 upstream reference frames. The smoke probe exercises
+surface attachment, frame submission, clearing, and disposal. It leaves pixel
+parity and frame-time profiling to separate checks.
+
+`Canvas2D` submits complete frames of circles and lines through the existing
+`Canvas` 2D context on each target. The Canvas backend owns surface creation
+and presentation.
+
 ## linux-gtk-renderer
 
 Consumer guidance: [linux-gtk-renderer](../../docs/packages/package-linux-gtk-renderer.md).

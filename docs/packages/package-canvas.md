@@ -96,6 +96,33 @@ and Metal for WebGPU.
 bun run xplat build macos
 ```
 
+## Draw a frame of circles and lines
+
+Use `Canvas2D` when you can describe the whole drawing as a list of circles
+and lines. This draws a translucent blue line behind a red dot. Each call to
+`present` replaces the drawing, so `present([])` clears it.
+
+```tsx
+import { Canvas2D } from '@octane-xplat/canvas'
+
+export function Connection() {
+  return (
+    <Canvas2D width={64} height={64} onReady={(surface) => {
+      surface?.present([
+        { kind: 'line', x1: 8, y1: 8, x2: 56, y2: 56, width: 2, color: [0, 0, 1, 0.5] },
+        { kind: 'circle', x: 32, y: 32, radius: 8, color: [1, 0, 0, 1] },
+      ])
+    }} />
+  )
+}
+```
+
+Colors are red, green, blue, and opacity, each from 0 to 1. Coordinates use
+the logical `width` and `height` you pass in CSS pixels or native layout units.
+The same frame API has implementations for web, iOS, Android, Windows,
+macOS, and native Linux GTK. For an animated example, see
+[ThinkingOrbs](package-thinking-orbs.md).
+
 ## Keep a fallback when drawing is unavailable
 
 `getContext()` returns `null` when the renderer cannot create the requested

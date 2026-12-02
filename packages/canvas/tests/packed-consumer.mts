@@ -62,33 +62,39 @@ const dependencies = [
 ]
 
 const consumers = {
-  web: `import { Canvas, getGPU, type CanvasProps } from '@octane-xplat/canvas'
+  web: `import { Canvas, Canvas2D, getGPU, type CanvasProps } from '@octane-xplat/canvas'
 const props: CanvasProps = { context: '2d', width: 320, height: 200 }
 const canvas = <Canvas {...props} />
 // @ts-expect-error context follows the published union
 const badContext = <Canvas context="3d" />
+const surface = <Canvas2D width={64} height={64} onReady={ready => ready?.present([])} />
+void surface
 void canvas
 void badContext
 void getGPU
 `,
-  native: `import { Canvas, getGPU, type CanvasProps } from '@octane-xplat/canvas'
+  native: `import { Canvas, Canvas2D, getGPU, type CanvasProps } from '@octane-xplat/canvas'
 const canvas = <Canvas context="webgl" onReady={() => {}} />
 // @ts-expect-error context follows the published union
 const badContext = <Canvas context="3d" />
+const surface = <Canvas2D width={64} height={64} onReady={ready => ready?.present([])} />
+void surface
 void canvas
 void badContext
 void getGPU
 `,
-  gtk: `import { Canvas, getGPU, type CanvasReady } from '@octane-xplat/canvas'
+  gtk: `import { Canvas, Canvas2D, getGPU, type CanvasReady } from '@octane-xplat/canvas'
 const canvas = <Canvas context="webgpu" width={320} height={200}
   onReady={({ canvas, context }: CanvasReady) => void (context || canvas.getContext('webgpu'))} />
 // @ts-expect-error context follows the published union on GTK too
 const badContext = <Canvas context="3d" />
+const surface = <Canvas2D width={64} height={64} onReady={ready => ready?.present([])} />
+void surface
 void canvas
 void badContext
 void getGPU
 `,
-  macos: `import { Canvas, getGPU, type CanvasProps, type CanvasReady } from '@octane-xplat/canvas'
+  macos: `import { Canvas, Canvas2D, getGPU, type CanvasProps, type CanvasReady } from '@octane-xplat/canvas'
 const props: CanvasProps = { context: '2d', width: 320, height: 200,
   onReady: ({ canvas, context }: CanvasReady) => {
     const acquired = context ?? canvas.getContext('2d')
@@ -98,6 +104,8 @@ const props: CanvasProps = { context: '2d', width: 320, height: 200,
 const canvas = <Canvas {...props} />
 // @ts-expect-error context follows the published union on macOS too
 const badContext = <Canvas context="3d" />
+const surface = <Canvas2D width={64} height={64} onReady={ready => ready?.present([])} />
+void surface
 void canvas
 void badContext
 void getGPU
@@ -217,14 +225,14 @@ async function checkMacOSResolution(root, expectedEntry) {
   writeFileSync(
     join(root, 'drawing.tsx'),
     `
-import { Canvas, getGPU } from '@octane-xplat/canvas'
+import { Canvas, Canvas2D, getGPU } from '@octane-xplat/canvas'
 export function Drawing() {
   return <Canvas context="webgpu" onReady={({ canvas, context }) => {
     if (!context || !getGPU()) return
     void canvas
   }} />
 }
-export { getGPU }
+export { Canvas2D, getGPU }
 `,
   )
 

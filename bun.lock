@@ -667,10 +667,12 @@
         "@octane-xplat/nativescript-octane": "workspace:*",
         "@octanejs/vite-plugin": "catalog:",
         "@tsrx/content-mapper": "catalog:",
+        "jsdom": "catalog:",
         "octane": "catalog:",
         "tsrx-typegen": "workspace:*",
         "typescript": "catalog:",
         "vite": "catalog:",
+        "vitest": "catalog:",
       },
       "peerDependencies": {
         "@nativescript/core": ">=9.1.0 <10",
@@ -935,6 +937,7 @@
         "@octane-xplat/shaders": "workspace:*",
         "@octane-xplat/sheet": "workspace:*",
         "@octane-xplat/sqlite": "workspace:*",
+        "@octane-xplat/thinking-orbs": "workspace:*",
         "@octane-xplat/tiptap": "workspace:*",
         "@octane-xplat/ui": "workspace:*",
         "@octane-xplat/video": "workspace:*",
@@ -2832,6 +2835,26 @@
         "vite": "^8.3.0",
       },
     },
+    "packages/thinking-orbs": {
+      "name": "@octane-xplat/thinking-orbs",
+      "version": "0.21.0",
+      "dependencies": {
+        "@octane-xplat/canvas": "workspace:*",
+        "@octane-xplat/jsx": "workspace:*",
+        "@octane-xplat/platform": "workspace:*",
+        "@octane-xplat/ui": "workspace:*",
+      },
+      "devDependencies": {
+        "@tsrx/content-mapper": "catalog:",
+        "octane": "catalog:",
+        "tsrx-typegen": "workspace:*",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+      "peerDependencies": {
+        "octane": ">=0.6.3 <1",
+      },
+    },
     "packages/tiptap": {
       "name": "@octane-xplat/tiptap",
       "version": "0.21.0",
@@ -4722,6 +4745,8 @@
     "@octane-xplat/tailwind": ["@octane-xplat/tailwind@workspace:packages/tailwind"],
 
     "@octane-xplat/tailwind-qualification": ["@octane-xplat/tailwind-qualification@workspace:tools/tailwind-qualification"],
+
+    "@octane-xplat/thinking-orbs": ["@octane-xplat/thinking-orbs@workspace:packages/thinking-orbs"],
 
     "@octane-xplat/tiptap": ["@octane-xplat/tiptap@workspace:packages/tiptap"],
 

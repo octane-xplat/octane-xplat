@@ -2,7 +2,7 @@
 
 ID: canvas-fallback
 Targets: web, ios, android, macos, windows, linux
-Related APIs: @octane-xplat/canvas, Canvas, CanvasReady, getContext, getGPU
+Related APIs: @octane-xplat/canvas, Canvas, CanvasReady, Canvas2D, getContext, getGPU
 
 ## Starting point
 

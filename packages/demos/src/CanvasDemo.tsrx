@@ -1,6 +1,7 @@
 /** @jsxImportSource @octane-xplat/jsx */
 import { Canvas } from '@octane-xplat/canvas'
 import { Heading, Text, View } from '@octane-xplat/ui'
+import { ThinkingOrbsDemo } from './ThinkingOrbsDemo.tsrx'
 import { useState } from 'octane'
 import { draw } from './canvas-wgsl'
 
@@ -29,5 +30,6 @@ export function CanvasDemo() @{
       }}
     />
     <Text id="gpu-canvas-status">{status}</Text>
+    <ThinkingOrbsDemo />
   </View>
 }

@@ -37,6 +37,7 @@
 		"@octane-xplat/shaders": "workspace:*",
 		"@octane-xplat/sheet": "workspace:*",
 		"@octane-xplat/sqlite": "workspace:*",
+		"@octane-xplat/thinking-orbs": "workspace:*",
 		"@octane-xplat/tiptap": "workspace:*",
 		"@octane-xplat/ui": "workspace:*",
 		"@octane-xplat/video": "workspace:*",

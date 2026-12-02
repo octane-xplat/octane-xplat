@@ -1,3 +1,5 @@
 export { Canvas } from './Canvas.macos.tsrx'
 export { getGPU } from './gpu.macos'
 export type { CanvasProps, CanvasContextKind, CanvasReady } from './props'
+export { Canvas2D } from './Canvas2D.tsrx'
+export type { Canvas2DColor, Canvas2DMark, Canvas2DProps, Canvas2DSurface } from './props-2d'
