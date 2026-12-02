@@ -18,6 +18,7 @@ export default async function nativeCaseConfig(project, target) {
   const previousDirectory = process.cwd()
   const previousTarget = process.env.XPLAT_TARGET
   let nativeCss
+  let nativeRegex
 
   try {
     process.chdir(project)
@@ -25,9 +26,16 @@ export default async function nativeCaseConfig(project, target) {
 
     const preset = await native('production')
 
-    nativeCss = preset.plugins.flat(Infinity).find((plugin) => plugin?.name === 'xplat-native-css')
+    const plugins = preset.plugins.flat(Infinity)
+
+    nativeCss = plugins.find((plugin) => plugin?.name === 'xplat-native-css')
     if (!nativeCss) {
       throw new Error('NativeScript preset is missing its CSS normalization plugin')
+    }
+
+    nativeRegex = plugins.find((plugin) => plugin?.name === 'xplat-native-unicode-regex')
+    if (!nativeRegex) {
+      throw new Error('NativeScript preset is missing its Unicode regex transform')
     }
   } finally {
     process.chdir(previousDirectory)
@@ -64,6 +72,7 @@ export default async function nativeCaseConfig(project, target) {
       css(target),
       nativeCss,
       boundary(target),
+      nativeRegex,
       octane({
         renderers: {
           registry: { nativescript: nativeScriptRenderer },

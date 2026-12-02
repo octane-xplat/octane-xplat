@@ -44,6 +44,13 @@ The embedded V8 in both NativeScript runtimes is built without ICU. Every
   template-literal patterns. Truly dynamic patterns (e.g.
   `new RegExp(userInput)`) are not covered — they still throw on device.
 
+The isolated mobile probe also pulls the Unicode regex transform from the native
+preset because its case bundle is built separately from the installed host.
+The Android MetalFx probe exposed the gap with `@chenglou/pretext` 1.0.0's
+combining-mark regex, which the ICU-free engine rejected before mounting.
+See the [probe configuration](../../../tools/probe/native-case.config.ts)
+and [bundling test](../../../tools/probe/cli.test.mts).
+
 ## Direct FormatJS imports still require global Intl
 
 The proposed direct-import integration is blocked with the versions below.

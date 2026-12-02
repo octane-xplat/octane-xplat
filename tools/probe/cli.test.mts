@@ -315,7 +315,7 @@ test('an explicit core probe excludes the default full engine and fingerprints i
   )
 })
 
-test('native cases reuse host Core properties and Mason engine', async () => {
+test('native cases reuse host Core, Mason and Unicode regex handling', async () => {
   const { mkdtemp, writeFile, rm } = await import('node:fs/promises')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
@@ -334,6 +334,7 @@ test('native cases reuse host Core properties and Mason engine', async () => {
         "export { paddingTopProperty } from '@nativescript/core/ui/styling/style-properties'",
         "export { View } from '@nativescript/core'",
         "export { View as MasonView } from '@octane-xplat/nativescript-mason-core'",
+        String.raw`export const combiningMark = /\p{M}/u`,
       ].join('\n'),
     )
 
@@ -365,6 +366,9 @@ test('native cases reuse host Core properties and Mason engine', async () => {
     assert.equal(module.exports.View, core.View)
     assert.equal(module.exports.MasonView, mason.View)
     assert.ok(required.includes('@octane-xplat/nativescript-mason-core'))
+    assert.ok(!chunk.code.includes(String.raw`\p{M}`))
+    assert.ok(module.exports.combiningMark.test('\u0301'))
+    assert.ok(!module.exports.combiningMark.test('a'))
   } finally {
     await rm(work, { recursive: true })
   }
