@@ -254,7 +254,7 @@ That dialog transition completes on the Core-backed AppKit host.
 The discrete event scope flushes scheduled work while the root still owns the
 accepted transaction. Preparing the next render tries to abort that
 transaction before its layout phase finishes. The
-[Octane patch](../../packages/cli/patches/octane@0.23.2.patch) keeps the
+[Octane patch](../../packages/cli/patches/octane@0.28.0.patch) keeps the
 scheduled work queued while the accepted transaction is pending and schedules
 a flush after it finishes. Native callbacks still run synchronously.
 Remove the scheduler hunks when adopting an Octane release that preserves
@@ -609,7 +609,7 @@ module and drives `wrapper[UNIVERSAL_HMR].update` under `flushUniversalSync`.
 Until upstream emits a hook signature HMR can compare, there is no dispatch-time
 signal to detect the mismatch — the slot symbols are identical by design.
 
-Local patch scope: `packages/cli/patches/octane@0.23.2.patch` wraps the revised
+Local patch scope: `packages/cli/patches/octane@0.28.0.patch` wraps the revised
 component in a revision-keyed `universalBlock` + `universalKey`, so every
 accepted update claims a fresh scope owner — old ref/effect cleanups run
 against the old hooks and the new revision mounts independently. This trades

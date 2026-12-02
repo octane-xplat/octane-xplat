@@ -2902,7 +2902,7 @@
         "@octane-xplat/fmt": "0.3.0",
         "@octane-xplat/lint": "workspace:*",
         "@octane-xplat/tweaks": "workspace:*",
-        "@octanejs/vite-plugin": "0.6.6",
+        "@octanejs/vite-plugin": "0.7.3",
         "@tsrx/oxc": "0.24.0",
         "typescript": "7.1.0-dev.20261121.1",
         "vite": "8.3.6",
@@ -3573,7 +3573,6 @@
     "nativescript",
   ],
   "patchedDependencies": {
-    "@nativescript/vite@8.0.21": "packages/cli/patches/@nativescript__vite@8.0.21.patch",
     "css@3.0.0": "packages/cli/patches/css@3.0.0.patch",
     "@sveltejs/acorn-typescript@1.0.13": "packages/cli/patches/@sveltejs__acorn-typescript@1.0.13.patch",
     "@nativescript-community/sqlite-bridge@4.1.1": "packages/cli/patches/@nativescript-community__sqlite-bridge@4.1.1.patch",
@@ -3585,10 +3584,11 @@
     "@nativescript/vite@https://pkg.pr.new/@nativescript/vite@abae298": "packages/cli/patches/@nativescript__vite@8.0.21-pkgprnew.patch",
     "@nstudio/nativescript-exoplayer@6.2.0": "packages/cli/patches/@nstudio__nativescript-exoplayer@6.2.0.patch",
     "@octanejs/tiptap@0.0.63": "packages/cli/patches/@octanejs__tiptap@0.0.63.patch",
+    "octane@0.28.0": "packages/cli/patches/octane@0.28.0.patch",
     "@nativescript/canvas@3.0.17": "packages/cli/patches/@nativescript__canvas@3.0.17.patch",
     "@octanejs/lexical@0.2.13": "packages/cli/patches/@octanejs__lexical@0.2.13.patch",
     "@nativescript/vite@8.0.20": "packages/cli/patches/@nativescript__vite@8.0.20.patch",
-    "octane@0.23.2": "packages/cli/patches/octane@0.23.2.patch",
+    "@nativescript/vite@8.0.21": "packages/cli/patches/@nativescript__vite@8.0.21.patch",
   },
   "overrides": {
     "@lexical/a11y": "0.53.0",
@@ -3659,11 +3659,11 @@
     "@nativescript/types-android": "9.1.1",
     "@nativescript/types-ios": "9.1.3",
     "@nativescript/unit-test-runner": "5.0.0",
-    "@octanejs/vite-plugin": "0.6.6",
+    "@octanejs/vite-plugin": "0.7.3",
     "@tsrx/content-mapper": "0.1.2",
     "@tsrx/oxc": "0.24.0",
     "jsdom": "30.1.1",
-    "octane": "0.23.2",
+    "octane": "0.28.0",
     "typescript": "7.1.0-dev.20261121.1",
     "typescript-classic": "npm:typescript@5.9.3",
     "vite": "8.3.6",
@@ -4782,7 +4782,7 @@
 
     "@octane-xplat/workshop-demo": ["@octane-xplat/workshop-demo@workspace:apps/workshop-demo"],
 
-    "@octanejs/app-core": ["@octanejs/app-core@0.3.6", "", { "dependencies": { "@ripple-ts/adapter": "^0.4.0", "esbuild": "^0.28.1" }, "peerDependencies": { "octane": "^0.23.0" } }, "sha512-WtYm3XmuFHcjq3ujzDjpgKyZLgJ1PjD/7LLoXELXxLDJNTiXi/tMuR03CxMRob5Pfif/yoCCyKlJwxZZxY49cw=="],
+    "@octanejs/app-core": ["@octanejs/app-core@0.3.11", "", { "dependencies": { "@ripple-ts/adapter": "^0.4.0", "esbuild": "^0.28.1" }, "peerDependencies": { "octane": "^0.28.0" } }, "sha512-riDI+CBA49Lw0C3HobLFQtV59vgj09SV0iWZwK6rj2YmxXUICYizNTgIhL7rRq4iz/6r5pSpYd2fjk4yvpgKwA=="],
 
     "@octanejs/floating-ui": ["@octanejs/floating-ui@0.1.70", "", { "dependencies": { "@floating-ui/dom": "^1.8.0", "@floating-ui/utils": "^0.2.12", "tabbable": "^6.5.0" }, "peerDependencies": { "octane": "^0.17.0" } }, "sha512-eBi9EjLQcZlEoSKgQpc+n8qnvOUMF2MkkRkDQamhEqOp22huEt2iHgxYN+W+wrK+/KwdKdjIZPKQD49t0eyEuQ=="],
 
@@ -4790,7 +4790,7 @@
 
     "@octanejs/tiptap": ["@octanejs/tiptap@0.0.63", "", { "dependencies": { "fast-equals": "^5.4.1" }, "optionalDependencies": { "@tiptap/extension-bubble-menu": "^3.28.0", "@tiptap/extension-floating-menu": "^3.28.0" }, "peerDependencies": { "@tiptap/core": "^3.28.0", "@tiptap/pm": "^3.28.0", "octane": "^0.17.0" } }, "sha512-KCA3yOFru5VTe0COCtUTTEeO1HUIthee57FfPOikCLVXns67vguVBkm6xNwbK6TxKkkgoHcxynvr3WppIM7iow=="],
 
-    "@octanejs/vite-plugin": ["@octanejs/vite-plugin@0.6.6", "", { "dependencies": { "@octanejs/app-core": "0.3.6", "@ripple-ts/adapter": "^0.4.0" }, "peerDependencies": { "octane": "^0.23.0", "vite": "^8.0.16" }, "bin": { "octane-preview": "src/bin/preview.js" } }, "sha512-CUxX7Q625oS4vANZmOGlvD01Hd1a8EiAqVIVkcp8P2uemHcU4XLKPFdDcmP4XqTX2icyNpFjctCtyQJVn6eQKg=="],
+    "@octanejs/vite-plugin": ["@octanejs/vite-plugin@0.7.3", "", { "dependencies": { "@octanejs/app-core": "0.3.11", "@ripple-ts/adapter": "^0.4.0" }, "peerDependencies": { "octane": "^0.28.0", "vite": "^8.0.16" }, "bin": { "octane-preview": "src/bin/preview.js" } }, "sha512-JQfcGDjtOPnIne1nFWYB5EyPlpt1zlH2xolmOIUCzcTbPTBwKpusa8qkEzMWFgGiBpqONvFBGkkm1SLDzo63wg=="],
 
     "@opentelemetry/api": ["@opentelemetry/api@1.9.1", "", {}, "sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q=="],
 
@@ -6432,7 +6432,7 @@
 
     "obug": ["obug@2.2.1", "", {}, "sha512-XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q=="],
 
-    "octane": ["octane@0.23.2", "", { "dependencies": { "@tsrx/core": "^0.6.3", "@types/react": "^19.2.17", "@volar/language-core": "2.4.28", "@volar/typescript": "2.4.28", "csstype": "3.2.3", "devalue": "^6.0.3", "es-module-lexer": "^1.7.0", "esrap": "^2.4.2" }, "peerDependencies": { "@tsrx/oxc": "0.24.0", "react": "^19.0.0", "react-dom": "^19.0.0", "typescript": "^5.9.3 || ^6.0.0 || >=7.1.0-0", "vite": "^8.0.16" }, "optionalPeers": ["@tsrx/oxc", "react", "react-dom", "typescript", "vite"] }, "sha512-mA8MA8fSg5vZ7STH97G501AgVp7Ae/zBeGZCgIaupX3yvPSbfXYp2i5yzdGKvecFh0ywBy6wSz/sEd7Px0k1pw=="],
+    "octane": ["octane@0.28.0", "", { "dependencies": { "@tsrx/core": "^0.6.3", "@types/react": "^19.2.17", "@types/react-dom": "^19.2.3", "@volar/language-core": "2.4.28", "@volar/typescript": "2.4.28", "csstype": "3.2.3", "devalue": "^6.0.3", "es-module-lexer": "^1.7.0", "esrap": "^2.4.2" }, "peerDependencies": { "@tsrx/oxc": "0.24.0", "react": "^19.0.0", "react-dom": "^19.0.0", "typescript": "^5.9.3 || ^6.0.0 || >=7.1.0-0", "vite": "^8.0.16" }, "optionalPeers": ["@tsrx/oxc", "react", "react-dom", "typescript", "vite"] }, "sha512-s0AESPKglmWgzrJtETKuZRNVrnofjJ8J3rfl/lrUrQE8owXFGm236FoBjXyHrfFjdXhoEwhxjTsby2d0XcaIEg=="],
 
     "octane-xplat": ["octane-xplat@workspace:packages/toolchain"],
 

@@ -262,7 +262,7 @@ Keep those files and the scaffold's `patches/` directory in Git.
   "dependencies": { "octane": "catalog:xplat" },
   "workspaces": {
     "packages": [],
-    "catalogs": { "xplat": { "octane": "0.23.2" } }
+    "catalogs": { "xplat": { "octane": "0.28.0" } }
   }
 }
 ```

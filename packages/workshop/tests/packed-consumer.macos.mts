@@ -99,7 +99,7 @@ try {
         devDependencies: {
           '@octane-xplat/workshop': tarballs['@octane-xplat/workshop'],
           '@octane-xplat/cli': tarballs['@octane-xplat/cli'],
-          '@octanejs/vite-plugin': '0.6.6',
+          '@octanejs/vite-plugin': '0.7.3',
           '@octane-xplat/macos-appkit': tarballs['@octane-xplat/macos-appkit'],
           '@nativescript/macos-node-api': '0.5.0-beta.0',
           '@tsrx/oxc': '0.24.0',

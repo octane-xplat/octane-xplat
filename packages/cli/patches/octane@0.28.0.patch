@@ -1,8 +1,8 @@
 diff --git a/dist/cjs/runtime/drivers.cjs b/dist/cjs/runtime/drivers.cjs
-index a82c487b9e2d7d263b26894e2ef89eecb460510a..3d91eafbe059afeb8b07099b2f1ae335911a5ab1 100644
+index 28b3db4..4cbe040 100644
 --- a/dist/cjs/runtime/drivers.cjs
 +++ b/dist/cjs/runtime/drivers.cjs
-@@ -365,17 +365,18 @@ function queueRefAttach(scope, ref, el) {
+@@ -368,17 +368,18 @@ function queueRefAttach(scope, ref, el) {
      detachSubtreeRefs = import_activity.detachRegisteredSubtreeRefs;
      withRefDetachSuppression = import_commit.withRegisteredRefDetachSuppression;
    }
@@ -25,7 +25,7 @@ index a82c487b9e2d7d263b26894e2ef89eecb460510a..3d91eafbe059afeb8b07099b2f1ae335
    }
  }
 diff --git a/dist/cjs/runtime/hooks.cjs b/dist/cjs/runtime/hooks.cjs
-index fd8bd3adea60f359c7be89c422d05a9bb412f632..bd8d2dcc96bf98f92dc902f624af0c1f34b347b7 100644
+index fd8bd3a..bd8d2dc 100644
 --- a/dist/cjs/runtime/hooks.cjs
 +++ b/dist/cjs/runtime/hooks.cjs
 @@ -1,4 +1,5 @@
@@ -43,7 +43,7 @@ index fd8bd3adea60f359c7be89c422d05a9bb412f632..bd8d2dcc96bf98f92dc902f624af0c1f
    return reducer !== null ? reducer(state, action) : typeof action === "function" ? action(state) : action;
  }
 diff --git a/dist/cjs/signals/client.cjs b/dist/cjs/signals/client.cjs
-index 28e28444192dee7af64351cfe02d5dde96658832..af40518defca21eb88707eb76bb6fe10c1d266e7 100644
+index 28e2844..af40518 100644
 --- a/dist/cjs/signals/client.cjs
 +++ b/dist/cjs/signals/client.cjs
 @@ -23,13 +23,13 @@ __export(client_exports, {
@@ -63,24 +63,27 @@ index 28e28444192dee7af64351cfe02d5dde96658832..af40518defca21eb88707eb76bb6fe10
      () => {
        const value = typeof initial === "function" ? initial() : initial;
 diff --git a/dist/cjs/signals/document-owner.cjs b/dist/cjs/signals/document-owner.cjs
-index cdcc372b2e0891f6749460ed9e363581168c9ade..24bb2cf97c3e8610a22af98df5aec6b675848e6e 100644
+index 55f06d4..296c512 100644
 --- a/dist/cjs/signals/document-owner.cjs
 +++ b/dist/cjs/signals/document-owner.cjs
-@@ -57,9 +57,9 @@ function enableSignalDocument(abi = 1) {
-     defer: import_owner_context.enterDeferredSignalOwner,
-     restore: import_owner_context.restoreSynchronousSignalOwner
-   };
--  (0, import_owner_context.installDefaultSignalOwner)(
--    () => typeof document === "undefined" ? null : documentSignalOwner(document)
--  );
-+  if (typeof document === "undefined")
-+    return;
-+  (0, import_owner_context.installDefaultSignalOwner)(() => documentSignalOwner(document));
+@@ -18,6 +18,7 @@ var __copyProps = (to, from, except, desc) => {
+ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+ var document_owner_exports = {};
+ __export(document_owner_exports, {
++  HOST_DOCUMENT_OWNER: () => HOST_DOCUMENT_OWNER,
+   documentSignalOwner: () => documentSignalOwner,
+   enableSignalDocument: () => enableSignalDocument,
+   installStreamedSignalOwnerActivator: () => installStreamedSignalOwnerActivator,
+@@ -75,6 +76,7 @@ function installStreamedSignalOwnerActivator(activate) {
  }
- function installStreamedSignalOwnerActivator(activate) {
-   if (streamedSignalOwnerActivator !== void 0) {
+ // Annotate the CommonJS export names for ESM import in node:
+ 0 && (module.exports = {
++  HOST_DOCUMENT_OWNER,
+   documentSignalOwner,
+   enableSignalDocument,
+   installStreamedSignalOwnerActivator,
 diff --git a/dist/cjs/signals/facade.cjs b/dist/cjs/signals/facade.cjs
-index dd2232da2eb78af05007011f0aeb258588571fc8..900b8907c9e3c4bdb9e3027e232b9ef1c35d2ae8 100644
+index dd2232d..900b890 100644
 --- a/dist/cjs/signals/facade.cjs
 +++ b/dist/cjs/signals/facade.cjs
 @@ -317,7 +317,7 @@ class Descriptor {
@@ -93,7 +96,7 @@ index dd2232da2eb78af05007011f0aeb258588571fc8..900b8907c9e3c4bdb9e3027e232b9ef1
    [import_types.SIGNAL_OWNER_RESOLVE](owner) {
      requireSite(this.site);
 diff --git a/dist/cjs/signals/index.cjs b/dist/cjs/signals/index.cjs
-index 02d27015d3358ac21bbc3d9305fa752fe0b8cdfc..a5ed8f0aeb9550daa3b760b3b7c10f05d313aa31 100644
+index 02d2701..a5ed8f0 100644
 --- a/dist/cjs/signals/index.cjs
 +++ b/dist/cjs/signals/index.cjs
 @@ -39,6 +39,7 @@ __export(signals_exports, {
@@ -121,35 +124,26 @@ index 02d27015d3358ac21bbc3d9305fa752fe0b8cdfc..a5ed8f0aeb9550daa3b760b3b7c10f05
    __queryAt,
    __queryViews,
 diff --git a/dist/cjs/signals/local-hook.cjs b/dist/cjs/signals/local-hook.cjs
-new file mode 100644
-index 0000000000000000000000000000000000000000..4858595ce50e97284f18daa94c3b5ce6ab041dd4
---- /dev/null
+index a3b6a9d..516f8c5 100644
+--- a/dist/cjs/signals/local-hook.cjs
 +++ b/dist/cjs/signals/local-hook.cjs
-@@ -0,0 +1,44 @@
-+"use strict";
-+var __defProp = Object.defineProperty;
-+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-+var __getOwnPropNames = Object.getOwnPropertyNames;
-+var __hasOwnProp = Object.prototype.hasOwnProperty;
-+var __export = (target, all) => {
-+  for (var name in all)
-+    __defProp(target, name, { get: all[name], enumerable: true });
-+};
-+var __copyProps = (to, from, except, desc) => {
-+  if (from && typeof from === "object" || typeof from === "function") {
-+    for (let key of __getOwnPropNames(from))
-+      if (!__hasOwnProp.call(to, key) && key !== except)
-+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-+  }
-+  return to;
-+};
-+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
-+var local_hook_exports = {};
-+__export(local_hook_exports, {
+@@ -19,6 +19,8 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
+ var local_hook_exports = {};
+ __export(local_hook_exports, {
+   getUniversalLocalHook: () => getUniversalLocalHook,
 +  localSignalHook: () => localSignalHook,
-+  registerLocalSignalHook: () => registerLocalSignalHook
-+});
-+module.exports = __toCommonJS(local_hook_exports);
++  registerLocalSignalHook: () => registerLocalSignalHook,
+   installUniversalLocalHook: () => installUniversalLocalHook
+ });
+ module.exports = __toCommonJS(local_hook_exports);
+@@ -32,5 +34,22 @@ function getUniversalLocalHook() {
+ // Annotate the CommonJS export names for ESM import in node:
+ 0 && (module.exports = {
+   getUniversalLocalHook,
++  localSignalHook,
++  registerLocalSignalHook,
+   installUniversalLocalHook
+ });
 +const probes = [];
 +function registerLocalSignalHook(probe) {
 +  probes.push(probe);
@@ -165,17 +159,12 @@ index 0000000000000000000000000000000000000000..4858595ce50e97284f18daa94c3b5ce6
 +  }
 +  throw new Error(`${name} requires an active Octane component render.`);
 +}
-+// Annotate the CommonJS export names for ESM import in node:
-+0 && (module.exports = {
-+  localSignalHook,
-+  registerLocalSignalHook
-+});
 diff --git a/dist/cjs/signals/universal-owner.cjs b/dist/cjs/signals/universal-owner.cjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..00c323a8bd4453d566dbd002ab1222f03def2760
+index 0000000..077b008
 --- /dev/null
 +++ b/dist/cjs/signals/universal-owner.cjs
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,42 @@
 +"use strict";
 +var __defProp = Object.defineProperty;
 +var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -201,20 +190,16 @@ index 0000000000000000000000000000000000000000..00c323a8bd4453d566dbd002ab1222f0
 +  universalSignalDocument: () => universalSignalDocument
 +});
 +module.exports = __toCommonJS(universal_owner_exports);
-+var import_owner_context = require("./owner-context.cjs");
-+let universalOwner;
++var import_document_owner = require("./document-owner.cjs");
 +let provider;
 +function installUniversalSignalDocumentProvider(next) {
 +  provider = next;
 +}
 +function universalSignalDocument() {
-+  return provider?.() ?? (universalOwner ??= Object.freeze({ scopeKey: "octane:universal" }));
++  return provider?.() ?? import_document_owner.HOST_DOCUMENT_OWNER;
 +}
 +function enableUniversalSignalDocument(abi = 1) {
-+  if (abi !== 1) {
-+    throw new TypeError("Unsupported universal signal owner ABI.");
-+  }
-+  (0, import_owner_context.installDefaultSignalOwner)(universalSignalDocument);
++  (0, import_document_owner.enableSignalDocument)(abi, true);
 +}
 +// Annotate the CommonJS export names for ESM import in node:
 +0 && (module.exports = {
@@ -223,10 +208,10 @@ index 0000000000000000000000000000000000000000..00c323a8bd4453d566dbd002ab1222f0
 +  universalSignalDocument
 +});
 diff --git a/dist/compiler/compile.js b/dist/compiler/compile.js
-index 1930a553b78dbbe347b199928707344459df48a5..f851d5178a5a09a71f4c5eb4f752bceb53d4f549 100644
+index 68a93dd..7f730eb 100644
 --- a/dist/compiler/compile.js
 +++ b/dist/compiler/compile.js
-@@ -2571,7 +2571,7 @@ function classifyViewTransitionOwnership(astBody, production, ownComponents) {
+@@ -2587,7 +2587,7 @@ function classifyViewTransitionOwnership(astBody, production, ownComponents) {
  
  function hookRuntimeModulesForCompile(options, universalUnits = []) {
  	const modules = new Set(options?.__hookRuntimeModules || []);
@@ -235,19 +220,16 @@ index 1930a553b78dbbe347b199928707344459df48a5..f851d5178a5a09a71f4c5eb4f752bceb
  		modules.add('octane/signals/client');
  		modules.add('octane/signals/server');
  	}
-@@ -12732,6 +12732,11 @@ function compileInternal(
+@@ -12718,6 +12718,8 @@ function compileInternal(
  						universalRuntime: undefined,
  						rendererBoundaries: undefined,
  						rendererRegistry: undefined,
-+						// Universal owners observe reads at render time; the inner
-+						// compile must not emit the DOM native-read runtime helpers,
-+						// but signal hook classification still applies.
 +						nativeReads: false,
 +						__universalSignalReads: options.nativeReads === true,
- 						__hookRuntimeModules: [...(options?.__hookRuntimeModules || []), renderer.module],
- 						__runtimeImportRoutes: [
- 							...(options?.__runtimeImportRoutes ?? []),
-@@ -12750,6 +12755,7 @@ function compileInternal(
+ 						// The universal signals twin (routed from octane/signals/client) holds
+ 						// `useSignal$`, which keys its cell by the trailing hook slot.
+ 						__hookRuntimeModules: [
+@@ -12742,6 +12744,7 @@ function compileInternal(
  						],
  						__rendererBoundariesLowered: true,
  						__universal: universal,
@@ -255,7 +237,7 @@ index 1930a553b78dbbe347b199928707344459df48a5..f851d5178a5a09a71f4c5eb4f752bceb
  						__universalUnits: rendererBoundaryPreparation?.universalUnits,
  						// The owning universal source is outside the DOM diagnostic contract.
  						// Runtime-created DOM boundary hosts retain the development fallback.
-@@ -13030,6 +13036,7 @@ function compileInternal(
+@@ -13024,6 +13027,7 @@ function compileInternal(
  		nativeReads: options?.nativeReads === true,
  		opaqueSignalHandles:
  			options?.opaqueSignalHandles === true || options?.__signalModuleImport === true,
@@ -263,27 +245,18 @@ index 1930a553b78dbbe347b199928707344459df48a5..f851d5178a5a09a71f4c5eb4f752bceb
  		nativeModuleStyles: options?.nativeReads === true && hasModuleStyleMaps(ast.body),
  		domRuntime: domSignalTarget(options),
  		// A split Hydrate query module is invoked as the existing server-rendered
-@@ -14476,7 +14483,18 @@ function compileInternal(
- 		vtHintNodes.push(inheritOriginLoc(b.stmt(b.call(rtAlias('__vtSeen'))), moduleOrigin));
- 	}
+@@ -14478,8 +14482,8 @@ function compileInternal(
  	const signalBindingNodes = [];
--	if (ctx.signalBindingsUsed && ctx.signalBindingsEager && !doesRendererWork(ctx)) {
-+	if (ctx.signalBindingsUsed && options?.__universal != null && !options.__universalHasDomRegions) {
-+		// Universal renders collect reads through their owner and must not
-+		// activate DOM bindings. Declarations still need a default owner.
-+		const enableDocument = allocCompilerName(ctx, '_$__enableUniversalSignalDocument');
-+		signalBindingNodes.push(
-+			inheritOriginLoc(
-+				b.imports([['__enableUniversalSignalDocument', enableDocument]], 'octane/signals'),
-+				moduleOrigin,
-+			),
-+			inheritOriginLoc(b.stmt(b.call(enableDocument, b.literal(1))), moduleOrigin),
-+		);
-+	} else if (ctx.signalBindingsUsed && ctx.signalBindingsEager && !doesRendererWork(ctx)) {
+ 	if (
+ 		ctx.signalBindingsUsed &&
+-		(ctx.signalBindingsEager || ctx.universalModule) &&
+-		!doesRendererWork(ctx)
++		((ctx.universalModule && !options.__universalHasDomRegions) ||
++			(ctx.signalBindingsEager && !doesRendererWork(ctx)))
+ 	) {
  		// Declarations alone own document signal state, not renderer work. Every
  		// module that renders their reads imports octane/signals and activates the
- 		// renderer itself, so this module must not load it (see slot-hooks.js).
-@@ -14726,6 +14744,7 @@ function compileServer(
+@@ -14742,6 +14746,7 @@ function compileServer(
  		nativeReads: options?.nativeReads === true,
  		opaqueSignalHandles:
  			options?.opaqueSignalHandles === true || options?.__signalModuleImport === true,
@@ -291,7 +264,7 @@ index 1930a553b78dbbe347b199928707344459df48a5..f851d5178a5a09a71f4c5eb4f752bceb
  		nativeModuleStyles: options?.nativeReads === true && hasModuleStyleMaps(ast.body),
  		domRuntime: domSignalTarget(options),
  		hmr: false, // SSR never hot-swaps in place; client/server production slot shapes stay aligned
-@@ -22722,7 +22741,7 @@ function slotKeyedHookName(n, ctx) {
+@@ -22739,7 +22744,7 @@ function slotKeyedHookName(n, ctx) {
  			ctx.foreignImportLocals?.has(local) === true;
  		if (
  			imported !== undefined &&
@@ -300,7 +273,7 @@ index 1930a553b78dbbe347b199928707344459df48a5..f851d5178a5a09a71f4c5eb4f752bceb
  		)
  			return imported;
  		if (!shadowsImport && HOOK_NAMES.has(local)) return local;
-@@ -22735,7 +22754,7 @@ function slotKeyedHookName(n, ctx) {
+@@ -22752,7 +22757,7 @@ function slotKeyedHookName(n, ctx) {
  	const imported = n._octaneImportedHook ?? n._octaneHookRuntimeImportedHook;
  	if (
  		imported !== undefined &&
@@ -309,7 +282,7 @@ index 1930a553b78dbbe347b199928707344459df48a5..f851d5178a5a09a71f4c5eb4f752bceb
  	) {
  		return imported;
  	}
-@@ -23663,7 +23682,7 @@ function rewriteHookCalls(node, ctx, componentName, localRoot = false) {
+@@ -23680,7 +23685,7 @@ function rewriteHookCalls(node, ctx, componentName, localRoot = false) {
  			// enforced by rejectHookInJsLoop.
  			const isBuiltin =
  				(HOOK_NAMES.has(name) ||
@@ -318,7 +291,7 @@ index 1930a553b78dbbe347b199928707344459df48a5..f851d5178a5a09a71f4c5eb4f752bceb
  						hookRuntimeImportedName !== undefined &&
  						NATIVE_SIGNAL_HOOK_NAMES.has(name))) &&
  				(generated ||
-@@ -23799,7 +23818,7 @@ function rewriteHookCalls(node, ctx, componentName, localRoot = false) {
+@@ -23816,7 +23821,7 @@ function rewriteHookCalls(node, ctx, componentName, localRoot = false) {
  		) {
  			const name = n._octaneImportedHook ?? n._octaneHookRuntimeImportedHook;
  			const isBuiltin =
@@ -328,7 +301,7 @@ index 1930a553b78dbbe347b199928707344459df48a5..f851d5178a5a09a71f4c5eb4f752bceb
  			if (isBuiltin || isServerUse) {
  				if (isBuiltin) {
 diff --git a/dist/compiler/index.d.ts b/dist/compiler/index.d.ts
-index 620f58572d246134df8b7165265025c0e0e5b41b..c226c2d84a572f20c66a5c386c036b4af050e9c5 100644
+index 620f585..c226c2d 100644
 --- a/dist/compiler/index.d.ts
 +++ b/dist/compiler/index.d.ts
 @@ -332,7 +332,9 @@ export function collectDiagnostics(
@@ -352,15 +325,14 @@ index 620f58572d246134df8b7165265025c0e0e5b41b..c226c2d84a572f20c66a5c386c036b4a
  		knownAttributeSpreads?: readonly KnownAttributeSpread[];
  	},
 diff --git a/dist/compiler/native-read-diagnostics.js b/dist/compiler/native-read-diagnostics.js
-index 91e31e812dc0bf1f4e92222edb8a0889f5422f1f..90f1a6b6759d718da31fca07d5c35e220e7ecb86 100644
+index de91571..e4151a4 100644
 --- a/dist/compiler/native-read-diagnostics.js
 +++ b/dist/compiler/native-read-diagnostics.js
-@@ -150,10 +150,11 @@ export function assertNativeReadOptions(options) {
- 	if (
+@@ -164,10 +164,10 @@ export function assertNativeReadOptions(options) {
  		options?.nativeReads === true &&
  		options.renderer?.target != null &&
--		options.renderer.target !== 'dom'
-+		options.renderer.target !== 'dom' &&
+ 		options.renderer.target !== 'dom' &&
+-		!rendererSupportsSignals(options.renderer)
 +		options.renderer.target !== 'universal'
  	) {
  		throw Object.assign(
@@ -369,7 +341,7 @@ index 91e31e812dc0bf1f4e92222edb8a0889f5422f1f..90f1a6b6759d718da31fca07d5c35e22
  			{ code: 'OCTANE_NATIVE_READ_TARGET' },
  		);
  	}
-@@ -204,11 +205,11 @@ export function analyzeNativeReadDiagnostics(ast, source, filename, options = {}
+@@ -218,11 +218,11 @@ export function analyzeNativeReadDiagnostics(ast, source, filename, options = {}
  			filename,
  			rendererBoundaries: options.rendererBoundaries,
  		});
@@ -387,7 +359,7 @@ index 91e31e812dc0bf1f4e92222edb8a0889f5422f1f..90f1a6b6759d718da31fca07d5c35e22
  			return [
  				nativeReadDiagnostic(
 diff --git a/dist/compiler/slot-hooks.js b/dist/compiler/slot-hooks.js
-index 5d5467336c11f7f29d1deeda7e72537b712d9192..748606a4a162a0ce292980057cccb5bc9ae4a2d8 100644
+index 5d54673..748606a 100644
 --- a/dist/compiler/slot-hooks.js
 +++ b/dist/compiler/slot-hooks.js
 @@ -1059,12 +1059,12 @@ function walk(node, owner, st) {
@@ -436,20 +408,19 @@ index 5d5467336c11f7f29d1deeda7e72537b712d9192..748606a4a162a0ce292980057cccb5bc
  		const local = allocSlotName(st, `_$${imported}`);
  		let specifiers = signalHelperImports.get(request);
 diff --git a/dist/compiler/volar.d.ts b/dist/compiler/volar.d.ts
-index 3f0e61c66a1d10e9c6cb339f297d0a8471457af9..6f73be1f03efe31d6c1853f43941bd4615a2dd7b 100644
+index 7793133..6f73be1 100644
 --- a/dist/compiler/volar.d.ts
 +++ b/dist/compiler/volar.d.ts
-@@ -7,6 +7,8 @@ export function compileToVolarMappings(
- 		loose?: boolean;
+@@ -8,6 +8,7 @@ export function compileToVolarMappings(
  		renderers?: unknown;
  		intrinsics?: string;
-+		defaultIntrinsics?: string;
+ 		defaultIntrinsics?: string;
 +		universalComponents?: boolean;
  		strong?: boolean;
  		knownAttributeSpreads?: readonly import('./index.js').KnownAttributeSpread[];
  	},
 diff --git a/dist/compiler/volar.js b/dist/compiler/volar.js
-index dceeba2312a57bfc6c8878896509577a3c8e1ee5..4835571e3726112d69eca5b48490a422c5a941b3 100644
+index 1d7275d..3b6b7e5 100644
 --- a/dist/compiler/volar.js
 +++ b/dist/compiler/volar.js
 @@ -47666,6 +47666,48 @@ function markNativeTemplateBodies(root) {
@@ -501,16 +472,7 @@ index dceeba2312a57bfc6c8878896509577a3c8e1ee5..4835571e3726112d69eca5b48490a422
  function compileToVolarMappings(source, filename, options) {
    const errors = [];
    const comments = [];
-@@ -47715,7 +47757,7 @@ function compileToVolarMappings(source, filename, options) {
-   diagnostics.push(...nativeReadDiagnostics);
-   const authoredPragma = authoredLeadingPragma(ast, comments);
-   const strongDOM = strongAnalysis?.enabled === true && renderer.target === "dom";
--  const rendererPragma = authoredPragma ? null : createRendererTypePragma(renderer, ast, strongDOM, options?.intrinsics);
-+  const rendererPragma = authoredPragma ? null : createRendererTypePragma(renderer, ast, strongDOM, options?.intrinsics ?? options?.defaultIntrinsics);
-   const replacePragma = authoredPragma && (options?.intrinsics !== void 0 || strongDOM && jsxImportSourcePragmaModule(authoredPragma.value) === DOM_RENDERER_MODULE);
-   const typePragma = replacePragma ? {
-     ...authoredPragma,
-@@ -47731,7 +47773,10 @@ function compileToVolarMappings(source, filename, options) {
+@@ -47737,7 +47779,10 @@ function compileToVolarMappings(source, filename, options) {
      );
      transformAst = { ...ast, body: [first, ...ast.body.slice(1)] };
    }
@@ -522,7 +484,7 @@ index dceeba2312a57bfc6c8878896509577a3c8e1ee5..4835571e3726112d69eca5b48490a422
    const armExits = /* @__PURE__ */ new Set();
    transformAst = renderer.target === "valdi" ? dynamicJsxTypes.ast : projectArmExits(dynamicJsxTypes.ast, armExits);
    const transform = selectOctaneTransform(dynamicJsxTypes?.componentAlias);
-@@ -47794,6 +47839,7 @@ function compileToVolarMappings(source, filename, options) {
+@@ -47800,6 +47845,7 @@ function compileToVolarMappings(source, filename, options) {
    const mappings = dedupe_mappings(result.mappings);
    return {
      ...result,
@@ -531,10 +493,10 @@ index dceeba2312a57bfc6c8878896509577a3c8e1ee5..4835571e3726112d69eca5b48490a422
      diagnostics,
      generatedAst: transformed.ast
 diff --git a/dist/node/runtime/drivers.js b/dist/node/runtime/drivers.js
-index d3f1ec33f9b87778549b4f871d5786116408f9bb..3a7c84986ec4724eafef5313c7dd3fd65c7eff62 100644
+index 437dca9..4a6fff5 100644
 --- a/dist/node/runtime/drivers.js
 +++ b/dist/node/runtime/drivers.js
-@@ -361,17 +361,18 @@ function queueRefAttach(scope, ref, el) {
+@@ -365,17 +365,18 @@ function queueRefAttach(scope, ref, el) {
      detachSubtreeRefs = detachRegisteredSubtreeRefs;
      withRefDetachSuppression = withRegisteredRefDetachSuppression;
    }
@@ -557,7 +519,7 @@ index d3f1ec33f9b87778549b4f871d5786116408f9bb..3a7c84986ec4724eafef5313c7dd3fd6
    }
  }
 diff --git a/dist/node/runtime/hooks.js b/dist/node/runtime/hooks.js
-index 2521639cafc0cbe18f6c475bf4350cab0f9d6d76..13336370959de3ed1bc1dc7f3d9c49e6fbb581e3 100644
+index 2521639..1333637 100644
 --- a/dist/node/runtime/hooks.js
 +++ b/dist/node/runtime/hooks.js
 @@ -1,3 +1,4 @@
@@ -574,7 +536,7 @@ index 2521639cafc0cbe18f6c475bf4350cab0f9d6d76..13336370959de3ed1bc1dc7f3d9c49e6
    return reducer !== null ? reducer(state, action) : typeof action === "function" ? action(state) : action;
  }
 diff --git a/dist/node/signals/client.js b/dist/node/signals/client.js
-index 21a39c3ce9a28d2095e276fd647fd795e939a0bf..3f85700b57cbc3084c2df776ab3e6b5365f091a8 100644
+index 21a39c3..3f85700 100644
 --- a/dist/node/signals/client.js
 +++ b/dist/node/signals/client.js
 @@ -1,11 +1,11 @@
@@ -592,23 +554,19 @@ index 21a39c3ce9a28d2095e276fd647fd795e939a0bf..3f85700b57cbc3084c2df776ab3e6b53
      () => {
        const value = typeof initial === "function" ? initial() : initial;
 diff --git a/dist/node/signals/document-owner.js b/dist/node/signals/document-owner.js
-index f57b312c08ebc9ed754022366512e7199b5e08c4..edf40f9c2960ad4c75b3c32bc1b85420ea4477b1 100644
+index 11b2749..a76b1ee 100644
 --- a/dist/node/signals/document-owner.js
 +++ b/dist/node/signals/document-owner.js
-@@ -35,9 +35,8 @@ function enableSignalDocument(abi = 1) {
-     defer: enterDeferredSignalOwner,
-     restore: restoreSynchronousSignalOwner
+@@ -52,6 +52,7 @@ function installStreamedSignalOwnerActivator(activate) {
    };
--  installDefaultSignalOwner(
--    () => typeof document === "undefined" ? null : documentSignalOwner(document)
--  );
-+  if (typeof document === "undefined") return;
-+  installDefaultSignalOwner(() => documentSignalOwner(document));
  }
- function installStreamedSignalOwnerActivator(activate) {
-   if (streamedSignalOwnerActivator !== void 0) {
+ export {
++  HOST_DOCUMENT_OWNER,
+   documentSignalOwner,
+   enableSignalDocument,
+   installStreamedSignalOwnerActivator,
 diff --git a/dist/node/signals/facade.js b/dist/node/signals/facade.js
-index a1a5e3cc7dbbe8db65c531818d32d22d1bb7dbc5..ed64f6b3553fb9f5e9173bdc432181c6abab7e38 100644
+index a1a5e3c..ed64f6b 100644
 --- a/dist/node/signals/facade.js
 +++ b/dist/node/signals/facade.js
 @@ -303,7 +303,7 @@ class Descriptor {
@@ -621,7 +579,7 @@ index a1a5e3cc7dbbe8db65c531818d32d22d1bb7dbc5..ed64f6b3553fb9f5e9173bdc432181c6
    [SIGNAL_OWNER_RESOLVE](owner) {
      requireSite(this.site);
 diff --git a/dist/node/signals/index.js b/dist/node/signals/index.js
-index c4ddc19321e4814cafc7cb4a92f96ee3d680beba..5c6511506b5eabd3fc91f16fe8d106b3166b9365 100644
+index c4ddc19..5c65115 100644
 --- a/dist/node/signals/index.js
 +++ b/dist/node/signals/index.js
 @@ -3,6 +3,7 @@ import { isSignalReadOnly, observeSignalChanges } from "./graph.js";
@@ -641,11 +599,13 @@ index c4ddc19321e4814cafc7cb4a92f96ee3d680beba..5c6511506b5eabd3fc91f16fe8d106b3
    __queryAt,
    installResourceViews as __queryViews,
 diff --git a/dist/node/signals/local-hook.js b/dist/node/signals/local-hook.js
-new file mode 100644
-index 0000000000000000000000000000000000000000..77c63f5e2d931eb8dbd384ae027ee0f09935f9ce
---- /dev/null
+index b030878..0556938 100644
+--- a/dist/node/signals/local-hook.js
 +++ b/dist/node/signals/local-hook.js
-@@ -0,0 +1,19 @@
+@@ -9,3 +9,22 @@ export {
+   getUniversalLocalHook,
+   installUniversalLocalHook
+ };
 +const probes = [];
 +function registerLocalSignalHook(probe) {
 +  probes.push(probe);
@@ -667,24 +627,20 @@ index 0000000000000000000000000000000000000000..77c63f5e2d931eb8dbd384ae027ee0f0
 +};
 diff --git a/dist/node/signals/universal-owner.js b/dist/node/signals/universal-owner.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..ff5eb43e8f0ddcadbcf8e861f42788b389b4d99b
+index 0000000..6767354
 --- /dev/null
 +++ b/dist/node/signals/universal-owner.js
-@@ -0,0 +1,20 @@
-+import { installDefaultSignalOwner } from "./owner-context.js";
-+let universalOwner;
+@@ -0,0 +1,16 @@
++import { enableSignalDocument, HOST_DOCUMENT_OWNER } from "./document-owner.js";
 +let provider;
 +function installUniversalSignalDocumentProvider(next) {
 +  provider = next;
 +}
 +function universalSignalDocument() {
-+  return provider?.() ?? (universalOwner ??= Object.freeze({ scopeKey: "octane:universal" }));
++  return provider?.() ?? HOST_DOCUMENT_OWNER;
 +}
 +function enableUniversalSignalDocument(abi = 1) {
-+  if (abi !== 1) {
-+    throw new TypeError("Unsupported universal signal owner ABI.");
-+  }
-+  installDefaultSignalOwner(universalSignalDocument);
++  enableSignalDocument(abi, true);
 +}
 +export {
 +  enableUniversalSignalDocument,
@@ -692,7 +648,7 @@ index 0000000000000000000000000000000000000000..ff5eb43e8f0ddcadbcf8e861f42788b3
 +  universalSignalDocument
 +};
 diff --git a/dist/node/universal-core.js b/dist/node/universal-core.js
-index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f98c1fda1 100644
+index 0dc54ff..4792f3e 100644
 --- a/dist/node/universal-core.js
 +++ b/dist/node/universal-core.js
 @@ -17,6 +17,10 @@ import {
@@ -706,7 +662,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
  import { createUniversalChildren } from "./universal-children.js";
  import { resolveLazyDefaultProps } from "./shared-value-helpers.js";
  import {
-@@ -369,7 +373,11 @@ function universalList(items, render, empty) {
+@@ -587,7 +591,11 @@ function universalList(items, render, empty) {
  }
  function renderableKey(value) {
    if (value?.$$kind === UNIVERSAL_VALUE) {
@@ -719,7 +675,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
    }
    if (value?.$$kind === UNIVERSAL_KEYED) {
      return value.key;
-@@ -912,6 +920,7 @@ function draftOwner(record, parent, replayPath) {
+@@ -1144,6 +1152,7 @@ function draftOwner(record, parent, replayPath) {
      boundaryThenable: record.boundaryThenable,
      isBoundary: record.isBoundary,
      canHandleSuspense: record.canHandleSuspense,
@@ -727,7 +683,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      visibility: parent?.visibility ?? record.visibility,
      contextStable: null
    };
-@@ -1122,6 +1131,8 @@ function executeOwner(owner, build, initialRenderCount = 0) {
+@@ -1428,6 +1437,8 @@ function executeOwner(owner, build, initialRenderCount = 0) {
      owner.contextStable = null;
      owner.needsRender = false;
      owner.implicitSlot = 0;
@@ -736,16 +692,29 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      const previousOwner = CURRENT_OWNER;
      const previousAttemptOwner = attempt.owner;
      CURRENT_OWNER = owner;
-@@ -1133,13 +1144,18 @@ function executeOwner(owner, build, initialRenderCount = 0) {
-     const profileFrame = typeof __OCTANE_PROFILE_ENABLED__ !== "undefined" && __OCTANE_PROFILE_ENABLED__ && component !== null ? __profileBeginRender(owner.record, component, owner.record.mounted) : null;
-     let didThrow = false;
-     let thrown;
-+    const signalOwner = universalSignalOwner(owner.record);
-+    const previousReadObserver = setNativeReadObserver(observeUniversalSignalRead);
-+    const writeGuard = beginNativeWriteGuard();
+@@ -1446,16 +1457,28 @@ function executeOwner(owner, build, initialRenderCount = 0) {
+       readToken = nativeReads.beginRender(owner);
+     }
      try {
--      output = build();
-+      output = runWithSignalOwner(signalOwner, build);
++      const signalOwner = universalSignalOwner(owner.record);
+       try {
+-        output = build();
++        if (nativeReads !== null) {
++          output = runWithSignalOwner(signalOwner, build);
++        } else {
++          const previousReadObserver = setNativeReadObserver(observeUniversalSignalRead);
++          const writeGuard = beginNativeWriteGuard();
++          try {
++            output = runWithSignalOwner(signalOwner, build);
++          } finally {
++            endNativeWriteGuard(writeGuard);
++            setNativeReadObserver(previousReadObserver);
++          }
++        }
+       } finally {
+         if (nativeReads !== null) nativeReads.endRender(readToken);
+       }
+       if (nativeReads !== null && !owner.needsRender) TRACK_NATIVE_READS(owner);
      } catch (error) {
        didThrow = true;
 -      thrown = error;
@@ -753,12 +722,9 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
 +      thrown = isThenable(error) ? new UniversalSuspense(error) : error;
 +      throw thrown;
      } finally {
-+      endNativeWriteGuard(writeGuard);
-+      setNativeReadObserver(previousReadObserver);
        if (typeof __OCTANE_PROFILE_ENABLED__ !== "undefined" && __OCTANE_PROFILE_ENABLED__) {
          __profileEndRender(profileFrame, didThrow, thrown);
-       }
-@@ -1296,6 +1312,8 @@ function disposeUncommittedDraft(owner) {
+@@ -1737,6 +1760,8 @@ function disposeUncommittedDraft(owner) {
      owner.record.componentProps = null;
      owner.record.range = null;
      owner.record.updates.clear();
@@ -767,7 +733,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      for (const hook of owner.hooks.values()) {
        if (hook.kind === "effect-event") hook.cell.active = false;
      }
-@@ -3130,6 +3148,7 @@ function tryCreateCompactTemplateUpdateTransaction(root, blueprint, attempt, com
+@@ -3701,6 +3726,7 @@ function tryCreateCompactTemplateUpdateTransaction(root, blueprint, attempt, com
        owner.componentProps = draftOwner2.componentProps;
        owner.componentRevision = draftOwner2.componentRevision;
        owner.hooks = draftOwner2.hooks;
@@ -775,7 +741,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
        for (const [slot, applied] of draftOwner2.appliedUpdates) {
          const queue = owner.updates.get(slot);
          if (queue !== applied.queue || applied.lane) continue;
-@@ -3449,9 +3468,10 @@ function resolveHookSlot(slot) {
+@@ -4021,9 +4047,10 @@ function resolveHookSlot(slot) {
      throw new Error("Universal hooks require an active component owner.");
    }
    const own = slot ?? `implicit:${owner.implicitSlot++}`;
@@ -789,7 +755,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
  }
  function hookSlots(count) {
    const base = NEXT_HOOK_SLOT;
-@@ -3502,6 +3522,8 @@ function manualHook(fn, name) {
+@@ -4074,6 +4101,8 @@ function manualHook(fn, name) {
    return provider;
  }
  function withSlot(sym, fn, ...args) {
@@ -798,7 +764,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
    const driver = MANUAL_HOOK_DRIVER;
    const pending = driver?.pending;
    const active = driver?.active ?? false;
-@@ -3677,6 +3699,86 @@ function scheduleOwner(owner, slot) {
+@@ -4249,6 +4278,86 @@ function scheduleOwner(owner, slot) {
    }
    owner.root.scheduleOwned(owner);
  }
@@ -871,7 +837,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
 +    if (hook.kind === "local") hook.dispose(hook.value);
 +  }
 +}
-+function universalLocalHook(_name, initialize, dispose, slot) {
++function legacyUniversalLocalHook(_name, initialize, dispose, slot) {
 +  const owner = currentDraftOwner();
 +  const resolved = resolveHookSlot(slot);
 +  let cell = owner.hooks.get(resolved);
@@ -881,11 +847,11 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
 +  }
 +  return cell.value;
 +}
-+registerLocalSignalHook(() => CURRENT_OWNER === null ? null : universalLocalHook);
++registerLocalSignalHook(() => CURRENT_OWNER === null ? null : legacyUniversalLocalHook);
  function currentDraftOwner() {
    currentAttempt();
    const owner = activateLazyLeafOwner();
-@@ -4794,15 +4896,33 @@ function use(usable) {
+@@ -5366,15 +5475,33 @@ function use(usable) {
  function useImperativeHandle(ref, create, deps, slot) {
    useLayoutEffect(
      () => {
@@ -927,7 +893,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      },
      // Match React’s indexed dependencies even when the array has a custom iterator.
      Array.isArray(deps) ? deps.concat([ref]) : deps,
-@@ -5250,6 +5370,7 @@ class UniversalRootImpl {
+@@ -5822,6 +5949,7 @@ class UniversalRootImpl {
    lastProps;
    retryRenderInput = null;
    scheduled = false;
@@ -935,7 +901,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
    scheduledUrgent = false;
    scheduledFullRoot = false;
    scheduledOwners = /* @__PURE__ */ new Set();
-@@ -5800,9 +5921,9 @@ class UniversalRootImpl {
+@@ -6372,9 +6500,9 @@ class UniversalRootImpl {
      }
      let result;
      try {
@@ -947,7 +913,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      }
      return result;
    }
-@@ -5914,6 +6035,12 @@ class UniversalRootImpl {
+@@ -6486,6 +6614,12 @@ class UniversalRootImpl {
      this.restoreAbandonedReplay(replay, true);
    }
    flushScheduledWork() {
@@ -960,7 +926,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      if (!this.scheduled) {
        HOST_BINDING_SUPPORT?.flush(this);
        return;
-@@ -6382,6 +6509,8 @@ class UniversalRootImpl {
+@@ -6954,6 +7088,8 @@ class UniversalRootImpl {
        draft.record.componentProps = null;
        draft.record.range = null;
        draft.record.updates.clear();
@@ -969,7 +935,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
        for (const hook of draft.hooks.values()) {
          if (hook.kind === "effect-event") hook.cell.active = false;
        }
-@@ -6910,6 +7039,7 @@ class UniversalRootImpl {
+@@ -7484,6 +7620,7 @@ class UniversalRootImpl {
        record.componentRevision = draft.componentRevision;
        record.parent = draft.parent?.record ?? null;
        record.hooks = draft.hooks;
@@ -977,7 +943,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
        record.effectOrder = [...draft.seenEffects];
        for (let index = 0; index < draft.seenEffects.length; index++) {
          draft.seenEffects[index].previous = null;
-@@ -8558,6 +8688,8 @@ class UniversalRootImpl {
+@@ -9205,6 +9342,8 @@ class UniversalRootImpl {
            owner.componentProps = null;
            owner.range = null;
            owner.updates.clear();
@@ -986,7 +952,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
          }
          for (const draft of draftOwnersParentFirst) {
            const record = draft.record;
-@@ -8567,6 +8699,7 @@ class UniversalRootImpl {
+@@ -9214,6 +9353,7 @@ class UniversalRootImpl {
              record.parent = draft.parent?.record ?? null;
            }
            record.hooks = draft.hooks;
@@ -994,7 +960,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
            record.effectOrder = [...draft.seenEffects];
            for (let index = 0; index < draft.seenEffects.length; index++) {
              draft.seenEffects[index].previous = null;
-@@ -8788,6 +8921,10 @@ class UniversalRootImpl {
+@@ -9440,6 +9580,10 @@ class UniversalRootImpl {
    finish(transaction) {
      if (this.pending === transaction) {
        this.pending = null;
@@ -1005,7 +971,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
        if (transaction.status === "committed") {
          this.completeTransitionBatches(transaction.transitionBatches);
        } else {
-@@ -9078,6 +9215,8 @@ class UniversalRootImpl {
+@@ -9730,6 +9874,8 @@ class UniversalRootImpl {
            owner.componentProps = null;
            owner.range = null;
            owner.updates.clear();
@@ -1014,7 +980,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
          }
          const deactivatedRegionCells = /* @__PURE__ */ new Set();
          for (const bridge of regionBridges) {
-@@ -9454,6 +9593,9 @@ class UniversalBoundHostTransaction {
+@@ -10249,6 +10395,9 @@ class UniversalBoundHostTransaction {
    get status() {
      return this.state;
    }
@@ -1024,7 +990,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
    isAwaitingTransportAcknowledgement() {
      return false;
    }
-@@ -9579,6 +9721,9 @@ class UniversalTransactionImpl {
+@@ -10382,6 +10531,9 @@ class UniversalTransactionImpl {
    get status() {
      return this.state;
    }
@@ -1035,7 +1001,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      return this.applyHostAsync !== null && this.commitStarted && !this.hostAccepted;
    }
 diff --git a/dist/node/universal-native.js b/dist/node/universal-native.js
-index a23c080650056f3360aa91f0f0a6212b97d9d380..449aae36d9201e8b44a6d1e6e8a532d3d7e59bb7 100644
+index a23c080..449aae3 100644
 --- a/dist/node/universal-native.js
 +++ b/dist/node/universal-native.js
 @@ -8,9 +8,11 @@ import {
@@ -1051,7 +1017,7 @@ index a23c080650056f3360aa91f0f0a6212b97d9d380..449aae36d9201e8b44a6d1e6e8a532d3
  function createContext(defaultValue) {
    const context = ((props, scope) => scope === void 0 ? universalContext(context, props.value, props.children) : renderRendererContextProvider(context, props, scope));
 diff --git a/dist/node/universal.js b/dist/node/universal.js
-index 361cb665b2dc0d25e3f67090a4550c5099906a56..0c4585fd74996b87daac2030a46299b6ca37cab6 100644
+index 361cb66..0c4585f 100644
 --- a/dist/node/universal.js
 +++ b/dist/node/universal.js
 @@ -10,6 +10,9 @@ import {
@@ -1065,10 +1031,10 @@ index 361cb665b2dc0d25e3f67090a4550c5099906a56..0c4585fd74996b87daac2030a46299b6
    createContext,
    createSubSlot,
 diff --git a/dist/runtime/drivers.js b/dist/runtime/drivers.js
-index 5631656d0d522b6497738c7f8fa2be68e53ff3b1..ec409df7eaa0a41263cc0997904a6abca5319122 100644
+index d837396..505681e 100644
 --- a/dist/runtime/drivers.js
 +++ b/dist/runtime/drivers.js
-@@ -360,17 +360,18 @@ function queueRefAttach(scope, ref, el) {
+@@ -364,17 +364,18 @@ function queueRefAttach(scope, ref, el) {
      detachSubtreeRefs = detachRegisteredSubtreeRefs;
      withRefDetachSuppression = withRegisteredRefDetachSuppression;
    }
@@ -1091,7 +1057,7 @@ index 5631656d0d522b6497738c7f8fa2be68e53ff3b1..ec409df7eaa0a41263cc0997904a6abc
    }
  }
 diff --git a/dist/runtime/hooks.js b/dist/runtime/hooks.js
-index 6c800cbecc1192ca5c73e01e920dcf0826f03465..a9aad7e77c87d1607ad390893627120a60614197 100644
+index 6c800cb..a9aad7e 100644
 --- a/dist/runtime/hooks.js
 +++ b/dist/runtime/hooks.js
 @@ -1,3 +1,4 @@
@@ -1108,7 +1074,7 @@ index 6c800cbecc1192ca5c73e01e920dcf0826f03465..a9aad7e77c87d1607ad390893627120a
    return reducer !== null ? reducer(state, action) : typeof action === "function" ? action(state) : action;
  }
 diff --git a/dist/signals/client.d.ts b/dist/signals/client.d.ts
-index 6388c2f98517884a13af720687fb81c1f18357be..f9e98624f159cccf02a379d79201751fc07694d8 100644
+index 6388c2f..f9e9862 100644
 --- a/dist/signals/client.d.ts
 +++ b/dist/signals/client.d.ts
 @@ -1,4 +1,4 @@
@@ -1118,7 +1084,7 @@ index 6388c2f98517884a13af720687fb81c1f18357be..f9e98624f159cccf02a379d79201751f
  import type { WritableSignal } from './types.js';
  /** A writable signal owned by this compiler-assigned component hook slot. */
 diff --git a/dist/signals/client.js b/dist/signals/client.js
-index 21a39c3ce9a28d2095e276fd647fd795e939a0bf..3f85700b57cbc3084c2df776ab3e6b5365f091a8 100644
+index 21a39c3..3f85700 100644
 --- a/dist/signals/client.js
 +++ b/dist/signals/client.js
 @@ -1,11 +1,11 @@
@@ -1136,23 +1102,19 @@ index 21a39c3ce9a28d2095e276fd647fd795e939a0bf..3f85700b57cbc3084c2df776ab3e6b53
      () => {
        const value = typeof initial === "function" ? initial() : initial;
 diff --git a/dist/signals/document-owner.js b/dist/signals/document-owner.js
-index 1cad41f61e93f6955a9e10a6abb0330abba01395..3fede0905f64bb3dc785321c2637b21e7ee64477 100644
+index e63a4ef..12c3722 100644
 --- a/dist/signals/document-owner.js
 +++ b/dist/signals/document-owner.js
-@@ -34,9 +34,8 @@ function enableSignalDocument(abi = 1) {
-     defer: enterDeferredSignalOwner,
-     restore: restoreSynchronousSignalOwner
+@@ -51,6 +51,7 @@ function installStreamedSignalOwnerActivator(activate) {
    };
--  installDefaultSignalOwner(
--    () => typeof document === "undefined" ? null : documentSignalOwner(document)
--  );
-+  if (typeof document === "undefined") return;
-+  installDefaultSignalOwner(() => documentSignalOwner(document));
  }
- function installStreamedSignalOwnerActivator(activate) {
-   if (streamedSignalOwnerActivator !== void 0) {
+ export {
++  HOST_DOCUMENT_OWNER,
+   documentSignalOwner,
+   enableSignalDocument,
+   installStreamedSignalOwnerActivator,
 diff --git a/dist/signals/facade.js b/dist/signals/facade.js
-index 166e683361de4b1ff80754d0d22984c146cb8fc6..f5bb581b4451ff7cee6f4e401a468eca626659f3 100644
+index 166e683..f5bb581 100644
 --- a/dist/signals/facade.js
 +++ b/dist/signals/facade.js
 @@ -302,7 +302,7 @@ class Descriptor {
@@ -1165,7 +1127,7 @@ index 166e683361de4b1ff80754d0d22984c146cb8fc6..f5bb581b4451ff7cee6f4e401a468eca
    [SIGNAL_OWNER_RESOLVE](owner) {
      requireSite(this.site);
 diff --git a/dist/signals/index.d.ts b/dist/signals/index.d.ts
-index 16858de53b1e96100ea0ea20214314a058fb1c6a..66553d3457d4b898a853586b612dad10f1208008 100644
+index 16858de..66553d3 100644
 --- a/dist/signals/index.d.ts
 +++ b/dist/signals/index.d.ts
 @@ -5,6 +5,7 @@ export { createFamily } from './family.js';
@@ -1177,7 +1139,7 @@ index 16858de53b1e96100ea0ea20214314a058fb1c6a..66553d3457d4b898a853586b612dad10
  export { ActionUncertainError, action$, isActionUncertain, optimistic$ } from './actions.js';
  export { __derivedAt, __derivedOptionsAt, derived$ } from './derived-facade.js';
 diff --git a/dist/signals/index.js b/dist/signals/index.js
-index c4ddc19321e4814cafc7cb4a92f96ee3d680beba..5c6511506b5eabd3fc91f16fe8d106b3166b9365 100644
+index c4ddc19..5c65115 100644
 --- a/dist/signals/index.js
 +++ b/dist/signals/index.js
 @@ -3,6 +3,7 @@ import { isSignalReadOnly, observeSignalChanges } from "./graph.js";
@@ -1197,11 +1159,13 @@ index c4ddc19321e4814cafc7cb4a92f96ee3d680beba..5c6511506b5eabd3fc91f16fe8d106b3
    __queryAt,
    installResourceViews as __queryViews,
 diff --git a/dist/signals/local-hook.d.ts b/dist/signals/local-hook.d.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..d6c1770fc22b738e0e107b6616f60eaf676d853e
---- /dev/null
+index 2d5cf61..0cebbcb 100644
+--- a/dist/signals/local-hook.d.ts
 +++ b/dist/signals/local-hook.d.ts
-@@ -0,0 +1,16 @@
+@@ -9,3 +9,19 @@ export type RendererLocalHook = <T>(name: string, initialize: () => T, dispose:
+ export declare function installUniversalLocalHook(hook: RendererLocalHook): void;
+ /** @internal The universal renderer's local hook, once a signals module enabled it. */
+ export declare function getUniversalLocalHook(): RendererLocalHook | null;
 +/**
 + * Renderer-provided slots for optional signal hooks.
 + *
@@ -1219,11 +1183,13 @@ index 0000000000000000000000000000000000000000..d6c1770fc22b738e0e107b6616f60eaf
 +/** @internal Dispatch to the innermost renderer that currently owns a render. */
 +export declare function localSignalHook<T>(name: string, initialize: () => T, dispose: (value: T) => void, slot?: symbol | number): T;
 diff --git a/dist/signals/local-hook.js b/dist/signals/local-hook.js
-new file mode 100644
-index 0000000000000000000000000000000000000000..77c63f5e2d931eb8dbd384ae027ee0f09935f9ce
---- /dev/null
+index b030878..0556938 100644
+--- a/dist/signals/local-hook.js
 +++ b/dist/signals/local-hook.js
-@@ -0,0 +1,19 @@
+@@ -9,3 +9,22 @@ export {
+   getUniversalLocalHook,
+   installUniversalLocalHook
+ };
 +const probes = [];
 +function registerLocalSignalHook(probe) {
 +  probes.push(probe);
@@ -1245,7 +1211,7 @@ index 0000000000000000000000000000000000000000..77c63f5e2d931eb8dbd384ae027ee0f0
 +};
 diff --git a/dist/signals/universal-owner.d.ts b/dist/signals/universal-owner.d.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..0e57f3a79115c858355f863434c6e3423570067b
+index 0000000..0e57f3a
 --- /dev/null
 +++ b/dist/signals/universal-owner.d.ts
 @@ -0,0 +1,10 @@
@@ -1261,24 +1227,20 @@ index 0000000000000000000000000000000000000000..0e57f3a79115c858355f863434c6e342
 +export declare function enableUniversalSignalDocument(abi?: number): void;
 diff --git a/dist/signals/universal-owner.js b/dist/signals/universal-owner.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..ff5eb43e8f0ddcadbcf8e861f42788b389b4d99b
+index 0000000..6767354
 --- /dev/null
 +++ b/dist/signals/universal-owner.js
-@@ -0,0 +1,20 @@
-+import { installDefaultSignalOwner } from "./owner-context.js";
-+let universalOwner;
+@@ -0,0 +1,16 @@
++import { enableSignalDocument, HOST_DOCUMENT_OWNER } from "./document-owner.js";
 +let provider;
 +function installUniversalSignalDocumentProvider(next) {
 +  provider = next;
 +}
 +function universalSignalDocument() {
-+  return provider?.() ?? (universalOwner ??= Object.freeze({ scopeKey: "octane:universal" }));
++  return provider?.() ?? HOST_DOCUMENT_OWNER;
 +}
 +function enableUniversalSignalDocument(abi = 1) {
-+  if (abi !== 1) {
-+    throw new TypeError("Unsupported universal signal owner ABI.");
-+  }
-+  installDefaultSignalOwner(universalSignalDocument);
++  enableSignalDocument(abi, true);
 +}
 +export {
 +  enableUniversalSignalDocument,
@@ -1286,10 +1248,10 @@ index 0000000000000000000000000000000000000000..ff5eb43e8f0ddcadbcf8e861f42788b3
 +  universalSignalDocument
 +};
 diff --git a/dist/universal-core.d.ts b/dist/universal-core.d.ts
-index a10be65ad47343e4e9a69d43c8773a30382b7572..1e30d6477a22e80ba850e61eafcbd579be336e1f 100644
+index 032ed10..27fec32 100644
 --- a/dist/universal-core.d.ts
 +++ b/dist/universal-core.d.ts
-@@ -805,9 +805,8 @@ export declare function lazy<C extends UniversalComponent<any>>(load: () => Prom
+@@ -828,9 +828,8 @@ export declare function lazy<C extends UniversalComponent<any>>(load: () => Prom
      default: C;
  } | C>): C;
  export declare function use<T>(usable: UniversalContext<T> | PromiseLike<T>): T;
@@ -1302,7 +1264,7 @@ index a10be65ad47343e4e9a69d43c8773a30382b7572..1e30d6477a22e80ba850e61eafcbd579
  export declare function useDebugValue(): void;
  export declare function startTransition(fn: () => void | Promise<unknown>): void;
 diff --git a/dist/universal-core.js b/dist/universal-core.js
-index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f98c1fda1 100644
+index 0dc54ff..4792f3e 100644
 --- a/dist/universal-core.js
 +++ b/dist/universal-core.js
 @@ -17,6 +17,10 @@ import {
@@ -1316,7 +1278,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
  import { createUniversalChildren } from "./universal-children.js";
  import { resolveLazyDefaultProps } from "./shared-value-helpers.js";
  import {
-@@ -369,7 +373,11 @@ function universalList(items, render, empty) {
+@@ -587,7 +591,11 @@ function universalList(items, render, empty) {
  }
  function renderableKey(value) {
    if (value?.$$kind === UNIVERSAL_VALUE) {
@@ -1329,7 +1291,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
    }
    if (value?.$$kind === UNIVERSAL_KEYED) {
      return value.key;
-@@ -912,6 +920,7 @@ function draftOwner(record, parent, replayPath) {
+@@ -1144,6 +1152,7 @@ function draftOwner(record, parent, replayPath) {
      boundaryThenable: record.boundaryThenable,
      isBoundary: record.isBoundary,
      canHandleSuspense: record.canHandleSuspense,
@@ -1337,7 +1299,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      visibility: parent?.visibility ?? record.visibility,
      contextStable: null
    };
-@@ -1122,6 +1131,8 @@ function executeOwner(owner, build, initialRenderCount = 0) {
+@@ -1428,6 +1437,8 @@ function executeOwner(owner, build, initialRenderCount = 0) {
      owner.contextStable = null;
      owner.needsRender = false;
      owner.implicitSlot = 0;
@@ -1346,16 +1308,29 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      const previousOwner = CURRENT_OWNER;
      const previousAttemptOwner = attempt.owner;
      CURRENT_OWNER = owner;
-@@ -1133,13 +1144,18 @@ function executeOwner(owner, build, initialRenderCount = 0) {
-     const profileFrame = typeof __OCTANE_PROFILE_ENABLED__ !== "undefined" && __OCTANE_PROFILE_ENABLED__ && component !== null ? __profileBeginRender(owner.record, component, owner.record.mounted) : null;
-     let didThrow = false;
-     let thrown;
-+    const signalOwner = universalSignalOwner(owner.record);
-+    const previousReadObserver = setNativeReadObserver(observeUniversalSignalRead);
-+    const writeGuard = beginNativeWriteGuard();
+@@ -1446,16 +1457,28 @@ function executeOwner(owner, build, initialRenderCount = 0) {
+       readToken = nativeReads.beginRender(owner);
+     }
      try {
--      output = build();
-+      output = runWithSignalOwner(signalOwner, build);
++      const signalOwner = universalSignalOwner(owner.record);
+       try {
+-        output = build();
++        if (nativeReads !== null) {
++          output = runWithSignalOwner(signalOwner, build);
++        } else {
++          const previousReadObserver = setNativeReadObserver(observeUniversalSignalRead);
++          const writeGuard = beginNativeWriteGuard();
++          try {
++            output = runWithSignalOwner(signalOwner, build);
++          } finally {
++            endNativeWriteGuard(writeGuard);
++            setNativeReadObserver(previousReadObserver);
++          }
++        }
+       } finally {
+         if (nativeReads !== null) nativeReads.endRender(readToken);
+       }
+       if (nativeReads !== null && !owner.needsRender) TRACK_NATIVE_READS(owner);
      } catch (error) {
        didThrow = true;
 -      thrown = error;
@@ -1363,12 +1338,9 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
 +      thrown = isThenable(error) ? new UniversalSuspense(error) : error;
 +      throw thrown;
      } finally {
-+      endNativeWriteGuard(writeGuard);
-+      setNativeReadObserver(previousReadObserver);
        if (typeof __OCTANE_PROFILE_ENABLED__ !== "undefined" && __OCTANE_PROFILE_ENABLED__) {
          __profileEndRender(profileFrame, didThrow, thrown);
-       }
-@@ -1296,6 +1312,8 @@ function disposeUncommittedDraft(owner) {
+@@ -1737,6 +1760,8 @@ function disposeUncommittedDraft(owner) {
      owner.record.componentProps = null;
      owner.record.range = null;
      owner.record.updates.clear();
@@ -1377,7 +1349,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      for (const hook of owner.hooks.values()) {
        if (hook.kind === "effect-event") hook.cell.active = false;
      }
-@@ -3130,6 +3148,7 @@ function tryCreateCompactTemplateUpdateTransaction(root, blueprint, attempt, com
+@@ -3701,6 +3726,7 @@ function tryCreateCompactTemplateUpdateTransaction(root, blueprint, attempt, com
        owner.componentProps = draftOwner2.componentProps;
        owner.componentRevision = draftOwner2.componentRevision;
        owner.hooks = draftOwner2.hooks;
@@ -1385,7 +1357,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
        for (const [slot, applied] of draftOwner2.appliedUpdates) {
          const queue = owner.updates.get(slot);
          if (queue !== applied.queue || applied.lane) continue;
-@@ -3449,9 +3468,10 @@ function resolveHookSlot(slot) {
+@@ -4021,9 +4047,10 @@ function resolveHookSlot(slot) {
      throw new Error("Universal hooks require an active component owner.");
    }
    const own = slot ?? `implicit:${owner.implicitSlot++}`;
@@ -1399,7 +1371,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
  }
  function hookSlots(count) {
    const base = NEXT_HOOK_SLOT;
-@@ -3502,6 +3522,8 @@ function manualHook(fn, name) {
+@@ -4074,6 +4101,8 @@ function manualHook(fn, name) {
    return provider;
  }
  function withSlot(sym, fn, ...args) {
@@ -1408,7 +1380,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
    const driver = MANUAL_HOOK_DRIVER;
    const pending = driver?.pending;
    const active = driver?.active ?? false;
-@@ -3677,6 +3699,86 @@ function scheduleOwner(owner, slot) {
+@@ -4249,6 +4278,86 @@ function scheduleOwner(owner, slot) {
    }
    owner.root.scheduleOwned(owner);
  }
@@ -1481,7 +1453,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
 +    if (hook.kind === "local") hook.dispose(hook.value);
 +  }
 +}
-+function universalLocalHook(_name, initialize, dispose, slot) {
++function legacyUniversalLocalHook(_name, initialize, dispose, slot) {
 +  const owner = currentDraftOwner();
 +  const resolved = resolveHookSlot(slot);
 +  let cell = owner.hooks.get(resolved);
@@ -1491,11 +1463,11 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
 +  }
 +  return cell.value;
 +}
-+registerLocalSignalHook(() => CURRENT_OWNER === null ? null : universalLocalHook);
++registerLocalSignalHook(() => CURRENT_OWNER === null ? null : legacyUniversalLocalHook);
  function currentDraftOwner() {
    currentAttempt();
    const owner = activateLazyLeafOwner();
-@@ -4794,15 +4896,33 @@ function use(usable) {
+@@ -5366,15 +5475,33 @@ function use(usable) {
  function useImperativeHandle(ref, create, deps, slot) {
    useLayoutEffect(
      () => {
@@ -1537,7 +1509,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      },
      // Match React’s indexed dependencies even when the array has a custom iterator.
      Array.isArray(deps) ? deps.concat([ref]) : deps,
-@@ -5250,6 +5370,7 @@ class UniversalRootImpl {
+@@ -5822,6 +5949,7 @@ class UniversalRootImpl {
    lastProps;
    retryRenderInput = null;
    scheduled = false;
@@ -1545,7 +1517,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
    scheduledUrgent = false;
    scheduledFullRoot = false;
    scheduledOwners = /* @__PURE__ */ new Set();
-@@ -5800,9 +5921,9 @@ class UniversalRootImpl {
+@@ -6372,9 +6500,9 @@ class UniversalRootImpl {
      }
      let result;
      try {
@@ -1557,7 +1529,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      }
      return result;
    }
-@@ -5914,6 +6035,12 @@ class UniversalRootImpl {
+@@ -6486,6 +6614,12 @@ class UniversalRootImpl {
      this.restoreAbandonedReplay(replay, true);
    }
    flushScheduledWork() {
@@ -1570,7 +1542,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      if (!this.scheduled) {
        HOST_BINDING_SUPPORT?.flush(this);
        return;
-@@ -6382,6 +6509,8 @@ class UniversalRootImpl {
+@@ -6954,6 +7088,8 @@ class UniversalRootImpl {
        draft.record.componentProps = null;
        draft.record.range = null;
        draft.record.updates.clear();
@@ -1579,7 +1551,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
        for (const hook of draft.hooks.values()) {
          if (hook.kind === "effect-event") hook.cell.active = false;
        }
-@@ -6910,6 +7039,7 @@ class UniversalRootImpl {
+@@ -7484,6 +7620,7 @@ class UniversalRootImpl {
        record.componentRevision = draft.componentRevision;
        record.parent = draft.parent?.record ?? null;
        record.hooks = draft.hooks;
@@ -1587,7 +1559,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
        record.effectOrder = [...draft.seenEffects];
        for (let index = 0; index < draft.seenEffects.length; index++) {
          draft.seenEffects[index].previous = null;
-@@ -8558,6 +8688,8 @@ class UniversalRootImpl {
+@@ -9205,6 +9342,8 @@ class UniversalRootImpl {
            owner.componentProps = null;
            owner.range = null;
            owner.updates.clear();
@@ -1596,7 +1568,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
          }
          for (const draft of draftOwnersParentFirst) {
            const record = draft.record;
-@@ -8567,6 +8699,7 @@ class UniversalRootImpl {
+@@ -9214,6 +9353,7 @@ class UniversalRootImpl {
              record.parent = draft.parent?.record ?? null;
            }
            record.hooks = draft.hooks;
@@ -1604,7 +1576,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
            record.effectOrder = [...draft.seenEffects];
            for (let index = 0; index < draft.seenEffects.length; index++) {
              draft.seenEffects[index].previous = null;
-@@ -8788,6 +8921,10 @@ class UniversalRootImpl {
+@@ -9440,6 +9580,10 @@ class UniversalRootImpl {
    finish(transaction) {
      if (this.pending === transaction) {
        this.pending = null;
@@ -1615,7 +1587,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
        if (transaction.status === "committed") {
          this.completeTransitionBatches(transaction.transitionBatches);
        } else {
-@@ -9078,6 +9215,8 @@ class UniversalRootImpl {
+@@ -9730,6 +9874,8 @@ class UniversalRootImpl {
            owner.componentProps = null;
            owner.range = null;
            owner.updates.clear();
@@ -1624,7 +1596,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
          }
          const deactivatedRegionCells = /* @__PURE__ */ new Set();
          for (const bridge of regionBridges) {
-@@ -9454,6 +9593,9 @@ class UniversalBoundHostTransaction {
+@@ -10249,6 +10395,9 @@ class UniversalBoundHostTransaction {
    get status() {
      return this.state;
    }
@@ -1634,7 +1606,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
    isAwaitingTransportAcknowledgement() {
      return false;
    }
-@@ -9579,6 +9721,9 @@ class UniversalTransactionImpl {
+@@ -10382,6 +10531,9 @@ class UniversalTransactionImpl {
    get status() {
      return this.state;
    }
@@ -1645,7 +1617,7 @@ index 3e744cdfadcffb4362db8e2d5d72ec2bdc3fb57b..22bc985eb55bb71c9265e06687e8595f
      return this.applyHostAsync !== null && this.commitStarted && !this.hostAccepted;
    }
 diff --git a/dist/universal-native.js b/dist/universal-native.js
-index a23c080650056f3360aa91f0f0a6212b97d9d380..449aae36d9201e8b44a6d1e6e8a532d3d7e59bb7 100644
+index a23c080..449aae3 100644
 --- a/dist/universal-native.js
 +++ b/dist/universal-native.js
 @@ -8,9 +8,11 @@ import {
@@ -1661,7 +1633,7 @@ index a23c080650056f3360aa91f0f0a6212b97d9d380..449aae36d9201e8b44a6d1e6e8a532d3
  function createContext(defaultValue) {
    const context = ((props, scope) => scope === void 0 ? universalContext(context, props.value, props.children) : renderRendererContextProvider(context, props, scope));
 diff --git a/dist/universal.js b/dist/universal.js
-index 361cb665b2dc0d25e3f67090a4550c5099906a56..0c4585fd74996b87daac2030a46299b6ca37cab6 100644
+index 361cb66..0c4585f 100644
 --- a/dist/universal.js
 +++ b/dist/universal.js
 @@ -10,6 +10,9 @@ import {

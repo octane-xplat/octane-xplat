@@ -8,7 +8,7 @@
 		"@octane-xplat/platform": "workspace:*",
 		"@octane-xplat/ui": "workspace:*",
 		"@octane-xplat/nativescript-mason-core": "1.0.0-beta.15",
-		"octane": "0.11.0"
+		"octane": "catalog:"
 	},
 	"devDependencies": {
 		"@octane-xplat/vite-octane": "workspace:*",
@@ -18,7 +18,7 @@
 		"@nativescript/vite": "8.0.20",
 		"@octane-xplat/cli": "workspace:*",
 		"@octane-xplat/jsx": "workspace:*",
-		"@octanejs/vite-plugin": "0.1.61",
+		"@octanejs/vite-plugin": "catalog:",
 		"typescript": "catalog:",
 		"vite": "8.3.6"
 	}

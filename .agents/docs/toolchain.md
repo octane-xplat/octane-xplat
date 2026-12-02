@@ -262,11 +262,10 @@ host elements because Xplat lint requires it. Use a first-line
 `/** @jsxImportSource @octane-xplat/jsx/dom */` on browser leaves that inherit
 the shared JSX source. Vite's host preset selects the runtime renderer.
 
-In Octane 0.23.2, the universal compiler brands template-bodied components
-at build time, but the Volar projection emits ordinary function types.
-TypeScript 7 consequently rejected a cast-free `root.render(Component, props)`
-through `@octane-xplat/macos-appkit/host` on the 852be0c baseline. The mapper
-now enables Octane's patched type-only brand projection when
+The universal compiler brands template-bodied components at build time. The
+Volar projection needs Xplat's type-only brand for TypeScript 7 to accept
+`root.render(Component, props)` through `@octane-xplat/macos-appkit/host`.
+The mapper enables that projection when
 `customConditions` includes `macos`. The macOS JSX entry types JSX expressions
 as `UniversalRenderable` while keeping the shared `children` type. The
 [platform regression](../../packages/cli/test/platform-programs.test.mts)
@@ -279,19 +278,18 @@ mapper, or patch. See the [platform program reference](platform-typechecking.md)
 for editor coverage and the [public JSX guide](../../docs/packages/package-jsx.md)
 for examples.
 
-The workspace uses Octane 0.23.2 with `@tsrx/oxc` 0.24.0 and
-`@octanejs/vite-plugin` 0.6.6. Keep these pins aligned in the compatibility
+The workspace uses Octane 0.28.0 with `@tsrx/oxc` 0.24.0 and
+`@octanejs/vite-plugin` 0.7.3. Keep these pins aligned in the compatibility
 manifest and the root catalog. Octane requires Node 22.22.2 or newer.
 
-Octane 0.22 moved compiler-generated helpers to internal runtime entries.
-Recompile output produced by earlier compilers after installation. The
-universal compiler now routes `__methodDep` through
-`octane/internal/universal-children`, and Octane 0.23.2's bundled Volar entry
-passes the type-only re-export regression without the previous parser patch.
-The remaining [Octane patch](../../packages/cli/patches/manifest.json)
-owns universal signals, refs, HMR, and the program JSX default. Universal-only
-modules with signal declarations activate the universal signal owner rather
-than the DOM binding driver.
+Recompile existing app bundles after upgrading. Octane 0.28 supplies Volar's
+program JSX default and the universal host document identity. The
+[Octane patch](../../packages/cli/patches/manifest.json) retains the universal
+component type projection, per-instance signal ownership and shared
+`useSignal$` dispatch, refs, and HMR. The runtime uses the upstream read
+collector when it is active for a component. Xplat's fallback tracks reads in
+other universal render scopes. Universal-only signal declarations use the
+host's document owner.
 
 With Octane 0.17.0 and `@tsrx/content-mapper` 0.1.2, the Astryx sandbox's
 `payment-form.tsrx` and `work-item-detail.tsrx` passed the OXC TSRX parser but

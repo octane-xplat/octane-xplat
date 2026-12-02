@@ -163,7 +163,7 @@ try {
   assert.ok(tarballs['@octane-xplat/web-host'], 'closure must contain web-host')
 
   cpSync(
-    join(repo, 'packages/create/template/patches/octane@0.23.2.patch'),
+    join(repo, 'packages/create/template/patches/octane@0.28.0.patch'),
     join(work, 'octane.patch'),
   )
 
@@ -178,12 +178,12 @@ try {
         dependencies: {
           ...tarballs,
           '@tsrx/oxc': '0.24.0',
-          octane: '0.23.2',
+          octane: '0.28.0',
           srvx: '1.0.6',
           vite: '8.3.6',
         },
         overrides: tarballs,
-        patchedDependencies: { 'octane@0.23.2': '../octane.patch' },
+        patchedDependencies: { 'octane@0.28.0': '../octane.patch' },
       },
       null,
       2,
