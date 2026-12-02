@@ -75,6 +75,43 @@ to turn it into a packing checklist.
 
 ## Understand the generated app files
 
+The starter keeps one `package.json` and one `src/` tree. Start with shared
+screens and feature logic, such as `src/App.tsrx`. When an implementation needs
+a platform API, put it beside the shared file with a suffix such as
+`.android.ts`, `.ios.ts`, `.macos.ts`, or `.web.ts`. The same suffixes work
+with TSRX. Keep launch code beside the other entries in `src/`. The starter
+uses `src/main.web.tsrx` for the browser and one `src/main.ts` for both
+NativeScript phones. The root `index.html` stays the browser entry document.
+See [platform file resolution](../platform/module-resolution.md).
+
+Web and NativeScript load the same root `vite.config.ts`. NativeScript also
+reads `nativescript.config.ts`. Put app-owned native code and resources in
+`App_Resources/Android/` or `App_Resources/iOS/`. Git ignores the root
+`platforms/` directory that NativeScript generates. Dependency packages can
+ship authored native modules in their own `platforms/` directories.
+
+When you add a phone target to an existing app, `xplat add` reuses its root
+Vite config and preserves its source files and dependency choices. If the app
+owns a custom web pipeline, add a NativeScript branch to that config before
+building. This applies to Coreframe apps with their own browser and Worker
+builds. Keep the existing browser entry and routes, and configure
+[native vendor exclusions](package-toolchain.md#keep-web-and-server-packages-out-of-native-development).
+
+NativeScript Vite reads the root package's `main` to start the phone app.
+An Android-only app can use `"main": "src/main.android.ts"`. If you add iOS
+and need different setup on each phone, keep a shared `main` that imports
+the platform-specific setup. In a Coreframe app, the Worker entry stays in
+the Wrangler config and existing browser typechecking stays in place. Set
+up [a separate Android typechecking program](../platform/module-resolution.md#editor-project-context)
+when you want to check its code alongside the browser and Worker code.
+
+For a Coreframe app using pnpm, use the Xplat starter's hoisted linker for
+NativeScript CLI 9.1.1. If the CLI reports that the Android runtime version
+`catalog:xplat` is invalid, put the catalog's exact Android runtime version
+in the root manifest's `devDependencies`. Keep the other pins in the catalog.
+Use the same Vite version for the app and the Xplat toolchain so the config
+branches agree on Vite's plugin and option types.
+
 A Bun app pins `bun@1.4.4` and keeps its named catalogs, overrides, and patch
 registrations in `package.json`; `bun.lock` records what Bun installed, and
 `bunfig.toml` selects the flat dependency layout NativeScript needs. A pnpm app

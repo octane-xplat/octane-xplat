@@ -1,3 +1,3 @@
-import { defineConfig } from 'octane-xplat/vite'
+import { buildTarget, defineConfig } from 'octane-xplat/vite'
 
-export default defineConfig({ server: { port: 5200 } })
+export default defineConfig(() => (buildTarget() === 'web' ? { server: { port: 5200 } } : {}))

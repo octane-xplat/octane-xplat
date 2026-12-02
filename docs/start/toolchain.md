@@ -51,8 +51,9 @@ text fields. You don't need phone development tools to start in the browser.
 
    A platform skipped at create time can be enabled later from the app
    directory — `bun run xplat add ios` copies its files, adds its packages and
-   scripts, and installs. `xplat add` never overwrites files or manifest
-   entries you have already edited.
+   scripts, and installs. `xplat add` preserves your source files, Vite config,
+   and existing dependency choices. It can update the platform checks and
+   add the generated NativeScript directory to `.gitignore`.
 
 4. Open the local address printed in the terminal. The checked-in starter
    contains a counter and a light/dark theme button. Try the counter buttons.
@@ -471,8 +472,8 @@ bun run xplat build --targets macos
 The build produces a universal `.app` and `.dmg` for Apple Silicon and Intel
 Macs. Either architecture can be a build host. Apps that compile native
 libraries need Xcode Command Line Tools for the build host's architecture.
-The macOS target needs its own configuration alongside the scaffolded
-web and phone targets. See the [target guide](spec.md#choose-your-targets)
+AppKit is opt-in. Once configured, the AppKit runner can load the same root
+`vite.config.ts` as the browser and phone builds. See the [target guide](spec.md#choose-your-targets)
 for release support boundaries.
 `xplat.targets.macos.package` in the app manifest supplies the app name, bundle identifier, executable name, version, minimum macOS version, Vite
 config, and production bundle path. An optional `icon` path selects an `.icns`
@@ -504,10 +505,10 @@ for signing, notarization, and icon setup.
           "executableName": "Example",
           "version": "1.0.0",
           "minimumSystemVersion": "13.5",
-          "viteConfig": "vite.package.config.mjs",
+          "viteConfig": "vite.config.ts",
           "bundleFile": "dist/package-build/main.cjs",
-          "icon": "assets/AppIcon.icns",
-          "entitlements": "entitlements.plist"
+          "icon": "App_Resources/macOS/AppIcon.icns",
+          "entitlements": "App_Resources/macOS/entitlements.plist"
         }
       }
     }
@@ -529,10 +530,10 @@ command after changing these settings.
       "macos": {
         "runtime": "appkit-node-api",
         "dev": {
-          "viteConfig": "vite.dev.config.mjs",
-          "bundleFile": "dist/dev/app.cjs",
+          "viteConfig": "vite.config.ts",
+          "bundleFile": "dist/package-build/main.cjs",
           "productName": "Brim",
-          "icon": "assets/AppIcon.icns"
+          "icon": "App_Resources/macOS/AppIcon.icns"
         }
       }
     }
@@ -543,21 +544,33 @@ command after changing these settings.
 The development bundle is removed when the command exits and is not installed
 for Spotlight. Use the packaged `.app` for a lasting installation.
 
-Use the `macos` Vite preset to load the compiler and the AppKit provider for
-NativeScript Core. See the [renderer setup](../packages/package-macos-appkit.md)
-for dependencies, TypeScript options, and the app entry point.
+In the root Vite config, call the AppKit preset for the `macos` target and
+point it at a sibling entry such as `src/main.macos.ts`. Use the Xplat preset
+for web and phones. See the [renderer setup](../packages/package-macos-appkit.md)
+for dependencies and the app entry. Add AppKit-only packages to the
+[NativeScript vendor exclusions](../packages/package-toolchain.md#keep-web-and-server-packages-out-of-native-development)
+when sharing a manifest with Android or iOS.
 
-```js
-// vite.package.config.mjs — AppKit build.
+```ts
+// vite.config.ts
 import { defineConfig } from 'vite'
-import { macos } from '@octane-xplat/cli/macos/vite'
+import { buildTarget, defineConfig as xplatConfig } from 'octane-xplat/vite'
 
-export default defineConfig(({ mode }) => macos(mode, { entry: 'src/main.ts' }))
+export default defineConfig(async (env) => {
+  const target = buildTarget()
+  if (target === 'macos') {
+    const { macos } = await import('@octane-xplat/cli/macos/vite')
+    return macos(env, { entry: 'src/main.macos.ts' })
+  }
+  return xplatConfig(() => (target === 'web' ? { server: { port: 5200 } } : {}))(env)
+})
 ```
 
-Leaf packages can also ship `platforms/macos/` sources in C, ObjC, Swift, or
-Zig. The CLI compiles them into separate libraries, extends app metadata, loads
-them before JS, and signs them with the packaged app. Declare
+For compiled AppKit extensions, use a dependency package with
+`platforms/macos/` sources in C, ObjC, Swift, or Zig. The AppKit runner looks
+for native sources in that package path. The CLI compiles them into separate
+libraries, extends app metadata, loads them before JS, and signs them with
+the packaged app. Declare
 `xplat.targets.macos.dev` for CLI-owned development with native rebuild/restart;
 see [native macOS leaves](../platform/macos-native.md) for the package contract, toolchain,
 language boundaries, and verification limits.

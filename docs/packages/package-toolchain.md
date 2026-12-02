@@ -16,7 +16,7 @@ Use Bun 1.4.4 or later, or pnpm 11.24 or later, plus Node 22.22.2 or later. Foll
 [setup guide](https://octane-xplat.goddardai.org/toolchain) for native prerequisites.
 Installing the toolchain does not install Xcode, Android SDKs, or desktop hosts.
 
-## Configure a web app
+## Configure the app build
 
 Import `defineConfig` from `octane-xplat/vite` in `vite.config.ts`. It adds the Octane compiler, platform CSS, module boundary checks, development bridge, and tweak instrumentation. Keep app-specific settings and additional plugins in this file:
 
@@ -28,15 +28,19 @@ export default defineConfig({
 })
 ```
 
-The command selects the build target. Web compilation uses browser files and the web runtime, while NativeScript compilation uses the selected OS files and native runtime. The framework supplies matching CSS selection, boundary checks, and dependency resolution. Use the same helper in `vite.config.native.mts` and pass your app's options directly:
+The command selects the build target. Web compilation uses browser files and
+the web runtime. NativeScript compilation uses the selected OS files and
+native runtime. Point NativeScript's `bundlerConfigPath` at the same root
+`vite.config.ts`. Use `buildTarget()` when an option belongs to only one target:
 
 ```ts
-import { defineConfig } from 'octane-xplat/vite'
+import { buildTarget, defineConfig } from 'octane-xplat/vite'
 
-export default defineConfig({})
+export default defineConfig(() => (buildTarget() === 'web' ? { server: { port: 5200 } } : {}))
 ```
 
-Direct `vite` invocation defaults to web. Direct `ns run`, `ns build`, and `ns test` use NativeScript's invocation target. You do not need to put platform names in either config:
+Direct `vite` invocation defaults to web. Direct `ns run`, `ns build`, and
+`ns test` use NativeScript's invocation target:
 
 ```sh
 bun run xplat dev web
@@ -56,7 +60,10 @@ export default defineConfig(({ mode }) => ({
 }))
 ```
 
-Experimental desktop hosts still use their host-specific presets with Vite's own `defineConfig`. Follow the [macOS](package-build.md) or [Linux](https://octane-xplat.goddardai.org/linux-package) setup for the selected host. Advanced configurations that compose individual framework plugins also use Vite's own helper:
+Experimental desktop hosts use host-specific presets. The optional
+[AppKit setup](../start/toolchain.md#experimental-appkit-target) can use the
+same root config. Follow the [Linux setup](https://octane-xplat.goddardai.org/linux-package)
+for GTK. Advanced configurations that compose individual framework plugins also use Vite's own helper:
 
 ```ts
 import { defineConfig } from 'vite'
@@ -66,6 +73,40 @@ import { boundary, css } from 'octane-xplat/vite'
 const platformPlugins = [css(), boundary()]
 export default defineConfig({ plugins: platformPlugins })
 ```
+
+## Keep web and server packages out of native development
+
+NativeScript Vite can add compatible-looking dependencies from the root
+manifest to its development vendor bundle even when the phone entry never
+imports them. In an app with a Worker, a browser frontend, or AppKit, set
+`NS_VENDOR_EXCLUDE` to the names of the packages that only those targets use.
+Append to any existing exclusions before calling the NativeScript preset in
+the Android or iOS branch of the root Vite config:
+
+```ts
+import { buildTarget, defineConfig } from 'octane-xplat/vite'
+
+export default defineConfig(() => {
+  const target = buildTarget()
+  if (target === 'android' || target === 'ios') {
+    process.env.NS_VENDOR_EXCLUDE = [
+      process.env.NS_VENDOR_EXCLUDE,
+      'pg',
+      'react-dom',
+      '@octane-xplat/macos-appkit',
+    ].filter(Boolean).join(',')
+  }
+  return {}
+})
+```
+
+Adapt the names to your manifest. Keep server and browser imports out of the
+phone entry's import graph. The exclusion controls which packages NativeScript
+pre-bundles for development. A native module that imports an incompatible
+package can still pull it into the build. Test the development vendor bundle
+as well as the production app.
+
+## Run and check the app
 
 Run the configured app with these commands. The build creates a `dist/`
 directory; typechecking reports source errors without building the app.

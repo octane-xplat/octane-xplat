@@ -13,7 +13,7 @@ compatible Vite 8 release:
 bun add --dev @octane-xplat/build vite@^8.3.0
 ```
 
-New apps using the full `octane-xplat` toolchain receive these plugins automatically through its [config helper](package-toolchain.md#configure-a-web-app). This separate package is for custom configurations that compose their own compiler and platform plugins:
+New apps using the full `octane-xplat` toolchain receive these plugins automatically through its [config helper](package-toolchain.md#configure-the-app-build). This separate package is for custom configurations that compose their own compiler and platform plugins:
 
 ```ts
 import { defineConfig } from 'vite'
@@ -53,7 +53,7 @@ bun run vite build
 ```
 
 For an existing NativeScript iOS/Android app, keep its NativeScript and Octane
-compiler dependencies. In `vite.config.native.mts`, change the preset import
+compiler dependencies. In the app's Vite config, change the preset import
 to the build package and call `native()`. Keep the existing preset options:
 
 ```ts

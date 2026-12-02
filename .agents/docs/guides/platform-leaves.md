@@ -424,7 +424,7 @@ Vite 8's `optimizeDeps.rolldownOptions.resolve.extensions` from each environment
 resolved extension order. Keep it in custom web configs; an explicit optimizer
 extension list, including an empty list, takes precedence. Test dependency
 prebundling with a dev server and fetch worker URLs when relevant: production
-builds bypass this path. See [web setup](../../../docs/packages/package-toolchain.md#configure-a-web-app).
+builds bypass this path. See [web setup](../../../docs/packages/package-toolchain.md#configure-the-app-build).
 
 Measurement and responsive hooks expose read-only signals: `useMeasure$` returns
 `{ ref, bounds$ }`; `useMediaQuery$`, platform `useWindowSize$`, and

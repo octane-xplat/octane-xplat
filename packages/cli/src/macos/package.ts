@@ -259,14 +259,17 @@ export async function packageMacOS(
     )
   }
 
+  const viteEnv = { ...process.env, XPLAT_TARGET: 'macos' }
+
   run(
     process.execPath,
     [fileURLToPath(siblingUrl(import.meta.url, 'jsc-host/check-vite')), appRoot, viteConfig],
-    { cwd: appRoot },
+    { cwd: appRoot, env: viteEnv },
   )
 
   run(process.execPath, [viteExecutable(appRoot), 'build', '--config', viteConfig], {
     cwd: appRoot,
+    env: viteEnv,
   })
 
   if (!existsSync(bundleFile)) {

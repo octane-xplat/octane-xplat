@@ -129,7 +129,7 @@ func isAppDirectory(path string, manifest map[string]any) bool {
 }
 func DeclaredPlatforms(path string, manifest map[string]any) []string {
 	platforms := []string{}
-	if webProject(path) {
+	if cli.ValueAt(manifest, "xplat", "targets", "web") != false && webProject(path) {
 		platforms = append(platforms, "web")
 	}
 	deps := Dependencies(manifest)

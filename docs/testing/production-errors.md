@@ -276,16 +276,16 @@ on native too, with two platform differences to keep explicit:
 For readable native reports, the installed build must carry the same Debug IDs
 as the uploaded maps.
 
-**JavaScript maps.** The starter's `vite.config.native.mts` builds through
-`native`; release builds emit no maps by default. Opt in through the
-preset's `extra` merge, which overrides the upstream `build.sourcemap` default:
+**JavaScript maps.** NativeScript release builds emit no maps by default.
+Opt in from the NativeScript branch of the root Vite config:
 
 ```ts
-import { defineConfig, native } from 'octane-xplat/vite'
+import { buildTarget, defineConfig } from 'octane-xplat/vite'
 
-export default defineConfig(({ mode }) =>
-  native(mode, { extra: { build: { sourcemap: 'hidden' } } }),
-)
+export default defineConfig(() => {
+  const target = buildTarget()
+  return target === 'ios' || target === 'android' ? { build: { sourcemap: 'hidden' } } : {}
+})
 ```
 
 A release bundling then writes `bundle.mjs`, `vendor.mjs` and a `.map` beside

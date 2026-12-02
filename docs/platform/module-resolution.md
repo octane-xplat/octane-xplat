@@ -65,7 +65,7 @@ Keep the starter's platform resolver when customizing Vite. It also makes
 Vite's development dependency optimizer use the configured extension order,
 so a dependency's `./db` import can select `db.web.ts` before `db.ts`.
 Production builds alone do not exercise this step. The
-[web configuration example](../packages/package-toolchain.md#configure-a-web-app)
+[web configuration example](../packages/package-toolchain.md#configure-the-app-build)
 supplies the extension order automatically:
 
 ```ts

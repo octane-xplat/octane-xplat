@@ -13,5 +13,5 @@ export default {
     markingMode: 'none',
   },
   bundler: 'vite',
-  bundlerConfigPath: 'vite.config.native.mts',
+  bundlerConfigPath: 'vite.config.ts',
 } as NativeScriptConfig

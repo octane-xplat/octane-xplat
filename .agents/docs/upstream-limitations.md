@@ -518,6 +518,40 @@ Verified from plugin source at 4.6.49 (`wrapper.ios.js`, `wrapper.android.js`,
   upstream honors `beforeSend` results on native events, wires `close()` to
   the native SDK, or implements Android flush.
 
+## NativeScript CLI 9.1.1 on a Coreframe pnpm install
+
+A generated Coreframe app with its isolated pnpm linker and global virtual
+store reached the Android Vite bundle, but `ns build android` failed on
+`require("fast-glob")` from `ios-project-service.js`. The published
+`nativescript@9.1.1` manifest does not declare that dependency.
+Using `nodeLinker: hoisted`, as the Xplat starter already does, allowed the
+CLI to start. The next prerequisite check rejected `catalog:xplat` as the
+Android runtime version. Replacing that one specifier with its exact
+catalog version (`9.1.1`) allowed platform preparation. The starter and
+target-add preserve the project's package-manager policies. Recheck these
+constraints when changing the pinned NativeScript CLI.
+
+## @nativescript/vite: shared app manifests can seed the dev vendor bundle (8.0.20)
+
+The NativeScript Vite development vendor collector seeds candidates from the
+app's root runtime dependencies. The entry point's imports alone do not
+bound that list. A freshly generated Coreframe app with Android and opt-in
+AppKit dependencies seeded `pg`, `react-dom`, `posthog-js`, `leylines`, and
+`@nativescript/macos-node-api`. Its Android vendor build failed while resolving
+`node:sqlite` and the AppKit addon, even though the Android entry imported
+neither package. The same seed behavior is described in
+[NativeScript #11440](https://github.com/NativeScript/NativeScript/issues/11440).
+
+The app's Android Vite branch can set `NS_VENDOR_EXCLUDE` before calling the
+NativeScript preset. With the app's server, browser, and AppKit packages
+excluded, NativeScript's vendor manifest and payload built and retained
+`@nativescript/core/ui/frame/activity.android`. This verified output from the
+bundler. NativeScript's dependency traversal can still follow imports made
+by native code or vendored packages, so keep incompatible modules outside
+that graph. The [app setup](../../docs/packages/package-toolchain.md#keep-web-and-server-packages-out-of-native-development)
+shows where to configure exclusions. Recheck the emitted manifest and
+payload when upgrading NativeScript Vite.
+
 ## @nativescript/vite: release source maps and the rolldown runtime chunk (8.0.20)
 
 Verified from `configuration/base.js` at 8.0.20 and a production `native`

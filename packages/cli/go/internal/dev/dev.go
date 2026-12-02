@@ -414,7 +414,7 @@ func Command(parent context.Context, values map[string]any) (failure error) {
 				observation.Environment = append(observation.Environment, "XPLAT_DEV_MOTION_RATE="+strconv.FormatFloat(motionRate, 'g', -1, 64))
 			}
 		}
-		if retain {
+		if retain || engine.MacWorker != "" {
 			observation.Environment = append(append([]string{}, observation.Environment...), "XPLAT_TARGET="+engine.Target.Kind)
 		}
 		runCtx = project.WithExecution(runCtx, observation)

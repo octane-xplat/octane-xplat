@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { loadConfigFromFile } from 'vite'
@@ -56,6 +56,14 @@ for (const extension of ['js', 'mjs', 'ts', 'cjs', 'mts', 'cts']) {
         discoverWorkspace(root).apps.map((app) => ({ id: app.id, platforms: app.platforms })),
         [{ id: '.', platforms: ['web'] }],
       )
+
+      const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
+
+      manifest.xplat = { targets: { web: false } }
+      await writeFile(join(root, 'package.json'), JSON.stringify(manifest))
+      assert.equal(hasWeb(root), false)
+      assert.deepEqual(buildTargets(root), [])
+      assert.deepEqual(detectPlatforms(root), [])
     } finally {
       await rm(root, { recursive: true, force: true })
     }

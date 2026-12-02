@@ -34,7 +34,9 @@ const viteConfigFiles = [
   'vite.config.cts',
 ]
 
-export const hasWeb = (cwd) => viteConfigFiles.some((file) => existsSync(`${cwd}/${file}`))
+export const hasWeb = (cwd) =>
+  readJson(`${cwd}/package.json`)?.xplat?.targets?.web !== false &&
+  viteConfigFiles.some((file) => existsSync(`${cwd}/${file}`))
 
 export const hasNative = (cwd) => existsSync(`${cwd}/nativescript.config.ts`)
 

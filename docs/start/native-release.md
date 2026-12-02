@@ -43,7 +43,7 @@ export default {
   cli: { packageManager: 'bun' },
   android: { v8Flags: '--expose_gc', markingMode: 'none' },
   bundler: 'vite',
-  bundlerConfigPath: 'vite.config.native.mts',
+  bundlerConfigPath: 'vite.config.ts',
 } as NativeScriptConfig
 ```
 

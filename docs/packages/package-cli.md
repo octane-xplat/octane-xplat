@@ -884,7 +884,7 @@ HMR watchdog, `px→dip` rewrite, `NS_VENDOR_EXCLUDE` entries for source-only
 deps):
 
 ```ts
-// vite.config.native.mts
+// vite.config.ts for a NativeScript-only app
 import { defineConfig } from 'vite'
 import { native } from '@octane-xplat/cli/vite'
 

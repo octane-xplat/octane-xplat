@@ -67,7 +67,6 @@ export const targets: Record<string, any> = {
     label: 'Web (Vite)',
     files: [
       'index.html',
-      'vite.config.ts',
       'src/main.web.tsrx',
       'vitest.web.config.mts',
       'src/app.web.test.tsx',
@@ -106,7 +105,6 @@ export const targets: Record<string, any> = {
     patches: ['@nativescript/core', '@nativescript/types', 'css', '@nativescript/vite'],
     files: [
       'nativescript.config.ts',
-      'vite.config.native.mts',
       'references.d.ts',
       'src/main.ts',
       'vitest.config.mts',
@@ -144,6 +142,10 @@ const BASE_TYPECHECK = 'xplat typecheck'
 // package.json keys every scaffolded app keeps regardless of target set —
 // the targets' `scripts` lists own the rest.
 const BASE_SCRIPTS = ['xplat', 'lint', 'lint:fix', 'format']
+const viteConfigFiles = ['js', 'mjs', 'ts', 'cjs', 'mts', 'cts'].map(
+  (extension) => `vite.config.${extension}`,
+)
+const sharedAppFiles = ['vite.config.ts', 'src/App.tsrx', 'src/style.css']
 
 /** Expand `requires` edges, dependencies first. Throws on unknown ids. */
 export function resolveTargets(ids) {
@@ -283,6 +285,10 @@ export function composeManifest(ids: string[], packageManager: PackageManager = 
   if (!resolved.includes('native-shared')) {
     // "main" points at the native entry — meaningless without it.
     delete manifest.main
+  }
+
+  if (!resolved.includes('web')) {
+    manifest.xplat = { targets: { web: false } }
   }
 
   const drop = new Set(
@@ -426,7 +432,12 @@ export function composePnpmWorkspace(ids: string[]): string {
 
 /** Patch [specifier, path] entries the enabled targets need and `present` lacks. */
 function neededPatchEntries(enabledIds, present: Set<string>): [string, string][] {
-  const needed = new Set(enabledIds.flatMap((id) => targets[id].patches ?? []))
+  const needed = new Set([
+    'octane',
+    '@tsrx/content-mapper',
+    '@octane-xplat/nativescript-mason-core',
+    ...enabledIds.flatMap((id) => targets[id].patches ?? []),
+  ])
   const out: [string, string][] = []
 
   for (const [specifier, path] of Object.entries(templateManifest().patchedDependencies) as [
@@ -731,25 +742,28 @@ const readJson = (file) => {
   }
 }
 
-/** Sentinel-based enablement check, mirroring the CLI's targets.mjs. */
-export function targetEnabled(appRoot, id) {
+function isTargetEnabled(id, manifest, present) {
   if (id === 'web') {
-    return (
-      existsSync(join(appRoot, 'vite.config.ts')) || existsSync(join(appRoot, 'vite.config.mts'))
-    )
+    return manifest.xplat?.targets?.web !== false && viteConfigFiles.some(present)
   }
 
   if (id === 'native-shared') {
-    return existsSync(join(appRoot, 'nativescript.config.ts'))
+    return present('nativescript.config.ts')
   }
 
   // ios/android: declared runtime devDep is the canonical signal — App_Resources
   // alone doesn't reach the bundler config.
-  const manifest: Record<string, any> = readJson(join(appRoot, 'package.json')) ?? {}
   const declared = { ...manifest.dependencies, ...manifest.devDependencies }
   const runtime = { ios: '@nativescript/ios', android: '@nativescript/android' }[id]
 
   return runtime ? typeof declared[runtime] === 'string' : false
+}
+
+/** Read target declarations without loading Vite or NativeScript configuration. */
+export function targetEnabled(appRoot, id) {
+  return isTargetEnabled(id, readJson(join(appRoot, 'package.json')) ?? {}, (path) =>
+    existsSync(join(appRoot, path)),
+  )
 }
 
 /** Copy a template file/dir into the app unless the destination exists. */
@@ -770,14 +784,14 @@ function copyMissing(rel, appRoot, report, present, copy) {
  * Add the selected platform to manifest projects and solution discovery.
  * Older apps without a manifest retain their existing config migration.
  */
-function enableNativeInTsconfig(appRoot, read, write, target, migrateLegacy) {
+function enableTargetInTsconfig(appRoot, read, write, target, migrateLegacy) {
   const envPath = join(appRoot, 'tsconfig.envs.json')
   const envText = read(envPath)?.toString('utf8')
 
   if (envText) {
     const manifest = JSON.parse(envText)
 
-    if (!manifest.environments.native && !manifest.environments[target]) {
+    if (!(target !== 'web' && manifest.environments.native) && !manifest.environments[target]) {
       const template = JSON.parse(composeEnvManifest([target]))
 
       manifest.environments[target] = template.environments[target]
@@ -788,10 +802,12 @@ function enableNativeInTsconfig(appRoot, read, write, target, migrateLegacy) {
     const config = JSON.parse(read(configPath).toString('utf8'))
     const originalConfig = JSON.stringify(config)
 
-    config.compilerOptions ??= {}
-    config.compilerOptions.paths ??= {}
-    for (const [key, value] of Object.entries(nativeCorePaths)) {
-      config.compilerOptions.paths[key] ??= value
+    if (target !== 'web') {
+      config.compilerOptions ??= {}
+      config.compilerOptions.paths ??= {}
+      for (const [key, value] of Object.entries(nativeCorePaths)) {
+        config.compilerOptions.paths[key] ??= value
+      }
     }
 
     const ref = `./xplat-typecheck/${target}.json`
@@ -822,7 +838,11 @@ function enableNativeInTsconfig(appRoot, read, write, target, migrateLegacy) {
     return false
   }
 
-  if (!config || typeof config !== 'object') {
+  if (
+    !config ||
+    typeof config !== 'object' ||
+    config.compilerOptions?.jsxImportSource !== '@octane-xplat/jsx'
+  ) {
     return false
   }
 
@@ -981,7 +1001,21 @@ export function planTarget(appRoot, id) {
         copy(join(source, name), join(dest, name))
       }
     } else if (info.isFile()) {
-      write(dest, readFileSync(source), info.mode & 0o777)
+      const rel = relative(TEMPLATE_DIR, source).split(sep).join('/')
+      let content = readFileSync(source)
+
+      if (rel === 'nativescript.config.ts') {
+        content = Buffer.from(
+          content
+            .toString('utf8')
+            .replace("'vite.config.ts'", `'${existingViteConfig ?? 'vite.config.ts'}'`),
+        )
+      }
+      if (manager === 'pnpm' && isManagerTextFile(rel)) {
+        content = Buffer.from(localizeCommands(content.toString('utf8'), manager))
+      }
+
+      write(dest, content, info.mode & 0o777)
     } else {
       throw new Error(`Scaffold template must not contain aliases: ${source}`)
     }
@@ -995,7 +1029,10 @@ export function planTarget(appRoot, id) {
   }
 
   const manifest: Record<string, any> = JSON.parse(raw)
-  const tpl = templateManifest()
+  const workspaceManifest =
+    root === appRoot ? manifest : JSON.parse(read(join(root, 'package.json'))?.toString() ?? 'null')
+  const manager = managerForRoot(root, workspaceManifest)
+  const tpl = composeManifest([id])
   const report: Record<string, any> = {
     enabled: [],
     already: [],
@@ -1006,18 +1043,11 @@ export function planTarget(appRoot, id) {
     depsAdded: [],
   }
 
-  for (const tid of resolveTargets([id])) {
-    const declared = { ...manifest.dependencies, ...manifest.devDependencies }
-    const runtime = { ios: '@nativescript/ios', android: '@nativescript/android' }[tid]
-    const enabled =
-      tid === 'web'
-        ? observe(join(appRoot, 'vite.config.ts')).kind !== 'missing' ||
-          observe(join(appRoot, 'vite.config.mts')).kind !== 'missing'
-        : tid === 'native-shared'
-          ? observe(join(appRoot, 'nativescript.config.ts')).kind !== 'missing'
-          : runtime !== undefined && typeof declared[runtime] === 'string'
+  const present = (path) => observe(join(appRoot, path)).kind !== 'missing'
+  const existingViteConfig = viteConfigFiles.find(present)
 
-    if (enabled) {
+  for (const tid of resolveTargets([id])) {
+    if (isTargetEnabled(tid, manifest, present)) {
       report.already.push(tid)
       continue
     }
@@ -1028,19 +1058,6 @@ export function planTarget(appRoot, id) {
 
     for (const rel of t.files) {
       copyMissing(rel, appRoot, report, (path) => observe(path).kind !== 'missing', copy)
-    }
-
-    for (const [section, key] of [
-      ['dependencies', 'deps'],
-      ['devDependencies', 'devDeps'],
-    ]) {
-      for (const name of t[key] ?? []) {
-        manifest[section] ??= {}
-        if (manifest[section][name] === undefined) {
-          manifest[section][name] = tpl[section][name]
-          report.depsAdded.push(name)
-        }
-      }
     }
 
     manifest.scripts ??= {}
@@ -1056,7 +1073,7 @@ export function planTarget(appRoot, id) {
     if (t.typecheck) {
       const current = manifest.scripts.typecheck ?? ''
 
-      if (!current.includes(t.typecheck)) {
+      if (!current.includes(t.typecheck) && (!current || present('tsconfig.envs.json'))) {
         manifest.scripts.typecheck = current ? `${current} && ${t.typecheck}` : t.typecheck
         report.scriptsAdded.push('typecheck')
       }
@@ -1065,12 +1082,41 @@ export function planTarget(appRoot, id) {
     if (tid === 'native-shared' && manifest.main === undefined) {
       manifest.main = tpl.main
     }
+
+    if (tid === 'web' && manifest.xplat?.targets?.web === false) {
+      delete manifest.xplat.targets.web
+    }
   }
 
-  if (id === 'ios' || id === 'android') {
-    // Each phone owns a program, including when shared native setup already
-    // exists. Re-adding a phone also repairs configs from older additions.
-    report.tsconfigUpdated = enableNativeInTsconfig(
+  if (report.enabled.length) {
+    for (const rel of sharedAppFiles) {
+      if (rel === 'vite.config.ts' && existingViteConfig) {
+        report.skipped.push(existingViteConfig)
+      } else {
+        copyMissing(rel, appRoot, report, (path) => observe(path).kind !== 'missing', copy)
+      }
+    }
+
+    const declared = {
+      ...manifest.dependencies,
+      ...manifest.devDependencies,
+      ...manifest.optionalDependencies,
+    }
+
+    for (const section of ['dependencies', 'devDependencies']) {
+      for (const [name, spec] of Object.entries(tpl[section])) {
+        if (declared[name] === undefined) {
+          manifest[section] ??= {}
+          manifest[section][name] = spec
+          report.depsAdded.push(name)
+        }
+      }
+    }
+  }
+
+  if (id === 'ios' || id === 'android' || id === 'web') {
+    // Re-adding a target also restores its program in managed projects.
+    report.tsconfigUpdated = enableTargetInTsconfig(
       appRoot,
       read,
       write,
@@ -1079,18 +1125,23 @@ export function planTarget(appRoot, id) {
     )
   }
 
+  if (report.enabled.includes('native-shared')) {
+    const path = join(appRoot, '.gitignore')
+    const ignore = read(path)?.toString('utf8') ?? ''
+
+    if (!/^\/?platforms\/$/m.test(ignore)) {
+      const newline = ignore.includes('\r\n') ? '\r\n' : '\n'
+      const separator = ignore && !ignore.endsWith('\n') ? newline : ''
+
+      write(path, Buffer.from(`${ignore}${separator}/platforms/${newline}`), 0o644)
+    }
+  }
+
   // Newly enabled targets may carry patch entries the scaffolded
   // package.json never had — without them the next install misses the
   // framework patches. enabled+already covers the yaml-missing case, where
   // the file is regenerated for the whole enabled set.
   const enabledTargets = [...report.enabled, ...report.already]
-  const manager = managerForRoot(
-    root,
-    root === appRoot
-      ? manifest
-      : JSON.parse(read(join(root, 'package.json'))?.toString('utf8') ?? 'null'),
-  )
-
   if (manager === 'pnpm') {
     const yamlPath = join(root, 'pnpm-workspace.yaml')
     const doc = parseDocument(read(yamlPath)?.toString('utf8') ?? 'packages: []\n')
@@ -1141,8 +1192,7 @@ export function planTarget(appRoot, id) {
 
     write(yamlPath, Buffer.from(String(doc)), 0o644)
   } else {
-    const owner =
-      root === appRoot ? manifest : JSON.parse(read(join(root, 'package.json'))!.toString('utf8'))
+    const owner = workspaceManifest
 
     if (ensurePatchEntries(enabledTargets, root, owner, read, write)) {
       report.patchesAdded = true

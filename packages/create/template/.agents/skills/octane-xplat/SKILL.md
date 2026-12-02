@@ -14,6 +14,21 @@ Shared TSRX can run on web and NativeScript. Work from the app directory
 containing `package.json`. Check its scripts and `tsconfig.envs.json` for the
 enabled targets.
 
+## App layout
+
+Keep one root `package.json` and one `src/` tree. Start with shared screens
+and feature logic. Put target implementations beside the feature they belong
+to, using suffixes such as `.android.ts`, `.ios.ts`, `.macos.ts`, and `.web.ts`
+or the equivalent TSRX suffixes. Keep platform entry points in `src/`.
+The starter uses `src/main.web.tsrx` for the browser and `src/main.ts` for
+both phones.
+
+Use the root `vite.config.ts` for web and NativeScript. Keep NativeScript's
+settings in `nativescript.config.ts` and app-owned native code and resources
+in `App_Resources/`. Leave the generated root `platforms/` ignored. For apps
+with server, browser-only, or AppKit dependencies, review the
+[native vendor exclusions](https://octane-xplat.goddardai.org/package-toolchain#keep-web-and-server-packages-out-of-native-development).
+
 ## Build the first screen
 
 Edit `src/App.tsrx` for a first feature. The starter already loads it on every

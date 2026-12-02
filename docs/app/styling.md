@@ -519,24 +519,18 @@ export default defineConfig({
 })
 ```
 
-Add Bamboo to each app config's `plugins` option. The toolchain's
-`defineConfig` supplies the framework defaults, including the platform CSS
-compiler.
+Add Bamboo to the root Vite config. Select Bamboo's native option for the
+NativeScript targets. The toolchain supplies the framework defaults,
+including the platform CSS compiler.
 
 ```ts
 // vite.config.ts
-import { defineConfig } from 'octane-xplat/vite'
+import { buildTarget, defineConfig } from 'octane-xplat/vite'
 import { bamboo } from '@octane-xplat/bamboo/vite'
 
-export default defineConfig({ plugins: bamboo() })
-```
-
-```ts
-// vite.config.native.mts
-import { defineConfig } from 'octane-xplat/vite'
-import { bamboo } from '@octane-xplat/bamboo/vite'
-
-export default defineConfig({ plugins: bamboo({ native: true }) })
+export default defineConfig(() => ({
+  plugins: bamboo({ native: buildTarget() !== 'web' }),
+}))
 ```
 
 Import `virtual:bamboo.css` immediately after the UI token stylesheet in both

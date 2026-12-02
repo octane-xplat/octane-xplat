@@ -203,6 +203,12 @@ test('ios-only scaffold carries shared native machinery but not android', (t) =>
   composeTargets(['ios'], dir)
 
   assert.ok(existsSync(join(dir, 'nativescript.config.ts')))
+  assert.match(
+    readFileSync(join(dir, 'nativescript.config.ts'), 'utf8'),
+    /bundlerConfigPath: 'vite.config.ts'/,
+  )
+  assert.ok(existsSync(join(dir, 'vite.config.ts')))
+  assert.ok(!existsSync(join(dir, 'vite.config.native.mts')))
   assert.ok(existsSync(join(dir, 'App_Resources/iOS/Info.plist')))
   assert.ok(!existsSync(join(dir, 'App_Resources/Android')))
   assert.ok(!existsSync(join(dir, 'index.html')))
@@ -384,7 +390,7 @@ test('default apps carry no unused feature plugins for any target set', (t) => {
       assert.equal(deps[name], undefined, `${ids}: unexpected ${name}`)
     }
 
-    assert.equal(pkg.xplat, undefined)
+    assert.deepEqual(pkg.xplat, ids.includes('web') ? undefined : { targets: { web: false } })
   }
 })
 
@@ -463,10 +469,62 @@ test('adding native or web includes its test setup and preserves existing tests'
   const native = project(t)
 
   composeTargets(['android'], native)
+  const vite = readFileSync(join(native, 'vite.config.ts'), 'utf8')
+
   applyTarget(native, 'web')
   pkg = JSON.parse(readFileSync(join(native, 'package.json'), 'utf8'))
+  assert.equal(readFileSync(join(native, 'vite.config.ts'), 'utf8'), vite)
+  assert.equal(pkg.xplat.targets.web, undefined)
+  const envs = JSON.parse(readFileSync(join(native, 'tsconfig.envs.json'), 'utf8')).environments
+
+  assert.ok(envs.web)
   assert.equal(pkg.devDependencies.jsdom, 'catalog:xplat')
   assert.ok(existsSync(join(native, 'src/app.web.test.tsx')))
+})
+
+test('add Android reuses a pnpm app’s existing Vite config and supplies the shared starter', (t) => {
+  const dir = project(t)
+  const vite = '// App-owned Vite config\n'
+  const tsconfig = '{"compilerOptions":{"lib":["DOM"],"jsx":"react-jsx"}}\n'
+
+  writeFileSync(
+    join(dir, 'package.json'),
+    JSON.stringify({
+      packageManager: 'pnpm@11.24.0',
+      dependencies: { pg: '^8.0.0' },
+      devDependencies: { vite: '8.3.6' },
+      scripts: { dev: 'coreframe dev', typecheck: 'coreframe typecheck' },
+    }),
+  )
+  writeFileSync(join(dir, 'pnpm-workspace.yaml'), 'packages: []\n')
+  writeFileSync(join(dir, 'vite.config.mts'), vite)
+  writeFileSync(join(dir, 'tsconfig.json'), tsconfig)
+  writeFileSync(join(dir, '.gitignore'), '/dist/\n')
+
+  applyTarget(dir, 'android')
+
+  const native = readFileSync(join(dir, 'nativescript.config.ts'), 'utf8')
+  const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+
+  assert.match(native, /bundlerConfigPath: 'vite.config.mts'/)
+  assert.match(native, /packageManager: 'pnpm'/)
+  assert.equal(readFileSync(join(dir, 'vite.config.mts'), 'utf8'), vite)
+  assert.equal(readFileSync(join(dir, 'tsconfig.json'), 'utf8'), tsconfig)
+  assert.ok(!existsSync(join(dir, 'vite.config.ts')))
+  assert.equal(readFileSync(join(dir, '.gitignore'), 'utf8'), '/dist/\n/platforms/\n')
+  assert.equal(pkg.main, 'src/main.ts')
+  assert.equal(pkg.scripts.dev, 'coreframe dev')
+  assert.equal(pkg.scripts.typecheck, 'coreframe typecheck')
+  assert.equal(pkg.dependencies.pg, '^8.0.0')
+  assert.equal(pkg.dependencies['@octane-xplat/ui'], 'catalog:xplat')
+  assert.equal(pkg.devDependencies.vite, '8.3.6')
+  assert.ok(existsSync(join(dir, 'src/App.tsrx')))
+  assert.ok(existsSync(join(dir, 'src/style.css')))
+  assert.ok(existsSync(join(dir, 'App_Resources/Android')))
+  assert.ok(!existsSync(join(dir, 'App_Resources/iOS')))
+  const workspace = parseYaml(readFileSync(join(dir, 'pnpm-workspace.yaml'), 'utf8'))
+
+  assert.ok(workspace.patchedDependencies[`octane@${managedSpecifier('octane')}`])
 })
 
 test('creator includes tests for the selected platforms by default through the published bin', (t) => {
