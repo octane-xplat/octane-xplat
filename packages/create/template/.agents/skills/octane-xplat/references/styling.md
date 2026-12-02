@@ -62,10 +62,18 @@ export function TripCard() @{
 ```
 
 Use CSS `border-radius` for ordinary rounded corners. On iOS and Android, set
-`overflow: hidden` to clip a primitive’s children to its smooth curve. Use
-`SmoothCorners` for visible overflow across all supported targets, a border
-that follows the curve, or a separate shadow.
+`overflow: hidden` to clip a primitive’s children to its smooth curve. On
+web, primitive `corners` clips the whole surface, including children, even
+with `overflow: visible`.
 See the [primitive corners guide](https://octane-xplat.goddardai.org/primitives#shape-the-corners-of-a-ui-primitive).
+
+Use `SmoothCorners` for visible child overflow, a border that follows the
+curve, or a separate shadow. For a web pill with a smooth keyboard focus ring,
+set `corners={1000}` and `web={{ focusRing: true }}` on `SmoothCorners` and
+place a single control inside that fills the surface. Set the ring’s color,
+width, and offset with the `--focus-outline-color`, `--focus-outline-width`,
+and `--focus-outline-offset` CSS variables.
+See the [working pill example](https://octane-xplat.goddardai.org/package-smooth-corners#add-a-smooth-keyboard-focus-ring-on-web).
 
 ## Tokens and dark mode
 

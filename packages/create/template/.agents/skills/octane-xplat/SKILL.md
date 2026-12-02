@@ -56,9 +56,11 @@ browser-specific rules in `@platform web` blocks and verify shared styles in
 each running host.
 
 **Smooth corners.** Use the shared `corners` prop on the UI primitive that
-owns the surface, such as `<Card corners={16} />`. Use CSS `border-radius`
-for ordinary rounded corners. See the [styling reference](references/styling.md#smooth-corners)
-for migration and when to use the standalone component.
+owns the surface, such as `<Card corners={16} />`. On web, primitive
+`corners` clips children even with `overflow: visible`. Use `SmoothCorners`
+for a smooth web surface that lets children extend beyond its edges or a pill
+with a stylable keyboard focus ring. Use CSS `border-radius` for ordinary
+rounded corners. See the [styling reference](references/styling.md#smooth-corners).
 
 **Write all application UI markup in `.tsrx`.** When migrating a screen,
 move its existing markup to `.tsrx` as part of the migration. Declare UI
