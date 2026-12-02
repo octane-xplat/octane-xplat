@@ -29,6 +29,11 @@ text runs and direct template creation. Native text/layout/truncation/VoiceOver
 require separate target qualification; do not infer heading-level AX support from a heading role.
 Prefer classes for static styles and objects for dynamic values.
 
+The AppKit Core label applies explicit pixel line height to plain and formatted
+paragraphs. Mason reads the label's intrinsic height, which uses the allocated
+width to count wrapped lines. A changed width requests another pass. Removing
+the line height restores AppKit's natural metrics.
+
 ```tsx
 import { Heading, Text } from '@octane-xplat/ui'
 export function Summary({ points }: { points: number }) {

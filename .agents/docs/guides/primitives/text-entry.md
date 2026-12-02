@@ -84,14 +84,13 @@ export function ShortNote() {
 
 ## AppKit multiline sizing ownership
 
-TextArea rows/autoGrow/maxRows and its scrollable document already have native
-source paths; do not infer their absence from prop-loop continue branches.
-Own resize observation before cleanup/registration, capture the center/remover/
-token and exact editor/viewport/clip/document, and suppress setup/retired callbacks.
-Retire before other destroy effects; fitting rechecks scope after native layout/
-constraint effects before later editor/frame writes. Preserve current geometry,
-text limits, submit/composition and editing behavior. Do not restore shared frame-
-notification flags during cleanup. Initial applyProps performs the initial fit.
+In the AppKit Core provider, the TextArea fitting effect supplies row settings to
+the native TextView. Mason reads the scroll view's intrinsic size using the
+editor's resolved line height and padding. AppKit uses symmetric editor insets
+with the same total padding on each axis. Authored height constraints still
+apply through Mason. A width change refits the document and requests another pass
+so wrapped content can resize an auto-growing viewport. Core preserves layout
+requests that AppKit callbacks raise while placing the previous pass's frames.
 
 ```tsx
 import { TextArea } from '@octane-xplat/ui'

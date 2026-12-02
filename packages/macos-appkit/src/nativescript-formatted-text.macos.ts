@@ -137,6 +137,9 @@ function sync(node: NativeScriptTextNode): boolean {
       control.string = text
     } else {
       control.stringValue = text
+      if (node.type === 'label') {
+        Reflect.get(node.view, '_applyLineHeight')?.call(node.view)
+      }
     }
   } else {
     return false

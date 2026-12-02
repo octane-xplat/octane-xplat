@@ -127,6 +127,8 @@ function placeInCell(start, end, marginStart, marginEnd, measuredSize, alignment
 }
 
 export class View extends ViewCommon {
+    _layoutRequestVersion = 0;
+    _measuredLayoutRequestVersion;
     static layoutChild(parent, child, left, top, right, bottom, setFrame = true) {
         const rtl = child?.direction === 'rtl';
         const justify = selfAlignment(child?.style.justifySelf, rtl);
@@ -236,6 +238,7 @@ export class View extends ViewCommon {
     }
     requestLayout() {
         this._privateFlags |= PFLAG_FORCE_LAYOUT;
+        this._layoutRequestVersion++;
         if (this.parent) {
             this.parent.requestLayout();
         }
@@ -274,6 +277,7 @@ export class View extends ViewCommon {
         // Core resolves child percentages against the parent's current specs.
         const specsChanged = this._setCurrentMeasureSpecs(widthMeasureSpec, heightMeasureSpec);
         if (forceLayout || specsChanged) {
+            this._measuredLayoutRequestVersion = this._layoutRequestVersion;
             this._privateFlags &= ~PFLAG_MEASURED_DIMENSION_SET;
             this.onMeasure(widthMeasureSpec, heightMeasureSpec);
             this._privateFlags |= PFLAG_LAYOUT_REQUIRED;
@@ -285,6 +289,8 @@ export class View extends ViewCommon {
         }
     }
     layout(left, top, right, bottom, setFrame = true) {
+        const requestVersion = this._measuredLayoutRequestVersion ?? this._layoutRequestVersion;
+        this._measuredLayoutRequestVersion = undefined;
         const { boundsChanged, sizeChanged } = this._setCurrentLayoutBounds(left, top, right, bottom);
         if (setFrame) {
             this.layoutNativeView(left, top, right, bottom);
@@ -298,7 +304,11 @@ export class View extends ViewCommon {
             this._privateFlags &= ~PFLAG_LAYOUT_REQUIRED;
             this.updateBackground(sizeChanged, needsLayout);
         }
-        this._privateFlags &= ~PFLAG_FORCE_LAYOUT;
+        // AppKit callbacks can run JS during measurement and frame placement.
+        // Preserve requests newer than the measurement used by this pass.
+        if (this._layoutRequestVersion === requestVersion) {
+            this._privateFlags &= ~PFLAG_FORCE_LAYOUT;
+        }
         if (needsLayout) {
             syncNativeScriptPaintGeometry(this.nativeViewProtected);
             notifyNativeScriptLayout(this);
