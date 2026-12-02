@@ -91,6 +91,9 @@ func hostBackend(parent context.Context, root, entry string) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	defer input.Close()
+	if err := watchHostParent(ctx, cancel); err != nil {
+		return fmt.Errorf("watch DevTools host parent: %w", err)
+	}
 	go func() {
 		_, _ = io.Copy(io.Discard, input)
 		cancel()

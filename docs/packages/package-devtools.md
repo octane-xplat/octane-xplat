@@ -147,11 +147,16 @@ hub for the selected app and runs the entry with Node from the app directory.
 The entry receives `XPLAT_DEV_BACKEND` and can use `connectDevBackend` from
 `@octane-xplat/devtools/backend`. Keep the grant in the backend process.
 
-The parent tool keeps the pipe open while the session is active. Closing the
-pipe stops the backend and retires the discovery record. A backend exit ends
-the hub too. An ordinary `xplat devtools` invocation can open the session on
-macOS. The parent tool remains responsible for starting the app and Vite.
-Only one hub can own discovery for the same app directory at a time.
+The tool that launches the host keeps the pipe open while the session is
+active. Closing the pipe or exiting the launching process stops the backend
+and retires the discovery record. A backend exit ends the hub too. An ordinary
+`xplat devtools` invocation can open the session on macOS. The launching tool
+remains responsible for starting the app and Vite.
+
+Only one hub can own discovery for an app directory. If a new start reports
+that a dev server is already running or starting, check the reported command
+and PID against the process holding the indicated lock. Stop that session
+through the tool that launched it, then retry.
 
 ## Add a panel plugin
 

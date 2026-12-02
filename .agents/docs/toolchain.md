@@ -61,6 +61,11 @@ instructed agents may start it; app-control clients normally attach to an existi
 server and never implicitly launch a server/app/browser. A development tool can
 explicitly own a backend-only hub with the stdin lease described in the
 [DevTools guide](../../docs/packages/package-devtools.md#host-a-backend-from-another-development-tool).
+The external host also watches its launching process because another copy of
+the stdin writer can survive that process. Both paths cancel the owned backend
+and join its cleanup before releasing the app claim. The private owner sidecar
+describes the last recorded claimant for diagnostics. The stable kernel lock
+alone controls admission.
 The default macOS `xplat devtools` command downloads the universal release app
 into a per-user cache and launches it with the selected app root. Its build
 lives in `apps/devtools`. Only `--build-panels` uses the project macOS worker

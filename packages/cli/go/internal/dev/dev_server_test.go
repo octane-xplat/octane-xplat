@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"github.com/octane-xplat/octane-xplat/packages/cli/go/internal/cli"
 	"github.com/octane-xplat/octane-xplat/packages/cli/go/internal/osfs"
 	"io"
@@ -12,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -21,7 +23,7 @@ import (
 func devServerFixture(t *testing.T, dispatch devServerDispatch) (*devServer, string, string) {
 	t.Helper()
 	app, cache := t.TempDir(), t.TempDir()
-	server, err := startDevServer(context.Background(), cache, app, dispatch)
+	server, err := startDevServer(context.Background(), cache, app, devServerForeground, dispatch)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,7 +44,7 @@ func TestDevServerLookupDoesNotCreateMissingState(t *testing.T) {
 	if err != nil || len(entries) != 0 {
 		t.Fatal("a read created dev runtime state", entries, err)
 	}
-	if _, err := openDevServerStore(app, app); err == nil {
+	if _, err := openDevServerStore(app, app, devServerForeground); err == nil {
 		t.Fatal("discovery was allowed inside the app")
 	}
 	entries, err = os.ReadDir(app)
@@ -180,7 +182,7 @@ func TestDevServerClientCancellationDoesNotCancelServerLifetime(t *testing.T) {
 func TestDevServerClaimSurvivesConnectionShutdownUntilExplicitFinalization(t *testing.T) {
 	app, cache := t.TempDir(), t.TempDir()
 	ctx, cancel := context.WithCancel(context.Background())
-	server, err := startDevServer(ctx, cache, app, nil)
+	server, err := startDevServer(ctx, cache, app, devServerExternal, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -195,16 +197,34 @@ func TestDevServerClaimSurvivesConnectionShutdownUntilExplicitFinalization(t *te
 	if _, failure := lookupDevServer(context.Background(), cache, app); failure == nil {
 		t.Fatal("dead listener was treated as a running dev server")
 	}
-	if duplicate, err := startDevServer(context.Background(), cache, app, nil); err == nil {
+	directory, _, _ := devServerDirectory(cache, app)
+	lock := filepath.Join(directory, "server.lock")
+	originalLock, err := os.Stat(lock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if duplicate, err := startDevServer(context.Background(), cache, app, devServerForeground, nil); err == nil {
 		duplicate.close()
 		t.Fatal("explicit dev start bypassed a still-held lifetime claim")
+	} else {
+		message := err.Error()
+		for _, detail := range []string{string(devServerExternal), fmt.Sprintf("PID %d", os.Getpid()), strconv.Quote(lock), strconv.Quote(old.AppRoot), "before retrying"} {
+			if !strings.Contains(message, detail) {
+				t.Errorf("claim conflict omits %q: %v", detail, err)
+			}
+		}
+		if strings.Contains(message, old.Token) || strings.Contains(message, old.DevtoolsToken) {
+			t.Fatal("claim conflict disclosed discovery credentials")
+		}
 	}
 	if err := server.close(); err != nil {
 		t.Fatal(err)
 	}
-	directory, _, _ := devServerDirectory(cache, app)
 	if osfs.PathExists(filepath.Join(directory, "server.json")) {
 		t.Fatal("finished instance retained an active discovery credential")
+	}
+	if osfs.PathExists(filepath.Join(directory, devServerOwnerFile)) {
+		t.Fatal("finished instance retained its owner details")
 	}
 	// A stale record is not startup authority for a read; only another explicit
 	// dev start may publish a fresh instance under the same stable claim.
@@ -215,16 +235,41 @@ func TestDevServerClaimSurvivesConnectionShutdownUntilExplicitFinalization(t *te
 	if _, failure := lookupDevServer(context.Background(), cache, app); failure == nil {
 		t.Fatal("stale discovery restarted a server")
 	}
-	next, err := startDevServer(context.Background(), cache, app, nil)
+	next, err := startDevServer(context.Background(), cache, app, devServerForeground, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer next.close()
+	if currentLock, err := os.Stat(lock); err != nil || !os.SameFile(originalLock, currentLock) {
+		t.Fatal("restart replaced the lifetime lock file", err)
+	}
 	if old.InstanceID == next.record.InstanceID || old.Token == next.record.Token {
 		t.Fatal("an explicit restart reused startup credentials")
 	}
 	if _, failure := lookupDevServer(context.Background(), cache, app); failure != nil {
 		t.Fatal(failure)
+	}
+}
+
+func TestDevServerClaimDoesNotDependOnOwnerMetadata(t *testing.T) {
+	app, cache := t.TempDir(), t.TempDir()
+	directory, _, err := devServerDirectory(cache, app)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(directory, devServerOwnerFile), 0700); err != nil {
+		t.Fatal(err)
+	}
+	server, err := startDevServer(t.Context(), cache, app, devServerExternal, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer server.close()
+	if duplicate, err := startDevServer(t.Context(), cache, app, devServerForeground, nil); err == nil {
+		duplicate.close()
+		t.Fatal("a missing owner record let a second start bypass a held lock")
+	} else if !strings.Contains(err.Error(), strconv.Quote(filepath.Join(directory, "server.lock"))) {
+		t.Fatalf("claim conflict without owner metadata omits the lock path: %v", err)
 	}
 }
 
@@ -257,7 +302,7 @@ func TestDevServerClientRejectsRedirectsAndWrongResponseIdentity(t *testing.T) {
 
 func TestDevServerPreservesChangedDiscoveryRecord(t *testing.T) {
 	cache, app := t.TempDir(), t.TempDir()
-	server, err := startDevServer(context.Background(), cache, app, nil)
+	server, err := startDevServer(context.Background(), cache, app, devServerForeground, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

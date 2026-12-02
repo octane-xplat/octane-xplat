@@ -82,11 +82,11 @@ type devServer struct {
 
 // Starting this service is an explicit foreground-dev operation. No client
 // lookup or command request calls this constructor or starts an engine.
-func startDevServer(parent context.Context, cache, appRoot string, dispatch devServerDispatch) (*devServer, error) {
+func startDevServer(parent context.Context, cache, appRoot string, kind devServerOwnerKind, dispatch devServerDispatch) (*devServer, error) {
 	if err := parent.Err(); err != nil {
 		return nil, err
 	}
-	store, err := openDevServerStore(cache, appRoot)
+	store, err := openDevServerStore(cache, appRoot, kind)
 	if err != nil {
 		return nil, err
 	}

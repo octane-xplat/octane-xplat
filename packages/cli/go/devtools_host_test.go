@@ -17,6 +17,88 @@ func TestDevtoolsBackendFixture(t *testing.T) {
 	os.Exit(runCLI([]string{"devtools", "--project", os.Getenv("XPLAT_TEST_PROJECT"), "--host-backend", "backend.mjs"}))
 }
 
+func TestDevtoolsBackendParentFixture(t *testing.T) {
+	if os.Getenv("XPLAT_TEST_EXTERNAL_PARENT") != "1" {
+		return
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	host := exec.Command(exe, "-test.run=^TestDevtoolsBackendFixture$")
+	host.Env = append(os.Environ(), "XPLAT_TEST_EXTERNAL_BACKEND=1")
+	host.Stdin = os.Stdin
+	if err := host.Run(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDevtoolsHostBackendStopsWhenLaunchingProcessDies(t *testing.T) {
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("Node project runtime unavailable")
+	}
+	app, cache := t.TempDir(), t.TempDir()
+	for name, contents := range map[string]string{
+		"package.json": `{"name":"external-devtools","xplat":{"targets":{"web":{}}}}`,
+		"backend.mjs":  `import { writeFileSync } from "node:fs"; writeFileSync("backend-started", "yes"); setInterval(() => {}, 1000);`,
+	} {
+		if err := os.WriteFile(filepath.Join(app, name), []byte(contents), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	parent := exec.CommandContext(ctx, exe, "-test.run=^TestDevtoolsBackendParentFixture$")
+	parent.Env = append(os.Environ(), "XPLAT_TEST_EXTERNAL_PARENT=1", "XPLAT_TEST_PROJECT="+app, "XPLAT_DEV_CACHE="+cache)
+	input, inheritedWriter, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer input.Close()
+	defer inheritedWriter.Close()
+	parent.Stdin = input
+	if err := parent.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer parent.Wait()
+	defer parent.Process.Kill()
+	started := filepath.Join(app, "backend-started")
+	tick := time.NewTicker(10 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		if _, err := os.Stat(started); err == nil {
+			break
+		}
+		select {
+		case <-ctx.Done():
+			t.Fatal("backend did not start", ctx.Err())
+		case <-tick.C:
+		}
+	}
+	if err := parent.Process.Kill(); err != nil {
+		t.Fatal(err)
+	}
+	discovery := filepath.Join(cache, "dev-servers-v1", "*", "server.json")
+	for {
+		records, err := filepath.Glob(discovery)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(records) == 0 {
+			return
+		}
+		select {
+		case <-ctx.Done():
+			t.Fatal("hub retained discovery after its launching process died with the lease writer still open")
+		case <-tick.C:
+		}
+	}
+}
+
 func TestDevtoolsHostBackendFollowsParentPipe(t *testing.T) {
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("Node project runtime unavailable")

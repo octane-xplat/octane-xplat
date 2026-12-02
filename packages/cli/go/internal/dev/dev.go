@@ -320,7 +320,7 @@ func Command(parent context.Context, values map[string]any) (failure error) {
 		return err
 	}
 	view := newDevTargetView(projectRoot, chosen)
-	server, err := startDevServer(ctx, cacheParent, projectRoot, view.dispatch)
+	server, err := startDevServer(ctx, cacheParent, projectRoot, devServerForeground, view.dispatch)
 	if err != nil {
 		return err
 	}

@@ -25,7 +25,7 @@ func RunExternalBackend(ctx context.Context, root, entry string) (failure error)
 	if err != nil {
 		return err
 	}
-	server, err := startDevServer(ctx, cache, root, nil)
+	server, err := startDevServer(ctx, cache, root, devServerExternal, nil)
 	if err != nil {
 		if errors.Is(err, context.Canceled) {
 			return nil

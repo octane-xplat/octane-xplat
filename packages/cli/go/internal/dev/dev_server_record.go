@@ -16,9 +16,24 @@ import (
 	"regexp"
 	"runtime"
 	"strconv"
+	"time"
 )
 
 const devServerProtocol = "octane-dev-server"
+
+type devServerOwnerKind string
+
+const (
+	devServerForeground devServerOwnerKind = "xplat dev"
+	devServerExternal   devServerOwnerKind = "xplat devtools --host-backend"
+	devServerOwnerFile                     = "server-owner.json"
+)
+
+type devServerOwner struct {
+	Command   devServerOwnerKind `json:"command"`
+	PID       int                `json:"pid"`
+	ClaimedAt time.Time          `json:"claimedAt"`
+}
 
 // This is a private discovery credential, never an API response or process
 // ownership claim. Each explicit dev start gets a fresh instance and token.
@@ -135,17 +150,18 @@ func lookupDevServerRecord(parent, appRoot string) (*devServerRecord, *cli.Error
 }
 
 type devServerStore struct {
-	root      *os.Root
-	lease     *os.File
-	app       string
-	directory string
-	published *devServerRecord
-	webAssets string
+	root           *os.Root
+	lease          *os.File
+	app            string
+	directory      string
+	published      *devServerRecord
+	ownerPublished bool
+	webAssets      string
 }
 
-// Only the explicit foreground dev entry opens a store or takes this claim.
+// Only an explicit dev server start opens a store or takes this claim.
 // The stable lock file must survive shutdown so two starts cannot split it.
-func openDevServerStore(parent, appRoot string) (*devServerStore, error) {
+func openDevServerStore(parent, appRoot string, kind devServerOwnerKind) (*devServerStore, error) {
 	directory, app, err := devServerDirectory(parent, appRoot)
 	if err != nil {
 		return nil, err
@@ -174,21 +190,46 @@ func openDevServerStore(parent, appRoot string) (*devServerStore, error) {
 	}
 	locked, err := osfs.TryCacheLock(file)
 	if err != nil || !locked {
+		if err == nil {
+			err = devServerClaimConflict(root, directory, app)
+		}
 		file.Close()
 		root.Close()
-		if err != nil {
-			return nil, err
-		}
-		return nil, errors.New("a dev server is already running or starting for this app")
+		return nil, err
 	}
-	return &devServerStore{root: root, lease: file, app: app, directory: directory}, nil
+	store := &devServerStore{root: root, lease: file, app: app, directory: directory}
+	owner := devServerOwner{Command: kind, PID: os.Getpid(), ClaimedAt: time.Now().UTC()}
+	// A diagnostics-only sidecar must not prevent starting a server.
+	store.ownerPublished = store.writeJSON(devServerOwnerFile, owner) == nil
+	return store, nil
+}
+
+func devServerClaimConflict(root *os.Root, directory, app string) error {
+	message := fmt.Sprintf("a dev server is already running or starting for this app (%q).", app)
+	// The kernel lock decides admission. Its sidecar can be missing or stale
+	// during startup or after a crash and is only a lead for the operator.
+	data, err := history.File(root, devServerOwnerFile, 4<<10)
+	var owner devServerOwner
+	if err == nil && json.Unmarshal(data, &owner) == nil && owner.PID > 0 && !owner.ClaimedAt.IsZero() &&
+		(owner.Command == devServerForeground || owner.Command == devServerExternal) {
+		message += fmt.Sprintf(" Last recorded owner is %s (PID %d, claimed %s).", owner.Command, owner.PID, owner.ClaimedAt.UTC().Format(time.RFC3339))
+	}
+	return fmt.Errorf("%s Inspect the owner of %q and stop its dev session before retrying.", message, filepath.Join(directory, "server.lock"))
 }
 
 func (store *devServerStore) publish(record devServerRecord) error {
 	if err := validateDevServerRecord(record, store.app); err != nil {
 		return err
 	}
-	data, err := json.Marshal(record)
+	if err := store.writeJSON("server.json", record); err != nil {
+		return err
+	}
+	store.published = &record
+	return nil
+}
+
+func (store *devServerStore) writeJSON(destination string, value any) error {
+	data, err := json.Marshal(value)
 	if err != nil {
 		return err
 	}
@@ -206,11 +247,7 @@ func (store *devServerStore) publish(record devServerRecord) error {
 	if n != len(data) {
 		return io.ErrShortWrite
 	}
-	if err := store.root.Rename(name, "server.json"); err != nil {
-		return err
-	}
-	store.published = &record
-	return nil
+	return store.root.Rename(name, destination)
 }
 
 func (store *devServerStore) close() error {
@@ -225,6 +262,9 @@ func (store *devServerStore) close() error {
 	}
 	if store.webAssets != "" {
 		failure = errors.Join(failure, store.root.RemoveAll(store.webAssets))
+	}
+	if store.ownerPublished {
+		_ = store.root.Remove(devServerOwnerFile)
 	}
 	osfs.ReleaseCacheLock(store.lease)
 	return errors.Join(failure, store.lease.Close(), store.root.Close())
