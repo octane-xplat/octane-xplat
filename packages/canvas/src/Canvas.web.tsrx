@@ -28,14 +28,16 @@ export function Canvas(props: CanvasProps): JSX.Element @{
 
   <canvas
     id={props.id}
+    aria-hidden={props.decorative || undefined}
     className={props.className}
     style={
       typeof props.style === 'string'
-        ? props.style
+        ? props.style + (props.decorative ? ';pointer-events:none' : '')
         : {
             width: typeof props.width === 'string' ? props.width : undefined,
             height: typeof props.height === 'string' ? props.height : undefined,
             ...props.style,
+            ...(props.decorative && { pointerEvents: 'none' }),
           }
     }
     width={typeof props.width === 'number' ? props.width : undefined}

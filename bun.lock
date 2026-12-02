@@ -1926,6 +1926,25 @@
         "@nativescript/core",
       ],
     },
+    "packages/metal-fx": {
+      "name": "@octane-xplat/metal-fx",
+      "version": "0.21.0",
+      "dependencies": {
+        "@octane-xplat/canvas": "workspace:*",
+        "@octane-xplat/jsx": "workspace:*",
+        "@octane-xplat/platform": "workspace:*",
+        "@octane-xplat/ui": "workspace:*",
+      },
+      "devDependencies": {
+        "@tsrx/content-mapper": "catalog:",
+        "octane": "catalog:",
+        "tsrx-typegen": "workspace:*",
+        "typescript": "catalog:",
+      },
+      "peerDependencies": {
+        "octane": ">=0.6.3 <1",
+      },
+    },
     "packages/motion": {
       "name": "@octane-xplat/motion",
       "version": "0.21.0",
@@ -4621,6 +4640,8 @@
     "@octane-xplat/media-converter": ["@octane-xplat/media-converter@workspace:packages/media-converter"],
 
     "@octane-xplat/media-library": ["@octane-xplat/media-library@workspace:packages/media-library"],
+
+    "@octane-xplat/metal-fx": ["@octane-xplat/metal-fx@workspace:packages/metal-fx"],
 
     "@octane-xplat/mobile": ["@octane-xplat/mobile@workspace:apps/harness"],
 

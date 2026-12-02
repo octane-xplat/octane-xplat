@@ -35,10 +35,17 @@ export function Canvas(props: CanvasProps): unknown @{
     if (view) frame.current = requestAnimationFrame(layout)
   }, [layout])
 
+  const style = layoutStyle({ ...props, width: props.width ?? 300, height: props.height ?? 150 }, 'px')
+  const decorativeStyle = typeof style === 'string'
+    ? style + ';pointer-events:none'
+    : { ...style, pointerEvents: 'none' as const }
+
   <masonview
     id={props.id}
     className={props.className}
-    style={layoutStyle({ ...props, width: props.width ?? 300, height: props.height ?? 150 }, 'px')}
+    accessible={props.decorative ? false : undefined}
+    {...(props.decorative && { isUserInteractionEnabled: false })}
+    style={props.decorative ? decorativeStyle : style}
     ref={bind}
     onLayoutChanged={layout}
   />

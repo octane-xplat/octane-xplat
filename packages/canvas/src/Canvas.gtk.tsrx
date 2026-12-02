@@ -18,6 +18,8 @@ export function Canvas(props: CanvasProps): unknown @{
 
   <nscanvas
     id={props.id}
+    accessible={props.decorative ? false : undefined}
+    {...(props.decorative && { isUserInteractionEnabled: false })}
     className={props.className}
     style={layoutStyle(props, 'px')}
     width={props.width}

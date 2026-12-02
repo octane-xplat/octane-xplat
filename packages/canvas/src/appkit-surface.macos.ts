@@ -10,7 +10,7 @@ export interface CanvasHostView {
 }
 
 declare function XplatCanvasAddBitmapView(parent: CanvasHostView): CanvasHostView
-declare function XplatCanvasAddOpenGLView(parent: CanvasHostView): CanvasHostView | null
+declare function XplatCanvasAddOpenGLView(parent: CanvasHostView, alpha: boolean): CanvasHostView | null
 declare function XplatCanvasAddMetalView(parent: CanvasHostView): CanvasHostView | null
 declare function XplatCanvasSetDrawableSize(
   view: CanvasHostView,
@@ -184,7 +184,7 @@ export function createAppKitCanvasSurface(parent: CanvasHostView): AppKitCanvasS
           height,
         )
       } else if (requested === 'webgl' || requested === 'webgl2') {
-        nativeView = XplatCanvasAddOpenGLView(parent)
+        nativeView = XplatCanvasAddOpenGLView(parent, options?.alpha ?? true)
         if (!nativeView) {
           return null
         }

@@ -1,0 +1,10 @@
+.vx-metal-fx {
+	position: relative;
+}
+
+.vx-metal-fx-overlay {
+	position: absolute;
+	pointer-events: none;
+	top: 0;
+	left: 0;
+}

@@ -14,7 +14,7 @@ NSView *XplatCanvasAddBitmapView(NSView *parent) {
   return view;
 }
 
-NSView *XplatCanvasAddOpenGLView(NSView *parent) {
+NSView *XplatCanvasAddOpenGLView(NSView *parent, BOOL alpha) {
   // The legacy Canvas engine's WebGL backend takes an NSOpenGLView.
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -26,6 +26,10 @@ NSView *XplatCanvasAddOpenGLView(NSView *parent) {
   };
   NSOpenGLPixelFormat *format = [[NSOpenGLPixelFormat alloc] initWithAttributes:attributes];
   NSOpenGLView *view = format ? [[NSOpenGLView alloc] initWithFrame:parent.bounds pixelFormat:format] : nil;
+  if (alpha && view) {
+    GLint opaque = 0;
+    [view.openGLContext setValues:&opaque forParameter:NSOpenGLContextParameterSurfaceOpacity];
+  }
 #pragma clang diagnostic pop
   if (view) attach(parent, view);
   return view;

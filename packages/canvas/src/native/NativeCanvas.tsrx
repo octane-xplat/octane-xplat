@@ -24,6 +24,8 @@ export function NativeCanvas(props: CanvasProps): unknown @{
 
   <nscanvas
     id={props.id}
+    accessible={props.decorative ? false : undefined}
+    {...(props.decorative && { isUserInteractionEnabled: false })}
     className={props.className}
     style={props.style}
     width={props.width as any}

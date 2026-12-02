@@ -1,0 +1,17 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"contentMappers": [{ "package": "@tsrx/content-mapper", "extensions": [".tsrx"] }],
+	"compilerOptions": {
+		"declaration": true,
+		"isolatedDeclarations": true,
+		"emitDeclarationOnly": true,
+		"noEmit": false,
+		"rootDir": "src",
+		"outDir": "types/generated",
+		"lib": ["ESNext", "DOM", "DOM.Iterable"],
+		"allowImportingTsExtensions": true,
+		"jsx": "react-jsx",
+		"jsxImportSource": "@octane-xplat/jsx"
+	},
+	"include": ["src/**/*"]
+}

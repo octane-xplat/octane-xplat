@@ -102,6 +102,7 @@
 				"@octane-xplat/mcp#build",
 				"@octane-xplat/media#typegen",
 				"@octane-xplat/media-library#typegen",
+				"@octane-xplat/metal-fx#typegen",
 				"@octane-xplat/motion#typegen",
 				"@octane-xplat/nano-icons#typegen",
 				"@octane-xplat/nano-icons#build",

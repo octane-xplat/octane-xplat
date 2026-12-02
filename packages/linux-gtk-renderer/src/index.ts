@@ -2093,6 +2093,15 @@ function applyStyleExtras(node: ElementNode, view: GtkView, style: PropBag | nul
   }
 }
 
+function syncInputTarget(node: ElementNode) {
+  const view = physicalView(node)
+  const enabled = node.props.isUserInteractionEnabled !== false
+  view?.set_can_target(enabled && !node.ownHiddenState && (node.hiddenDepth ?? 0) === 0)
+  if (node.type === 'nscanvas') {
+    view?.set_focusable(enabled)
+  }
+}
+
 /** Layout exclusion also needs native visibility: a zero-size Mason parent
  * can otherwise keep mapped descendants at their previous GTK allocation. */
 function syncVisibility(node: ElementNode, force = false) {
@@ -2135,13 +2144,13 @@ function syncVisibility(node: ElementNode, force = false) {
     propagateHiddenDepth(node, nowHidden ? 1 : -1)
   }
 
-  layout.set_can_target(!nowHidden && (node.hiddenDepth ?? 0) === 0)
+  syncInputTarget(node)
 }
 
 function propagateHiddenDepth(node: ElementNode, delta: number) {
   for (const child of node.children ?? []) {
     child.hiddenDepth = (child.hiddenDepth ?? 0) + delta
-    physicalView(child)?.set_can_target(child.hiddenDepth === 0 && !child.ownHiddenState)
+    syncInputTarget(child)
     propagateHiddenDepth(child, delta)
   }
 }
@@ -2159,7 +2168,7 @@ function attachHiddenDepth(node: ElementNode) {
   }
 
   node.hiddenDepth = depth
-  physicalView(node)?.set_can_target(depth === 0 && !node.ownHiddenState)
+  syncInputTarget(node)
 }
 
 /** CSS-driven widget writes that GTK CSS cannot express — direction,
@@ -2841,6 +2850,9 @@ function setProp(node: ElementNode, name: string, value: unknown) {
       syncAccessibleName(node)
       view.set_name(widgetName(node))
       return
+    case 'isUserInteractionEnabled':
+      syncInputTarget(node)
+      return
     case 'accessible':
       view.update_state([Gtk.AccessibleState.HIDDEN], [value === false])
       return
@@ -3225,6 +3237,9 @@ function resetProp(node: ElementNode, name: string) {
     case 'tooltip':
     case 'tooltipText':
       view.set_tooltip_text(null)
+      return
+    case 'isUserInteractionEnabled':
+      syncInputTarget(node)
       return
     case 'accessible':
       view.reset_state(Gtk.AccessibleState.HIDDEN)

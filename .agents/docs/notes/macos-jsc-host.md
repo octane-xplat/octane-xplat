@@ -368,6 +368,8 @@ The Canvas leaf declares the exact universal Node-API artifact at its npm tarbal
 
 The current NativeScript Canvas plugin lacks an AppKit backend. The legacy engine's Metal 2D path aborts in its autorelease pool during teardown. The AppKit Canvas uses CPU-backed 2D with a bitmap layer and copies external ImageData before passing bytes across the AppKit bridge. WebGL attaches an NSOpenGLView. WebGPU creates the surface from a CAMetalLayer directly. In the translated x86_64 probe, the engine crashed inside `canvas_native_webgpu_context_create_nsview` on the NSView route, while the direct layer route presented and exited cleanly. The [upstream issue](https://github.com/NativeScript/canvas/issues/131) tracks macOS support.
 
+The AppKit Canvas engine uses desktop OpenGL shader syntax. The MetalFx runtime probe reported OpenGL 2.1 and GLSL 1.20 from the context. GLSL 150 was rejected. MetalFx shares the older shader syntax with the GLES targets and guards precision qualifiers with `GL_ES`. Keep alpha-capable AppKit GL surfaces composited over sibling views when `alpha` is enabled. Decorative canvases disable hit-testing on the Core-backed AppKit host via `isUserInteractionEnabled`. See the [MetalFx probe](../../../packages/metal-fx/tests/render.tsrx).
+
 ## Other verified host quirks
 
 Recorded where they were found rather than repeated here:

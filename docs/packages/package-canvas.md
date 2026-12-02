@@ -136,3 +136,11 @@ const adapter = await gpu?.requestAdapter()
 Per-target limits are recorded in
 [known limits](https://octane-xplat.goddardai.org/known-limits). Exercised by
 [`CanvasDemo`](https://github.com/octane-xplat/octane-xplat/blob/main/packages/demos/src/CanvasDemo.tsrx) (including a WGSL path).
+
+## Use a canvas as a decoration
+
+Pass `decorative` when the canvas only paints chrome. This lets pointer input reach the control beneath the canvas and excludes the canvas from accessibility navigation.
+
+```tsx
+<Canvas decorative context="2d" width={140} height={40} />
+```

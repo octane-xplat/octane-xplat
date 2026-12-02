@@ -1,5 +1,13 @@
 import { GestureTypes, type View } from '@nativescript/core'
-import { interop, NSButton, NSEvent, NSView, type NSRect, type NSSize } from '@octane-xplat/platform/macos'
+import {
+  interop,
+  NSButton,
+  NSEvent,
+  NSView,
+  type NSPoint,
+  type NSRect,
+  type NSSize,
+} from '@octane-xplat/platform/macos'
 import { registerGestureClass } from './gestures'
 
 function canDispatchAction(view: View): boolean {
@@ -87,6 +95,11 @@ class CoreActionView extends NSView {
   // @ts-expect-error ObjC accessor implements a generated native property.
   get intrinsicContentSize(): NSSize {
     return intrinsicSizes.get(this)?.() ?? { width: -1, height: -1 }
+  }
+
+  // @ts-expect-error AppKit permits nil but the generated signature omits it.
+  hitTest(point: NSPoint): NSView | null {
+    return owners.get(this)?.isUserInteractionEnabled === false ? null : super.hitTest(point)
   }
 
   // AppKit exposes these methods as properties in its generated declarations.

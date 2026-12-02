@@ -21,6 +21,8 @@ export interface CanvasProps {
   className?: ClassValue
   /** Inline style: CSS text or a camelCase style object. */
   style?: string | CSSProperties
+  /** Exclude the canvas from pointer, keyboard and accessibility interaction. */
+  decorative?: boolean
   /** Element id passed through to the host element. */
   id?: string
   /** Context kind resolved before `onReady` fires. Omit to defer
