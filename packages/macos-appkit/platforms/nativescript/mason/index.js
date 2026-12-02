@@ -337,9 +337,11 @@ function masonMeasureChildren(view) {
     }
 }
 function masonOnLayout(view) {
-    if (view.__isMasonScroll && view.nativeViewProtected?.documentView) {
-        // Document grows along the scroll axis to the content extents; the
-        // pinned axis keeps the clip size (ported scroll sizing).
+    const scroll = view.__isMasonScroll ? view.nativeViewProtected : undefined;
+    const document = scroll?.documentView;
+    if (document) {
+        // Fill the clip so AppKit's unflipped document keeps short children
+        // at the top. Larger content still determines the scroll extent.
         let contentW = 0;
         let contentH = 0;
         for (const child of view.__masonOrder) {
@@ -349,10 +351,10 @@ function masonOnLayout(view) {
                 contentH = Math.max(contentH, box.y + box.h);
             }
         }
-        const clip = view._ownBox;
-        const w = view.__isMasonHorizontal ? contentW : Math.max(contentW, clip?.w ?? 0);
-        const h = view.__isMasonHorizontal ? Math.max(contentH, clip?.h ?? 0) : contentH;
-        view.nativeViewProtected.documentView.frame = CGRectMake(0, 0, w, h);
+        const clip = scroll.contentView.bounds.size;
+        const w = Math.max(contentW, clip.width);
+        const h = Math.max(contentH, clip.height);
+        document.frame = CGRectMake(0, 0, w, h);
     }
     for (const child of view.__masonOrder) {
         const box = view._childBoxes.get(child);

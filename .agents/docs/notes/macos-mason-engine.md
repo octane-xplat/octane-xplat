@@ -65,7 +65,11 @@ the actual scrolling. In the parent compute, Mason's `scroll` overflow mode
 can limit a growing viewport to its intrinsic content height. The provider
 uses `hidden` for that allocation to preserve a zero automatic minimum.
 The document pass still uses the scroll styles and the parent's cross-axis
-allocation. The mounted [scroll flex regression](../../../packages/ui/tests/fixtures/scroll-flex.macos.tsrx)
+allocation. At placement, the native document must cover the clip in both
+dimensions so short content starts at the top of the unflipped AppKit view.
+The [scroll document fixture](../../../packages/ui/tests/fixtures/page-layout/scroll-document.tsrx)
+checks that alignment and the scroll range on AppKit and Chromium. The
+[scroll flex fixture](../../../packages/ui/tests/fixtures/scroll-flex.macos.tsrx)
 checks empty and populated geometry and the final scroll extent.
 
 The following ownership rules describe the retained legacy renderer fixtures.

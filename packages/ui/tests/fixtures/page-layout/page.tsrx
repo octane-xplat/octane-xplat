@@ -6,6 +6,7 @@ import './page.css'
 import { SafeArea, ScrollableArea, VStack, HStack, Text, Button, View } from '@octane-xplat/ui'
 import type { ScrollableAreaHandle, ScrollAxis } from '@octane-xplat/ui'
 import type { ProbeContext } from '../../../../../tools/probe/context'
+import { run as checkScrollDocument } from './scroll-document.tsrx'
 
 let scroll: ScrollableAreaHandle | null = null
 const capture = (handle: ScrollableAreaHandle | null) => {
@@ -343,4 +344,8 @@ export async function run(ctx: ProbeContext) {
   await ctx.waitFor(() => (ctx.inspect('short').frame?.height ?? 0) > 0)
   ctx.assert('short page retains content height', frame(ctx, 'page').height < 300)
   ctx.assert('short viewport retains content height', frame(ctx, 'scroll').height < 100)
+
+  if (ctx.target === 'web' || ctx.target === 'macos') {
+    await checkScrollDocument(ctx)
+  }
 }
