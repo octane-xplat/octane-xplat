@@ -1,4 +1,6 @@
-/* Optional default component chrome. Import after tokens.css; unlayered app CSS overrides both layers on web. */
+/* Optional default component chrome. Keep the layer order in sync with tokens.css. */
+@layer theme, xplat-structure, xplat-chrome, utilities;
+
 @layer xplat-chrome {
 	:root,
 	.ns-root,
