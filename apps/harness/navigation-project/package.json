@@ -20,6 +20,6 @@
 		"@octane-xplat/jsx": "workspace:*",
 		"@octanejs/vite-plugin": "catalog:",
 		"typescript": "catalog:",
-		"vite": "8.3.6"
+		"vite": "8.4.1"
 	}
 }

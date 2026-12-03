@@ -133,7 +133,7 @@
 			"group": "compiler"
 		},
 		"vite": {
-			"version": "8.3.6",
+			"version": "8.4.1",
 			"group": "bundler"
 		},
 		"@octanejs/vite-plugin": {

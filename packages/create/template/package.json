@@ -27,7 +27,7 @@
 				"octane-xplat": "0.21.0",
 				"typescript": "7.1.0-dev.20261121.1",
 				"typescript-classic": "npm:typescript@5.9.3",
-				"vite": "8.3.6",
+				"vite": "8.4.1",
 				"vitest": "4.1.11"
 			}
 		}

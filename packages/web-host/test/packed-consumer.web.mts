@@ -180,7 +180,7 @@ try {
           '@tsrx/oxc': '0.24.0',
           octane: '0.28.0',
           srvx: '1.0.6',
-          vite: '8.3.6',
+          vite: '8.4.1',
         },
         overrides: tarballs,
         patchedDependencies: { 'octane@0.28.0': '../octane.patch' },

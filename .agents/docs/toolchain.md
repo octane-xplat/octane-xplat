@@ -577,6 +577,10 @@ experience of agents writing Octane-xplat code effectively.
   than E404, and skips exact versions already published when retrying. npm
   generates provenance; Bun does not support it yet. Never use `bun publish`
   for this release contract. See [Bun publishing](https://bun.com/docs/pm/cli/publish).
+- Keep the direct PostCSS pins aligned with Vite's PostCSS dependency. Vite
+  8.4.1 uses PostCSS 8.5.34. Tailwind declaration generation fails when its
+  adapter's PostCSS 8.5.32 plugin types are passed to Vite's PostCSS 8.5.34
+  options.
 - Keep the CLI's public Vite declarations independent of its PostCSS
   implementation. With TypeScript 5.9.3, CLI PostCSS 8.5.28 and Vite 8.3.0
   resolving PostCSS 8.5.31, re-exporting `css` from `css-platform.ts`
@@ -1052,7 +1056,7 @@ bun run xplat build --targets '' # exits with an unavailable/empty target error
 
 ## TSX dependency-scan warning
 
-**Observed, unresolved.** The live routing-watch fixture uses Vite 8.3.0,
+**Observed, unresolved.** The initial routing-watch fixture used Vite 8.3.0,
 `@octanejs/vite-plugin` 0.1.61, patched Octane 0.11.0 and the workspace JSX facade.
 During dependency scanning, Vite tried to resolve
 `@octane-xplat/jsx/dom/jsx-dev-runtime` with runtime `web`/`import` conditions.
@@ -1060,6 +1064,11 @@ That facade intentionally exports types; it does not supply a second JSX runtime
 Vite printed a scan failure and skipped dependency pre-bundling. The ordinary
 Octane transforms still rendered the app, and all seven route edit/add/rename/remove,
 configured-context and manifest DOM assertions passed without browser errors.
+
+With the current fixture, Vite 8.3.6 and 8.4.1 both report the JSX scan
+warning and unresolved NativeScript Core imports during dependency optimization.
+The fixture times out before rendering Home. The normal harness Vite config
+renders the browser harness in Chromium on 8.4.1.
 
 ```sh
 bun run --filter @octane-xplat/web smoke:routing-watch

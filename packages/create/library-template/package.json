@@ -34,7 +34,7 @@
 				"octane": "0.28.0",
 				"tsrx-typegen": "0.6.1",
 				"typescript": "7.1.0-dev.20261121.1",
-				"vite": "8.3.6",
+				"vite": "8.4.1",
 				"vitest": "4.1.11"
 			}
 		}

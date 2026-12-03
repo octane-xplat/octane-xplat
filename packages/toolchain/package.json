@@ -48,7 +48,7 @@
 		"@octanejs/vite-plugin": "0.7.3",
 		"@tsrx/oxc": "0.24.0",
 		"typescript": "7.1.0-dev.20261121.1",
-		"vite": "8.3.6"
+		"vite": "8.4.1"
 	},
 	"devDependencies": {
 		"octane": "catalog:"
