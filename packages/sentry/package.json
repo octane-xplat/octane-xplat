@@ -62,7 +62,7 @@
 		"vite": "catalog:",
 		"@octane-xplat/nativescript-octane": "workspace:*",
 		"@octane-xplat/vite-octane": "workspace:*",
-		"@nativescript/vite": "8.0.20",
+		"@nativescript/vite": "8.0.24",
 		"@octane-xplat/cli": "workspace:*",
 		"@octane-xplat/nativescript-mason-core": "1.0.0-beta.15",
 		"@octanejs/vite-plugin": "catalog:",

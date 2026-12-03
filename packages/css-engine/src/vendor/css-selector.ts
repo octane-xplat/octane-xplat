@@ -1,7 +1,7 @@
 /**
  * Vendored from @nativescript/core 9.1.3 `ui/styling/css-selector.ts`, with the
  * cascade-layer comparison from
- * packages/cli/patches/@nativescript__core@9.1.3.patch applied.
+ * packages/cli/patches/@nativescript__core@9.1.4.patch applied.
  *
  * Port notes (strip-types compatible — no enums, namespaces, decorators, or
  * parameter properties):

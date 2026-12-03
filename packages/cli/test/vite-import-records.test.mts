@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url'
 // native (Oxc) parser instead of Babel, whose block-comment line tracking is
 // quadratic on long minified lines (the std-DqXMpDa3.js cold-transform stall).
 const versions = {
-  '8.0.20': '@nativescript/vite',
+  '8.0.24': '@nativescript/vite',
   '8.0.21': 'nativescript-vite-8-0-21',
 }
 
@@ -98,7 +98,7 @@ const { collectStaticImportDefaultIntents } = await import(
   )
 )
 
-it('8.0.20: collectStaticImportDefaultIntents default/named/namespace mix', () => {
+it('8.0.24: collectStaticImportDefaultIntents default/named/namespace mix', () => {
   assert.deepEqual(
     collectStaticImportDefaultIntents(
       `import def, { a } from "x";\nimport { b } from "y";\nimport * as ns from "z";\nimport type { T } from "./t";`,
@@ -112,7 +112,7 @@ it('8.0.20: collectStaticImportDefaultIntents default/named/namespace mix', () =
   )
 })
 
-it('8.0.20: link-check intents on the long-line payload', () => {
+it('8.0.24: link-check intents on the long-line payload', () => {
   const code =
     `import {a} from "m";\n` +
     '/*#__PURE__*/'.repeat(12000) +

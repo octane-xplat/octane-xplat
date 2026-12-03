@@ -1,9 +1,9 @@
 # src/vendor — NativeScript core CSS selector engine
 
 Vendored from **@nativescript/core 9.1.3** (NativeScript/NativeScript tag
-`9.1.3-core`, `packages/core/`), MIT licensed (see `LICENSE`). The
-`packages/cli/patches/@nativescript__core@9.1.3.patch` hunks touching these
-files (the `@layer` atrule mapping and cascade-layer ranking) are applied.
+`9.1.3-core`, `packages/core/`), MIT licensed (see `LICENSE`). These
+files include the `@layer` at-rule mapping and cascade-layer ranking now
+carried by `packages/cli/patches/@nativescript__core@9.1.4.patch`.
 
 ## File map
 

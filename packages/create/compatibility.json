@@ -116,7 +116,7 @@
 			"singleton": true
 		},
 		"@nativescript/core": {
-			"version": "9.1.3",
+			"version": "9.1.4",
 			"group": "runtime",
 			"singleton": true
 		},
@@ -141,19 +141,19 @@
 			"group": "bundler"
 		},
 		"@nativescript/vite": {
-			"version": "8.0.20",
+			"version": "8.0.24",
 			"group": "bundler"
 		},
 		"nativescript": {
-			"version": "9.1.1",
+			"version": "9.1.2",
 			"group": "native-toolchain"
 		},
 		"@nativescript/ios": {
-			"version": "9.1.0",
+			"version": "9.1.1",
 			"group": "native-toolchain"
 		},
 		"@nativescript/android": {
-			"version": "9.1.1",
+			"version": "9.1.3",
 			"group": "native-toolchain"
 		},
 		"@nativescript/types": {

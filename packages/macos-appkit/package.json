@@ -66,7 +66,7 @@
 		"@nativescript/core": "catalog:",
 		"@nativescript/macos-node-api": "catalog:",
 		"@nativescript/objc-node-api": "1.0.0-alpha.7",
-		"@nativescript/vite": "8.0.20",
+		"@nativescript/vite": "8.0.24",
 		"@octane-xplat/css-engine": "workspace:*",
 		"@octane-xplat/jsx": "workspace:*",
 		"@octane-xplat/nativescript-octane": "workspace:*",

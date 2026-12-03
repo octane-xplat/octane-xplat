@@ -23,14 +23,11 @@ types, modal background identity and overlapping effects. No SSR host is needed.
 
 ## NativeScript Frame
 
-The installed package is NativeScript Core **9.1.3**, with the repository patch
-in `packages/cli/patches/@nativescript__core@9.1.3.patch`. The published package's
-`gitHead` is **45b3b99afd89f19e799da84203aa19d673f7b20a**; its
-[pinned metadata](https://github.com/NativeScript/NativeScript/blob/45b3b99afd89f19e799da84203aa19d673f7b20a/packages/core/package.json)
-confirms that version. The source cache labeled 9.1.3 contained 9.1.4-next.0
-metadata, so it was not used as version-matched proof. Exact-commit source was
-fetched separately before implementation. Local patches remain part of runtime
-qualification; upstream source alone is not an executed Xplat test.
+The frame investigation used NativeScript Core **9.1.3** at
+**45b3b99afd89f19e799da84203aa19d673f7b20a**. The cache labeled 9.1.3 held
+9.1.4-next.0 metadata, so the investigation fetched source from the published
+commit. Runtime qualification includes the local patches.
+[Pinned package metadata](https://github.com/NativeScript/NativeScript/blob/45b3b99afd89f19e799da84203aa19d673f7b20a/packages/core/package.json).
 
 A native definition creates a `NavigationTransition` once per opened Frame
 entry. Its custom `Transition` instance stays with NativeScript's entry. The

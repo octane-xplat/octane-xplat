@@ -3,7 +3,7 @@
  * AST → RuleSet population pipeline (`_populateRules`,
  * `populateRulesFromImports`, the isKeyframe/isMedia/isRule predicates, and
  * the `Keyframes` record), with the cascade-layer logic from
- * packages/cli/patches/@nativescript__core@9.1.3.patch applied.
+ * packages/cli/patches/@nativescript__core@9.1.4.patch applied.
  *
  * Divergences from upstream:
  * - `CssAnimationParser.keyframeAnimationsFromCSSDeclarations` is not ported;

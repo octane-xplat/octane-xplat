@@ -58,7 +58,7 @@
   },
   "devDependencies": {
     "@nativescript/core": "catalog:",
-    "@nativescript/vite": "8.0.20",
+    "@nativescript/vite": "8.0.24",
     "@octanejs/vite-plugin": "catalog:",
     "@tsrx/content-mapper": "catalog:",
     "@types/node": "26.6.6",

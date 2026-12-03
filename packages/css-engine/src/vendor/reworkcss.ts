@@ -1,6 +1,6 @@
 /**
  * Vendored from @nativescript/core 9.1.3 `css/reworkcss.d.ts`, including the
- * `@layer` additions from packages/cli/patches/@nativescript__core@9.1.3.patch.
+ * `@layer` additions from packages/cli/patches/@nativescript__core@9.1.4.patch.
  * Type-only module — erased at strip-types.
  */
 

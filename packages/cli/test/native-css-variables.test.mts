@@ -180,6 +180,8 @@ function loadCore(root) {
       this.state.setPropertyValues([
         {
           ruleset: {
+            // This fixture supplies parsed declarations without registered shorthands.
+            expandLateShorthands() {},
             declarations: Object.entries(properties).map(([property, value]) => ({
               property,
               value,

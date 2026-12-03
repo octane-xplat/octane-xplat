@@ -73,7 +73,7 @@
 	"dependencies": {
 		"@nativescript/core": "catalog:",
 		"@nativescript/core-linux": "https://pkg.pr.new/@nativescript/core@708bfb3b9ff005c712d4a8cb3ed477610b2297ff",
-		"@nativescript/vite": "8.0.20",
+		"@nativescript/vite": "8.0.24",
 		"@octane-xplat/nativescript-octane": "workspace:*",
 		"@octane-xplat/css-engine": "workspace:*",
 		"@octane-xplat/jsx": "workspace:*"

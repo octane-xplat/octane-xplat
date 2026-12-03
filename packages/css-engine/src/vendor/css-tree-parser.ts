@@ -1,6 +1,6 @@
 /**
  * Vendored from @nativescript/core 9.1.3 `css/css-tree-parser.ts`, plus the
- * `@layer` atrule mapping from packages/cli/patches/@nativescript__core@9.1.3.patch.
+ * `@layer` atrule mapping from packages/cli/patches/@nativescript__core@9.1.4.patch.
  *
  * Produces the reworkcss-shaped AST (`reworkcss.ts`) that
  * `populateCssRules`/`fromAstNode` consume — the same shape the NativeScript

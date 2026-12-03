@@ -283,7 +283,7 @@ the contradiction on both Xplat Switch and a plain Core `GridLayout` on Android
 15. A stock Core `Switch` already exposes its checked state and a stable,
 state-free description.
 
-The [shipped Core patch](../../packages/cli/patches/@nativescript__core@9.1.3.patch)
+The [shipped Core patch](../../packages/cli/patches/@nativescript__core@9.1.4.patch)
 includes the assigned role's checked value in the cache key and keeps Core's
 localized prefix. Xplat's Android Switch passes checked through Core's
 single-value accessibility state and disables the native view through
@@ -629,7 +629,7 @@ transform-result cache keep serving the pre-install output indefinitely —
 timestamp/`?v` suffixes canonicalize to the same key. Verified on Opals with
 `@octane-xplat/ui` (octane-xplat#161).
 
-Local patch scope: `packages/cli/patches/@nativescript__vite@8.0.20.patch`
+Local patch scope: `packages/cli/patches/@nativescript__vite@8.0.24.patch`
 fingerprints each resolved `node_modules` file at `/ns/m` serve time
 (`mtimeMs:size`, recorded at first serve) and runs the upstream
 `purgeTransformCachesForHotUpdate` routine — Vite module graph plus the shared
@@ -687,7 +687,7 @@ controls can remain at 200. The former Text-only inline bridge could not see
 computed class weights or cover editors; issue
 [#156](https://github.com/octane-xplat/octane-xplat/issues/156) records the gap.
 
-The canonical `@nativescript/core@9.1.3` patch resolves supported axes from
+The canonical `@nativescript/core@9.1.4` patch resolves supported axes from
 CoreText after the CSS cascade. It derives `wght` from computed weight
 (normal=400) only when no explicit weight axis exists, preserves other axes
 and font traits, clamps to the selected font range, and keeps derived axes
@@ -1001,7 +1001,7 @@ closed citing that fix. The Opals startup runs here use the pinned 9.1.0
 runtime. They leave the newer runtime's startup behavior unverified.
 
 Xplat mitigates server-side rather than patching the runtime: the canonical
-@nativescript/vite 8.0.20 patch adds a boot graph crawl that walks the same
+@nativescript/vite 8.0.24 patch adds a boot graph crawl that walks the same
 served-code specifier graph the device traverses — through the real /ns/*
 middleware — during the prepare/install window, so the runtime's async walk
 hits warmed transforms and memoized responses instead of cold pipelines that

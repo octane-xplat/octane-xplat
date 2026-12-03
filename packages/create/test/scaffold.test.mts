@@ -106,8 +106,8 @@ test('web-only scaffold drops patch entries for packages it never installs', (t)
     assert.ok(existsSync(join(dir, path)))
   }
 
-  assert.doesNotMatch(yaml, /@nativescript\/core@9\.1\.3/)
-  assert.doesNotMatch(yaml, /@nativescript\/vite@8\.0\.17/)
+  assert.doesNotMatch(yaml, /@nativescript\/core@/)
+  assert.doesNotMatch(yaml, /@nativescript\/vite@/)
 
   const native = project(t)
 
@@ -115,7 +115,7 @@ test('web-only scaffold drops patch entries for packages it never installs', (t)
 
   const nativeYaml = readFileSync(join(native, 'package.json'), 'utf8')
 
-  assert.match(nativeYaml, /@nativescript\/core@9\.1\.3/)
+  assert.ok(nativeYaml.includes(`@nativescript/core@${managedSpecifier('@nativescript/core')}`))
   assert.equal(JSON.parse(nativeYaml).devDependencies['typescript-classic'], 'catalog:xplat')
 })
 
@@ -292,7 +292,7 @@ test('applyTarget adds a platform to a web-only app without clobbering edits', (
   // them so the next `bun install` doesn't miss the framework patches.
   const yaml = readFileSync(join(dir, 'package.json'), 'utf8')
 
-  assert.match(yaml, /@nativescript\/core@9\.1\.3/)
+  assert.ok(yaml.includes(`@nativescript/core@${managedSpecifier('@nativescript/core')}`))
   assert.ok(yaml.includes(`@nativescript/vite@${managedSpecifier('@nativescript/vite')}`))
 
   assert.ok(report.patchesAdded)

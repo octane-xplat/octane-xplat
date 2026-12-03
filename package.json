@@ -84,7 +84,7 @@
 		],
 		"catalog": {
 			"octane": "0.28.0",
-			"@nativescript/core": "9.1.3",
+			"@nativescript/core": "9.1.4",
 			"@nativescript/types": "9.1.4",
 			"@nativescript/types-android": "9.1.1",
 			"@nativescript/types-ios": "9.1.3",
@@ -173,10 +173,10 @@
 	},
 	"patchedDependencies": {
 		"octane@0.28.0": "packages/cli/patches/octane@0.28.0.patch",
-		"@nativescript/core@9.1.3": "packages/cli/patches/@nativescript__core@9.1.3.patch",
+		"@nativescript/core@9.1.4": "packages/cli/patches/@nativescript__core@9.1.4.patch",
 		"@octane-xplat/nativescript-mason-core@1.0.0-beta.15": "packages/cli/patches/@octane-xplat__nativescript-mason-core@1.0.0-beta.15.patch",
 		"css@3.0.0": "packages/cli/patches/css@3.0.0.patch",
-		"@nativescript/vite@8.0.20": "packages/cli/patches/@nativescript__vite@8.0.20.patch",
+		"@nativescript/vite@8.0.24": "packages/cli/patches/@nativescript__vite@8.0.24.patch",
 		"@nativescript/vite@8.0.21": "packages/cli/patches/@nativescript__vite@8.0.21.patch",
 		"@nativescript/canvas@3.0.17": "packages/cli/patches/@nativescript__canvas@3.0.17.patch",
 		"@nativescript/core@https://pkg.pr.new/@nativescript/core@abae298": "packages/cli/patches/@nativescript__core@9.1.4-next.0.patch",

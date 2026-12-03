@@ -61,7 +61,7 @@
 		"@nativescript/core": "catalog:",
 		"@octanejs/vite-plugin": "catalog:",
 		"octane": "catalog:",
-		"nativescript": "9.1.1",
+		"nativescript": "9.1.2",
 		"tsrx-typegen": "workspace:*",
 		"typescript": "catalog:",
 		"vite": "catalog:",

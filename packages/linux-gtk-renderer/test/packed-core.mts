@@ -39,7 +39,7 @@ try {
     dependencies[name] = `file:../${name.slice(1).replace('/', '-')}-${version}.tgz`
   }
   const manifest = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8'))
-  const patches = ['octane@0.17.0', '@nativescript/core@9.1.3', '@nativescript/vite@8.0.20']
+  const patches = ['octane@0.17.0', '@nativescript/core@9.1.4', '@nativescript/vite@8.0.24']
   const patchedDependencies = Object.fromEntries(
     patches.map((id) => {
       const original = manifest.patchedDependencies[id]

@@ -85,7 +85,7 @@
 		"test": "node --test --test-concurrency=2 test/*.test.mts test/*.test.ts",
 		"test:docs-search": "node --test test/mcp-docs.test.mts",
 		"test:mason-layout": "node --test test/mason-layout.test.mts",
-		"test:native-runtime": "node --test test/vite-native-runtime.test.mts test/mason-layout.test.mts",
+		"test:native-runtime": "node --test test/vite-native-runtime.test.mts test/vite-import-records.test.mts test/mason-layout.test.mts",
 		"test:markdown": "node --test test/markdown-rich.test.ts",
 		"test:typecheck-envs": "node --test --test-concurrency=1 test/tsconfig-envs.test.mts test/platform-programs.test.mts",
 		"test:routes": "node --test --test-concurrency=2 test/route-*.test.mts",
@@ -167,7 +167,7 @@
 	"devDependencies": {
 		"@octane-xplat/vite-octane": "workspace:*",
 		"@nativescript/core": "catalog:",
-		"@nativescript/vite": "8.0.20",
+		"@nativescript/vite": "8.0.24",
 		"@tsrx/content-mapper": "catalog:",
 		"@types/node": "26.6.6",
 		"abort-controller": "3.0.0",

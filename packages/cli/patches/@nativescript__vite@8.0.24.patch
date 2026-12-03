@@ -12,7 +12,7 @@ index 8abe64e8a5afd513b19918ff252e0264fb72248a..586f31b43c95bfa56debfb5bb3612529
 +    platforms?: NativeScriptPlatform[];
  }) => UserConfig;
 diff --git a/configuration/base.js b/configuration/base.js
-index d7aee4f231207469b89097b24c0c9b7bb9a5920f..e59953b26937eea31c7677b60518e44225380da7 100644
+index d78b3d0e20f5fd8501a36a1172b9d2a0ed7a4dfc..2633f19caa4ea2fbee519ca3c3dbd720b88f503a 100644
 --- a/configuration/base.js
 +++ b/configuration/base.js
 @@ -31,6 +31,7 @@ import { vendorManifestPlugin } from '../hmr/shared/vendor/manifest.js';
@@ -23,7 +23,7 @@ index d7aee4f231207469b89097b24c0c9b7bb9a5920f..e59953b26937eea31c7677b60518e442
  import { packagePlatformResolverPlugin } from '../helpers/package-platform-aliases.js';
  import { findPackageInNodeModules } from '../helpers/module-resolution.js';
  import { createPlatformCssPlugin } from '../helpers/css-platform-plugin.js';
-@@ -82,7 +83,7 @@ const themePkgDir = findPackageInNodeModules('nativescript-theme-core', projectR
+@@ -83,7 +84,7 @@ const themePkgDir = findPackageInNodeModules('nativescript-theme-core', projectR
  if (themePkgDir && existsSync(themePkgDir)) {
      THEME_CORE_ROOT = normalizeModuleId(themePkgDir);
  }
@@ -32,7 +32,7 @@ index d7aee4f231207469b89097b24c0c9b7bb9a5920f..e59953b26937eea31c7677b60518e442
      const targetMode = mode === 'development' ? 'development' : 'production';
      const cliFlags = getCliFlags();
      const verbose = resolveVerboseFlag({ env: process.env, cliFlags });
-@@ -100,6 +101,16 @@ export const baseConfig = ({ mode, flavor }) => {
+@@ -101,6 +102,16 @@ export const baseConfig = ({ mode, flavor }) => {
      else if (cliFlags.visionos) {
          platform = 'visionos';
      }
@@ -49,7 +49,7 @@ index d7aee4f231207469b89097b24c0c9b7bb9a5920f..e59953b26937eea31c7677b60518e442
      if (verbose) {
          console.log('--------------');
          // console.log("Vite config mode:", mode);
-@@ -129,24 +140,7 @@ export const baseConfig = ({ mode, flavor }) => {
+@@ -130,24 +141,7 @@ export const baseConfig = ({ mode, flavor }) => {
      });
      // Common resolve configuration for both main and worker builds
      // Build platform-aware extension preference order and exclude the opposite platform
@@ -75,7 +75,7 @@ index d7aee4f231207469b89097b24c0c9b7bb9a5920f..e59953b26937eea31c7677b60518e442
      // Dynamic aliases for nativescript-theme-core generic theme filenames
      // TODO: move to per-project basis based on usage
      const themeGenericAliases = getThemeCoreGenericAliases(THEME_CORE_ROOT, platform);
-@@ -207,6 +201,7 @@ export const baseConfig = ({ mode, flavor }) => {
+@@ -208,6 +202,7 @@ export const baseConfig = ({ mode, flavor }) => {
      // Common define configuration for both main and worker builds
      const defineConfig = getGlobalDefines({
          platform,
@@ -83,7 +83,7 @@ index d7aee4f231207469b89097b24c0c9b7bb9a5920f..e59953b26937eea31c7677b60518e442
          targetMode,
          verbose,
          flavor,
-@@ -362,7 +357,9 @@ export const baseConfig = ({ mode, flavor }) => {
+@@ -364,7 +359,9 @@ export const baseConfig = ({ mode, flavor }) => {
                  : undefined,
              // Vue HMR plugins for development mode
              // HMR plugins (source streaming replaces prior exploded source plugin when enabled)
@@ -94,7 +94,7 @@ index d7aee4f231207469b89097b24c0c9b7bb9a5920f..e59953b26937eea31c7677b60518e442
              // TODO: make flavor plugins dynamic
              // ...flavorPlugins,
              ...commonjsPlugins,
-@@ -374,6 +371,10 @@ export const baseConfig = ({ mode, flavor }) => {
+@@ -376,6 +373,10 @@ export const baseConfig = ({ mode, flavor }) => {
              // fail static resolution under Rolldown (see helper for full rationale).
              nativescriptWorkerLoaderStubPlugin(),
              nsConfigAsJsonPlugin(),
@@ -105,7 +105,7 @@ index d7aee4f231207469b89097b24c0c9b7bb9a5920f..e59953b26937eea31c7677b60518e442
              NativeScriptPlugin({ platform }),
              // XML-driven flavors: provide the virtual UI-registration module the
              // entry imports (see main-entry.ts). Registered HERE, from the same
-@@ -383,7 +384,7 @@ export const baseConfig = ({ mode, flavor }) => {
+@@ -385,7 +386,7 @@ export const baseConfig = ({ mode, flavor }) => {
              // the framework package (hoisted to the workspace root).
              ...(flavor === 'typescript' || flavor === 'javascript' ? [createUiRegistrationPlugin(flavor)] : []),
              // Ensure globals and Android activity are included early via virtual entry
@@ -320,7 +320,7 @@ index 90973f318afd0fdd4258187ea960e02e78e64f96..3ce5a76da82486580b9b4230ac8da2f2
      verbose: boolean;
      hmrActive: boolean;
 diff --git a/helpers/main-entry.js b/helpers/main-entry.js
-index 05d97b1d2258e95434f4e49f30ca42477a6d26f7..d0167eb91376529abb9415d9073feff26a945067 100644
+index a03d70dbf36f0a605b8789cb5525db0721b51afb..b8d0d51cd23983de260c5adb821c986440b84928 100644
 --- a/helpers/main-entry.js
 +++ b/helpers/main-entry.js
 @@ -394,7 +394,7 @@ export function mainEntryPlugin(opts) {
@@ -783,7 +783,7 @@ index 0000000000000000000000000000000000000000..37d1d815154f73ee873f4ce5e3b47bd2
 +    };
 +}
 diff --git a/helpers/project.js b/helpers/project.js
-index f6777fa..fdc1f97 100644
+index f6777fa5e64e667cbc56c7e76c4c32c5ab76a911..fdc1f974884e26030c0084d75c1e51a1e5968db2 100644
 --- a/helpers/project.js
 +++ b/helpers/project.js
 @@ -73,7 +73,11 @@ function denoConfigHasWorkspace(dir) {
@@ -827,7 +827,7 @@ index fdabc8d74e61eb0779b8d620132d2bbe813f0156..55c666548019eaabe98ac4ca9fa19320
 +    platform: Platform;
  }): Plugin;
 diff --git a/helpers/ts-config-paths.js b/helpers/ts-config-paths.js
-index 27013b5..53a2e7d 100644
+index 27013b5c8f78a72b6e6df903ac36f72fc0d75c1a..53a2e7d489ab91593cbec47ee6fb640fc56c786f 100644
 --- a/helpers/ts-config-paths.js
 +++ b/helpers/ts-config-paths.js
 @@ -113,15 +113,20 @@ function resolveTsConfigPath(fullPath, platform, verbose, debugId) {
@@ -879,7 +879,7 @@ index 27013b5..53a2e7d 100644
          const basePath = `${fullPath}${ext}`;
          if (fs.existsSync(basePath)) {
 diff --git a/helpers/typescript-check.js b/helpers/typescript-check.js
-index a05696b..e909d6e 100644
+index a05696b679b3feecd1bafa267de44b59db559162..e909d6e25b3142f48d13cae2f2c4c8c0dced36e7 100644
 --- a/helpers/typescript-check.js
 +++ b/helpers/typescript-check.js
 @@ -7,14 +7,16 @@ import { getProjectRootPath, getProjectTSConfigPath } from './project.js';
@@ -953,7 +953,7 @@ index a05696b..e909d6e 100644
                  const output = ts.formatDiagnosticsWithColorAndContext(diagnostics, getFormatHost(ts));
                  (failOnError ? console.error : console.warn)(output);
 diff --git a/helpers/typescript.js b/helpers/typescript.js
-index fe9c9fe..8d6b16a 100644
+index fe9c9fe948862def734df7bc5b817a9989155019..8d6b16a7043be959afaa0c1e16aefb09fbf2f142 100644
 --- a/helpers/typescript.js
 +++ b/helpers/typescript.js
 @@ -6,23 +6,33 @@ let loaded;
@@ -1001,7 +1001,7 @@ index fe9c9fe..8d6b16a 100644
  /**
   * Logged once per process. A `@NativeClass` source that is not downleveled
 diff --git a/hmr/client/hot-context.js b/hmr/client/hot-context.js
-index 120bc26..f17cea6 100644
+index 120bc26fec96d1056701e4c3eb7b78987b40ab8f..f17cea64a1f0f8f87f4c0df856080789ddfa3c14 100644
 --- a/hmr/client/hot-context.js
 +++ b/hmr/client/hot-context.js
 @@ -74,6 +74,47 @@ const VERBOSE = (() => {
@@ -1064,7 +1064,7 @@ index 120bc26..f17cea6 100644
          return g.__NS_HOT_REGISTRY__;
      }
 diff --git a/hmr/helpers/ast-normalizer.js b/hmr/helpers/ast-normalizer.js
-index 77f5533..5c1d57f 100644
+index 77f5533a289902b644f2dba4c8a558f5a00c8314..5c1d57f34a5e863ae3e684012a99f9bb8796e974 100644
 --- a/hmr/helpers/ast-normalizer.js
 +++ b/hmr/helpers/ast-normalizer.js
 @@ -86,9 +86,10 @@ export function astNormalizeModuleImportsAndHelpers(code, opts) {
@@ -1081,7 +1081,7 @@ index 77f5533..5c1d57f 100644
                  return null;
 diff --git a/hmr/server/boot-graph-crawl.js b/hmr/server/boot-graph-crawl.js
 new file mode 100644
-index 0000000..29ef967
+index 0000000000000000000000000000000000000000..29ef9679a11a337e9d64b15ad06796d54c9f3e49
 --- /dev/null
 +++ b/hmr/server/boot-graph-crawl.js
 @@ -0,0 +1,206 @@
@@ -1292,7 +1292,7 @@ index 0000000..29ef967
 +    return state;
 +}
 diff --git a/hmr/server/css-device-module.js b/hmr/server/css-device-module.js
-index 0d7cd96..98094d6 100644
+index 0d7cd968eac690a85411cf3d6a24323a3d3a3992..98094d6ccfb918d00249d8087aebdd994b64244d 100644
 --- a/hmr/server/css-device-module.js
 +++ b/hmr/server/css-device-module.js
 @@ -41,4 +41,15 @@ export function buildCssRegisterSnippet(tag, cssText) {
@@ -1313,10 +1313,10 @@ index 0d7cd96..98094d6 100644
  //# sourceMappingURL=css-device-module.js.map
 \ No newline at end of file
 diff --git a/hmr/server/deps-bundle.js b/hmr/server/deps-bundle.js
-index 395c29e..e252354 100644
+index 24614606a6718258b31a9151fbe6b3be0d245245..5b96f6737c9fea23d18c61fa568063bc3ef1d9f6 100644
 --- a/hmr/server/deps-bundle.js
 +++ b/hmr/server/deps-bundle.js
-@@ -53,21 +53,22 @@
+@@ -54,16 +54,17 @@
  import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
  import * as path from 'node:path';
  import { createHash } from 'node:crypto';
@@ -1327,6 +1327,7 @@ index 395c29e..e252354 100644
 +import { getGlobalDefines, getUserDefineEntries, getUserAliasEntriesFingerprint } from '../../helpers/global-defines.js';
  import { getProjectFlavor } from '../../helpers/flavor.js';
  import { getMonorepoWorkspaceRoot } from '../../helpers/project.js';
+ import { isSolidRuntimePackage, resolveSolidDevEntry } from '../../helpers/solid-runtime.js';
  import { createNativeClassEsbuildPlugin } from '../../helpers/nativeclass-esbuild-plugin.js';
  import { resolveVerboseFlag } from '../../helpers/logging.js';
  import { getVitePackageVersion } from '../../helpers/vite-package-version.js';
@@ -1335,14 +1336,7 @@ index 395c29e..e252354 100644
  import { getVendorManifest, setVendorRuntimeModuleProvider } from '../shared/vendor/registry.js';
  import { collectVendorModules } from '../shared/vendor/manifest-collect.js';
  import { generatePlatformPolyfills } from '../shared/runtime/platform-polyfills.js';
- import { getAngularLinkerFactory, runAngularLinker } from '../frameworks/angular/build/shared-linker.js';
- import { getBlockedDeviceNodeModulesReason, isFlavorClientPackageSpecifier, resolveCandidateFilePath } from './websocket-module-specifiers.js';
--import { extractDirectExportedNames, JS_IDENTIFIER_RE, parseExportSpecList } from './websocket-core-bridge.js';
-+import { extractDirectExportedNames, JS_IDENTIFIER_RE, maskJsComments, parseExportSpecList } from './websocket-core-bridge.js';
- import { hasExistingDefaultExport } from './ns-core-cjs-shape.js';
- import { getCjsNamedExports } from '../helpers/cjs-named-exports.js';
- import { loadPersistedBootRecording } from './boot-recording.js';
-@@ -537,6 +538,7 @@ export function computeDepsBundleCacheKey(input) {
+@@ -556,6 +557,7 @@ export function computeDepsBundleCacheKey(input) {
          defines: input.defines,
          entryKeys: input.entryKeys,
          lockfile: input.lockfile,
@@ -1350,7 +1344,7 @@ index 395c29e..e252354 100644
          vitePackageVersion: input.vitePackageVersion,
      });
      return createHash('sha1').update(payload).digest('hex');
-@@ -681,6 +683,9 @@ export async function generateDepsBundle(options) {
+@@ -700,6 +702,9 @@ export async function generateDepsBundle(options) {
              entryKeys: entries.map((e) => e.key).sort(),
              lockfile: lockfileFingerprint(projectRoot),
              vitePackageVersion: getVitePackageVersion(),
@@ -1360,9 +1354,9 @@ index 395c29e..e252354 100644
          });
          const cached = tryLoadDepsBundleFromDisk(projectRoot, String(platform), cacheKey);
          if (cached) {
-@@ -699,6 +704,29 @@ export async function generateDepsBundle(options) {
-     // the device cannot resolve.
-     const buildPlugins = () => [
+@@ -719,6 +724,29 @@ export async function generateDepsBundle(options) {
+     const buildPlugins = (onDynamicImport) => [
+         builtinModulesEsbuildPlugin(),
          createWebpackLoaderStubEsbuildPlugin(),
 +        // Bare `octane` is the DOM entry — a dep importing it (published
 +        // @octane-xplat/* dist files kept `from "octane"` through 0.6.0)
@@ -1390,7 +1384,7 @@ index 395c29e..e252354 100644
          createNodeBuiltinPolyfillEsbuildPlugin(projectRoot, NODE_BUILTINS),
          createNativeClassEsbuildPlugin(platform),
          createVendorEsbuildPlugin(projectRoot),
-@@ -706,6 +734,9 @@ export async function generateDepsBundle(options) {
+@@ -726,6 +754,9 @@ export async function generateDepsBundle(options) {
          ...(flavor === 'angular' ? [createDepsAngularLinkerPlugin(projectRoot)] : []),
          ...(flavor === 'solid' ? [createSolidJsxEsbuildPlugin(projectRoot)] : []),
          createUnicodeRegexEsbuildPlugin(projectRoot),
@@ -1400,70 +1394,8 @@ index 395c29e..e252354 100644
          createOptionalDependencyStubEsbuildPlugin(projectRoot),
          createNativeAddonStubEsbuildPlugin(),
      ];
-@@ -793,7 +824,15 @@ export async function generateDepsBundle(options) {
-     }
-     return state;
- }
--const ESM_SYNTAX_RE = /^[ \t]*(?:import[\s{"'*]|export[\s{*])/m;
-+// ESM markers can sit anywhere on a line — minified chunks emit
-+// `...;export{mt as g};` after other statements, and a line-anchored check
-+// misclassifies them as opaque CJS (the served shim then drops every named
-+// export). The pattern runs against a copy with comments and string/template/
-+// regex literal interiors blanked (positions preserved), so look-alike text
-+// inside literals can never match. The lookbehind keeps `$export`-style
-+// identifiers and `obj.import`/`obj.export` member access from matching.
-+const ESM_PREFIX = '(?<![.$\\u200c\\u200d\\p{ID_Continue}])';
-+const ESM_SYNTAX_RE = new RegExp(ESM_PREFIX + String.raw`(?:import[\s{"'*]|export[\s{*])`, 'u');
- function resolveLocalReExportTarget(spec, importerPath, platform) {
-     const base = path.resolve(path.dirname(importerPath), spec);
-     if (existsSync(base) && statSync(base).isFile())
-@@ -881,23 +920,35 @@ export function collectDepsModuleExportInfo(absPath, platform, seen = new Set())
-     catch {
-         return { names: null, hasDefault: false };
-     }
--    if (!/\.mjs$/i.test(absPath) && !ESM_SYNTAX_RE.test(code))
-+    const maskedCode = maskJsComments(code, true);
-+    if (!/\.mjs$/i.test(absPath) && !ESM_SYNTAX_RE.test(maskedCode))
-         return collectCjsExportInfo(code);
--    const names = new Set(extractDirectExportedNames(code));
-+    const names = new Set(extractDirectExportedNames(maskedCode));
-     let match;
--    const starAsRe = /\bexport\s+\*\s+as\s+([$_\p{ID_Start}][$\p{ID_Continue}]*)\s+from\s+["'][^"']+["']/gu;
--    while ((match = starAsRe.exec(code)) !== null) {
-+    // Minifiers drop the spaces `export * as ns from "x"` keeps — allow none.
-+    const starAsRe = new RegExp(ESM_PREFIX + String.raw`export\s*\*\s*as\s+([$_\p{ID_Start}][$\p{ID_Continue}]*)\s+from\s*["'][^"']*["']`, 'gu');
-+    while ((match = starAsRe.exec(maskedCode)) !== null) {
-         names.add(match[1]);
-     }
--    const braceRe = /\bexport\s*\{([^}]+)\}/g;
--    while ((match = braceRe.exec(code)) !== null) {
-+    const braceRe = new RegExp(ESM_PREFIX + String.raw`export\s*\{([^}]+)\}`, 'gu');
-+    while ((match = braceRe.exec(maskedCode)) !== null) {
-         for (const { exportedName } of parseExportSpecList(match[1])) {
-             names.add(exportedName);
-         }
-     }
--    const starRe = /^[ \t]*export\s+\*\s+from\s+["']([^"']+)["']/gm;
--    while ((match = starRe.exec(code)) !== null) {
--        const spec = match[1];
-+    // `export * from` carries the same mid-line minification hazard — find it
-+    // on the masked copy, then read the specifier literal from the original
-+    // code at the same offset (masked interiors are blanked).
-+    const starRe = new RegExp(ESM_PREFIX + String.raw`export\s*\*\s*from\s*(["'])`, 'gu');
-+    while ((match = starRe.exec(maskedCode)) !== null) {
-+        const quoteIndex = match.index + match[0].length - 1;
-+        const quote = match[1];
-+        let specEnd = quoteIndex + 1;
-+        while (specEnd < code.length && code[specEnd] !== quote)
-+            specEnd += code[specEnd] === '\\' ? 2 : 1;
-+        if (specEnd >= code.length)
-+            return { names: null, hasDefault: false };
-+        const spec = code.slice(quoteIndex + 1, specEnd);
-         const target = spec.startsWith('.') ? resolveLocalReExportTarget(spec, absPath, platform) : resolveBareReExportTarget(spec, absPath, platform);
-         if (!target)
-             return { names: null, hasDefault: false };
 diff --git a/hmr/server/device-transform-helpers.js b/hmr/server/device-transform-helpers.js
-index 71574c4..0061d9c 100644
+index 71574c48f655183af0c9601b020fd1febd63ccb3..0061d9c9e9fe9c6034576eae8449831d19f8ace7 100644
 --- a/hmr/server/device-transform-helpers.js
 +++ b/hmr/server/device-transform-helpers.js
 @@ -79,7 +79,11 @@ function bareSpecifierFromFlatDepPath(depPath) {
@@ -1480,7 +1412,7 @@ index 71574c4..0061d9c 100644
          return code;
      }
 diff --git a/hmr/server/hmr-module-graph.js b/hmr/server/hmr-module-graph.js
-index 8cff593..92f6d19 100644
+index 8cff593b8ac8d8eff82ebdd398c1305a8408d308..92f6d194924b288864bcaca4fc42ef805d048e4f 100644
 --- a/hmr/server/hmr-module-graph.js
 +++ b/hmr/server/hmr-module-graph.js
 @@ -1,3 +1,4 @@
@@ -1518,7 +1450,7 @@ index 8cff593..92f6d19 100644
      // app virtual root and known framework/.ts/.js entries already in the graph).
 diff --git a/hmr/server/hmr-module-id.js b/hmr/server/hmr-module-id.js
 new file mode 100644
-index 0000000..13a0c29
+index 0000000000000000000000000000000000000000..13a0c29d4b0fad502730062ddba081016514c440
 --- /dev/null
 +++ b/hmr/server/hmr-module-id.js
 @@ -0,0 +1,30 @@
@@ -1553,7 +1485,7 @@ index 0000000..13a0c29
 +    return id.startsWith('/') ? id : '/' + id;
 +}
 diff --git a/hmr/server/process-code-for-device.js b/hmr/server/process-code-for-device.js
-index 1f02ba5..808ed23 100644
+index 2267c74a9831cf1d59ef07101a0b78389dbb7dc7..2c8f8d59a217135f445a9284d817a20638ea0f4c 100644
 --- a/hmr/server/process-code-for-device.js
 +++ b/hmr/server/process-code-for-device.js
 @@ -1,3 +1,5 @@
@@ -1562,7 +1494,7 @@ index 1f02ba5..808ed23 100644
  // Device code-transform: cleans Vite/framework noise out of a served module,
  // injects NativeScript build globals + the process.env shim, normalizes
  // imports/helpers for the on-device ESM runtime, and collects an importer's
-@@ -125,25 +127,10 @@ export function inlineNsConfigVirtualImports(code) {
+@@ -126,25 +128,10 @@ export function inlineNsConfigVirtualImports(code) {
  // `hmr/client/hot-context.ts` so cold-boot evaluation and HMR re-evaluation
  // resolve the same `hot.data` entry.
  export function computeHotContextId(sourceId, projectRoot) {
@@ -1591,7 +1523,7 @@ index 1f02ba5..808ed23 100644
  // One-line `import.meta.hot` prelude. Single-statement, no internal `;` or
  // newline, so that if any later sanitize pass re-applies
  // `IMPORT_META_HOT_ASSIGNMENT` the whole statement strips cleanly (module
-@@ -263,6 +250,8 @@ function processCodeForDevice(code, isVitePreBundled, preserveVendorImports = fa
+@@ -264,6 +251,8 @@ function processCodeForDevice(code, isVitePreBundled, preserveVendorImports = fa
      const bindingOptions = {
          preserveNonPluginVendorImports: preserveVendorImports,
          resolvedSpecifierOverrides,
@@ -1600,7 +1532,7 @@ index 1f02ba5..808ed23 100644
          // Worker entries evaluate in their own realm, where the main realm's
          // vendor registry / __nsRequire never exist — route their vendor
          // imports to the per-module /ns/m/node_modules HTTP ESM form instead,
-@@ -449,13 +438,13 @@ function processCodeForDevice(code, isVitePreBundled, preserveVendorImports = fa
+@@ -452,13 +441,13 @@ function processCodeForDevice(code, isVitePreBundled, preserveVendorImports = fa
      // Unlike other virtual ids these are real, servable dev-server URLs returning
      // self-contained ESM — stripping them leaves `_decorate`/`_decorateMetadata`
      // undefined at runtime. They're origin-prefixed for the device in rewriteImports.
@@ -1617,7 +1549,7 @@ index 1f02ba5..808ed23 100644
          result = `// [hmr-sanitize] stripped virtual /@id/ side-effect imports\n${result}`;
      }
 diff --git a/hmr/server/rewrite-imports.js b/hmr/server/rewrite-imports.js
-index 51ad398..57dc2be 100644
+index 522cd75309d5a52640f89c9a648604337a6ba8b6..6ab4534cfa4d8e7d6535aab3973ce3000a68eff8 100644
 --- a/hmr/server/rewrite-imports.js
 +++ b/hmr/server/rewrite-imports.js
 @@ -1,8 +1,9 @@
@@ -1631,9 +1563,9 @@ index 51ad398..57dc2be 100644
  import * as path from 'path';
  import * as PAT from './constants.js';
  import { getMonorepoWorkspaceRoot } from '../../helpers/project.js';
-@@ -12,7 +13,139 @@ import { resolveAngularCoreHmrImportSource, rewriteAngularEntryRegisterOnly } fr
- import { isNativeScriptCoreModule, isNativeScriptPluginModule, normalizeNativeScriptCoreSpecifier, normalizeNodeModulesSpecifier, resolveNodeModulesPackageBoundary, resolveVendorRouting, rewriteFsAbsoluteToNsM, shouldPreserveBareRuntimePluginSubpathImport } from './websocket-module-specifiers.js';
+@@ -13,7 +14,139 @@ import { isNativeScriptCoreModule, isNativeScriptPluginModule, normalizeNativeSc
  import { ensureDynamicHmrImportHelper } from './websocket-served-module-helpers.js';
+ import { getSolidDevEntryNsmPath, isSolidRuntimePackage } from '../../helpers/solid-runtime.js';
  import { collectMixedRuntimePluginHttpRootPackages, findDependencyFileName, getProjectRelativeImportPath, isApplicationImport, normalizeImportPath, stripToProjectRelative, toAppModuleBaseId, toNodeModulesHttpModuleId } from './device-transform-helpers.js';
 +import { resolvePlatform } from '../../helpers/cli-flags.js';
  const APP_ROOT_DIR = getProjectAppPath();
@@ -1771,7 +1703,7 @@ index 51ad398..57dc2be 100644
  export function prepareAngularEntryForDevice(code, importerPath, sfcFileMap, depFileMap, projectRoot, verbose = false, outputDirOverrideRel, httpOrigin, resolveVendorAsHttp = false) {
      const rewrittenCode = rewriteImports(code, importerPath, sfcFileMap, depFileMap, projectRoot, verbose, outputDirOverrideRel, httpOrigin, resolveVendorAsHttp);
      return rewriteAngularEntryRegisterOnly(rewrittenCode, resolveAngularCoreHmrImportSource(rewrittenCode, httpOrigin));
-@@ -239,6 +372,19 @@ export function rewriteImports(code, importerPath, sfcFileMap, depFileMap, proje
+@@ -240,6 +373,19 @@ export function rewriteImports(code, importerPath, sfcFileMap, depFileMap, proje
              }
              return `${prefix}${stub}${suffix}`;
          }
@@ -1791,7 +1723,7 @@ index 51ad398..57dc2be 100644
          spec = normalizeNativeScriptCoreSpecifier(spec);
          // Pull `/@fs/<abs-path>` URLs back into the `/ns/m/` pipeline so they
          // hit our CJS/UMD-wrapping handler. Vite emits `/@fs/...` for any
-@@ -256,17 +402,39 @@ export function rewriteImports(code, importerPath, sfcFileMap, depFileMap, proje
+@@ -257,17 +403,39 @@ export function rewriteImports(code, importerPath, sfcFileMap, depFileMap, proje
                  }
                  return `${prefix}${rewritten}${suffix}`;
              }
@@ -1836,17 +1768,17 @@ index 51ad398..57dc2be 100644
          if (spec.startsWith('/@id/__x00__@oxc-project+runtime')) {
              if (httpOriginSafe) {
                  return `${prefix}${httpOriginSafe}${spec}${suffix}`;
-@@ -510,7 +678,7 @@ export function rewriteImports(code, importerPath, sfcFileMap, depFileMap, proje
-                 // root internally, which also lands here. Reached only after the
-                 // bare-vendor-routing block above, so a non-Solid project that
-                 // genuinely vendors solid-js is already handled and never gets here.
--                const httpSpec = spec === 'solid-js' ? `/ns/m/node_modules/solid-js/dist/dev.js` : `/ns/m/node_modules/${spec}`;
-+                const httpSpec = spec === 'solid-js' ? `/ns/m/node_modules/solid-js/dist/dev.js` : bareSpecifierHttpFallback(spec, importerPath, projectRoot);
+@@ -516,7 +684,7 @@ export function rewriteImports(code, importerPath, sfcFileMap, depFileMap, proje
+                 // dev builds for the same reason: the package-root URL resolves to
+                 // the prod build, which cannot pair with solid-js's dev build.
+                 const solidDevPath = isSolidRuntimePackage(spec) ? getSolidDevEntryNsmPath(spec, projectRoot) : null;
+-                const httpSpec = solidDevPath ?? `/ns/m/node_modules/${spec}`;
++                const httpSpec = solidDevPath ?? bareSpecifierHttpFallback(spec, importerPath, projectRoot);
                  if (httpOriginSafe) {
                      return `${prefix}${httpOriginSafe}${httpSpec}${suffix}`;
                  }
 diff --git a/hmr/server/shared-transform-request.js b/hmr/server/shared-transform-request.js
-index 08cf93f..f32614c 100644
+index 08cf93fadb4b869ecfc8d3135a4d3d771d08db32..f32614cb802846ef74c3020eb925273273a92032 100644
 --- a/hmr/server/shared-transform-request.js
 +++ b/hmr/server/shared-transform-request.js
 @@ -5,6 +5,7 @@ export function createSharedTransformRequestRunner(transformRequest, onTimeout,
@@ -1953,7 +1885,7 @@ index 08cf93f..f32614c 100644
          return withTimeout(entry, url, timeoutMs);
      });
 diff --git a/hmr/server/transform-cache-invalidation.js b/hmr/server/transform-cache-invalidation.js
-index c4ee7fb..27a2e64 100644
+index c4ee7fbd75d8e630e1702b08f4c1b6f7fc4f27bd..27a2e64215c592eec176fe9fdc6f5ccad7a8ca51 100644
 --- a/hmr/server/transform-cache-invalidation.js
 +++ b/hmr/server/transform-cache-invalidation.js
 @@ -1,3 +1,4 @@
@@ -2000,7 +1932,7 @@ index c4ee7fb..27a2e64 100644
  //# sourceMappingURL=transform-cache-invalidation.js.map
 \ No newline at end of file
 diff --git a/hmr/server/vite-plugin.js b/hmr/server/vite-plugin.js
-index 15c6c72..1f66ca8 100644
+index 15c6c7293826767ce7fd45feb6b03cb64a4bdbb5..1f66ca8ae896fad9ee21eabdf3bb75f609bd7132 100644
 --- a/hmr/server/vite-plugin.js
 +++ b/hmr/server/vite-plugin.js
 @@ -4,7 +4,7 @@ import path from 'path';
@@ -2022,150 +1954,8 @@ index 15c6c72..1f66ca8 100644
          },
          resolveId(id) {
              if (id === VIRTUAL_ID)
-diff --git a/hmr/server/websocket-core-bridge.js b/hmr/server/websocket-core-bridge.js
-index 0d58dfc..8d57de9 100644
---- a/hmr/server/websocket-core-bridge.js
-+++ b/hmr/server/websocket-core-bridge.js
-@@ -12,10 +12,12 @@ const REGEX_PRECEDING_KEYWORD_RE = /(?:^|[^$\w])(?:return|typeof|instanceof|in|o
- /**
-  * Blank line and block comments (preserving newlines) so the regex export
-  * scanners never see a commented-out `export` declaration. String, template
-- * and regex literals are skipped so their contents are left intact.
-+ * and regex literals are skipped so their contents are left intact — pass
-+ * `literals` to blank their interiors too (keeping quotes/positions) so the
-+ * scanners can also trust keyword matches as real syntax.
-  */
--export function maskJsComments(code) {
--    if (!code || (code.indexOf('//') === -1 && code.indexOf('/*') === -1)) {
-+export function maskJsComments(code, literals = false) {
-+    if (!code || (!literals && code.indexOf('//') === -1 && code.indexOf('/*') === -1)) {
-         return code;
-     }
-     const chars = code.split('');
-@@ -38,6 +40,82 @@ export function maskJsComments(code) {
-             return true;
-         return REGEX_PRECEDING_KEYWORD_RE.test(code.slice(Math.max(0, j - 10), j + 1));
-     };
-+    // Skip a regex literal starting at `at`; returns the index just past it.
-+    const skipRegex = (at) => {
-+        let j = at + 1;
-+        let inClass = false;
-+        while (j < n && code[j] !== '\n') {
-+            const r = code[j];
-+            if (r === '\\') {
-+                j += 2;
-+                continue;
-+            }
-+            if (r === '[')
-+                inClass = true;
-+            else if (r === ']')
-+                inClass = false;
-+            else if (r === '/' && !inClass)
-+                break;
-+            j++;
-+        }
-+        return j + 1;
-+    };
-+    // Skip a string/template literal starting at `at`; returns the index just
-+    // past it. Template `${}` expressions may hold nested literals, comments
-+    // and regexes — a naive next-backtick scan closes early and desyncs every
-+    // later literal (`...it's...` inside a template opened a fake string).
-+    const skipQuoted = (at) => {
-+        const quote = code[at];
-+        let j = at + 1;
-+        if (quote !== '`') {
-+            while (j < n && code[j] !== quote)
-+                j += code[j] === '\\' ? 2 : 1;
-+            return j + 1;
-+        }
-+        while (j < n) {
-+            const t = code[j];
-+            if (t === '\\') {
-+                j += 2;
-+                continue;
-+            }
-+            if (t === '`')
-+                return j + 1;
-+            if (t === '$' && code[j + 1] === '{') {
-+                j += 2;
-+                let depth = 1;
-+                while (j < n && depth) {
-+                    const e = code[j];
-+                    const e2 = code[j + 1];
-+                    if (e === "'" || e === '"' || e === '`') {
-+                        j = skipQuoted(j);
-+                        continue;
-+                    }
-+                    if (e === '/' && e2 === '/') {
-+                        const eol = code.indexOf('\n', j);
-+                        j = eol === -1 ? n : eol;
-+                        continue;
-+                    }
-+                    if (e === '/' && e2 === '*') {
-+                        const close = code.indexOf('*/', j + 2);
-+                        j = close === -1 ? n : close + 2;
-+                        continue;
-+                    }
-+                    if (e === '/' && slashStartsRegex(j)) {
-+                        j = skipRegex(j);
-+                        continue;
-+                    }
-+                    if (e === '{')
-+                        depth++;
-+                    else if (e === '}')
-+                        depth--;
-+                    j++;
-+                }
-+                continue;
-+            }
-+            j++;
-+        }
-+        return j;
-+    };
-     let i = 0;
-     while (i < n) {
-         const c = code[i];
-@@ -55,30 +133,16 @@ export function maskJsComments(code) {
-             i = stop;
-         }
-         else if (c === "'" || c === '"' || c === '`') {
--            i++;
--            while (i < n && code[i] !== c) {
--                i += code[i] === '\\' ? 2 : 1;
--            }
--            i++;
-+            const start = i;
-+            i = skipQuoted(i);
-+            if (literals)
-+                blank(start + 1, i - 1);
-         }
-         else if (c === '/' && slashStartsRegex(i)) {
--            i++;
--            let inClass = false;
--            while (i < n && code[i] !== '\n') {
--                const r = code[i];
--                if (r === '\\') {
--                    i += 2;
--                    continue;
--                }
--                if (r === '[')
--                    inClass = true;
--                else if (r === ']')
--                    inClass = false;
--                else if (r === '/' && !inClass)
--                    break;
--                i++;
--            }
--            i++;
-+            const start = i;
-+            i = skipRegex(i);
-+            if (literals)
-+                blank(start, i);
-         }
-         else {
-             i++;
 diff --git a/hmr/server/websocket-module-bindings.js b/hmr/server/websocket-module-bindings.js
-index 00b89ff..1357488 100644
+index 6deca50cad2450dd772b1d94bf7976db4a65b3ab..8177308acf03b5facd197dbd68815b999ce91d02 100644
 --- a/hmr/server/websocket-module-bindings.js
 +++ b/hmr/server/websocket-module-bindings.js
 @@ -5,8 +5,8 @@ import * as PAT from './constants.js';
@@ -2177,9 +1967,9 @@ index 00b89ff..1357488 100644
 +import { isEsmFrameworkPackageSpecifier, isLikelyNativeScriptPluginSpecifier, isLikelyNativeScriptRuntimePluginSpecifier, normalizeNodeModulesSpecifier, resolveInternalRuntimePluginBareSpecifier, resolveNodeModulesPackageBoundary, resolvePackageInternalVendorFileSpecifier, resolveVendorFromCandidate, shouldPreserveBareRuntimePluginSubpathImport } from './websocket-module-specifiers.js';
 +import { MODULE_IMPORT_ANALYSIS_PLUGINS, parseTopLevelStatements } from './websocket-served-module-helpers.js';
  import { getVendorManifest } from '../shared/vendor/registry.js';
+ import { isBuiltinModuleId } from '../../helpers/builtin-modules.js';
  /**
-  * True when a vendor manifest is active and the specifier's root package is
-@@ -28,16 +28,19 @@ function hasExplicitRuntimePluginScriptExtension(segment) {
+@@ -29,16 +29,19 @@ function hasExplicitRuntimePluginScriptExtension(segment) {
      return EXPLICIT_RUNTIME_PLUGIN_SCRIPT_EXT_RE.test(segment);
  }
  function collectTopLevelImportRecords(code) {
@@ -2209,7 +1999,7 @@ index 00b89ff..1357488 100644
              .filter((node) => node?.type === 'ImportDeclaration' && typeof node.start === 'number' && typeof node.end === 'number' && typeof node.source?.value === 'string')
              .map((node) => {
              const text = code.slice(node.start, node.end);
-@@ -51,10 +54,6 @@ function collectTopLevelImportRecords(code) {
+@@ -52,10 +55,6 @@ function collectTopLevelImportRecords(code) {
                  isTypeOnly: node.importKind === 'type',
              };
          });
@@ -2220,7 +2010,7 @@ index 00b89ff..1357488 100644
  }
  /** Value re-exports (`export * from 'x'`, `export { a } from 'x'`), as the positions of their source literals. */
  function collectTopLevelReExportSources(code) {
-@@ -252,6 +251,18 @@ export function ensureNativeScriptModuleBindings(code, options) {
+@@ -253,6 +252,18 @@ export function ensureNativeScriptModuleBindings(code, options) {
                  canonical = null;
              }
              const runtimePluginSpecifier = isLikelyNativeScriptRuntimePluginSpecifier(canonical || specifier, getProjectRootPath());
@@ -2239,7 +2029,7 @@ index 00b89ff..1357488 100644
              // Preserving a bare vendor id is only correct where the IMPORT MAP
              // exists to route it (main realm). Worker realms have no import map —
              // a preserved bare specifier falls through to the runtime's
-@@ -309,6 +320,14 @@ export function ensureNativeScriptModuleBindings(code, options) {
+@@ -310,6 +321,14 @@ export function ensureNativeScriptModuleBindings(code, options) {
              canonical = null;
          }
          const runtimePluginSpecifier = isLikelyNativeScriptRuntimePluginSpecifier(canonical || specifier, getProjectRootPath());
@@ -2255,7 +2045,7 @@ index 00b89ff..1357488 100644
          // realm's import map; in a worker serve (vendorImportsAsHttp) it must not
          // win over the /ns/m HTTP rewrite.
 diff --git a/hmr/server/websocket-module-specifiers.js b/hmr/server/websocket-module-specifiers.js
-index 0081819..9a91237 100644
+index 5ac63b16be0f965324ae2a1ae13bfefd13dc3d3f..1dc19d2fea38d1fdd34404ea385fde53a4409d6d 100644
 --- a/hmr/server/websocket-module-specifiers.js
 +++ b/hmr/server/websocket-module-specifiers.js
 @@ -1,4 +1,5 @@
@@ -2264,7 +2054,7 @@ index 0081819..9a91237 100644
  import * as path from 'path';
  import * as PAT from './constants.js';
  import { getVendorManifest, resolveVendorSpecifier } from '../shared/vendor/registry.js';
-@@ -328,6 +329,34 @@ export function resolveVendorFromCandidate(specifier) {
+@@ -331,6 +332,34 @@ export function resolveVendorFromCandidate(specifier) {
      }
      return null;
  }
@@ -2299,7 +2089,7 @@ index 0081819..9a91237 100644
  const workspaceNodeModulesDirsCache = new Map();
  /**
   * `node_modules` dirs that can hold a package the served URL no longer
-@@ -357,6 +386,9 @@ function listWorkspaceNodeModulesDirs(workspaceRoot) {
+@@ -360,6 +389,9 @@ function listWorkspaceNodeModulesDirs(workspaceRoot) {
          }
      };
      pushIfPresent(path.join(workspaceRoot, 'node_modules', '.pnpm', 'node_modules'));
@@ -2309,7 +2099,7 @@ index 0081819..9a91237 100644
      for (const groupDir of listSubdirs(workspaceRoot)) {
          pushIfPresent(path.join(groupDir, 'node_modules'));
          for (const packageDir of listSubdirs(groupDir)) {
-@@ -485,6 +517,8 @@ export function resolveCandidateFilePath(candidate, projectRoot, workspaceRoot)
+@@ -488,6 +520,8 @@ export function resolveCandidateFilePath(candidate, projectRoot, workspaceRoot)
                  return fromWorkspaceScan;
          }
      }
@@ -2318,7 +2108,7 @@ index 0081819..9a91237 100644
      // Linked source checkouts keep private node_modules outside both roots.
      // Only packages the app's own install lacks may come from them: each
      // extension/index variant is resolved separately, so a variant missing
-@@ -497,7 +531,7 @@ export function resolveCandidateFilePath(candidate, projectRoot, workspaceRoot)
+@@ -500,7 +534,7 @@ export function resolveCandidateFilePath(candidate, projectRoot, workspaceRoot)
                  if (!root)
                      return false;
                  const nodeModules = path.join(path.resolve(root), 'node_modules');
@@ -2327,7 +2117,7 @@ index 0081819..9a91237 100644
              });
          if (!installedForApp) {
              const fromLinkedDeps = probeNodeModulesTail(listLinkedDependencyNodeModulesDirs(projectRoot));
-@@ -533,6 +567,8 @@ export function resolveCandidateFilePath(candidate, projectRoot, workspaceRoot)
+@@ -536,6 +570,8 @@ export function resolveCandidateFilePath(candidate, projectRoot, workspaceRoot)
   * Returns `null` when the absolute path is outside both roots; the
   * caller should then leave the original `/@fs/` URL alone (defensive).
   */
@@ -2336,7 +2126,7 @@ index 0081819..9a91237 100644
  export function rewriteFsAbsoluteToNsM(spec, projectRoot, workspaceRoot) {
      if (!spec || !spec.startsWith('/@fs/'))
          return null;
-@@ -566,6 +602,56 @@ export function rewriteFsAbsoluteToNsM(spec, projectRoot, workspaceRoot) {
+@@ -569,6 +605,56 @@ export function rewriteFsAbsoluteToNsM(spec, projectRoot, workspaceRoot) {
      }
      if (rel === null)
          return null;
@@ -2393,7 +2183,7 @@ index 0081819..9a91237 100644
      return rel === '' ? `/ns/m${querySuffix}` : `/ns/m/${rel}${querySuffix}`;
  }
  /**
-@@ -746,6 +832,26 @@ export function resolveNodeModulesPackageBoundary(nodeModulesSpec, projectRoot)
+@@ -749,6 +835,26 @@ export function resolveNodeModulesPackageBoundary(nodeModulesSpec, projectRoot)
      return resolved;
  }
  const exportsReverseMapCache = new Map();
@@ -2420,7 +2210,7 @@ index 0081819..9a91237 100644
  function resolveExportConditionValue(conditions) {
      if (typeof conditions === 'string')
          return conditions;
-@@ -771,8 +877,8 @@ function getExportsReverseMap(pkgName, projectRoot) {
+@@ -774,8 +880,8 @@ function getExportsReverseMap(pkgName, projectRoot) {
          return cached;
      const map = new Map();
      try {
@@ -2431,7 +2221,7 @@ index 0081819..9a91237 100644
          if (pkgJson.exports && typeof pkgJson.exports === 'object') {
              for (const [entryPoint, conditions] of Object.entries(pkgJson.exports)) {
                  if (entryPoint.includes('*') || entryPoint.endsWith('.json'))
-@@ -973,4 +1079,43 @@ export function resolveVendorRouting(nodeModulesSpec, projectRoot) {
+@@ -976,4 +1082,43 @@ export function resolveVendorRouting(nodeModulesSpec, projectRoot) {
      }
      return { route: 'http' };
  }
@@ -2477,7 +2267,7 @@ index 0081819..9a91237 100644
  //# sourceMappingURL=websocket-module-specifiers.js.map
 \ No newline at end of file
 diff --git a/hmr/server/websocket-ns-m-request.js b/hmr/server/websocket-ns-m-request.js
-index 0879633..2c3a747 100644
+index 0879633dc5ee172f16de82d5d24bebe2f6f7878f..2c3a7476b1fda40bb454aca5041829a095cb4610 100644
 --- a/hmr/server/websocket-ns-m-request.js
 +++ b/hmr/server/websocket-ns-m-request.js
 @@ -27,10 +27,15 @@ const MODULE_CANDIDATE_EXTS = ['ts', 'js', 'tsx', 'jsx', 'mjs', 'mts', 'cts', 'v
@@ -2570,10 +2360,15 @@ index 0879633..2c3a747 100644
          transformed = await tryTransformRequest(transformRequest, importHintCandidate, timeoutMs);
          if (transformed?.code) {
 diff --git a/hmr/server/websocket-ns-m.js b/hmr/server/websocket-ns-m.js
-index fcdcd69..00e7834 100644
+index 27f7d2fef43a1769916111a66d0d7f5c8b076804..5e32d4fde636340ed65a8966afb451b1d8d4d16c 100644
 --- a/hmr/server/websocket-ns-m.js
 +++ b/hmr/server/websocket-ns-m.js
-@@ -6,10 +6,11 @@ import { isRuntimeGraphExcludedPath } from './runtime-graph-filter.js';
+@@ -1,22 +1,20 @@
+-import { parse as babelParse } from '@babel/parser';
+-import traverse from '@babel/traverse';
+ import { sanitizeStrayCoreReferences } from './core-sanitize.js';
+ import { getMonorepoWorkspaceRoot } from '../../helpers/project.js';
+ import { isRuntimeGraphExcludedPath } from './runtime-graph-filter.js';
  import { buildPiniaVendorShim, buildVueVendorShim } from './vendor-bare-module-shims.js';
  import { collapseLegacyNsMTags } from './websocket-ns-m-paths.js';
  import { createNsMRequestContext, resolveFsAnchoredSpec, resolveNsMTransformedModule } from './websocket-ns-m-request.js';
@@ -2581,12 +2376,19 @@ index fcdcd69..00e7834 100644
  import { setDeviceModuleHeaders } from './route-helpers.js';
  import { RAW_QUERY_PATTERN } from './constants.js';
  import { CSS_MODULE_RE, buildCssRegisterSnippetFromVar, normalizeCssForDevice } from './css-device-module.js';
--import { assertNoOptimizedArtifacts, buildBootProgressSnippet, canonicalizeRtImports, dedupeRtNamedImportsAgainstDestructures, deduplicateLinkerImports, ensureDestructureCoreImports, ensureGuardPlainDynamicImports, ensureVariableDynamicImportHelper, expandStarExports, hoistTopLevelStaticImports, MODULE_IMPORT_ANALYSIS_PLUGINS, wrapCommonJsModuleForDevice, ensureWorkerEntryGlobalsImport, classifyServedRequest } from './websocket-served-module-helpers.js';
-+import { assertNoOptimizedArtifacts, buildBootProgressSnippet, canonicalizeRtImports, dedupeRtNamedImportsAgainstDestructures, deduplicateLinkerImports, ensureDestructureCoreImports, ensureGuardPlainDynamicImports, ensureVariableDynamicImportHelper, expandStarExports, hoistTopLevelStaticImports, MODULE_IMPORT_ANALYSIS_PLUGINS, wrapCommonJsModuleForDevice, ensureWorkerEntryGlobalsImport, classifyServedRequest, collectStaticImportDefaultIntents } from './websocket-served-module-helpers.js';
+-import { assertNoOptimizedArtifacts, buildBootProgressSnippet, canonicalizeRtImports, dedupeRtNamedImportsAgainstDestructures, deduplicateLinkerImports, ensureDestructureCoreImports, ensureGuardPlainDynamicImports, ensureVariableDynamicImportHelper, expandStarExports, hasEsmDefaultExport, hoistTopLevelStaticImports, MODULE_IMPORT_ANALYSIS_PLUGINS, wrapCommonJsModuleForDevice, ensureWorkerEntryGlobalsImport, classifyServedRequest } from './websocket-served-module-helpers.js';
++import { assertNoOptimizedArtifacts, buildBootProgressSnippet, canonicalizeRtImports, dedupeRtNamedImportsAgainstDestructures, deduplicateLinkerImports, ensureDestructureCoreImports, ensureGuardPlainDynamicImports, ensureVariableDynamicImportHelper, expandStarExports, hasEsmDefaultExport, hoistTopLevelStaticImports, wrapCommonJsModuleForDevice, ensureWorkerEntryGlobalsImport, classifyServedRequest, collectStaticImportDefaultIntents } from './websocket-served-module-helpers.js';
  import { cleanCode, collectImportDependencies, isWorkerEntryModuleId, processCodeForDevice, rewriteImports } from './websocket-device-transform.js';
  import { REQUIRE_GUARD_SNIPPET } from './require-guard.js';
  import { getServerOrigin } from './server-origin.js';
-@@ -28,7 +29,12 @@ export function registerNsModuleServerRoute(server, options) {
+ import { createNsMResponseMemo } from './ns-m-response-memo.js';
+ import { appendInlineSourceMap, buildServedModuleSourceMap } from './served-module-sourcemap.js';
+ import { getSharedDepsBundleService, registerDepsBundleRoute } from './deps-bundle.js';
+-const babelTraverse = traverse?.default || traverse;
+ /**
+  * Registers the `/ns/m/*` device module server: the HTTP endpoint every
+  * NativeScript device uses to fetch app/source modules (and AnalogJS Angular
+@@ -29,7 +27,12 @@ export function registerNsModuleServerRoute(server, options) {
      // pipeline. Keyed by a hash of Vite's transform output, so HMR edits
      // invalidate implicitly. `NS_VITE_HMR_DISABLE_NSM_MEMO=1` opts out.
      const memoDisabled = process.env.NS_VITE_HMR_DISABLE_NSM_MEMO === '1' || process.env.NS_VITE_HMR_DISABLE_NSM_MEMO === 'true';
@@ -2600,7 +2402,7 @@ index fcdcd69..00e7834 100644
      // Deps bundle (see deps-bundle.ts): once a boot recording exists, the
      // recorded node_modules closure is served as ONE esbuild payload and the
      // canonical /ns/m/node_modules/... URLs become thin registry shims.
-@@ -98,7 +104,7 @@ export function registerNsModuleServerRoute(server, options) {
+@@ -99,7 +102,7 @@ export function registerNsModuleServerRoute(server, options) {
              // internal virtual modules (e.g., \0nsvite:nsconfig-json for
              // ~/package.json) that don't exist on disk and must NOT run
              // through the device post-processing pipeline below.
@@ -2609,7 +2411,7 @@ index fcdcd69..00e7834 100644
                  try {
                      // First try Vite's transform pipeline directly
                      const vr = await sharedTransformRequest(spec);
-@@ -167,8 +173,21 @@ export function registerNsModuleServerRoute(server, options) {
+@@ -168,8 +171,21 @@ export function registerNsModuleServerRoute(server, options) {
                      // Workspace css outside the vite root must be anchored to /@fs or
                      // `?inline` is denied and the DOM css module (__vite__updateStyle)
                      // is served instead.
@@ -2633,7 +2435,7 @@ index fcdcd69..00e7834 100644
                      const inlineCode = inlineRes?.code || '';
                      // `?inline` output is `export default "<compiled css>"`.
                      const m = inlineCode.match(/export\s+default\s+("(?:[^"\\]|\\.)*")\s*;?/s);
-@@ -178,7 +197,14 @@ export function registerNsModuleServerRoute(server, options) {
+@@ -179,7 +195,14 @@ export function registerNsModuleServerRoute(server, options) {
                              css = JSON.parse(m[1]);
                          }
                          catch { }
@@ -2649,7 +2451,7 @@ index fcdcd69..00e7834 100644
                          const out = `// [ns:m][css] ${spec}\n` + `const __ns_css_text__ = ${JSON.stringify(css)};\n` + buildCssRegisterSnippetFromVar(spec, '__ns_css_text__') + `export default __ns_css_text__;\n`;
                          res.statusCode = 200;
                          res.end(out);
-@@ -191,14 +217,38 @@ export function registerNsModuleServerRoute(server, options) {
+@@ -192,14 +215,38 @@ export function registerNsModuleServerRoute(server, options) {
                      if (verbose)
                          console.warn('[ns:m][css] inline compile failed', spec, cssErr?.message);
                  }
@@ -2690,7 +2492,7 @@ index fcdcd69..00e7834 100644
                  // A type-only .ts module legitimately transforms to EMPTY code
                  // (e.g. a workspace lib's `interfaces.ts` holding only `export
                  // type ...`). Every candidate gate in the resolution pipeline
-@@ -230,6 +280,7 @@ export function registerNsModuleServerRoute(server, options) {
+@@ -231,6 +278,7 @@ export function registerNsModuleServerRoute(server, options) {
                  transformRequest: transformWithTimeout,
                  resolveId: resolvePluginContainerId,
                  loadVirtualId,
@@ -2698,7 +2500,7 @@ index fcdcd69..00e7834 100644
              });
              let transformed = resolution.transformed;
              const resolvedCandidate = resolution.resolvedCandidate;
-@@ -479,91 +530,111 @@ export function registerNsModuleServerRoute(server, options) {
+@@ -480,93 +528,103 @@ export function registerNsModuleServerRoute(server, options) {
              try {
                  const devCheck = process.env.NODE_ENV !== 'production';
                  if (devCheck) {
@@ -2820,7 +2622,9 @@ index fcdcd69..00e7834 100644
 -                            catch { }
 -                            if (!targetCode)
 -                                continue;
--                            const hasDefault = /\bexport\s+default\b/.test(targetCode) || /export\s*\{\s*default\s*(?:as\s*default)?\s*\}/.test(targetCode);
+-                            const hasDefault = hasEsmDefaultExport(targetCode);
+-                            if (hasDefault === null)
+-                                continue;
 -                            if (!hasDefault) {
 -                                // CJS/UMD modules won't have `export default` — they get CJS-wrapped
 -                                // by the serving pipeline. Only warn, don't fatally block the importer.
@@ -2836,15 +2640,7 @@ index fcdcd69..00e7834 100644
 +                                const verdictKey = u.pathname + '\0' + targetCode.length + '\0' + targetCode.slice(0, 64);
 +                                let hasDefault = defaultExportVerdicts.get(verdictKey);
 +                                if (hasDefault === undefined) {
-+                                    const targetAst = babelParse(targetCode, {
-+                                        sourceType: 'module',
-+                                        plugins: MODULE_IMPORT_ANALYSIS_PLUGINS,
-+                                    });
-+                                    hasDefault = targetAst.program.body.some((node) =>
-+                                    node.type === 'ExportDefaultDeclaration' ||
-+                                    (node.type === 'ExportNamedDeclaration' && node.exportKind !== 'type' &&
-+                                        node.specifiers.some((specifier) => specifier.exportKind !== 'type' &&
-+                                            (specifier.exported?.name === 'default' || specifier.exported?.value === 'default'))));
++                                    hasDefault = hasEsmDefaultExport(targetCode);
 +                                    if (defaultExportVerdicts.size > 4096) {
 +                                        defaultExportVerdicts.clear();
                                      }
@@ -2861,7 +2657,7 @@ index fcdcd69..00e7834 100644
 +                        }
 +                    }
 +                    for (const check of await Promise.all(defaultImportChecks)) {
-+                        if (!check || check.hasDefault)
++                        if (!check || check.hasDefault !== false)
 +                            continue;
 +                        const { u, targetCode } = check;
 +                        // CJS/UMD modules won't have `export default` — they get CJS-wrapped
@@ -2882,7 +2678,7 @@ index fcdcd69..00e7834 100644
                  }
              }
 diff --git a/hmr/server/websocket-served-module-helpers.js b/hmr/server/websocket-served-module-helpers.js
-index b9e3ab6..8d5c3ad 100644
+index 6004d307bcbcc48da887fb2177642c83e9eb89b7..e7ab711ce335f2168f3e3880c36816a4561d170d 100644
 --- a/hmr/server/websocket-served-module-helpers.js
 +++ b/hmr/server/websocket-served-module-helpers.js
 @@ -1,7 +1,10 @@
@@ -2896,10 +2692,10 @@ index b9e3ab6..8d5c3ad 100644
  import * as PAT from './constants.js';
  import { isDeepCoreSubpath } from './core-sanitize.js';
  import { getCjsNamedExports } from '../helpers/cjs-named-exports.js';
-@@ -105,40 +108,82 @@ export function classifyServedRequest(spec, resolvedId) {
-     return classifyServedModule(spec);
+@@ -122,40 +125,82 @@ export function hasEsmDefaultExport(code) {
+         return node.specifiers.some((spec) => !(t.isExportSpecifier(spec) && spec.exportKind === 'type') && (t.isIdentifier(spec.exported) ? spec.exported.name : spec.exported.value) === 'default');
+     });
  }
- export const MODULE_IMPORT_ANALYSIS_PLUGINS = ['typescript', 'jsx', 'importMeta', 'topLevelAwait', 'classProperties', 'classPrivateProperties', 'classPrivateMethods', 'decorators-legacy'];
 -export function collectTopLevelImportRecords(code) {
 -    if (!code || typeof code !== 'string' || !/\bimport\b/.test(code)) {
 -        return [];
@@ -3000,7 +2796,7 @@ index b9e3ab6..8d5c3ad 100644
  export function hoistTopLevelStaticImports(code) {
      const imports = collectTopLevelImportRecords(code);
 diff --git a/hmr/server/websocket.js b/hmr/server/websocket.js
-index e6a1443..eb43e08 100644
+index e6a14437f8990e2c631f23eb8db21aa0b28b5759..eb43e0883d2b6e14bf7e88be4da99f4024a0b0e8 100644
 --- a/hmr/server/websocket.js
 +++ b/hmr/server/websocket.js
 @@ -1,3 +1,5 @@
@@ -3117,7 +2913,7 @@ index e6a1443..eb43e08 100644
          },
          async handleHotUpdate(ctx) {
 diff --git a/hmr/shared/vendor/manifest-collect.js b/hmr/shared/vendor/manifest-collect.js
-index 7b3afd4..d77d547 100644
+index 7b3afd4af098cc8587851b04188f6b1c3d5541bc..d77d5473ca749c19ce2de2536da899f6d2f938c9 100644
 --- a/hmr/shared/vendor/manifest-collect.js
 +++ b/hmr/shared/vendor/manifest-collect.js
 @@ -527,7 +527,7 @@ export function collectVendorModules(projectRoot, platform, flavor) {
@@ -3359,7 +3155,7 @@ index 7b3afd4..d77d547 100644
 -//# sourceMappingURL=manifest-collect.js.map
 \ No newline at end of file
 diff --git a/hmr/shared/vendor/manifest.js b/hmr/shared/vendor/manifest.js
-index 54ba11e..f7e3d0d 100644
+index b5ea89f586389aeb4a7b58c46ae4352c5ccc9c8e..a875829e31e700cc4e274bd734467dd404416b06 100644
 --- a/hmr/shared/vendor/manifest.js
 +++ b/hmr/shared/vendor/manifest.js
 @@ -6,7 +6,7 @@ import { collectVendorModules } from './manifest-collect.js';
@@ -3367,11 +3163,11 @@ index 54ba11e..f7e3d0d 100644
  import { createNativeClassEsbuildPlugin } from '../../../helpers/nativeclass-esbuild-plugin.js';
  import { getGlobalDefines } from '../../../helpers/global-defines.js';
 -import { createVendorEsbuildPlugin, createSolidJsxEsbuildPlugin, angularLinkerEsbuildPlugin, createUnicodeRegexEsbuildPlugin, createWebpackLoaderStubEsbuildPlugin, createNodeBuiltinPolyfillEsbuildPlugin, createOptionalDependencyStubEsbuildPlugin, createNativeAddonStubEsbuildPlugin } from './vendor-esbuild-plugins.js';
-+import { createVendorEsbuildPlugin, createSolidJsxEsbuildPlugin, angularLinkerEsbuildPlugin, createUnicodeRegexEsbuildPlugin, createWebpackLoaderStubEsbuildPlugin, createNodeBuiltinPolyfillEsbuildPlugin, createOptionalDependencyStubEsbuildPlugin, createNativeAddonStubEsbuildPlugin , createViteAliasEsbuildPlugin } from './vendor-esbuild-plugins.js';
++import { createVendorEsbuildPlugin, createSolidJsxEsbuildPlugin, angularLinkerEsbuildPlugin, createUnicodeRegexEsbuildPlugin, createWebpackLoaderStubEsbuildPlugin, createNodeBuiltinPolyfillEsbuildPlugin, createOptionalDependencyStubEsbuildPlugin, createNativeAddonStubEsbuildPlugin, createViteAliasEsbuildPlugin } from './vendor-esbuild-plugins.js';
+ import { builtinModulesEsbuildPlugin } from '../../../helpers/builtin-modules.js';
  export const VENDOR_MANIFEST_ID = '@nativescript/vendor-manifest';
  export const VENDOR_MANIFEST_VIRTUAL_ID = '\0' + VENDOR_MANIFEST_ID;
- export const VENDOR_BUNDLE_ID = '@nativescript/vendor';
-@@ -264,6 +264,9 @@ async function generateVendorBundle(options) {
+@@ -266,6 +266,9 @@ async function generateVendorBundle(options) {
          // plugins) BEFORE resolution — a single `loader!./x` specifier would
          // otherwise hard-fail the whole bundle. See the plugin for details.
          createWebpackLoaderStubEsbuildPlugin(),
@@ -3382,7 +3178,7 @@ index 54ba11e..f7e3d0d 100644
          // Stub compiled `.node` addons (fsevents & co.) — unloadable by esbuild and
          // unrunnable on device; a throwing stub preserves optional-dep semantics.
 diff --git a/hmr/shared/vendor/vendor-esbuild-plugins.js b/hmr/shared/vendor/vendor-esbuild-plugins.js
-index 4855a85..cd3c60f 100644
+index 37bc54099fb1e3362debcaeaf1623f0faac4cf3c..55db4b779d9524be0686dda85da04afb635f5629 100644
 --- a/hmr/shared/vendor/vendor-esbuild-plugins.js
 +++ b/hmr/shared/vendor/vendor-esbuild-plugins.js
 @@ -5,6 +5,7 @@ import { readFile } from 'fs/promises';
@@ -3515,7 +3311,7 @@ index 4855a85..cd3c60f 100644
      const requireFromProject = createRequire(path.join(projectRoot, 'package.json'));
      // `@scope/name/sub` → `@scope/name`; `pkg/sub` → `pkg`; `.prisma/client/…` → `.prisma`.
 diff --git a/package.json b/package.json
-index 6d272635271153f074e108183e091945e91e54d5..ffa2cab1f121c1f07ad953371a32ea9efff658a5 100644
+index c96b65216178ce7236b22b7e7fdeb4e28880dcd6..ddffb8db0c5c552fba42cc074ed243256eaec359 100644
 --- a/package.json
 +++ b/package.json
 @@ -59,6 +59,11 @@

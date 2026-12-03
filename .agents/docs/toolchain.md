@@ -505,7 +505,7 @@ experience of agents writing Octane-xplat code effectively.
   `@tsrx/content-mapper@0.1.2`, leaving the mapper with a syntax error.
   Bun 1.4.4 and pnpm 11.24.0 install byte-identical mapper code from the
   contextual patch.
-- **`@nativescript/vite` 8.0.20/8.0.21 delegate `.tsrx` build checks to
+- **`@nativescript/vite` 8.0.24/8.0.21 delegate `.tsrx` build checks to
   `tsrx-tsc`.** Upstream's `typescript-check.js` resolves
   `@tsrx/typescript-plugin` and spawns its `tsrx-tsc` bin for files with TSRX
   imports. Our patch retargets that lane to the project's `typescript` package
@@ -517,16 +517,15 @@ experience of agents writing Octane-xplat code effectively.
   config's `tsrx.platform` key is a Volar-plugin option and is inert under
   native tsc.
 - **The Windows harness runs its project typecheck during bundling.** The
-  shared Octane Vite integration currently resolves `@nativescript/vite`
-  8.0.20, whose platform detector does not recognize Windows and whose build
-  checker replaces the project's `.windows` module suffix with `.native`.
-  Source and build diagnostics show that this misses Windows-only modules.
+  shared Octane Vite integration was observed to miss Windows-only modules
+  with the 8.0.20 checker, which replaced the project's `.windows` suffix
+  with `.native`.
   `tools/windows-host/vite.config.mts` replaces that checker with the same
   `tsc --runExternalCode` project check used by the Windows typecheck task;
   failures still stop the bundle. Revisit this local workaround when the
   integration resolves a Windows-aware upstream checker. This is build
   evidence, not Windows runtime qualification.
-- **`@nativescript/vite` 8.0.20/8.0.21 parse top-level import records via Oxc
+- **`@nativescript/vite` 8.0.24/8.0.21 parse top-level import records via Oxc
   (`parseAst`) instead of Babel.** Babel 7.29.9 `skipBlockComment` rescans to
   the next line break for every block comment — ~1.5 s per parse on the ~1.9 MB
   single-line served module carrying ~2,000 block comments
@@ -553,18 +552,22 @@ experience of agents writing Octane-xplat code effectively.
   --cache-dir <temporary-cache>` rather than changing the canonical patch.
 
 - **Mobile and Windows Vite patches have separate qualification contexts.**
-  Registry Vite 8.0.21 includes the aliased-default-export link check and
-  package-import vendor fixes, but does not include the full mobile 8.0.20
-  patch. Rebase all mobile hunks against its official tarball; keep the
-  upstream `hasEsmDefaultExport` implementation, rebase the re-export collector
-  around that new helper, and account for the source-map trailer newline.
-  The smaller Windows 8.0.21 patch cannot replace the mobile patch. Before
-  accepting a mobile version change, compare patch-touched installed files
-  against the expected tarball plus patch using a cold Bun cache, then qualify
-  startup, HMR, production builds and on-device tests on both mobile targets.
+  Mobile Vite 8.0.24 includes the aliased-default-export check and the
+  minified ESM classifier from NativeScript#11622. The mobile patch uses
+  the upstream default-export helper inside its parallel link check and
+  retains importer-relative package fallback and the Oxc import scan.
+  The Windows preview still uses its commit-pinned Core and Vite artifacts.
+  Compare changed installed files with the registry tarball plus the patch
+  after a cold Bun install. Qualify production builds, startup, HMR, and
+  on-device tests on both mobile targets before claiming runtime coverage.
   CLI 9.1.2 still depends on doctor 2.0.18, whose catalog runtime resolution
-  needs our patch. Its Xcode 27 launcher update alone does not qualify removal
-  of the simulator pre-boot workaround.
+  needs our patch. Recheck the simulator pre-boot workaround on device before
+  removing it.
+
+  Core 9.1.4 includes nested CSS variable fallbacks and whole-value
+  invalidation. The rebased Core patch retains forward variable references,
+  failed setter resets, and window-scoped media-query evaluation, including
+  keyframes in Core's new variable-aware animation path.
 
 - **Publishing uses Bun tarballs and npm trusted publishing.** Creator exports
   point explicitly at built JavaScript in `package.json`; do not reintroduce
@@ -630,7 +633,7 @@ experience of agents writing Octane-xplat code effectively.
   { "exports": { "./feature": "./dist/feature.js" } }
   ```
 - **Mixed exports need the canonical collector patch on NativeScript Vite
-  8.0.20 and 8.0.21.** Their source-only check flattens every export, so a compiled
+  8.0.24 and 8.0.21.** Their source-only check flattens every export, so a compiled
   `./parity` subpath incorrectly makes a TypeScript root vendorable. In a
   linked consumer, Android's actual dev vendor build failed with 160 esbuild
   resolution errors for extensionless `.tsrx` and `.mobile.ts` leaves. This
@@ -652,7 +655,7 @@ experience of agents writing Octane-xplat code effectively.
   esbuild loaders or another runtime realm.
 
   The [upstream source repair and tests](../../tools/platform-qualification/patches/native-vendor-entry-source.patch)
-  are retained locally against NativeScript Vite 8.0.20 and 8.0.21; no follow-up PR has
+  are retained locally against NativeScript Vite 8.0.24 and 8.0.21; no follow-up PR has
   been submitted from this task. The installed-patch regressions live in
   `packages/cli/test/vite-vendor-exclude.test.mts`, including the Android dev
   vendor build hook. Remove this hunk when an adopted upstream release
@@ -672,11 +675,9 @@ experience of agents writing Octane-xplat code effectively.
 - NativeScript Vite 8.0.20's dev link check rejects valid named-to-default
   exports and can mistake comments or strings for exports
   ([NativeScript#11566](https://github.com/NativeScript/NativeScript/issues/11566)).
-  The canonical Vite patch now uses its existing Babel parser to inspect
-  default declarations and exported specifier names. It retains missing-default
-  rejection and the existing CJS handling; it does not change app source or
-  disable link checking. Remove this hunk when an adopted upstream release
-  recognizes these exports. The real HTTP regression in
+  Vite 8.0.24 includes a parser-based check for default declarations and
+  exported specifier names. The mobile patch calls it from the parallel
+  link check and preserves the existing CommonJS handling. The HTTP regression in
   `packages/cli/test/vite-default-export.test.mts` compares the link check with
   Node's ESM namespace and exercises target edits, including loss of a default.
   HTTP checks alone do not qualify device startup or HMR.
@@ -706,7 +707,7 @@ experience of agents writing Octane-xplat code effectively.
   does not help. Name disposable fixture directories something else (the iOS
   relay gate uses `relay-fixture`).
 - **Hoisted workspaces need the canonical exports-reverse-map fix on
-  NativeScript Vite 8.0.20.** Its runtime-plugin bare-specifier fold reads
+  NativeScript Vite 8.0.24.** Its runtime-plugin bare-specifier fold reads
   `projectRoot/node_modules/<pkg>/package.json` literally, so in a
   `nodeLinker: hoisted` workspace (the app's `node_modules` is empty and
   packages live at the workspace root) the exports reverse map comes out
@@ -723,7 +724,7 @@ experience of agents writing Octane-xplat code effectively.
   upstream release resolves installed package metadata through ancestor
   `node_modules`.
 - **Vite aliases need the canonical esbuild replay on NativeScript Vite
-  8.0.20.** Its deps and vendor esbuild passes ignore `resolve.alias`. The
+  8.0.24.** Its deps and vendor esbuild passes ignore `resolve.alias`. The
   canonical patch replays aliases there for packages that are not installed
   for the importer. Packages found only in the package managers' hidden
   hoists (`node_modules/.pnpm/node_modules/`, bun's
@@ -733,7 +734,7 @@ experience of agents writing Octane-xplat code effectively.
   `MasonListDelegate is not defined`. The regressions live in
   `packages/cli/test/vite-deps-alias.test.mts`. Remove this hunk when upstream
   esbuild dev passes honor Vite aliases.
-- **Two more pnpm-layout fixes live in the canonical 8.0.20 patch.**
+- **Two more pnpm-layout fixes live in the canonical 8.0.24 patch.**
   - **Bare imports from packages.** In upstream, `rewriteImports` sends a
     bare import found inside a package to `/ns/m/node_modules/<spec>`, which
     only resolves from the app root. Under pnpm's isolated layout, a
