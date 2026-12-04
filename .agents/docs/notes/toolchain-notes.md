@@ -366,6 +366,9 @@ imports ([TS#64053](https://github.com/microsoft/TypeScript/issues/64053));
 binary though the bundled tsconfig schema does not list it. `tsrx-typegen`
 emit now uses exactly this native path (`outputExtensions` per mapper entry);
 `typescript-classic` remains only for syntax work and `--pack-check`.
+Older output such as `Component.d.tsrx.ts` can still be present beside source.
+Typegen and `--pack-check` exclude those declaration sidecars from runtime
+wildcards and emit from `Component.tsrx`.
 
 Packages with `tsrx-typegen.json` can run `tsrx-typegen --pack-check` as a hard
 publication gate. It checks every target's generated output, packs a temporary

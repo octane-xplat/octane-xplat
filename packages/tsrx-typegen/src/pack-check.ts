@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } f
 import { tmpdir } from 'node:os'
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { platformVariantOf } from './platform-variants.ts'
+import { isRuntimeCodeTarget } from './source-files.ts'
 
 const moduleSpecifierNodes = (ts, sourceFile) => {
   const nodes: any[] = []
@@ -52,16 +53,13 @@ const stringsIn = (value) => {
   return Object.values(value).flatMap(stringsIn)
 }
 
-const codeTarget = (target) =>
-  (!extname(target) || /\.(?:[cm]?[jt]sx?|tsrx)$/.test(target)) && !/\.d\.[cm]?ts$/.test(target)
-
 function exportBranches(exportsMap, fallbackTypes: any[] = []) {
   const branches: any[] = []
 
   for (const [subpath, mapping] of Object.entries(exportsMap ?? {})) {
     const visit = (value, inheritedTypes) => {
       if (typeof value === 'string') {
-        if (codeTarget(value)) {
+        if (isRuntimeCodeTarget(value)) {
           branches.push({
             subpath,
             runtime: value,
@@ -142,7 +140,7 @@ function expandTarget(target, files, packageRoot) {
 
     // Extensionless source exports let the app choose platform siblings.
     // Their wildcard captures are module stems, not source extensions.
-    if (!codeTarget(path) || (extensionless && !extname(path))) {
+    if (!isRuntimeCodeTarget(path) || (extensionless && !extname(path))) {
       return []
     }
 

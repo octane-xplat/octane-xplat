@@ -95,8 +95,11 @@ This page owns generator configuration and checks.
 
 Generation writes only TypeScript declaration files under the config's
 `outDir` and records which files it owns in `.tsrx-typegen-manifest.json`.
-Declaration inputs included by the project under `rootDir` are copied beside
-emitted declarations, with the same import rewriting and freshness checks.
+Local `.d.ts`, `.d.mts`, and `.d.cts` files included by the project under
+`rootDir` are copied beside emitted declarations, with the same import
+rewriting and freshness checks. An older declaration such as
+`Button.d.tsrx.ts` can sit beside `Button.tsrx` while generation writes
+`Button.d.ts` from the TSRX source.
 Check mode emits to a temporary directory and compares the result with those
 owned files. It reports missing or stale output, unresolved `.tsrx`
 references, and code export paths without declaration targets. It refuses to

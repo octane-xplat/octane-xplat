@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os'
 import { dirname, extname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path'
 import { checkPackedPackage } from './pack-check.ts'
 import { defaultExtensions, platformVariantOf } from './platform-variants.ts'
+import { isDeclarationInput, isRuntimeCodeTarget } from './source-files.ts'
 
 const manifestName = '.tsrx-typegen-manifest.json'
 
@@ -191,7 +192,7 @@ function sourceDeclarationMap(rootDir, fileNames, extensions, overrides) {
   for (const source of fileNames) {
     const sourceExtension = extname(source).toLowerCase()
 
-    if (!Object.hasOwn(extensions, sourceExtension) || /\.d\.[cm]?ts$/i.test(source)) {
+    if (!Object.hasOwn(extensions, sourceExtension) || isDeclarationInput(source)) {
       continue
     }
 
@@ -792,10 +793,7 @@ function typeTargets(value) {
 
 function runtimeTargets(value): string[] {
   if (typeof value === 'string') {
-    return !/\.d\.[cm]?ts$/.test(value) &&
-      (!extname(value) || /\.(?:[cm]?[jt]sx?|tsrx)$/.test(value))
-      ? [value]
-      : []
+    return isRuntimeCodeTarget(value) ? [value] : []
   }
 
   return value && typeof value === 'object'
@@ -1155,7 +1153,7 @@ function wildcardEmitSources(projectRoot, runtime, sourceExtensions, moduleSuffi
         !relativePath.endsWith(suffix) ||
         relativePath.length <= prefix.length + suffix.length ||
         !Object.hasOwn(sourceExtensions, extname(file).toLowerCase()) ||
-        /\.d\.[cm]?ts$/i.test(file) ||
+        isDeclarationInput(file) ||
         platformVariantOf(file, moduleSuffixes, Object.keys(sourceExtensions))
       ) {
         continue
@@ -1249,8 +1247,8 @@ function runTarget(projectRoot, args) {
       overrideFiles,
     )
 
-    // TypeScript does not emit declaration inputs. Preserve included, local
-    // declarations beside emitted modules so their references remain closed.
+    // Preserve local declaration modules beside emitted modules so their
+    // references remain closed. Arbitrary-extension sidecars stay in the source tree.
     for (const source of programFiles) {
       if (!/\.d\.[cm]?ts$/.test(source) || !pathInside(rootDir, source)) {
         continue

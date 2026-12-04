@@ -520,6 +520,7 @@ Badge({ label: 42 })
   const wildcardFiles = ['foo.ts', 'foo.macos.ts', 'only.web.ts', 'orphan.ts'].map((name) =>
     join(packageRoot, 'src', name),
   )
+  const declarationSidecar = join(packageRoot, 'src/Box.d.tsrx.ts')
 
   const wildcardConfigPath = join(packageRoot, 'tsrx-typegen.json')
   const wildcardPackagePath = join(packageRoot, 'package.json')
@@ -530,6 +531,7 @@ Badge({ label: 42 })
     for (const file of wildcardFiles) {
       writeFileSync(file, 'export const value = 1\n')
     }
+    writeFileSync(declarationSidecar, 'export declare const value: number\n')
 
     const wildcardConfig = JSON.parse(wildcardConfigOriginal)
 
@@ -560,6 +562,10 @@ Badge({ label: 42 })
       !existsSync(join(packageRoot, 'types/generated/foo.macos.d.ts')),
       'platform variant of an unsuffixed contract does not emit',
     )
+    assert.ok(
+      !existsSync(join(packageRoot, 'types/generated/Box.d.tsrx.d.ts')),
+      'arbitrary-extension declaration sidecar does not emit',
+    )
 
     run('bun', ['run', 'tsrx-typegen', '--pack-check'], packageRoot)
   } finally {
@@ -568,6 +574,7 @@ Badge({ label: 42 })
     for (const file of wildcardFiles) {
       rmSync(file, { force: true })
     }
+    rmSync(declarationSidecar, { force: true })
 
     run('bun', ['typegen'], packageRoot)
   }
