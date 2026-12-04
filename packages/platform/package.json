@@ -26,6 +26,7 @@
 	},
 	"files": [
 		"src",
+		"dist",
 		"platforms",
 		"types",
 		"!src/**/*.test.*",
@@ -43,6 +44,16 @@
 		"./testing": {
 			"types": "./types/generated/testing.mobile.d.ts",
 			"native": "./src/testing.mobile.ts"
+		},
+		"./layout-testing": {
+			"types": "./types/generated/layout-testing.d.ts",
+			"macos": "./src/layout-testing.macos.ts",
+			"web": "./src/layout-testing.web.ts",
+			"default": "./src/layout-testing.ts"
+		},
+		"./layout-comparison": {
+			"types": "./types/generated/layout-comparison.d.ts",
+			"default": "./dist/layout-comparison.js"
 		},
 		"./motion-clock": {
 			"types": "./types/generated/motion-clock.d.ts",
@@ -251,7 +262,8 @@
 		"test:dev-bridge": "node --test --test-concurrency=2 tests/dev-bridge-endpoint.test.mts tests/dev-actions.test.mts tests/readiness*.test.mts",
 		"test:connectivity:macos": "node tests/verify-connectivity-macos.mts",
 		"typegen": "tsrx-typegen --project tsconfig.types.json",
-		"prepack": "bun run typegen && tsrx-typegen --pack-check",
+		"build": "tsc --runExternalCode -p tsconfig.layout.json",
+		"prepack": "bun run build && bun run typegen && tsrx-typegen --pack-check",
 		"test:packed": "node tests/packed-consumer.mts",
 		"pack:check": "tsrx-typegen --pack-check",
 		"generate:native-types": "node scripts/generate-native-types.ts"

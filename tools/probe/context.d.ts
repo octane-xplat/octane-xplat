@@ -3,6 +3,7 @@
 export interface ProbeContext {
   target: 'web' | 'ios' | 'android' | 'macos' | 'linux'
   host: unknown
+  runId: string
   mount(Component: any, props?: Record<string, unknown>): Promise<void> | void
   find(id: string): any | null
   press(id: string): Promise<void> | void

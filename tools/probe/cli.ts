@@ -24,6 +24,7 @@ export function argumentsFor(argv) {
       'android-device': { type: 'string' },
       deps: { type: 'string' },
       resources: { type: 'string' },
+      'content-size': { type: 'string' },
       timeout: { type: 'string', default: '10000' },
       'startup-timeout': { type: 'string', default: '600000' },
       watch: { type: 'boolean', default: false },
@@ -63,7 +64,7 @@ export function argumentsFor(argv) {
     throw new Error('--watch accepts one target at a time')
   }
 
-  if (values['record-evidence'] && (values.watch || values.deps || values.resources || values['no-utilities'])) {
+  if (values['record-evidence'] && (values.watch || values.deps || values.resources || values['content-size'] || values['no-utilities'])) {
     throw new Error('--record-evidence requires a single run with the maintained case configuration')
   }
 
@@ -77,8 +78,23 @@ export function argumentsFor(argv) {
     }
   }
 
+  let contentSize
+  if (values['content-size'] !== undefined) {
+    const match = /^(\d+)x(\d+)$/.exec(values['content-size'])
+    const width = Number(match?.[1])
+    const height = Number(match?.[2])
+    if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width <= 0 || height <= 0) {
+      throw new Error('--content-size requires WIDTHxHEIGHT in positive logical units')
+    }
+    if (targets.some((target) => target !== 'web' && target !== 'macos')) {
+      throw new Error('--content-size is supported on web and macOS')
+    }
+    contentSize = { width, height }
+  }
+
   return {
     command,
+    contentSize,
     case: resolve(positionals[1]),
     targets,
     device: values.device,
@@ -100,7 +116,7 @@ export async function main(argv = process.argv.slice(2)) {
 
   if (args.command === 'help') {
     process.stdout.write(
-      'Usage: bun run probe doctor\n       bun run probe run <case.ts|case.tsrx> [--target web|ios|android|macos|linux]\n       bun run probe run <case> --targets web,ios,android,macos,linux\nOptions: --watch --fresh-process --no-utilities --device ID --ios-device ID --android-device ID\n         --deps package,package --resources DIR --timeout MS --startup-timeout MS --verbose\n         --record-evidence (maintained signals case on a clean checkout)\n',
+      'Usage: bun run probe doctor\n       bun run probe run <case.ts|case.tsrx> [--target web|ios|android|macos|linux]\n       bun run probe run <case> --targets web,ios,android,macos,linux\nOptions: --watch --fresh-process --no-utilities --device ID --ios-device ID --android-device ID\n         --deps package,package --resources DIR --content-size WIDTHxHEIGHT --timeout MS --startup-timeout MS --verbose\n         --record-evidence (maintained signals case on a clean checkout)\n',
     )
 
     return

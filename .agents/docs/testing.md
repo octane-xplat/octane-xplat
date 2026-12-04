@@ -465,3 +465,13 @@ substitute for GJS/native GTK evidence. Four independent fixture results
 preserve failures while allowing later layout groups to run. Keep native
 artifacts and source identity explicit; source-checkout checks with reused
 native SDKs do not establish a fresh installed consumer or painted-pixel parity.
+
+## Web–macOS layout comparison
+
+Run the shared stacked-container fixture through both real hosts and compare its versioned measurements. This local check requires Chromium and the macOS host toolchain. It produces JSON only.
+
+```sh
+bun run turbo run test:layout:parity --filter=@octane-xplat/ui
+```
+
+The fixture uses the app-facing measurement API from [the platform guide](../../docs/packages/package-platform.md#measure-and-compare-web-and-macos-layouts). The probe's `--content-size WIDTHxHEIGHT` controls the web viewport and the macOS window content area.

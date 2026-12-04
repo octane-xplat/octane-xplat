@@ -25,6 +25,20 @@
 						"./types/generated/testing.mobile.d.ts"
 					]
 				},
+				"./layout-testing": {
+					"source": "src/layout-testing.ts",
+					"runtime": [
+						"./src/layout-testing.macos.ts",
+						"./src/layout-testing.ts",
+						"./src/layout-testing.web.ts"
+					],
+					"types": [
+						"./types/generated/layout-testing.d.ts"
+					]
+				},
+				"./layout-comparison": {
+					"source": "src/layout-comparison.ts"
+				},
 				"./motion-clock": {
 					"source": "src/motion-clock.ts",
 					"runtime": [

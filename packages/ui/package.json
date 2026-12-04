@@ -184,6 +184,7 @@
 		"test:gestures:native": "vitest run --config vitest.native.config.mts src/gestures",
 		"bench:render": "vitest run --config vitest.bench.config.mts",
 		"test:packed:drawer": "node tests/drawer-packed-consumer.mts",
+		"test:layout:parity": "node tests/layout-parity.mts",
 		"test:layout:web": "node tests/layout-defaults.mts web",
 		"test:layout:ios": "node tests/layout-defaults.mts ios",
 		"test:layout:android": "node tests/layout-defaults.mts android",

@@ -137,3 +137,33 @@ export function PreviewPanel(props: { children?: unknown }) {
   return <ReadinessScope label="Preview">{props.children}</ReadinessScope>
 }
 ```
+
+## Measure and compare web and macOS layouts
+
+Use the same measurement call inside a running browser page or native macOS app. Wait for the screen and its fonts to load first. Use a mounted DOM element as the web root and the app mount's `contentView` on macOS. Each target name points to a CSS selector on web or a rendered View `id` on macOS.
+
+```ts
+import { createLayoutSurface, measureLayout } from '@octane-xplat/platform/layout-testing'
+
+export function measureComposer(root: unknown, target: 'web' | 'macos', revision: string, build: string) {
+  return measureLayout(createLayoutSurface(root), {
+    scenario: 'workspace.empty',
+    checkpoint: 'initial',
+    fixture: 'empty-workspace-light-v1',
+    source: { revision, build },
+    contentSize: { width: 1100, height: 760 },
+    targets: { composer: target === 'web' ? '#composer' : 'composer' },
+    facets: ['frame'],
+  })
+}
+```
+
+Save each result as JSON and compare the files from your test script. In this example, each side of the composer's frame can differ by up to one logical unit. The comparison reports `incomplete` when a required measurement is missing or the content sizes differ. Frame measurements describe layout bounds and produce no images.
+
+```ts
+import { compareLayout } from '@octane-xplat/platform/layout-comparison'
+
+export function checkComposer(web: unknown, macos: unknown) {
+  return compareLayout(web, macos, { composer: { frame: { tolerance: 1 } } })
+}
+```

@@ -54,6 +54,7 @@ export async function executeCase(
   const context = {
     target: options.target,
     host: adapter.host,
+    runId: options.runId,
     mount: guard((Component, props = {}) => adapter.mount(Component, props)),
     find: guard((id) => adapter.find(id)),
     press: guard((id) => adapter.press(id)),

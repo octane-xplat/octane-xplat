@@ -21,7 +21,9 @@ renderer.__installDevelopmentModules({
   '@octane-xplat/macos-appkit': renderer,
 })
 
+const contentSize = JSON.parse(process.env.OCTANE_PROBE_CONTENT_SIZE ?? 'null')
 const appKit = createAppKitWindow({
+  size: contentSize ?? undefined,
   title: 'Octane macOS spike',
   terminateAfterLastWindowClosed: true,
   rootOptions: harnessFontOptions,
@@ -50,7 +52,9 @@ function adapter() {
       root?.unmount()
       root = renderer.createMacOSRoot(appKit.contentView, harnessFontOptions)
       root.render(Component, { ...props, parentWindow: appKit.window })
-      fitWindowToContent(appKit.window)
+      if (!contentSize) {
+        fitWindowToContent(appKit.window)
+      }
     },
     find,
     press(id) {

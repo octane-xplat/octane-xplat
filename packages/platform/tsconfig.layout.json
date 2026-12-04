@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.types.json",
+  "compilerOptions": {
+    "isolatedDeclarations": false,
+    "emitDeclarationOnly": false,
+    "declaration": false,
+    "outDir": "dist",
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["src/layout-comparison.ts"]
+}

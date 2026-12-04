@@ -398,6 +398,7 @@ export async function runTarget(target, args, onResult, signal) {
             NODE_ENV: 'development',
             OCTANE_MACOS_EXTERNAL_RUNLOOP: '1',
             OCTANE_MACOS_AUTOMATION: '1',
+            OCTANE_PROBE_CONTENT_SIZE: JSON.stringify(args.contentSize ?? null),
             OCTANE_MACOS_DEV_BUNDLE: join(project.root, 'dist/case.cjs'),
           },
         },
@@ -480,7 +481,7 @@ export async function runTarget(target, args, onResult, signal) {
           args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
         })
 
-        page = await browser.newPage()
+        page = await browser.newPage({ viewport: args.contentSize })
         page.on('pageerror', fail)
         page.on('response', async (response) => {
           if (response.status() >= 400) {
@@ -549,7 +550,7 @@ export async function runTarget(target, args, onResult, signal) {
             const { chromium } = await importFrom(appFor('web'), 'playwright')
 
             browser = await chromium.launch()
-            page = await browser.newPage()
+            page = await browser.newPage({ viewport: args.contentSize })
             page.on('pageerror', fail)
           }
         }

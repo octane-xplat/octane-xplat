@@ -108,6 +108,7 @@
 			"cache": false,
 			"passThroughEnv": ["XPLAT_DOCS_MODEL_CACHE"]
 		},
+		"test:layout:parity": { "dependsOn": ["^typegen", "^build", "@octane-xplat/bamboo#typegen"], "cache": false },
 		"test:intl": {
 			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/intl-test-utils.mts"],
 			"dependsOn": ["typegen", "^typegen", "^build"],
