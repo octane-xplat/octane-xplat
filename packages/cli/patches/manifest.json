@@ -5,8 +5,16 @@
 			"specifier": "octane@0.28.0",
 			"file": "octane@0.28.0.patch",
 			"scope": "runtime",
-			"why": "Keeps per-instance signal ownership, declaring-owner fallback, and shared useSignal$ dispatch on universal renderers. Reuses Octane 0.28's host document and component read collector, with a fallback for universal scopes outside the collector. Preserves nested imperative-ref arrays and partial-attachment cleanup, keyed ownership through transparent root slots, scope-or-block ref attachment, HMR slot and wrapper fixes, and event work queued during a native commit. The macos typecheck projects Octane's universal brand onto module-level TSRX templates so the public AppKit root can render them directly.",
-			"dropWhen": "Remove the signal hunks when upstream tracks reads in all required universal scopes, resolves declarations through owner ancestry, and supports shared local hooks. Remove the event hunks when uncaught events reach the root reporter and native callbacks preserve work queued during a commit. Remove the ref and key hunks when upstream handles nested imperative refs with partial-attachment cleanup, preserves keys through transparent root slots, and attaches refs through both Blocks and Scopes. Remove the HMR hunks when upstream handles incompatible hook signatures and invokes the current wrapper revision in place. Remove the type-only brand projection once Volar represents the branded components produced by the universal compiler."
+			"why": "Keeps per-instance signal ownership, declaring-owner fallback, and shared useSignal$ dispatch on universal renderers. Reuses Octane 0.28's host document and component read collector, with a fallback for universal scopes outside the collector. Preserves nested imperative-ref arrays and partial-attachment cleanup, keyed ownership through transparent root slots, scope-or-block ref attachment, HMR slot and wrapper fixes, and event work queued during a native commit. The macos typecheck projects Octane's universal brand onto module-level TSRX templates so the public AppKit root can render them directly. Also applies raw dependency noExternal rules only to an existing Vite SSR environment so browser and named Worker builds do not register an extra SSR environment.",
+			"dropWhen": "Remove the signal hunks when upstream tracks reads in all required universal scopes, resolves declarations through owner ancestry, and supports shared local hooks. Remove the event hunks when uncaught events reach the root reporter and native callbacks preserve work queued during a commit. Remove the ref and key hunks when upstream handles nested imperative refs with partial-attachment cleanup, preserves keys through transparent root slots, and attaches refs through both Blocks and Scopes. Remove the HMR hunks when upstream handles incompatible hook signatures and invokes the current wrapper revision in place. Remove the type-only brand projection once Volar represents the branded components produced by the universal compiler. Drop the Vite SSR configuration hunk when the Octane release includes octanejs/octane#3274."
+		},
+		{
+			"specifier": "@octanejs/vite-plugin@0.7.3",
+			"file": "@octanejs__vite-plugin@0.7.3.patch",
+			"upstreamPR": "https://github.com/octanejs/octane/pull/3274",
+			"scope": "toolchain",
+			"why": "Apply the app plugin’s SSR dependency rules only to an existing Vite SSR environment. This complements the compiler patch in octane@0.28.0.",
+			"dropWhen": "A published @octanejs/vite-plugin release includes octanejs/octane#3274."
 		},
 		{
 			"specifier": "@nativescript/core@9.1.4",

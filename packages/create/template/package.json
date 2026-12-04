@@ -144,6 +144,7 @@
 	"packageManager": "bun@1.4.4",
 	"patchedDependencies": {
 		"octane@0.28.0": "patches/octane@0.28.0.patch",
+		"@octanejs/vite-plugin@0.7.3": "patches/@octanejs__vite-plugin@0.7.3.patch",
 		"@nativescript/core@9.1.4": "patches/@nativescript__core@9.1.4.patch",
 		"@octane-xplat/nativescript-mason-core@1.0.0-beta.15": "patches/@octane-xplat__nativescript-mason-core@1.0.0-beta.15.patch",
 		"css@3.0.0": "patches/css@3.0.0.patch",

@@ -30,6 +30,19 @@ Check the record when upgrading the upstream dependency. Update its status
 when the limitation changes, and keep historical evidence distinguishable
 from current behavior.
 
+## Octane Vite plugins register an unused SSR environment
+
+`octane@0.28.0` and `@octanejs/vite-plugin@0.7.3` both set top-level
+`ssr.noExternal`. Vite registers an `ssr` environment even when a custom
+builder schedules only the browser client and a named Worker. Bamboo CSS can
+warn that the stylesheet was pruned against an incomplete run.
+
+Xplat backports [Octane PR #3274](https://github.com/octanejs/octane/pull/3274)
+for both packages. The patches apply the dependency rules only to an existing
+`ssr` environment. Apps that supply their own top-level SSR dependency options
+must scope those options as well. Remove these hunks on versions that ship the
+upstream fix.
+
 ## Octane DOM: customizable select nesting diagnostics
 
 Octane 0.23.2 reports `<select><div>…</div></select>` and
