@@ -1,6 +1,6 @@
 {
 	"name": "@octane-xplat/thinking-orbs",
-	"version": "0.21.0",
+	"version": "0.22.0",
 	"description": "Animated dotted status indicators for Octane Xplat",
 	"type": "module",
 	"license": "MIT",
