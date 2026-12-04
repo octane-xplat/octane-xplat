@@ -6,6 +6,42 @@ in the [changelog](CHANGELOG.md).
 Earlier fixes remain in the original [combined changelog](CHANGELOG.md) and
 [tsrx-typegen changelog](packages/tsrx-typegen/CHANGELOG.md).
 
+## [Octane Xplat 0.22.0](https://github.com/octane-xplat/octane-xplat/releases/tag/v0.22.0) - 2026-12-04
+
+### Keep hue steady while dragging in the color grid
+
+Dragging in the color grid changes saturation and brightness while keeping the hue slider steady, even near gray or black.
+
+See [color controls](https://octane-xplat.goddardai.org/components#color-controls).
+
+### Release external DevTools when its launcher exits
+
+The DevTools host now shuts down when the tool that launched it exits, even if another process still holds the input pipe open. If a dev session already holds the app's lock, a new start reports the lock path and the last recorded owner's command and PID when available.
+
+[Host a DevTools backend](https://octane-xplat.goddardai.org/package-devtools#host-a-backend-from-another-development-tool)
+
+### Show single-edge borders on macOS
+
+AppKit now applies single-edge CSS shorthands such as `border-top: 0.5px solid #ebecec`. You can mix them with individual width, style, and color declarations in the same stylesheet. See [AppKit borders](https://octane-xplat.goddardai.org/styling#appkit-borders).
+
+### Size text and multiline inputs correctly on macOS
+
+Shared Text now uses explicit line height for plain and formatted text on macOS. Wrapped text grows or shrinks when its content changes at the same width. TextArea keeps its requested rows, includes padding when only the tokens stylesheet is loaded, and refits wrapped content when its width changes.
+
+[Text](https://octane-xplat.goddardai.org/components#text) · [Multiline inputs](https://octane-xplat.goddardai.org/components#inputs)
+
+### Align short scroll content at the top on macOS
+
+Content shorter than its `ScrollableArea` viewport now starts at the top on macOS. Previously, the empty space appeared above the content.
+
+[Scrolling components](https://octane-xplat.goddardai.org/components#scrolling)
+
+### Keep Tab navigation working when a tooltip closes
+
+On the web, Tab and Shift+Tab move focus to the next or previous control when a tooltip is visible. Closing the tooltip leaves focus where the keyboard moved it.
+
+See [overlay components](https://octane-xplat.goddardai.org/components#overlays).
+
 ## [tsrx-typegen 0.6.2](https://github.com/octane-xplat/octane-xplat/releases/tag/tsrx-typegen-v0.6.2) - 2026-11-24
 
 ### Check libraries packed with pnpm
