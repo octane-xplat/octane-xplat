@@ -381,8 +381,11 @@ Chromium and native hosts. It checks SafeArea block flow and class/style flex
 overrides, measures narrow page/card/text/control bounds,
 scrolls the real viewport through its portable handle, and preserves intentional
 wide content with inline/both-axis scrolling. Content slots also check inline
-dialog close/reopen and list resizing without replacing child hosts. Standalone
-fixtures remain available for diagnosis. It runs outside the PR gate:
+dialog close/reopen and list resizing without replacing child hosts. The macOS
+suite observes a viewport and its growing document with two `useMeasure$`
+calls, checks that the measurements agree with the native scroll range, and
+compares the document position after a programmatic scroll. Standalone
+fixtures remain available for diagnosis. The suite runs outside the PR gate:
 
 ```sh
 bun run turbo run test:layout:web --filter=@octane-xplat/ui

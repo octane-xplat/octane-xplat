@@ -1,6 +1,6 @@
 import { derived$ } from 'octane/signals'
 import { useSignal$ } from 'octane/signals/client'
-import { useCallback, useLayoutEffect, useRef } from 'octane'
+import { useCallback, useId, useLayoutEffect, useRef } from 'octane'
 import type { MeasureBounds, MeasureResult, UseMeasureOptions } from '../../props'
 import { readBounds } from './measure-bounds.macos'
 
@@ -9,6 +9,7 @@ import { readBounds } from './measure-bounds.macos'
  *  observers on rebind/unmount. */
 export function useMeasure$(options: UseMeasureOptions = {}): MeasureResult {
   const bounds$ = useSignal$<MeasureBounds | null>(null)
+  const id = useId()
   const detach = useRef<(() => void) | null>(null)
   const pendingClear = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const disposed = useRef(false)
@@ -116,5 +117,7 @@ export function useMeasure$(options: UseMeasureOptions = {}): MeasureResult {
     }
   }, [])
 
-  return { ref, bounds$: derived$(() => bounds$.get()) }
+  // Octane's universal compiler does not include the custom-hook call path
+  // in derived declaration keys. Give each measurement its own cell.
+  return { ref, bounds$: derived$(() => bounds$.get(), { key: `xplat-measure:${id}` }) }
 }

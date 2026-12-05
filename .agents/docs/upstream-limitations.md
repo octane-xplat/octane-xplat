@@ -30,6 +30,23 @@ Check the record when upgrading the upstream dependency. Update its status
 when the limitation changes, and keep historical evidence distinguishable
 from current behavior.
 
+## Octane universal signal identity in repeated custom hooks
+
+Octane 0.28.0 emits custom-hook call sites for signal declarations on DOM
+and server targets. In the universal output used by AppKit, two calls to
+`useMeasure$` in one component allocate separate writable hook signals but
+resolve the read-only `derived$` declarations to the same cell. Each
+declaration supplies a different source signal. The shared cell is invalidated
+by the changing source on every render and schedules the reader again. A
+background AppKit control still hit Octane's render limit when both hooks
+published once from their refs and registered zero measurement notifications.
+
+The macOS leaf supplies a stable key from `useId()` for each read-only
+declaration. Keep this key until universal compiler output provides distinct
+declaration identities for repeated custom-hook calls and the
+[two-observer regression](../../packages/ui/tests/fixtures/page-layout/measure-scroll.tsrx)
+passes without it. See Octane's [signal ownership guide](https://raw.githubusercontent.com/octanejs/octane/refs/heads/main/docs/signals.md).
+
 ## Octane Vite plugins register an unused SSR environment
 
 `octane@0.28.0` and `@octanejs/vite-plugin@0.7.3` both set top-level
