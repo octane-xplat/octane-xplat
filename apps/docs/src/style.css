@@ -860,6 +860,7 @@ body {
 	width: 100%;
 	min-width: 0;
 	max-width: 933px;
+	overflow-x: clip;
 	margin: 0 auto;
 	transition: opacity 200ms ease;
 }
@@ -1150,11 +1151,13 @@ body {
 /* ---------- doc typography ---------- */
 
 .doc {
+	--doc-inline-inset: 81px;
 	box-sizing: border-box;
 	width: 100%;
 	min-width: 0;
 	overflow-wrap: anywhere;
-	padding: 40px 81px 72px;
+	padding-block: 40px 72px;
+	padding-inline: var(--doc-inline-inset);
 	max-width: 933px;
 	margin-left: auto;
 	margin-right: auto;
@@ -1684,14 +1687,14 @@ body {
 	margin-bottom: 20px;
 }
 
-/* Let tables span the card while keeping horizontal scrolling on the table. */
+/* The table scrollport meets the page edges while the first column starts at the text inset. */
 .table-block {
 	position: relative;
 	max-width: none;
 	min-width: 0;
 	margin-top: 16px;
 	margin-bottom: 12px;
-	margin-right: -63px;
+	margin-inline: calc(-1 * var(--doc-inline-inset));
 	--table-fade: var(--doc-bg);
 }
 
@@ -1738,9 +1741,13 @@ body {
 	overflow: visible;
 }
 
+.table-scroll > .vx-scrollable-content {
+	padding-inline-start: var(--doc-inline-inset);
+}
+
 .table-scroll:focus-visible {
 	outline: 2px solid var(--doc-link);
-	outline-offset: 3px;
+	outline-offset: -2px;
 	border-radius: 12px;
 }
 
@@ -1853,15 +1860,12 @@ body {
 	}
 
 	.doc {
-		padding: 32px 32px 64px;
+		--doc-inline-inset: 32px;
+		padding-block: 32px 64px;
 	}
 
 	.orbit {
 		--orbit-inset: 32px;
-	}
-
-	.table-block {
-		margin-right: -32px;
 	}
 
 	.doc-next {
@@ -1969,7 +1973,8 @@ body {
 
 @media (max-width: 720px) {
 	.doc {
-		padding: 20px 20px 64px;
+		--doc-inline-inset: 20px;
+		padding-block: 20px 64px;
 	}
 
 	.doc-page {
@@ -1978,10 +1983,6 @@ body {
 
 	.orbit {
 		--orbit-inset: 20px;
-	}
-
-	.table-block {
-		margin-right: -20px;
 	}
 
 	.doc-next {

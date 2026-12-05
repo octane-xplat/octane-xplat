@@ -71,6 +71,56 @@ try {
             )
           }
 
+          if (path === '/styling' && (width === 320 || width === 1101)) {
+            const viewport = page.getByRole('region', { name: 'Scrollable table' }).first()
+            const bounds = await viewport.evaluate((node) => {
+              const table = node.querySelector('table')!
+              const docPage = node.closest('.doc-page')!
+              const pageBounds = docPage.getBoundingClientRect()
+              const viewportBounds = node.getBoundingClientRect()
+              const extraClips = []
+
+              for (
+                let ancestor = table.parentElement;
+                ancestor && ancestor !== docPage;
+                ancestor = ancestor.parentElement
+              ) {
+                if (ancestor !== node && getComputedStyle(ancestor).overflowX !== 'visible') {
+                  extraClips.push(ancestor.className)
+                }
+              }
+
+              return {
+                leftOffset: viewportBounds.left - pageBounds.left,
+                rightOffset: viewportBounds.right - pageBounds.right,
+                scrollRange: node.scrollWidth - node.clientWidth,
+                extraClips,
+              }
+            })
+            const label = `${engine.name()} ${path} at ${width}px`
+
+            assert.ok(
+              Math.abs(bounds.leftOffset) <= 1 && Math.abs(bounds.rightOffset) <= 1,
+              `${label}: table scrollport doesn't meet the page edges`,
+            )
+            assert.deepEqual(bounds.extraClips, [], `${label}: an inner wrapper clips the table`)
+            assert.ok(bounds.scrollRange > 0, `${label}: the table has no horizontal scroll range`)
+
+            await viewport.hover()
+            await page.mouse.wheel(80, 0)
+            await page.waitForFunction((node) => node.scrollLeft > 0, await viewport.elementHandle())
+            const lastColumnOffset = await viewport.evaluate((node) => {
+              node.scrollLeft = node.scrollWidth
+
+              return (
+                node.querySelector('table')!.getBoundingClientRect().right -
+                node.closest('.doc-page')!.getBoundingClientRect().right
+              )
+            })
+
+            assert.ok(Math.abs(lastColumnOffset) <= 1, `${label}: scrolling cannot reach the last column`)
+          }
+
           const handheld = width <= 1100
 
           assert.equal(await page.locator('.mobile-header').isVisible(), handheld)
