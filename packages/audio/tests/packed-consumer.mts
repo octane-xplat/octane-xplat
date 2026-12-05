@@ -129,6 +129,17 @@ void badTrack
 
 consumers.macos = consumers.web
 
+const clipConsumer = `
+import { createAudioClipPlayer, type AudioClip, type AudioClipPlayer } from '@octane-xplat/audio'
+
+const clipPlayer: AudioClipPlayer = createAudioClipPlayer()
+const clip: AudioClip = { kind: 'pcm', samples: new Float32Array(24000), sampleRate: 24000 }
+const outcome: Promise<'ended' | 'stopped'> = clipPlayer.play(clip)
+void outcome
+clipPlayer.stop()
+void clipPlayer.dispose()
+`
+
 const macosGuide = readFileSync(
   new URL('../../../docs/platform/media-services.md', import.meta.url),
   'utf8',
@@ -191,7 +202,7 @@ function typecheck(packagePath, target, mode, exportMapIndex) {
     JSON.stringify({ name: `consumer-${exportMapIndex}-${target}-${mode.name}`, type: 'module' }),
   )
 
-  writeFileSync(join(consumerRoot, 'consumer.ts'), consumers[target])
+  writeFileSync(join(consumerRoot, 'consumer.ts'), consumers[target] + clipConsumer)
   for (const [name, contents] of Object.entries(extraFiles)) {
     writeFileSync(join(consumerRoot, name), contents)
   }

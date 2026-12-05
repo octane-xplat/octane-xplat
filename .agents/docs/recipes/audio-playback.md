@@ -8,7 +8,8 @@ Related APIs: `@octane-xplat/audio`, `createAudioPlayer`, `AudioPlayer`, `AudioC
 
 A scaffolded app that needs a local or remote audio queue, progress, transport
 controls, and capability-based background playback, system controls, and
-interruption handling.
+interruption handling. For generated audio clips on web or macOS, start with
+the [in-memory playback guide](../../../docs/packages/package-audio.md#play-audio-generated-by-your-app).
 
 ## Requirements
 

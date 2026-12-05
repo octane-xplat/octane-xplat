@@ -101,3 +101,26 @@ export interface AudioPlayer {
 
 /** Create an independent player on web/iOS/macOS; Android owns one app playback service. */
 export declare function createAudioPlayer(): AudioPlayer
+
+/** A complete encoded audio clip, or mono floating-point PCM at the given rate in Hz. */
+export type AudioClip =
+  | { kind: 'encoded'; bytes: Uint8Array }
+  | { kind: 'pcm'; samples: Float32Array; sampleRate: number }
+
+/** One active in-memory clip on web or AppKit. */
+export interface AudioClipPlayer {
+  /** Open output. On web, call from a user gesture before awaiting the clip. */
+  unlock(): Promise<void>
+  /**
+   * Copy and play a complete clip, replacing the current play. Resolves 'ended'
+   * on natural completion or 'stopped' on cancellation. Playback errors reject.
+   * PCM uses finite samples and an integer sample rate between 8000 and 96000 Hz.
+   */
+  play(clip: AudioClip): Promise<'ended' | 'stopped'>
+  /** Stop pending or active playback. Safe to repeat. */
+  stop(): void
+  /** Stop playback, retire pending unlocks and release output. Safe to repeat. */
+  dispose(): Promise<void>
+}
+
+export declare function createAudioClipPlayer(): AudioClipPlayer

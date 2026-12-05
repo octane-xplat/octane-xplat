@@ -219,6 +219,9 @@ export async function prepareAppKitEffect(source: string) {
 
 ## Long-form audio
 
+Use the [in-memory audio guide](../packages/package-audio.md#play-audio-generated-by-your-app)
+for playing audio bytes or samples from an asynchronous job on web or macOS.
+
 Create an owner with `createAudioPlayer()`, then await
 `player.setQueue([{ id: 'sample', source: yourAudioUrl, title: 'Sample' }])`.
 `source` is a local path or remote URL reachable by that target. Subscribe with
