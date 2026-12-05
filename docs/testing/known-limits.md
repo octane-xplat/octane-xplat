@@ -96,6 +96,33 @@ behavior remain unqualified. Actual networking, callback threading, cancellation
 responsiveness and pixels remain unqualified. Public image-cache controls and
 engine-specific features remain missing; see [AppKit image loading](../app/components.md#image-loading-on-appkit).
 
+### Parse links in shared code
+
+AppKit provides `URL` and `URLSearchParams`, including the static methods
+`URL.parse()` and `URL.canParse()`. If your shared code also runs on older
+hosts, use `new URL()` inside `try/catch`. For example, this helper accepts
+absolute HTTP and HTTPS links without embedded credentials and applies your
+app's length limit after trimming whitespace.
+
+```ts
+function parseSourceLink(value: string, maxLength: number): URL | null {
+  const input = value.trim()
+  if (input.length > maxLength) return null
+
+  try {
+    const url = new URL(input)
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+    if (url.username || url.password) return null
+    return url
+  } catch {
+    return null
+  }
+}
+
+const link = parseSourceLink(' https://example.test/items/42 ', 2048)
+// link?.href is 'https://example.test/items/42'.
+```
+
 ## Where the real OS widgets live
 
 The shared UI surface aims for consistent behavior on its supported targets — self-drawn

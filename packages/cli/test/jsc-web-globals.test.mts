@@ -94,3 +94,27 @@ test('AppKit bootstrap installs a URL constructor over the native metadata const
   assert.deepEqual(Array.from(callback.searchParams.getAll('code')), ['a', 'b'])
   assert.equal(new context.URLSearchParams('q=a+b').get('q'), 'a b')
 })
+
+test('AppKit bootstrap installs URL.parse and URL.canParse on the host constructor', () => {
+  const context = vm.createContext({ URL: 2 })
+
+  vm.runInContext(source, context)
+
+  const { URL } = context
+  const base = 'https://example.test/items/'
+  const absolute = 'https://example.test/items/42'
+  const parsed = URL.parse(absolute)
+
+  assert.ok(parsed instanceof URL)
+  assert.equal(parsed.href, absolute)
+  assert.equal(URL.parse('42', base)?.href, absolute)
+  assert.equal(URL.canParse(absolute), true)
+  assert.equal(URL.canParse('42', base), true)
+
+  assert.equal(URL.parse('https://[::1'), null)
+  assert.equal(URL.parse('42'), null)
+  assert.equal(URL.parse(absolute, 'invalid base'), null)
+  assert.equal(URL.canParse('https://[::1'), false)
+  assert.equal(URL.canParse('42'), false)
+  assert.equal(URL.canParse(absolute, 'invalid base'), false)
+})

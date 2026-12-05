@@ -63,6 +63,13 @@ skips activation in this mode. AppKit still controls native sheet and popover
 placement. See [macOS background testing](../../docs/packages/package-macos-appkit.md#run-a-test-in-the-background)
 for the launcher settings.
 
+The shared dev and packaged bootstrap installs `URL`, `URLSearchParams`, and
+both URL parsing statics from the pinned Core-JS modules before app code.
+Keep the constructor import first in
+[`web-globals.mjs`](../../packages/cli/src/macos/jsc-host/web-globals.mjs) and
+verify the built payload with
+[`jsc-web-globals.test.mts`](../../packages/cli/test/jsc-web-globals.test.mts).
+
 The macOS compiler adapter gives tabs and ListView row renderers portals
 in their declaring Octane tree. Same-count ListView updates rebind visible
 rows in place. An AppKit factory template can own its own root through
@@ -98,7 +105,11 @@ Core bundles load CSS through its tagged stylesheet registry. The CLI's
 NativeScript stylesheet destination replaces the previous bundle's rules,
 including when the new bundle contains no styles. Application-registered
 sheets live under separate tags and keep their relative cascade order on
-replacement. Core font changes use the shared AppKit font resolver.
+replacement. The macOS font provider widens Core 9.1.4's inherited CSS
+`font-weight` converter to accept the numeric CSS range of 1–1000. Keep the
+authored weight through inheritance so the shared AppKit resolver can match
+registered descriptors before falling back to platform weight steps. Core
+still owns the `font` shorthand parser and its separate weight table.
 Text controls support logical start/end alignment and update it when the
 inherited direction changes. The Core view maps its resolved background
 into the AppKit painter for colors, borders, gradients, images and shadows.
