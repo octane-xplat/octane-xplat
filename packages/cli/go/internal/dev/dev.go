@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -288,6 +289,10 @@ func Command(parent context.Context, values map[string]any) (failure error) {
 	if len(chosen) == 0 {
 		return errors.New("no development targets found")
 	}
+	background := values["background"] == true
+	if background && !slices.ContainsFunc(chosen, func(target devTarget) bool { return target.Kind == "macos" }) {
+		return errors.New("--background requires a macOS development target")
+	}
 	manifest, err := project.Manifest(projectRoot)
 	if err != nil {
 		return err
@@ -416,6 +421,9 @@ func Command(parent context.Context, values map[string]any) (failure error) {
 		}
 		if retain || engine.MacWorker != "" {
 			observation.Environment = append(append([]string{}, observation.Environment...), "XPLAT_TARGET="+engine.Target.Kind)
+			if background && engine.Target.Kind == "macos" {
+				observation.Environment = append(observation.Environment, "OCTANE_MACOS_BACKGROUND=1")
+			}
 		}
 		runCtx = project.WithExecution(runCtx, observation)
 		runCtx = withDevSinks(runCtx, devSinks{

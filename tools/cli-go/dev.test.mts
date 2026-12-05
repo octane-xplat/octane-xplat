@@ -211,6 +211,20 @@ test('all engines preflight before route generation or session creation', () => 
   assert.doesNotMatch(result.stdout, /session sess_/)
 })
 
+test('main dev rejects --background without a macOS target', () => {
+  const f = fixture({ installed: false })
+  const result = spawnSync(binary, ['dev', 'web', '--background'], {
+    cwd: f.app,
+    env: f.env,
+    encoding: 'utf8',
+    timeout: 15000,
+  })
+
+  assert.equal(result.status, 1, result.stdout + result.stderr)
+  assert.match(result.stderr, /--background requires a macOS development target/)
+  assert.doesNotMatch(result.stdout, /session sess_/)
+})
+
 test(
   'main dev retains the first target failure after a later successful target exit',
   { skip: process.platform === 'win32' },
@@ -427,15 +441,16 @@ test(
         )
       }
 
+      const background = mode === 'cancel'
       put(
         f.app,
         'main.js',
-        `import '@nativescript/macos-node-api';import {registerDevAction} from './dev-actions-registry';registerDevAction({id:'fixture.macos.read',title:'Read macOS app',description:'Observe app fixture',effects:{summary:'Read only'},result:{fields:{value:{type:'integer'}}},run:()=>({value:1})});const app=NSApplication.sharedApplication;app.setActivationPolicy(2);console.log('GO_DEV_APP_INITIALIZED');${mode === 'exit' ? 'setTimeout(()=>app.terminate(null),300)' : mode === 'abort' ? 'setTimeout(()=>abort(),1500)' : 'setInterval(()=>{},1000)'}`,
+        `import '@nativescript/macos-node-api';import {registerDevAction} from './dev-actions-registry';if(process.env.OCTANE_MACOS_BACKGROUND!=='${background ? '1' : '0'}')throw new Error('Unexpected macOS launch mode');registerDevAction({id:'fixture.macos.read',title:'Read macOS app',description:'Observe app fixture',effects:{summary:'Read only'},result:{fields:{value:{type:'integer'}}},run:()=>({value:1})});const app=NSApplication.sharedApplication;app.setActivationPolicy(2);console.log('GO_DEV_APP_INITIALIZED');${mode === 'exit' ? 'setTimeout(()=>app.terminate(null),300)' : mode === 'abort' ? 'setTimeout(()=>abort(),1500)' : 'setInterval(()=>{},1000)'}`,
       )
 
-      const child = spawn(binary, ['dev', 'macos'], {
+      const child = spawn(binary, ['dev', 'macos', ...(background ? ['--background'] : [])], {
         cwd: f.app,
-        env: active.env,
+        env: { ...active.env, OCTANE_MACOS_BACKGROUND: '0' },
         stdio: ['ignore', 'pipe', 'pipe'],
       })
 

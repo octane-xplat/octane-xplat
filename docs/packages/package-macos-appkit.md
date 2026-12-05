@@ -467,21 +467,32 @@ environment variable is required — and `xplat build` copies it into
 
 ### Run a test in the background
 
-The macOS smoke, parity, and probe runners automatically open the main app
-window off-screen without taking focus. For a separate test script, set
-`OCTANE_MACOS_BACKGROUND=1` when you start the app. AppKit still controls where
-native sheets and popovers appear.
+From your app directory, use `--background` to open the main window off-screen
+without taking focus. The development command stays attached to your terminal,
+so use Ctrl+C to stop it.
 
 ```sh
-OCTANE_MACOS_BACKGROUND=1 bun run xplat dev macos
+bun run xplat dev macos --background
 ```
+
+The macOS smoke, parity, and probe runners already enable this mode. AppKit
+still controls where native sheets and popovers appear.
 
 Use the app's test commands or a capture tool that targets the window by ID.
 [Apple's guide to single-window capture](https://developer.apple.com/videos/play/wwdc2022/10155/)
 shows how ScreenCaptureKit captures off-screen windows.
 
-Use `OCTANE_MACOS_BACKGROUND=0` when your test needs the app's window on the
-desktop for mouse or keyboard input. Launches without automation open normally.
+For a built app, set `OCTANE_MACOS_BACKGROUND=1` when you start the executable
+inside the `.app` bundle.
+
+```sh
+OCTANE_MACOS_BACKGROUND=1 "/Applications/YourApp.app/Contents/MacOS/YourApp"
+```
+
+Launches without background mode or automation open on the desktop. Set
+`OCTANE_MACOS_BACKGROUND=0` in a test launcher that otherwise defaults to
+background mode and needs mouse or keyboard input. An explicit
+`--background` still enables the mode.
 
 ```sh
 OCTANE_MACOS_BACKGROUND=0 bun run xplat dev macos

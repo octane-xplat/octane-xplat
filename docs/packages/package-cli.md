@@ -28,6 +28,7 @@ bun add -D @octane-xplat/cli
 ```sh
 bun run xplat dev          # pick available targets
 bun run xplat dev macos    # single-target shorthand (kind or device id)
+bun run xplat dev macos --background # open the macOS window off-screen
 bun run xplat dev ios --emulator # select an available iOS simulator
 bun run xplat dev android --emulator # select a running Android emulator
 bun run xplat add ios      # enable a platform skipped at create time
