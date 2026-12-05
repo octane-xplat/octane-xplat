@@ -46,6 +46,11 @@
 			"cache": false,
 			"passThroughEnv": ["GODDARD_*"]
 		},
+		"test:layout:insets:macos": {
+			"dependsOn": ["typegen", "^typegen", "^build"],
+			"cache": false,
+			"passThroughEnv": ["GODDARD_*", "XPLAT_MACOS_DEV_SIGNING_IDENTITY"]
+		},
 		"test:layout:sticky-footer": {
 			"dependsOn": ["typegen", "^typegen", "^build", "@octane-xplat/bamboo#typegen"],
 			"cache": false,

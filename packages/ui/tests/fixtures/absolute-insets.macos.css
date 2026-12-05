@@ -1,0 +1,9 @@
+.qa-right-child-stylesheet {
+  position: absolute;
+  right: 6px;
+  top: 0;
+  bottom: 0;
+  width: 32px;
+  display: flex;
+  flex-direction: column;
+}

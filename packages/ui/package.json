@@ -191,6 +191,7 @@
 		"test:layout:ios": "node tests/layout-defaults.mts ios",
 		"test:layout:android": "node tests/layout-defaults.mts android",
 		"test:layout:macos": "node tests/layout-defaults.mts macos",
+		"test:layout:insets:macos": "OCTANE_MACOS_BACKGROUND=1 node ../../tools/probe/cli.ts run tests/fixtures/absolute-insets.macos.tsrx --target macos --content-size 640x120 --no-utilities",
 		"test:smooth-corners:web": "node tests/smooth-corners/e2e/overflow.web.mts",
 		"test:smooth-corners:packed:web": "node tests/smooth-corners/packed.web.mts",
 		"test:smooth-corners:android": "node tests/smooth-corners/run-native.mts android",

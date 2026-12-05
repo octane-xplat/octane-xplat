@@ -137,6 +137,16 @@ with Core so imported and runtime-registered styles expand in declaration
 order before the cascade. Keep the [provider regression](../../packages/macos-appkit/test/fixtures/nativescript-provider.macos.tsx)
 when upgrading Core and remove the registrations if Core supplies equivalent
 expansion. Bundled and registered CSS both normalize `px` to `dip`.
+The Core provider's Mason adapter accepts `dip` strings as point lengths.
+Custom inset properties such as `right` can reach Mason as strings, while
+Core properties such as `width` can already arrive as parsed lengths. The
+[absolute inset regression](../../packages/ui/tests/fixtures/absolute-insets.macos.tsrx)
+compares stylesheet and inline geometry in background AppKit:
+
+```sh
+bun run turbo run test:layout:insets:macos --filter=@octane-xplat/ui
+```
+
 The AppKit measurement hook defers clearing its bounds when a ref receives
 null. A replacement callback can rebind the same view during the commit.
 Publishing null and then the same rectangle in one commit keeps the bounds

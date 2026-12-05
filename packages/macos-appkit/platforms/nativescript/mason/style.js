@@ -68,8 +68,10 @@ function autoDim(value) {
         if (percent) {
             return [2, Number(percent[1]) / 100];
         }
-        const points = Number(text.replace(/px$/, ''));
-        return Number.isFinite(points) ? [1, points] : undefined;
+        // The native stylesheet pipeline rewrites authored CSS px to dip.
+        const length = text.replace(/(?:px|dip)$/, '');
+        const points = Number(length);
+        return length && Number.isFinite(points) ? [1, points] : undefined;
     }
     return undefined;
 }
@@ -82,10 +84,7 @@ function lenDim(value) {
 }
 export function lengthInPoints(value, basis) {
     if (typeof value === 'string') {
-        value = value.trim().replace(/(?:dip|pt)$/, '');
-        if (!value) {
-            return undefined;
-        }
+        value = value.trim().replace(/pt$/, '');
     }
     const dim = autoDim(value);
     const points = dim?.[0] === 2 ? dim[1] * basis : dim?.[1];
