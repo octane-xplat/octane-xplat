@@ -155,7 +155,10 @@ xplat build --targets macos
 ```
 
 With `OCTANE_MACOS_AUTOMATION=1`, the dev host runs the adapted macOS harness
-sweep through the AppKit renderer's debug interface. It reports route and
+sweep through the AppKit renderer's debug interface, and the host opens its
+main window off-screen without taking focus. Set `OCTANE_MACOS_BACKGROUND=0`
+for a run that needs the foreground window.
+The debug interface reports route and
 interaction assertions in the process log, and accepts `tap`, `press`,
 `snapshot`, and `parity` commands on stdin. Run
 `bun run --filter @octane-xplat/macos parity` to write AppKit geometry and selected style

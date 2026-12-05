@@ -56,6 +56,13 @@ detaching its native view. Each host installs the window root factory when it
 starts. Window sizing and close behavior stay in `host-windowing.ts`.
 Core mounts its main root inside the AppKit host's pinned content view.
 Replacing the root keeps the existing window, delegate, and size pins.
+AppKit automation keeps ordinary host windows ordered outside the desktop.
+The test window subclass bypasses AppKit's on-screen frame constraint so
+ordering and resizing preserve that placement. The application delegate
+skips activation in this mode. AppKit still controls native sheet and popover
+placement. See [macOS background testing](../../docs/packages/package-macos-appkit.md#run-a-test-in-the-background)
+for the launcher settings.
+
 The macOS compiler adapter gives tabs and ListView row renderers portals
 in their declaring Octane tree. Same-count ListView updates rebind visible
 rows in place. An AppKit factory template can own its own root through

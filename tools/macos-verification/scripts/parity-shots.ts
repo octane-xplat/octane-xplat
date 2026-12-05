@@ -26,7 +26,7 @@ const outDir = join(repoDir, 'parity-report', 'shots', 'macos')
 // inside at least one 420pt viewport shot at a 300pt step.
 const STEP = 300
 
-const host = spawn(xplatCli, ['dev', 'macos'], {
+const host = spawn(xplatCli, ['dev', 'macos', '--app', '@octane-xplat/mobile'], {
   cwd: resolve(appDir, '../../apps/harness'),
   env: {
     ...process.env,

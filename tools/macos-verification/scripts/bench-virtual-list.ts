@@ -35,7 +35,7 @@ if (
 
 function runSample(size, mode) {
   return new Promise((resolveSample, rejectSample) => {
-    const child = spawn(xplatCli, ['dev', 'macos'], {
+    const child = spawn(xplatCli, ['dev', 'macos', '--app', '@octane-xplat/mobile'], {
       cwd: resolve(appRoot, '../../apps/harness'),
       env: {
         ...process.env,

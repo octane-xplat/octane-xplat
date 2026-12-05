@@ -465,6 +465,30 @@ environment variable is required — and `xplat build` copies it into
 
 ## Development bundles
 
+### Run a test in the background
+
+The macOS smoke, parity, and probe runners automatically open the main app
+window off-screen without taking focus. For a separate test script, set
+`OCTANE_MACOS_BACKGROUND=1` when you start the app. AppKit still controls where
+native sheets and popovers appear.
+
+```sh
+OCTANE_MACOS_BACKGROUND=1 bun run xplat dev macos
+```
+
+Use the app's test commands or a capture tool that targets the window by ID.
+[Apple's guide to single-window capture](https://developer.apple.com/videos/play/wwdc2022/10155/)
+shows how ScreenCaptureKit captures off-screen windows.
+
+Use `OCTANE_MACOS_BACKGROUND=0` when your test needs the app's window on the
+desktop for mouse or keyboard input. Launches without automation open normally.
+
+```sh
+OCTANE_MACOS_BACKGROUND=0 bun run xplat dev macos
+```
+
+### Configure hot reload
+
 Call `macos(mode, { packaged: false, hmr: true, entry: 'src/App.macos.tsx' })`
 for the component bundle. It retains renderer and Octane imports so the
 CLI-managed shell can share their live instances across edits. Build the

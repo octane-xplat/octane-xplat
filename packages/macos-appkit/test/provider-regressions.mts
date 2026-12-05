@@ -62,6 +62,7 @@ export async function verifyProviderRegressions(packageRoot: string, directory: 
       env: {
         ...process.env,
         OCTANE_MACOS_AUTOMATION: '1',
+        OCTANE_MACOS_BACKGROUND: '0', // The pointer check posts native mouse events.
         OCTANE_MACOS_EXTERNAL_RUNLOOP: '1',
       },
     },

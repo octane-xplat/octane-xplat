@@ -52,9 +52,12 @@ export class NSPanel extends NSWindow {}
 NSApplication.sharedApplication = {
   effectiveAppearance: {},
   addObserverForKeyPathOptionsContext() {},
-  setActivationPolicy() {},
+  setActivationPolicy(policy) { this.policy = policy },
   activateIgnoringOtherApps() { this.activated = true },
-  finishLaunching() { this.launchingFinished = true },
+  finishLaunching() {
+    this.launchingFinished = true
+    this.delegate.applicationDidFinishLaunching()
+  },
   run() { this.didRun = true },
   stop() {},
   sendEvent() {},
@@ -73,13 +76,22 @@ NSURL.fileURLWithPath = (value) => ({ path: String(value) })
 
 NSWindow.prototype.initWithContentRectStyleMaskBackingDefer = function() { return this }
 NSWindow.prototype.center = function() {}
-NSWindow.prototype.makeKeyAndOrderFront = function() {}
+NSWindow.prototype.makeKeyAndOrderFront = function() { this.ordered = 'key' }
+NSWindow.prototype.orderBack = function() { this.ordered = 'back' }
+NSWindow.prototype.setFrameOrigin = function(origin) { this.origin = origin }
 NSWindow.prototype.orderFront = function() {}
 NSWindow.prototype.close = function() { this.__closed = true }
 NSWindow.prototype.endSheet = function() {}
 NSWindow.prototype.setContentSize = function() {}
 NSWindow.prototype.beginSheetCompletionHandler = function() {}
 NSWindow.prototype.addChildWindowOrdered = function() {}
+
+NSScreen.screens = {
+  count: 2,
+  objectAtIndex: (index) => ({
+    frame: { origin: { x: index * 1280, y: 0 }, size: { width: 1280, height: 800 } },
+  }),
+}
 
 NSView.prototype.initWithFrame = function() {
   this.bounds = { origin: { x: 0, y: 0 }, size: { width: 0, height: 0 } }
@@ -405,6 +417,59 @@ test('createAppKitWindow releases the window and registrations when presentation
   } finally {
     platform.NSWindow.prototype.makeKeyAndOrderFront = originalOrder
     platform.NSWindow.prototype.close = originalClose
+  }
+})
+
+test('AppKit automation keeps windows off the desktop unless foreground is requested', async () => {
+  const automation = process.env.OCTANE_MACOS_AUTOMATION
+  const background = process.env.OCTANE_MACOS_BACKGROUND
+  const externalRunLoop = process.env.OCTANE_MACOS_EXTERNAL_RUNLOOP
+  const app = platform.NSApplication.sharedApplication
+  const wasActivated = app.activated
+
+  process.env.OCTANE_MACOS_AUTOMATION = '1'
+  process.env.OCTANE_MACOS_EXTERNAL_RUNLOOP = '1'
+  delete process.env.OCTANE_MACOS_BACKGROUND
+  app.activated = false
+
+  try {
+    const primary = createAppKitWindow()
+    const hosted = createHostedWindow()
+    app.finishLaunching()
+
+    assert.equal(app.policy, platform.NSApplicationActivationPolicy.Accessory)
+    assert.equal(app.activated, false)
+    for (const window of [primary.window, hosted.window]) {
+      assert.ok('ordered' in window && 'origin' in window)
+      assert.equal(window.ordered, 'back')
+      assert.deepEqual(window.origin, { x: 2561, y: 0 })
+      const frame = { origin: { x: 2561, y: 0 }, size: { width: 640, height: 420 } }
+      assert.equal(window.constrainFrameRectToScreen(frame, null), frame)
+    }
+
+    hosted.close()
+    shared.appDelegate.windowWillClose({ object: primary.window })
+    await primary.windowClosed
+
+    process.env.OCTANE_MACOS_BACKGROUND = '0'
+    const foreground = createAppKitWindow()
+    app.finishLaunching()
+
+    assert.equal(app.policy, platform.NSApplicationActivationPolicy.Regular)
+    assert.equal(app.activated, true)
+    assert.ok('ordered' in foreground.window)
+    assert.equal(foreground.window.ordered, 'key')
+
+    shared.appDelegate.windowWillClose({ object: foreground.window })
+    await foreground.windowClosed
+  } finally {
+    app.activated = wasActivated
+    if (automation === undefined) delete process.env.OCTANE_MACOS_AUTOMATION
+    else process.env.OCTANE_MACOS_AUTOMATION = automation
+    if (background === undefined) delete process.env.OCTANE_MACOS_BACKGROUND
+    else process.env.OCTANE_MACOS_BACKGROUND = background
+    if (externalRunLoop === undefined) delete process.env.OCTANE_MACOS_EXTERNAL_RUNLOOP
+    else process.env.OCTANE_MACOS_EXTERNAL_RUNLOOP = externalRunLoop
   }
 })
 

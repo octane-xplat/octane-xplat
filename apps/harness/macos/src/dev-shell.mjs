@@ -250,5 +250,4 @@ globalThis.__xplatOnInput = (line) => {
 
 reload()
 app.finishLaunching()
-app.activateIgnoringOtherApps(true)
 console.log('[macos] AppKit window ready; Octane HMR is watching src/App.tsx')

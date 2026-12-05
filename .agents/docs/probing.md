@@ -38,6 +38,10 @@ Apple Silicon AppKit/JavaScriptCore host. Linux requires an actual Linux host wi
 GTK 4, WebKit 6, libadwaita, libsecret, and a graphical session. This command
 does not provision machines or substitute macOS WebKit for Linux.
 
+macOS probes open their host window off-screen by default and exercise it
+through programmatic dispatch. Set `OCTANE_MACOS_BACKGROUND=0` before
+`bun run probe` for a probe that needs the desktop window.
+
 Select a device explicitly when more than one is active:
 
 ```sh

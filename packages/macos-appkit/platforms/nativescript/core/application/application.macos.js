@@ -10,7 +10,7 @@ import { layout } from '@nativescript/core/utils';
 import { installNativeScriptHostServices } from '../../../../src/nativescript-host-services';
 import { installNativeScriptStylesheetDelivery } from '../../../../src/nativescript-css.macos';
 import { trackNativeScriptRoot } from '../../../../src/nativescript-roots.macos';
-import { createAppKitWindow } from '../../../../src/host-windowing';
+import { activateAppKitApplication, createAppKitWindow } from '../../../../src/host-windowing';
 export * from '@nativescript/core/application/application-common';
 export * from '@nativescript/core/application/application-interfaces';
 
@@ -209,7 +209,7 @@ class MacOSApplication extends ApplicationCommon {
             return null;
         }
         const appKit = createWindow();
-        const { window, app } = appKit;
+        const { window } = appKit;
         this._macosHandle.window = window;
         this._mountRootView(rootView);
         void appKit.windowClosed.then(() => {
@@ -217,7 +217,7 @@ class MacOSApplication extends ApplicationCommon {
             this._untrackRoot = undefined;
         });
         this._installObservers(window);
-        app.activateIgnoringOtherApps(true);
+        activateAppKitApplication();
         return rootView;
     }
 }

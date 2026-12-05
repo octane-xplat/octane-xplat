@@ -138,7 +138,6 @@ export function runWindowedApp(
 
   if (externalRunLoopMode()) {
     app.finishLaunching()
-    app.activateIgnoringOtherApps(true)
   } else {
     app.run()
   }

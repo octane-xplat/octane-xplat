@@ -131,5 +131,4 @@ globalThis.__xplatOnInput = (line) => {
 
 void appKit.applicationClosed.then(() => globalThis.__xplatStopHost?.())
 appKit.app.finishLaunching()
-appKit.app.activateIgnoringOtherApps(true)
 reload()

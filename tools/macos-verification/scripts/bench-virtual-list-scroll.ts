@@ -26,7 +26,7 @@ if (!Number.isSafeInteger(eventCount) || eventCount < 30 || eventCount > 1000) {
 }
 
 const result = await new Promise((resolveSample, rejectSample) => {
-  const child = spawn(xplatCli, ['dev', 'macos'], {
+  const child = spawn(xplatCli, ['dev', 'macos', '--app', '@octane-xplat/mobile'], {
     cwd: resolve(appRoot, '../../apps/harness'),
     env: {
       ...process.env,

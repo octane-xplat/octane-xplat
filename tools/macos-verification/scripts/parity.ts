@@ -14,7 +14,7 @@ const xplatCli = join(
 
 const repoDir = resolve(appDir, '../..')
 const outputFile = join(repoDir, 'parity-report', 'macos.json')
-const host = spawn(xplatCli, ['dev', 'macos'], {
+const host = spawn(xplatCli, ['dev', 'macos', '--app', '@octane-xplat/mobile'], {
   cwd: resolve(appDir, '../../apps/harness'),
   env: {
     ...process.env,

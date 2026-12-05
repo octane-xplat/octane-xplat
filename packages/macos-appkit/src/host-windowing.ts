@@ -46,6 +46,19 @@ export const externalRunLoopMode = () =>
     }
   ).process?.env?.OCTANE_MACOS_EXTERNAL_RUNLOOP === '1'
 
+function backgroundWindowMode(): boolean {
+  const env = typeof process === 'undefined' ? undefined : process.env
+  const setting = env?.OCTANE_MACOS_BACKGROUND
+
+  return setting === '1' || (setting !== '0' && env?.OCTANE_MACOS_AUTOMATION === '1')
+}
+
+export function activateAppKitApplication() {
+  if (!backgroundWindowMode()) {
+    app.activateIgnoringOtherApps(true)
+  }
+}
+
 // The dev shell and the bundled app import this module as separate
 // instances; windowing state is shared through globalThis so delegates
 // registered by one copy see windows created by the other.
@@ -174,6 +187,7 @@ interface PlatformServices {
 interface MacosWindowingShared {
   resolver: WindowContentResolver | null
   appDelegate: AppDelegate | null
+  backgroundWindowClass?: NSClass<NSWindow>
   byNative: Map<NSWindow, WindowControllerBase>
   terminateAfterLastWindowClosed: boolean
   windowCloseHandlers: Map<NSWindow, () => void>
@@ -336,7 +350,7 @@ class AppDelegate extends NSObject {
   }
 
   applicationDidFinishLaunching() {
-    app.activateIgnoringOtherApps(true)
+    activateAppKitApplication()
     // Under OCTANE_MACOS_EXTERNAL_RUNLOOP the host owns the event loop;
     // -stop: would terminate it and a JS pump would double-dispatch.
     // The stop+manual-pump handoff applies only to the stock app.run() path.
@@ -800,6 +814,56 @@ export interface CreateAppKitWindowOptions {
   rootOptions?: MacOSRootOptions
 }
 
+function appKitWindowClass(kind: MacOSWindowKind): NSClass<NSWindow> {
+  if (kind === 'popup') {
+    return NSPanel
+  }
+
+  if (!backgroundWindowMode()) {
+    return NSWindow
+  }
+
+  if (!shared.backgroundWindowClass) {
+    class BackgroundAppKitWindow extends NSWindow {
+      // AppKit otherwise moves a window back onto the display when it is
+      // ordered or resized. Keep the real backing surface outside the desktop.
+      override constrainFrameRectToScreen(frame: NSWindow['frame']): NSWindow['frame'] {
+        return frame
+      }
+
+      static {
+        Object.defineProperty(this.prototype, 'constrainFrameRectToScreen', { enumerable: true })
+        NativeClass(this)
+      }
+    }
+
+    shared.backgroundWindowClass = BackgroundAppKitWindow
+  }
+
+  return shared.backgroundWindowClass
+}
+
+function presentAppKitWindow(window: NSWindow) {
+  if (!backgroundWindowMode()) {
+    window.center()
+    window.makeKeyAndOrderFront(app)
+    return
+  }
+
+  const screens = NSScreen.screens
+  let rightEdge = 0
+
+  for (let index = 0; index < screens.count; index += 1) {
+    const screen: NSScreen = screens.objectAtIndex(index)
+    const frame = screen.frame
+
+    rightEdge = Math.max(rightEdge, frame.origin.x + frame.size.width)
+  }
+
+  window.setFrameOrigin({ x: rightEdge + 1, y: 0 })
+  window.orderBack(null)
+}
+
 /**
  * Create the application's main AppKit window, install the shared application
  * and window delegate, and return the mount target plus lifecycle promises.
@@ -843,14 +907,23 @@ export function createAppKitWindow(options: CreateAppKitWindowOptions = {}): App
   }
 
   shared.terminateAfterLastWindowClosed = terminateAfterLastWindowClosed
-  app.setActivationPolicy(NSApplicationActivationPolicy.Regular)
+  const background = backgroundWindowMode()
 
-  const nativeWindow = NSWindow.alloc().initWithContentRectStyleMaskBackingDefer(
-    { origin: { x: 0, y: 0 }, size },
-    REGULAR_STYLE,
-    2,
-    false,
+  app.setActivationPolicy(
+    background ? NSApplicationActivationPolicy.Accessory : NSApplicationActivationPolicy.Regular,
   )
+  if (background) {
+    shared.platformServices.appState = 'inactive'
+  }
+
+  const nativeWindow = appKitWindowClass('regular')
+    .alloc()
+    .initWithContentRectStyleMaskBackingDefer(
+      { origin: { x: 0, y: 0 }, size },
+      REGULAR_STYLE,
+      2,
+      false,
+    )
 
   nativeWindow.title = String(options.title ?? 'Octane App')
   nativeWindow.releasedWhenClosed = false
@@ -868,7 +941,6 @@ export function createAppKitWindow(options: CreateAppKitWindowOptions = {}): App
   let contentView: NSView | undefined
 
   try {
-    nativeWindow.center()
     nativeWindow.delegate = appDelegate()
     app.delegate = shared.appDelegate as unknown as NSApplicationDelegate
     shared.platformServices.primaryWindow ??= nativeWindow
@@ -910,7 +982,7 @@ export function createAppKitWindow(options: CreateAppKitWindowOptions = {}): App
       resolveWindowClosed()
     })
 
-    nativeWindow.makeKeyAndOrderFront(app)
+    presentAppKitWindow(nativeWindow)
 
     return {
       app,
@@ -1076,7 +1148,7 @@ export function openWindow(options: MacOSOpenWindowOptions = {}): AppKitWindowCo
   let controller: ManagedAppKitWindowController | undefined
 
   try {
-    nativeWindow = ((kind === 'popup' ? NSPanel : NSWindow) as NSClass<NSWindow>)
+    nativeWindow = appKitWindowClass(kind)
       .alloc()
       .initWithContentRectStyleMaskBackingDefer(
         { origin: { x: 0, y: 0 }, size },
@@ -1189,8 +1261,7 @@ export function openWindow(options: MacOSOpenWindowOptions = {}): AppKitWindowCo
       parentWindow!.addChildWindowOrdered(nativeWindow, NSWindowOrderingMode?.Above ?? 1)
       nativeWindow.orderFront(null)
     } else {
-      nativeWindow.center()
-      nativeWindow.makeKeyAndOrderFront(app)
+      presentAppKitWindow(nativeWindow)
     }
   } catch (error) {
     try {
@@ -1249,12 +1320,14 @@ export function createHostedWindow(options: MacOSOpenWindowOptions = {}): Hosted
   let controller: (HostedWindowController & WindowControllerBase) | undefined
 
   try {
-    nativeWindow = NSWindow.alloc().initWithContentRectStyleMaskBackingDefer(
-      { origin: { x: 0, y: 0 }, size },
-      REGULAR_STYLE,
-      2,
-      false,
-    )
+    nativeWindow = appKitWindowClass(kind)
+      .alloc()
+      .initWithContentRectStyleMaskBackingDefer(
+        { origin: { x: 0, y: 0 }, size },
+        REGULAR_STYLE,
+        2,
+        false,
+      )
 
     nativeWindow.title = String(options.title ?? 'Octane window')
     nativeWindow.releasedWhenClosed = false
@@ -1322,8 +1395,7 @@ export function createHostedWindow(options: MacOSOpenWindowOptions = {}): Hosted
 
       beginSheet.call(parentWindow, nativeWindow, null as any)
     } else {
-      nativeWindow.center()
-      nativeWindow.makeKeyAndOrderFront(app)
+      presentAppKitWindow(nativeWindow)
     }
   } catch (error) {
     try {

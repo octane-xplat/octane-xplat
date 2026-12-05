@@ -102,6 +102,7 @@ if (phase === 'build') {
       env: {
         ...process.env,
         OCTANE_MACOS_AUTOMATION: '1',
+        OCTANE_MACOS_BACKGROUND: '0', // This run exercises OS input and window focus.
         OCTANE_MACOS_EXTERNAL_RUNLOOP: '1',
         XPLAT_DESKTOP_AX_CLIENT: join(app, 'ax-client'),
       },
