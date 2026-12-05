@@ -5,6 +5,233 @@ in the [fixlog](FIXLOG.md).
 Earlier releases retain their original combined notes; older independent
 releases remain in the [tsrx-typegen changelog](packages/tsrx-typegen/CHANGELOG.md).
 
+## [Octane Xplat 0.22.0](https://github.com/octane-xplat/octane-xplat/releases/tag/v0.22.0) - 2026-12-05
+
+### Let content extend beyond smooth primitive corners on macOS
+
+**Breaking change**. AppKit primitives now keep children visible outside a smooth corner by default. Add `overflow: 'hidden'` to keep clipping children to the curve. The background, uniform solid border, solid CSS outline, and box shadow follow the shape.
+
+```tsx
+import { View } from '@octane-xplat/ui'
+
+export function Panel({ children }: { children: unknown }) {
+  return <View corners={20} style={{ overflow: 'hidden' }}>{children}</View>
+}
+```
+
+See [primitive corners](https://octane-xplat.goddardai.org/primitives#shape-the-corners-of-a-ui-primitive).
+
+### Select a color by clicking or tapping the color grid
+
+Use `shouldSelectOnPress` on `ColorPicker` or `ColorArea` to update the color as soon as you press on the grid. The flag also enables this behavior on the picker's hue strip. Drag to adjust the color, then release to commit it. DevTools keeps the selected color visible as the app confirms the change.
+
+```tsx
+import { ColorPicker } from '@octane-xplat/ui'
+
+export const Picker = () => <ColorPicker defaultValue="#4488ff" shouldSelectOnPress />
+```
+
+[Color controls documentation](https://octane-xplat.goddardai.org/components#color-controls)
+
+### Group actions in DevTools
+
+Set an action declaration’s `group` field to a label such as `'Checkout'`. DevTools displays that label above the related actions. Actions without a group appear under **General**.
+
+[Development actions guide](https://octane-xplat.goddardai.org/development-actions)
+
+### Open action inputs in their own view
+
+Click any part of an action row. Actions with inputs open a launch view where Enter runs the action and Escape returns to the same row. Actions without inputs run immediately.
+
+[DevTools guide](https://octane-xplat.goddardai.org/package-devtools)
+
+### Find a tweak by name or group
+
+Use **Filter tweaks** to find a value by its name or group. Tweaks and Styles share the same editor row layout and remember their filters when you switch tabs.
+
+[Tweaks guide](https://octane-xplat.goddardai.org/package-tweaks)
+
+### Add an element’s first Bamboo style from DevTools
+
+Pick an unstyled web element in the Styles tab, then choose **Add Bamboo property** to preview a change. **Save to source** shows the source diff before you confirm and writes a static Bamboo CSS declaration.
+
+[DevTools Styles documentation](https://octane-xplat.goddardai.org/package-tweaks#add-the-first-bamboo-property)
+
+### Edit Tweaks and Styles with dedicated controls
+
+Step numeric values with the keyboard or buttons, pick colors and opacity, and search choices. In Styles, expand shorthands, shadow layers, and background images to edit their parts. Bamboo projects can select color and font tokens and configure a theme file for token editing.
+
+[Tweaks and Styles documentation](https://octane-xplat.goddardai.org/package-tweaks)
+
+### Choose one app session in DevTools
+
+DevTools opens the first connected session. The top bar shows its platform icon and app name. Use the session menu to switch apps. Actions, Tweaks, and Styles follow that choice. Slow animations is in the Framework group in Tweaks and applies to the selected app.
+
+[DevTools documentation](https://octane-xplat.goddardai.org/package-devtools)
+
+### Draw with Canvas on Linux GTK
+
+Use `@octane-xplat/canvas` for 2D, WebGL, WebGL2, and WebGPU in a native GTK app. The Linux build includes the drawing libraries in the app archive.
+
+```tsx
+<Canvas width={320} height={240} context="2d" onReady={({ context }) => {
+  context?.fillRect(0, 0, 32, 32)
+}} />
+```
+
+See the [Canvas guide](https://octane-xplat.goddardai.org/packages/package-canvas) for setup.
+
+### Run macOS tests without taking focus
+
+The macOS smoke, parity, and probe runners now open the main app window off-screen automatically. To start your own macOS development session without taking focus, use `--background`.
+
+```sh
+bun run xplat dev macos --background
+```
+
+[Test an AppKit app in the background](https://octane-xplat.goddardai.org/packages/package-macos-appkit#run-a-test-in-the-background)
+
+### Draw with Canvas on macOS
+
+Use `@octane-xplat/canvas` for 2D, WebGL, WebGL2, and WebGPU in a native AppKit app. The macOS build includes the engine in the app bundle.
+
+```tsx
+<Canvas width={320} height={240} context="2d" onReady={({ context }) => {
+  context?.fillRect(0, 0, 32, 32)
+}} />
+```
+
+See the [Canvas guide](https://octane-xplat.goddardai.org/packages/package-canvas) for setup.
+
+### Compare layouts on web and macOS
+
+Measure the same screen on web and macOS and compare its positions, sizes, and selected text and font values. Save the measurements as JSON to compare an existing web build with later Mac builds.
+
+```ts
+import { compareLayout } from '@octane-xplat/platform/layout-comparison'
+
+export function checkComposer(web: unknown, macos: unknown) {
+  return compareLayout(web, macos, { composer: { frame: { tolerance: 1 } } })
+}
+```
+
+[Layout verification guide](https://octane-xplat.goddardai.org/package-platform#measure-and-compare-web-and-macos-layouts)
+
+### Add an animated metal border to a button
+
+`@octane-xplat/metal-fx` wraps a control with a liquid-metal ring. Pick a palette and keep the child's normal press and focus behavior. When WebGL is unavailable, the ring uses a static border.
+
+```tsx
+<MetalFx preset="gold">
+  <Button label="Upgrade to Pro" />
+</MetalFx>
+```
+
+See the [MetalFx guide](https://octane-xplat.goddardai.org/package-metal-fx).
+
+### Upgrade to Octane 0.28
+
+New projects use Octane 0.28.0 with the Octane Vite plugin 0.7.3. In an existing project, apply the matched toolchain versions and patches, then rebuild your app. See the [toolchain upgrade guide](https://octane-xplat.goddardai.org/toolchain#upgrade-framework-packages).
+
+```sh
+bunx @octane-xplat/cli@latest upgrade
+bun run xplat doctor
+```
+
+### Let children extend past smooth corners on mobile
+
+**Breaking change:** On iOS and Android, a primitive’s `corners` prop shapes the surface while `overflow` controls child clipping. Add `overflow: hidden` to keep content such as a photo inside the curve.
+
+```tsx
+<View corners={16} style={{ overflow: 'hidden' }}>
+  <Image src={photoUrl} />
+</View>
+```
+
+See the [primitive corners guide](https://octane-xplat.goddardai.org/primitives#shape-the-corners-of-a-ui-primitive).
+
+### Generate routes for the targets your app uses
+
+**Breaking change.** Xplat now creates route catalogs and startup files for the targets declared by the app's scaffold. A web-only app generates six files. Give shared route packages and custom apps an explicit `targets` list in `xplat.routes.json`. Include each downstream platform that imports the generated modules.
+
+```json
+{
+  "targets": ["web", "ios", "android"]
+}
+```
+
+Keep your existing extensionless `routes.gen` import. After upgrading, review any obsolete files that the command reports before removing them. See [Choose which targets generate routes](https://octane-xplat.goddardai.org/app/navigation#choose-which-targets-generate-routes).
+
+### Share one Vite config across app targets
+
+New apps use one root `vite.config.ts` for web, iOS, and Android. Adding a phone target reuses the app's existing Vite config and puts the NativeScript entry in `src/` and resources in `App_Resources/`. Apps with custom Vite pipelines can select the native preset in the same file.
+
+[Configure the app build](https://octane-xplat.goddardai.org/package-toolchain#configure-the-app-build)
+
+### Use smooth corners on Linux GTK
+
+Use `corners` on a GTK `View`, `Button`, or scrollable `Stack`. Import `SmoothCorners` to set an explicit border and shadow. Mason shapes the background, uniform solid borders, shadows, and solid outlines. Set `overflow: 'hidden'` to clip child drawing while keeping the outer shadow visible. GTK can still send pointer input to a child in a clipped corner.
+
+```tsx
+import { Button } from '@octane-xplat/ui'
+
+export function SavePill(props: { save: () => void }) {
+  return <Button corners={1000} label="Save" onPress={props.save} />
+}
+```
+
+See [primitive corners](https://octane-xplat.goddardai.org/primitives#shape-the-corners-of-a-ui-primitive).
+
+### Import SmoothCorners from UI
+
+**Breaking change**. Import `SmoothCorners` and its types from `@octane-xplat/ui`. Remove `@octane-xplat/smooth-corners` from your dependencies after updating your imports.
+
+```tsx
+import { SmoothCorners, Text } from '@octane-xplat/ui'
+
+export function Status() {
+  return <SmoothCorners corners={16}><Text>Ready</Text></SmoothCorners>
+}
+```
+
+See the [SmoothCorners guide](https://octane-xplat.goddardai.org/package-smooth-corners).
+
+### Add a smooth keyboard focus ring on web
+
+Enable the ring on `SmoothCorners` around a single control that fills the panel. Style its color, thickness, and offset with the focus outline CSS tokens. The ring stays outside the content clip.
+
+```tsx
+import { Button, SmoothCorners } from '@octane-xplat/ui'
+
+export function SavePill() {
+  return (
+    <SmoothCorners corners={1000} web={{ focusRing: true }} style={{ width: 160, height: 44 }}>
+      <Button label="Save" style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }} />
+    </SmoothCorners>
+  )
+}
+```
+
+See [smooth keyboard focus rings](https://octane-xplat.goddardai.org/package-smooth-corners#add-a-smooth-keyboard-focus-ring-on-web).
+
+### Show agent activity with ThinkingOrb
+
+Use `ThinkingOrb` to show when an agent is searching, composing, or working. It follows your app theme and the system’s reduced-motion preference.
+
+```tsx
+import { ThinkingOrb } from '@octane-xplat/thinking-orbs'
+
+<ThinkingOrb state="searching" size={20} />
+```
+
+For custom artwork, `Canvas2D` draws frames of circles and lines through the same API on browser and native targets. See [ThinkingOrb](https://octane-xplat.goddardai.org/package-thinking-orbs) and [Canvas2D](https://octane-xplat.goddardai.org/package-canvas#draw-a-frame-of-circles-and-lines).
+
+### Draw with Canvas on Windows
+
+`@octane-xplat/canvas` now uses a native drawing surface on the experimental Windows target. Use the same `Canvas` component for 2D, WebGL, WebGL2, and WebGPU. Check that the requested context is available before drawing.
+
+See the [Canvas guide](https://octane-xplat.goddardai.org/packages/package-canvas) for a drawing example.
+
 ## [tsrx-typegen 0.7.0](https://github.com/octane-xplat/octane-xplat/releases/tag/tsrx-typegen-v0.7.0) - 2026-11-30
 
 ### Reuse package export paths for declaration generation
