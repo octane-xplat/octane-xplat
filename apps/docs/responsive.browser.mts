@@ -392,6 +392,54 @@ try {
         await page.locator('#palette-query').waitFor({ state: 'detached' })
       }
 
+      for (const [width, height] of [
+        [320, 400],
+        [1440, 900],
+      ]) {
+        await page.setViewportSize({ width, height })
+        await page.goto(`${base}/styling`)
+        await page.locator('.doc-copy-toggle').waitFor()
+        await page.keyboard.press('Control+k')
+
+        const dialog = page.getByRole('dialog', { name: 'Search docs' })
+
+        await dialog.getByRole('combobox').fill('styling')
+        await dialog.getByRole('option').first().waitFor()
+
+        const modal = await dialog.evaluate((node) => {
+          const rect = node.getBoundingClientRect()
+          const input = node.querySelector('input')!.getBoundingClientRect()
+          const action = document.querySelector('.doc-copy-toggle')!.getBoundingClientRect()
+          const hitCenter = (bounds: DOMRect) =>
+            document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+
+          return {
+            xOffset: rect.x + rect.width / 2 - innerWidth / 2,
+            yOffset: rect.y + rect.height / 2 - innerHeight / 2,
+            fits:
+              rect.left >= 0 &&
+              rect.right <= innerWidth &&
+              rect.top >= 0 &&
+              rect.bottom <= innerHeight,
+            inputIsOnTop: node.contains(hitCenter(input)),
+            coversPageActions: node.parentElement!.contains(hitCenter(action)),
+          }
+        })
+        const label = `${engine.name()} at ${width}×${height}`
+
+        assert.ok(
+          Math.abs(modal.xOffset) <= 1 && Math.abs(modal.yOffset) <= 1 && modal.fits,
+          `${label}: the search dialog is off-center or extends beyond the viewport`,
+        )
+        assert.ok(
+          modal.inputIsOnTop && modal.coversPageActions,
+          `${label}: the search overlay is behind the page`,
+        )
+
+        await page.mouse.click(4, 4)
+        await dialog.waitFor({ state: 'detached' })
+      }
+
       await page.setViewportSize({ width: 1440, height: 900 })
       for (const path of ['/missing-guide', '/missing/nested/guide']) {
         await page.goto(`${base}${path}`)

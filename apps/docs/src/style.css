@@ -564,13 +564,19 @@ body {
 	}
 }
 
-/* The shared CommandPalette layer replaces the hand-rolled .palette-backdrop
-   host; it centers .vx-overlay-content at 15% viewport height by default. */
 .vx-cmdk-layer {
+	--palette-viewport-inset: 16px;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	place-items: center;
+	padding: var(--palette-viewport-inset);
+	z-index: 1300;
 	animation: palette-fade-in 180ms ease-out both;
 }
 
 .vx-cmdk-layer .vx-overlay-shade {
+	position: absolute;
+	inset: 0;
 	background-color: rgba(0, 0, 0, 0.4);
 }
 
@@ -578,9 +584,21 @@ body {
 	background-color: rgba(0, 0, 0, 0.5);
 }
 
+.vx-cmdk-layer .vx-overlay-content {
+	position: relative;
+	inset: auto;
+	z-index: 1;
+	width: min(628px, 100%);
+	transform: none;
+}
+
 .palette {
-	width: 628px;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: 100%;
 	max-width: 100%;
+	max-height: calc(100dvh - 2 * var(--palette-viewport-inset));
 	padding: 0;
 	overflow: hidden;
 	border-width: 0;
@@ -645,6 +663,7 @@ body {
 }
 
 .palette .vx-cmdk-list {
+	overflow-y: auto;
 	padding: 12px;
 }
 
@@ -1840,10 +1859,6 @@ body {
 	.mh-actions {
 		align-items: center;
 		gap: 2px;
-	}
-
-	.vx-cmdk-layer .vx-overlay-content {
-		top: 8vh;
 	}
 
 	.card {
