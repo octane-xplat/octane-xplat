@@ -2,6 +2,7 @@
 import BlockFlow, { run as blockFlow } from './block-flow.tsrx'
 import { run as neutralContainers } from './neutral-containers.tsrx'
 import { run as contentFlow } from './content-flow.tsrx'
+import { run as kbd } from './kbd.tsrx'
 import { run as buttonLoading } from './button-loading.tsrx'
 import { run as measureScroll } from './measure-scroll.tsrx'
 import { run as page } from './page.tsrx'
@@ -15,6 +16,11 @@ export async function run(ctx: ProbeContext) {
   if (ctx.target === 'macos') {
     await measureScroll(ctx)
   }
+
+  if (ctx.target === 'web' || ctx.target === 'macos') {
+    await kbd(ctx)
+  }
+
   await blockFlow(ctx)
   await neutralContainers(ctx)
   await contentFlow(ctx)
