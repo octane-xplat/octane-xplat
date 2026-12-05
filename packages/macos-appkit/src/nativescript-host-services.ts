@@ -22,6 +22,7 @@ import { createSheetBridge } from './sheet-bridge'
 import { showWindowLayer, type WindowLayerOptions } from './layer'
 import { installPresentationBridge, type SurfaceOptions } from './presentation'
 import { setNativeScriptSmoothCorners } from './nativescript-paint.macos'
+import { nativeScriptDialogContentHeight } from './nativescript-roots.macos'
 
 const keyboard = createAppKitKeyboardDispatcher(() => ({ NSEvent }))
 
@@ -130,7 +131,12 @@ export function installNativeScriptWindowServices(dependencies: Parameters<typeo
       fittingSize: popover.popupFittingSize,
     }) : null
   }
-  installPresentationBridge(appKitBridge, roots.createMacOSRoot, directory.fontFamilyForView)
+  installPresentationBridge(
+    appKitBridge,
+    roots.createMacOSRoot,
+    directory.fontFamilyForView,
+    nativeScriptDialogContentHeight,
+  )
   const presentSurface = appKitBridge.presentSurface
   if (presentSurface) {
     appKitBridge.presentSurface = (options: SurfaceOptions) =>

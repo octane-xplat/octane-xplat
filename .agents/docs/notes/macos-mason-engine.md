@@ -64,9 +64,11 @@ a max-content pass measures the document along the scroll axis. AppKit owns
 the actual scrolling. In the parent compute, Mason's `scroll` overflow mode
 can limit a growing viewport to its intrinsic content height. The provider
 uses `hidden` for that allocation to preserve a zero automatic minimum.
-The document pass still uses the scroll styles and the parent's cross-axis
-allocation. At placement, the native document must cover the clip in both
-dimensions so short content starts at the top of the unflipped AppKit view.
+For vertical scrolling, the document pass sets the viewport width explicitly
+so auto-width content stretches and text wraps at that width. The document
+fits the clip horizontally and fills it at minimum vertically. Preserve the
+top-relative scroll offset when the viewport or document changes size in
+AppKit's unflipped coordinates.
 The [scroll document fixture](../../../packages/ui/tests/fixtures/page-layout/scroll-document.tsrx)
 checks that alignment and the scroll range on AppKit and Chromium. The
 [scroll flex fixture](../../../packages/ui/tests/fixtures/scroll-flex.macos.tsrx)

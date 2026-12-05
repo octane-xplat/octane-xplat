@@ -1,4 +1,4 @@
-import type { View } from '@nativescript/core'
+import { GridLayout, ScrollView, type View } from '@nativescript/core'
 import { layout } from '@nativescript/core/utils'
 import type { NSView } from '@octane-xplat/platform/macos'
 import {
@@ -46,6 +46,29 @@ export function measureNativeScriptContent(contentView: NSView) {
     }
   }
   return null
+}
+
+/** Read the dialog body after Mason has solved it at the viewport width.
+ * The document itself can be taller than the body because it fills the clip. */
+export function nativeScriptDialogContentHeight(panel: NSView, width: number): number | undefined {
+  for (const [root, { hostView }] of roots) {
+    if (
+      hostView !== panel ||
+      !(root instanceof GridLayout) ||
+      root.getChildrenCount() !== 1 ||
+      root.getMeasuredWidth() !== layout.round(layout.toDevicePixels(width))
+    ) {
+      continue
+    }
+
+    const viewport = root.getChildAt(0)
+
+    if (viewport instanceof ScrollView && viewport.content) {
+      // Use Core's backing-pixel measurement. The native frame can shift by
+      // a fraction of a pixel as changing the panel height recenters it.
+      return layout.toDeviceIndependentPixels(viewport.content.getMeasuredHeight())
+    }
+  }
 }
 
 export function restyleNativeScriptRoots() {

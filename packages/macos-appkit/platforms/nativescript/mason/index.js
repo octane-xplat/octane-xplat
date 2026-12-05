@@ -71,7 +71,9 @@ function syncMasonTree(view, dropped, parent) {
     // parent compute sizes the chrome, then computeScrollContent re-styles
     // and re-computes the content. Same authored↔content oscillation as
     // macos-appkit's applyMasonStyle.
-    const dict = isScroll && isMasonry(view.parent) ? chromeDict(view, helper) : isScroll ? scrollContentDict(view, helper) : rootDict(view, helper);
+    const spec = view.__masonSpec;
+    const width = spec && spec.widthMode !== layout.UNSPECIFIED ? dip(spec.width) : MAX_CONTENT;
+    const dict = isScroll && isMasonry(view.parent) ? chromeDict(view, helper) : isScroll ? scrollContentDict(view, helper, width) : rootDict(view, helper);
     helper.applyStyle(glassCellDefaults(parent, dict));
     const order = [];
     const handles = [];
@@ -177,7 +179,7 @@ function chromeDict(view, helper) {
 }
 /** Scroll content compute: authored dims size the chrome in the parent and
  *  must not cap content — strip them (ported from layoutMasonChildren). */
-function scrollContentDict(view, helper) {
+function scrollContentDict(view, helper, width) {
     const dict = engineStyleDict(helper._authored, {
         scroll: true,
         horizontal: view.__isMasonHorizontal === true,
@@ -189,6 +191,12 @@ function scrollContentDict(view, helper) {
     delete dict.maxHeight;
     delete dict.minWidth;
     delete dict.maxWidth;
+    // Available space alone lets Mason shrink-wrap the document or expand
+    // it to the intrinsic width of a child. A vertical document wraps at
+    // the viewport width and grows freely in height.
+    if (!view.__isMasonHorizontal && width !== MAX_CONTENT) {
+        dict.width = [1, width];
+    }
     return dict;
 }
 /** Content compute for a scrollview nested inside a computed parent: the
@@ -200,10 +208,11 @@ function computeScrollContent(view) {
     if (!helper?.masonNode || !view.__masonOrder?.length) {
         return;
     }
-    helper.applyStyle(scrollContentDict(view, helper));
     const clip = view._ownBox;
     const horizontal = view.__isMasonHorizontal === true;
-    invoke('compute', [helper.masonNode, horizontal ? MAX_CONTENT : clip?.w ?? MAX_CONTENT, horizontal ? clip?.h ?? MAX_CONTENT : MAX_CONTENT]);
+    const width = clip?.w ?? MAX_CONTENT;
+    helper.applyStyle(scrollContentDict(view, helper, width));
+    invoke('compute', [helper.masonNode, horizontal ? MAX_CONTENT : width, horizontal ? clip?.h ?? MAX_CONTENT : MAX_CONTENT]);
     const flat = invoke('layout', [helper.masonNode]);
     if (Number(flat?.count ?? 0) >= RECORD) {
         assignRecords(flat, RECORD, view);
@@ -289,7 +298,7 @@ function masonOnMeasure(view, widthSpec, heightSpec) {
     }
     const horizontal = view.__isMasonHorizontal === true;
     if (view.__isMasonScroll) {
-        invoke('compute', [root, horizontal ? MAX_CONTENT : dip(width), horizontal ? dip(height) : MAX_CONTENT]);
+        invoke('compute', [root, horizontal || widthMode === layout.UNSPECIFIED ? MAX_CONTENT : dip(width), horizontal ? dip(height) : MAX_CONTENT]);
     }
     else {
         invoke('compute', [root, widthMode === layout.UNSPECIFIED ? MAX_CONTENT : dip(width), heightMode === layout.UNSPECIFIED ? MAX_CONTENT : dip(height)]);
@@ -352,7 +361,7 @@ function masonOnLayout(view) {
             }
         }
         const clip = scroll.contentView.bounds.size;
-        const w = Math.max(contentW, clip.width);
+        const w = view.__isMasonHorizontal ? Math.max(contentW, clip.width) : clip.width;
         const h = Math.max(contentH, clip.height);
         document.frame = CGRectMake(0, 0, w, h);
     }
@@ -425,6 +434,34 @@ export class Scroll extends ScrollView {
     }
     get __isMasonHorizontal() {
         return this.orientation === 'horizontal' || this.horizontal === true;
+    }
+    layout(left, top, right, bottom, setFrame) {
+        const scroll = this.nativeViewProtected;
+        const document = scroll?.documentView;
+        if (this.__isMasonHorizontal || !document) {
+            return super.layout(left, top, right, bottom, setFrame);
+        }
+        // AppKit's document is unflipped. Keep the top-relative offset across
+        // both viewport and document resizing, starting at zero on mount.
+        const clip = scroll.contentView;
+        const previousHeight = document.frame.size.height;
+        const previousClipHeight = clip.bounds.size.height;
+        const offset = this.verticalOffset;
+        super.layout(left, top, right, bottom, setFrame);
+        if (this.nativeViewProtected !== scroll) {
+            return;
+        }
+        const { origin, size } = clip.bounds;
+        const height = document.frame.size.height;
+        if (height === previousHeight && size.height === previousClipHeight) {
+            return;
+        }
+        const y = Math.max(0, height - size.height - offset);
+        const aligned = clip.constrainBoundsRect(CGRectMake(origin.x, y, size.width, size.height));
+        if (origin.y !== aligned.origin.y) {
+            clip.scrollToPoint(aligned.origin);
+            scroll.reflectScrolledClipView(clip);
+        }
     }
     initNativeView() {
         super.initNativeView();

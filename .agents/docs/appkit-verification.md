@@ -27,6 +27,14 @@ goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"A
 
 ## Packed consumers and overlays
 
+The background Dialog geometry regression checks that a centered 480-point
+panel fits its laid-out document up to `maxHeight`. It also checks the
+document width and top edge as content grows and shrinks inside the portal.
+
+```sh
+bun run turbo run test:dialog:macos --filter=@octane-xplat/ui
+```
+
 The renderer's assembly tests load the actual public entry with stand-ins only
 at the native boundary. They cover constructor/static-import reentry, required
 class and bridge failures, optional capability absence, diagnostics and repeat

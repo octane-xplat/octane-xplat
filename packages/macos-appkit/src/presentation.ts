@@ -11,6 +11,7 @@ import {
 } from '@octane-xplat/platform/macos'
 
 import type { NSPoint } from '@octane-xplat/platform/macos'
+import { observeLayoutCommits } from './layout-observers.ts'
 
 // Shared surfaces live in the declaring window, independently of its layout.
 // Kept separate from NSPopover and platform-authentic window sheets.
@@ -99,6 +100,7 @@ export function installPresentationBridge(
   bridge: PresentationBridge,
   createRoot: SurfaceRootFactory,
   fontFamilyForView: (view: NSView | undefined) => string | undefined,
+  dialogContentHeight?: (panel: NSView, width: number) => number | undefined,
 ) {
   const entries: SurfaceEntry[] = []
   const layers = new WeakMap<PresentationLayer, SurfaceEntry>()
@@ -213,6 +215,7 @@ export function installPresentationBridge(
 
     let resolveClosed: (reason?: unknown) => void = () => {}
     let previousFocus: any
+    let stopObservingLayout: (() => void) | undefined
     const entry: SurfaceEntry = {
       options: initial,
       parent: [...entries]
@@ -242,22 +245,29 @@ export function installPresentationBridge(
         const w = Number(bounds.width),
           h = Number(bounds.height)
 
-        const content =
-          Number(panel.subviews?.count ?? 0) > 0 ? panel.subviews.objectAtIndex(0) : undefined
-
-        const fit = content?.documentView?.fittingSize ?? content?.fittingSize ?? panel.fittingSize
         const full = options.kind === 'lightbox' || options.fullscreen
         const width = full
           ? w
           : Math.min(w, length(options.width, w, options.kind === 'sheet' ? w : 400))
 
-        let height = full
-          ? h
-          : Math.min(
-              h,
-              length(options.maxHeight, h, h * 0.75),
-              Math.max(80, Number(fit?.height ?? 160)),
-            )
+        let height = h
+        if (!full) {
+          // A new panel width schedules a Core layout. Its commit will
+          // call back with the height measured against the new width.
+          let fittedHeight =
+            options.kind === 'dialog' ? dialogContentHeight?.(panel, width) : undefined
+
+          if (fittedHeight === undefined) {
+            const content =
+              Number(panel.subviews?.count ?? 0) > 0 ? panel.subviews.objectAtIndex(0) : undefined
+            const fit =
+              content?.documentView?.fittingSize ?? content?.fittingSize ?? panel.fittingSize
+
+            fittedHeight = Number(fit?.height ?? 160)
+          }
+
+          height = Math.min(h, length(options.maxHeight, h, h * 0.75), Math.max(80, fittedHeight))
+        }
 
         if (options.kind === 'sheet') {
           const budget =
@@ -309,7 +319,15 @@ export function installPresentationBridge(
           y = length(pos.bottom, h, 0)
         }
 
-        panel.frame = { origin: { x: Math.max(0, x), y: Math.max(0, y) }, size: { width, height } }
+        x = Math.max(0, x)
+        y = Math.max(0, y)
+
+        const { origin, size } = panel.frame
+
+        if (origin.x !== x || origin.y !== y || size.width !== width || size.height !== height) {
+          panel.frame = { origin: { x, y }, size: { width, height } }
+        }
+
         layer.layer.backgroundColor = NSColor.colorWithRedGreenBlueAlpha(
           0,
           0,
@@ -415,6 +433,7 @@ export function installPresentationBridge(
         }
 
         entry.closed = true
+        stopObservingLayout?.()
 
         const owns = (candidate: SurfaceEntry) => {
           for (let current = candidate; current; current = current.parent!) {
@@ -499,6 +518,22 @@ export function installPresentationBridge(
     layers.set(layer, entry)
     entries.push(entry)
     try {
+      if (dialogContentHeight && initial.kind === 'dialog') {
+        let pending = false
+
+        stopObservingLayout = observeLayoutCommits(({ hostView }) => {
+          if (hostView !== panel || pending) {
+            return
+          }
+
+          pending = true
+          queueMicrotask(() => {
+            pending = false
+            entry.layout()
+          })
+        })
+      }
+
       host.addSubview(layer as unknown as NSView)
       entry.update(initial)
       entry.observers.push(

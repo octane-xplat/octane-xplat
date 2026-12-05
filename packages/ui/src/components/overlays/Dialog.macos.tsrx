@@ -31,7 +31,7 @@ function DialogPanel(props: DialogProps & { dark?: boolean; layerDepth: number }
 function ScrollingDialogPanel(
   props: DialogProps & { dark?: boolean; layerDepth: number },
 ) @{
-  <scrollview>
+  <scrollview orientation="vertical">
     <DialogPanel {...props} />
   </scrollview>
 }

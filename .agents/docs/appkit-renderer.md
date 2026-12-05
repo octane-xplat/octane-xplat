@@ -75,6 +75,13 @@ An AppKit portal mounts a Core layout inside the caller's native target and
 inherits the containing root's font. Duplicate mounts on the same native
 target are rejected until the first owner releases it.
 
+An in-window Dialog refits after its own Core root finishes layout. The
+presenter reads the measured body height once Core has laid it out at the
+allocated panel width. The native scroll document fills the clip at minimum,
+and AppKit's `fittingSize` cannot recover the height of Core's frame-based
+children. A later layout commit also refits content that changes inside the
+portal without updating the Dialog props.
+
 Native button and field actions check their current sender before dispatch.
 The native accessibility adjustment selectors respect disabled and read-only
 state, and retained control targets are inert once their owner retires.
