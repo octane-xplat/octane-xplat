@@ -1,0 +1,44 @@
+body {
+  margin: 0;
+}
+
+.sticky-fixture-stage {
+  --sticky-fixture-inset: 10px;
+  display: block;
+  padding: 80px 0 0 142px;
+}
+
+.sticky-fixture-spacer {
+  height: 500px;
+}
+
+.sticky-fixture-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.sticky-fixture-rows {
+  height: 457px;
+}
+
+.sticky-fixture-footer {
+  position: sticky;
+  inset-block-end: var(--sticky-fixture-inset);
+  margin-top: 20px;
+  height: 37px;
+  width: 816px;
+  z-index: 1;
+}
+
+.sticky-fixture-static {
+  position: relative;
+  inset-block-end: auto;
+}
+
+.sticky-fixture-marker {
+  height: 40px;
+}
+
+.sticky-fixture-tail {
+  height: 140px;
+}

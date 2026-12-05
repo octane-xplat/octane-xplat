@@ -80,6 +80,17 @@ function lenDim(value) {
     }
     return dim[0] === 2 ? [1, dim[1]] : dim[0] === 1 ? [0, dim[1]] : undefined;
 }
+export function lengthInPoints(value, basis) {
+    if (typeof value === 'string') {
+        value = value.trim().replace(/(?:dip|pt)$/, '');
+        if (!value) {
+            return undefined;
+        }
+    }
+    const dim = autoDim(value);
+    const points = dim?.[0] === 2 ? dim[1] * basis : dim?.[1];
+    return Number.isFinite(points) ? points : undefined;
+}
 const ENUM_STYLE_KEYS = new Set(['display', 'position', 'direction', 'flexDirection', 'flexWrap', 'overflow', 'overflowX', 'overflowY', 'alignItems', 'alignSelf', 'alignContent', 'justifyItems', 'justifySelf', 'justifyContent', 'textAlign', 'boxSizing', 'gridAutoFlow']);
 const DIM_AUTO_KEYS = ['width', 'height', 'minWidth', 'minHeight', 'maxWidth', 'maxHeight', 'flexBasis'];
 const DIM_EDGES = ['top', 'left', 'right', 'bottom'];
@@ -96,6 +107,8 @@ export const MASON_STYLE_KEYS = [
     ...NUMBER_STYLE_KEYS,
     ...DIM_AUTO_KEYS,
     ...DIM_EDGES,
+    'insetBlockEnd',
+    'insetBlockStart',
     ...MARGIN_EDGES,
     ...PADDING_EDGES,
     'gap',
@@ -109,8 +122,13 @@ export const MASON_STYLE_KEYS = [
 export function engineStyleDict(authored, opts = {}) {
     const out = {};
     const value = (key) => authored.get(key);
+    const sticky = value('position') === 'sticky';
     for (const key of ENUM_STYLE_KEYS) {
         let v = value(key);
+        if (sticky && key === 'position') {
+            // Sticky movement belongs to the scroll host. Mason measures the natural slot.
+            v = 'relative';
+        }
         // Mason's align maps take 'auto' (-1 parent default); the driver writes
         // 'normal' for core's auto alignment.
         if (v === 'normal' && (key === 'alignSelf' || key === 'justifySelf')) {
@@ -126,10 +144,12 @@ export function engineStyleDict(authored, opts = {}) {
             out[key] = dim;
         }
     }
-    for (const edge of DIM_EDGES) {
-        const dim = autoDim(value(edge));
-        if (dim) {
-            (out.inset ??= {})[edge] = dim;
+    if (!sticky) {
+        for (const edge of DIM_EDGES) {
+            const dim = autoDim(value(edge));
+            if (dim) {
+                (out.inset ??= {})[edge] = dim;
+            }
         }
     }
     let edgeSet = false;
@@ -387,6 +407,8 @@ const MASON_CSS_PROPS = [
     ['top', 'top'],
     ['right', 'right'],
     ['bottom', 'bottom'],
+    ['insetBlockEnd', 'inset-block-end'],
+    ['insetBlockStart', 'inset-block-start'],
     ['overflow', 'overflow'],
     ['overflowX', 'overflow-x'],
     ['overflowY', 'overflow-y'],

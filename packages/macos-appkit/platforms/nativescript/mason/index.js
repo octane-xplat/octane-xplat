@@ -18,6 +18,7 @@ import { ScrollView } from '@nativescript/core/ui/scroll-view';
 import { View as CoreView } from '@nativescript/core/ui/core/view';
 import { layout } from '@nativescript/core/utils';
 import { MASON_STYLE_KEYS, Style, engineStyleDict, freeLeafStyle, invoke, masonHost, masonNodes, newMasonNode, liveMasonNodes } from './style';
+import { applyBlockEndSticky, blockEndStickyInset, hasStickyScrollBoundary } from './sticky';
 export { Style, invoke, masonHost, liveMasonNodes, masonNodes };
 const RECORD = 22;
 const MAX_CONTENT = -2; // mason's "compute at max-content" sentinel
@@ -231,16 +232,27 @@ function runScrollContentPasses(view) {
 }
 /** Assigns each direct child its box (parent-relative points) and recurses
  *  into masonry children. Ported from applyRecords/skipSubtree. */
-function assignRecords(flat, offset, view) {
+function assignRecords(flat, offset, view, stickyChildren) {
+    if (view.__isMasonScroll) {
+        view._stickyChildren = [];
+        stickyChildren = view.__isMasonHorizontal ? undefined : view._stickyChildren;
+    }
+    else if (stickyChildren && hasStickyScrollBoundary(view)) {
+        stickyChildren = undefined;
+    }
     let next = offset;
     const boxes = new Map();
     for (const child of view.__masonOrder ?? []) {
         const rec = recordAt(flat, next);
         boxes.set(child, rec);
         child._ownBox = rec;
+        if (stickyChildren && blockEndStickyInset(child.style) !== undefined &&
+            child.style.display !== 'none' && child.style.visibility !== 'collapse') {
+            stickyChildren.push({ child, parent: view });
+        }
         next += RECORD;
         if (isMasonry(child)) {
-            next = assignRecords(flat, next, child);
+            next = assignRecords(flat, next, child, stickyChildren);
         }
         else {
             for (let i = 0; i < rec.childCount; i++) {
@@ -427,6 +439,8 @@ export class Scroll extends ScrollView {
     _ownBox = null;
     __masonOrder = [];
     _boundsObserver;
+    _stickyChildren = [];
+    _stickyPending;
     constructor() {
         super();
         this._styleHelper = new Style(this, masonHost() ? newMasonNode() : null);
@@ -474,6 +488,7 @@ export class Scroll extends ScrollView {
             clip,
             null,
             () => {
+                this._scheduleStickyPlacement();
                 const nextX = this.scrollLeft;
                 const nextY = this.scrollTop;
                 if (nextX === scrollX && nextY === scrollY) {
@@ -484,6 +499,26 @@ export class Scroll extends ScrollView {
                 this.notify({ eventName: 'scroll', object: this, scrollX, scrollY });
             },
         );
+    }
+    _scheduleStickyPlacement() {
+        if (!this._stickyChildren.length) {
+            return;
+        }
+        const scroll = this.nativeViewProtected;
+        const clip = scroll?.contentView;
+        if (!clip || this._stickyPending === clip) {
+            return;
+        }
+        this._stickyPending = clip;
+        queueMicrotask(() => {
+            if (this._stickyPending !== clip) {
+                return;
+            }
+            this._stickyPending = undefined;
+            if (this.nativeViewProtected === scroll && scroll.contentView === clip && !this.__isMasonHorizontal) {
+                applyBlockEndSticky(scroll, this._stickyChildren);
+            }
+        });
     }
     get clientWidth() {
         return this.nativeViewProtected?.contentView.bounds.size.width ?? 0;
@@ -540,6 +575,7 @@ export class Scroll extends ScrollView {
     }
     onLayout(left, top, right, bottom) {
         masonOnLayout(this);
+        this._scheduleStickyPlacement();
     }
     eachLayoutChild(callback) {
         const child = this.layoutView;
@@ -548,6 +584,8 @@ export class Scroll extends ScrollView {
         }
     }
     disposeNativeView() {
+        this._stickyChildren = [];
+        this._stickyPending = undefined;
         const observer = this._boundsObserver;
         this._boundsObserver = undefined;
         if (observer) {

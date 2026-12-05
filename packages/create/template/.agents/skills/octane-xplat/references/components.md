@@ -88,6 +88,10 @@ export function Destinations() @{
 }
 ```
 
+For a footer that stays near the bottom as its section scrolls on web and
+macOS, keep the footer inside the section and use
+[`position: sticky` with `inset-block-end`](https://octane-xplat.goddardai.org/primitives#keep-a-section-footer-visible-while-scrolling).
+
 Text fields keep the platform's keyboard, caret, selection, and input methods.
 Use `onChange` to store the new value. `KeyboardAvoiding` helps keep the field
 visible when the keyboard opens.

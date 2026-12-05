@@ -63,6 +63,8 @@ with meaningful descriptions.
 
 - AC13: AppKit Lightbox image double-click uses current native clip-center magnification with media/policy reset. Current unzoomed pointer and recognized native swipe requests clamp to gallery bounds; preserve zoomed panning and ignore vertical/cancelled/incomplete/outside/foreign-window events. Own optional local monitors through panel replacement/disposal and current callbacks. Distinguish source/mocked handler evidence from actual native gesture/hit/zoom/cleanup/AX/package qualification; video playback stays explicit unsupported.
 
+- AC14: On web and macOS, a child of a bounded scroll section with a definite block-end sticky inset follows the scrollport edge until it reaches its section start or its natural position. Its layout slot and control host identity survive scroll, resize, and removal of the sticky style.
+
 ## Documentation
 
 - AC1: The [AppKit normal-barrel fixture](../../../packages/ui/tests/macos-barrel.mts) and [packed consumer](../../../packages/ui/tests/packed-consumer.mts) check public import and declaration boundaries; they do not establish OS rendering or input. [Surface selection](../../../docs/app/primitives.md#when-a-screen-needs-more), [anchored useLayer layers](../../../docs/app/primitives.md#anchor-a-layer-to-an-element), [conditional BottomSheet example](../../../docs/app/primitives.md#own-temporary-surfaces), and maintained [Overlay demo](../../../packages/demos/src/OverlayDemo.tsrx).
@@ -96,3 +98,5 @@ browser evidence. Physical keyboard and screen-reader navigation are not implied
 - AC12: [AppKit snap guide](../../../docs/app/components.md#snap-appkit-carousel-slides-after-user-scrolling), private snap controller and geometry prerequisites, six policy/two geometry/two wiring authored cases, [extended maintained fixture](../../../examples/probes/carousel.macos.tsrx), skill and [target note](../exploration.md#operational-evidence). All cases/fixture/package/native qualification require separate execution evidence.
 
 - AC13: [Lightbox gestures and limits](../../../docs/app/primitives.md#macos-shared-presentations), six [policy cases](../../../packages/ui/src/components/overlays/lightbox-gestures.macos.test.ts), one [mounted panel case](../../../packages/ui/src/components/overlays/lightbox-gestures.macos.mobile.test.tsrx), [manual fixture](../../../examples/probes/lightbox-gestures.macos.tsrx), skill and [target note](../exploration.md#operational-evidence).. The mounted case mocks presentation/layer/button boundaries; it does not qualify the native presentation or actual gesture/hit delivery. Video remains unsupported and every OS/AX/packing gate stays open.
+
+- AC14: [Sticky section footer guide](../../../docs/app/primitives.md#keep-a-section-footer-visible-while-scrolling) and [shared geometry fixture](../../../packages/ui/tests/fixtures/sticky-footer.tsrx). The fixture checks geometry and host identity through programmatic scrolling.

@@ -1915,8 +1915,8 @@ export type ScrollAxis = 'inline' | 'block' | 'both'
 export type ScrollOverscroll = 'allow' | 'contain'
 
 /** Whether a fitting (non-overflowing) viewport stays the sticky boundary
- *  for descendants. Web CSS semantics only; native has no position:sticky
- *  equivalent and ignores this. */
+ *  for descendants on web. AppKit ignores this option and supports
+ *  `position: sticky` with a definite `inset-block-end` inside a block viewport. */
 export type ScrollStickyContainment = 'whenScrollable' | 'always'
 
 /** Which element carries the keyboard-scrollable tab stop and accessible

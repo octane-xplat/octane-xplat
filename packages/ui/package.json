@@ -186,6 +186,7 @@
 		"bench:render": "vitest run --config vitest.bench.config.mts",
 		"test:packed:drawer": "node tests/drawer-packed-consumer.mts",
 		"test:layout:parity": "node tests/layout-parity.mts",
+		"test:layout:sticky-footer": "node ../../tools/probe/cli.ts run tests/fixtures/sticky-footer.tsrx --targets web,macos --content-size 1100x760 --no-utilities",
 		"test:layout:web": "node tests/layout-defaults.mts web",
 		"test:layout:ios": "node tests/layout-defaults.mts ios",
 		"test:layout:android": "node tests/layout-defaults.mts android",

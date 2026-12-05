@@ -471,6 +471,15 @@ native SDKs do not establish a fresh installed consumer or painted-pixel parity.
 
 ## Web–macOS layout comparison
 
+The shared sticky footer case checks block-end placement, natural flow, section
+containment, resize, style removal, and retained control identity. It uses
+programmatic scrolling and JSON geometry. Reserve a native build slot before
+running it in background mode.
+
+```sh
+OCTANE_MACOS_BACKGROUND=1 bun run turbo run test:layout:sticky-footer --filter=@octane-xplat/ui
+```
+
 Run the shared stacked-container fixture through both real hosts and compare its versioned measurements. This local check requires Chromium and the macOS host toolchain. It produces JSON only.
 
 ```sh

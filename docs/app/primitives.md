@@ -1935,6 +1935,43 @@ export function lockContent(contentHost: object) {
 }
 ```
 
+## Keep a section footer visible while scrolling
+
+On web and macOS, a sticky footer can stay near the bottom of a bounded
+`ScrollableArea` while the section scrolls. Place it inside the same section as
+its rows. The footer keeps its place in the layout and moves up only as far as
+the section allows.
+
+```tsx
+import { Button, ScrollableArea, Text, View } from '@octane-xplat/ui'
+import './saved-list.css'
+
+export function SavedList({ titles, onSave }: { titles: string[]; onSave: () => void }) {
+  return (
+    <ScrollableArea height={240}>
+      <View>
+        {titles.map((title, index) => <Text key={index}>{title}</Text>)}
+        <View className="saved-list-footer">
+          <Button onPress={onSave}>Save list</Button>
+        </View>
+      </View>
+    </ScrollableArea>
+  )
+}
+```
+
+In `saved-list.css`, set the distance from the bottom of the viewport. On
+macOS use a length in pixels or a variable that resolves to one. AppKit
+supports the block-end inset in ordinary Mason content, so keep the footer
+after the rows and leave overflow visible between the section and its scroller.
+
+```css
+.saved-list-footer {
+  position: sticky;
+  inset-block-end: 10px;
+}
+```
+
 ## macOS scrolling and refresh
 
 Give scrolling content a bounded viewport. `ScrollableArea` scrolls vertically
