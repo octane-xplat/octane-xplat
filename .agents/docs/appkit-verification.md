@@ -30,6 +30,8 @@ goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"A
 The background Dialog geometry regression checks that a centered 480-point
 panel fits its laid-out document up to `maxHeight`. It also checks the
 document width and top edge as content grows and shrinks inside the portal.
+A top-right dialog case measures the first label in window coordinates and
+checks the scroll offset through resizing, including a percentage height cap.
 
 ```sh
 bun run turbo run test:dialog:macos --filter=@octane-xplat/ui

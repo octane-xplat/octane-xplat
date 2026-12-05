@@ -3,6 +3,9 @@ import { NSScrollView, type NSView } from '@octane-xplat/platform/macos'
 import { Dialog, Heading, Text, View } from '@octane-xplat/ui'
 import { useState } from 'octane'
 import type { ProbeContext } from '../../../../tools/probe/context'
+import AnchoredDialogGeometry, {
+  run as verifyAnchoredDialogGeometry,
+} from './dialog-geometry-anchored.macos.tsrx'
 
 const windowWidth = 1100
 const windowHeight = 760
@@ -164,4 +167,7 @@ export async function run(ctx: ProbeContext) {
 
   await ctx.mount(DialogGeometry, { short: true })
   await verify('short body retains minimum viewport', 570, 44)
+
+  await ctx.mount(AnchoredDialogGeometry, {})
+  await verifyAnchoredDialogGeometry(ctx)
 }
