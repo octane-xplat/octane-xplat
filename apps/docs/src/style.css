@@ -1150,6 +1150,7 @@ body {
 /* ---------- doc typography ---------- */
 
 .doc {
+	box-sizing: border-box;
 	width: 100%;
 	min-width: 0;
 	overflow-wrap: anywhere;

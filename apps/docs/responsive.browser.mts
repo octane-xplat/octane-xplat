@@ -53,6 +53,24 @@ try {
             )
           }
 
+          if (path !== '/') {
+            const actions = await page.locator('.doc-copy-toggle').evaluate((toggle) => {
+              const article = toggle.closest('.doc')!
+              const pageRight = toggle.closest('.doc-page')!.getBoundingClientRect().right
+              const inset = parseFloat(getComputedStyle(article).paddingRight)
+
+              return {
+                expectedRight: pageRight - inset,
+                toggleRight: toggle.getBoundingClientRect().right,
+              }
+            })
+
+            assert.ok(
+              Math.abs(actions.toggleRight - actions.expectedRight) <= 1,
+              `${engine.name()} ${path} at ${width}px: page actions don't align with the article's right inset`,
+            )
+          }
+
           const handheld = width <= 1100
 
           assert.equal(await page.locator('.mobile-header').isVisible(), handheld)
