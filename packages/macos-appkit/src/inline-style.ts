@@ -17,5 +17,5 @@ export function normalizeHostStyleProps(
     return props
   }
 
-  return { ...props, style: normalizeInlineStyle(style) }
+  return { ...props, style: normalizeInlineStyle(style, { preserveUnitlessLineHeight: true }) }
 }

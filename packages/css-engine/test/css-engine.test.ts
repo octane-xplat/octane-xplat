@@ -9,6 +9,7 @@ import {
 } from '../src/stylesheets.ts'
 
 import { computeCascade } from '../src/cascade.ts'
+import { normalizeInlineStyle } from '../src/inline-style.ts'
 import { sampleKeyframeAnimation } from '../src/animations.ts'
 import { transformConverter } from '../src/transforms.ts'
 import { resolveClipPath } from '../src/clip-path.ts'
@@ -63,6 +64,42 @@ test('borderLonghands=true emits per-side/per-corner keys', () => {
   assert.equal(c.style.borderTopWidth, 2)
   assert.equal(c.style.borderTopLeftRadius, 4)
   assert.equal(c.style.borderWidth, undefined)
+})
+
+test('unitless line height can survive CSS variables, calculations and inheritance', () => {
+  registerStylesheet(
+    'line-height-units',
+    '.ratio { --leading: 1.25; line-height: calc(var(--leading) + 0.25) } ' +
+      '.length { --leading: 20dip; line-height: calc(var(--leading) + 1dip) } ' +
+      '.larger { font-size: 20px }',
+  )
+
+  const options = { preserveUnitlessLineHeight: true }
+  const scope = stylesheetScope()
+
+  for (const [className, value] of [
+    ['ratio', '1.5'],
+    ['length', 21],
+  ] as const) {
+    const parent = node('masonview', { classes: [className] })
+
+    parent.computedStyle = computeCascade(parent, scope, options).style
+
+    const child = node('label', { parent, classes: ['larger'] })
+
+    assert.deepEqual(computeCascade(child, scope, options).style, {
+      fontSize: 20,
+      lineHeight: value,
+    })
+  }
+
+  const label = node('label', { classes: ['ratio'] })
+
+  assert.equal(computeCascade(label, scope).style.lineHeight, 1.5)
+  label.props.style = normalizeInlineStyle(['line-height: 1.5', { lineHeight: 21 }], options)
+  assert.equal(computeCascade(label, scope, options).style.lineHeight, 21)
+  assert.deepEqual(normalizeInlineStyle('line-height: 1.5', options), { lineHeight: '1.5' })
+  assert.deepEqual(normalizeInlineStyle('line-height: 21px', options), { lineHeight: 21 })
 })
 
 // ---- Animations in the cascade ----------------------------------------------

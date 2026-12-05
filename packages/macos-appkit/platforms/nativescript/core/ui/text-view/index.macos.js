@@ -11,6 +11,7 @@ import { View, CSSType, isEnabledProperty } from '@nativescript/core/ui/core/vie
 import { Length } from '@nativescript/core/ui/styling/length-shared';
 import { layout } from '@nativescript/core/utils';
 import { registerGestureClass } from '../../../../../src/gestures';
+import { resolveLineHeight } from '../../../../../src/line-height';
 export * from '@nativescript/core/ui/text-view/text-view-common';
 
 function sizeEditor(editor, width, minHeight = 0) {
@@ -173,12 +174,15 @@ export class TextView extends TextViewBase {
         const content = measureEditorHeight(editor, width);
         return NSMakeSize(width, Math.min(maximum, Math.max(minimum, content)));
     }
-    [lineHeightProperty.setNative](height) {
+    [lineHeightProperty.setNative]() {
+        this._applyLineHeight();
+    }
+    _applyLineHeight() {
         const editor = this.nativeTextViewProtected;
         if (!editor) {
             return;
         }
-        const leading = Number.isFinite(height) && height > 0 ? height : 0;
+        const leading = resolveLineHeight(this.style.lineHeight, editor.font?.pointSize) ?? 0;
         if (leading || this._appliedLineHeight) {
             const paragraph = NSMutableParagraphStyle.alloc().init();
             paragraph.minimumLineHeight = leading;

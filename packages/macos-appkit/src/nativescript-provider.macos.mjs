@@ -31,6 +31,7 @@ const platform = {
     propertyChangesRequestLayout: true,
     textChangeAffectsLayout: true,
     flexBasisShorthand: true,
+    preserveUnitlessLineHeight: true,
   },
 }
 

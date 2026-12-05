@@ -40,6 +40,14 @@ out of the bundle. The macOS build boundary permits
 iOS-suffixed files only for paths in the Core provider's explicit reuse map.
 The Core CLI resolves shared UI, routes and gestures through the same
 renderer. Its UI entry keeps the desktop keyboard wrapper.
+NativeScript Core 9.1.4 uses `parseFloat` for `lineHeightProperty`, which
+discards CSS units. The macOS TextBase override keeps CSS strings through
+inheritance, and the AppKit paragraph resolver uses the host font's point
+size for multipliers. Core also strips `dip` in CSS calculations by default.
+The Core patch preserves that dimension for macOS line-height calculations
+because the CSS pipeline rewrites authored `px` to `dip`.
+Inline numbers are absolute points.
+See the [background layout regression](../../tools/macos-verification/README.md#measure-label-line-height).
 The Node-API bridge resolves global class handles on each lookup. Core's
 layout helper retains the `NSScreen` class handle and reads the current
 screen for each conversion, so display-scale changes still take effect.

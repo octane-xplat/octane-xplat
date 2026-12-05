@@ -315,6 +315,33 @@ export function CompactTitle() {
 }
 ```
 
+### Set the line height on macOS
+
+On AppKit, CSS `line-height: 1.5` multiplies the label's font size. A label
+with a 14-point font gets a 21-point line height. Descendants that inherit
+the multiplier use their own font size. Use `21px` in CSS to keep the line
+height fixed as the font size changes.
+
+```css
+.list-label {
+  font-size: 14px;
+  line-height: 1.5;
+}
+```
+
+Use a number in an inline style object to set a fixed line height in points.
+A string such as `'1.5'` follows CSS multiplier semantics on AppKit. For
+formatted text, the containing label's font size determines the paragraph's
+line height.
+
+```tsx
+import { Text } from '@octane-xplat/ui'
+
+export function ListLabel() {
+  return <Text style={{ fontSize: 14, lineHeight: 21 }}>List label</Text>
+}
+```
+
 ## AppKit text alignment
 
 For experimental native macOS labels, `text-align` accepts `left`, `right`,

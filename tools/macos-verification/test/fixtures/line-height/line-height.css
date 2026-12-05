@@ -1,0 +1,16 @@
+.fixture-line-height {
+  font-size: 14px;
+}
+
+.fixture-line-height--length {
+  line-height: 21px;
+}
+
+.fixture-line-height--unitless {
+  line-height: 1.5;
+}
+
+.fixture-line-height--calculated {
+  --base-height: 20px;
+  line-height: calc(var(--base-height) + 1px);
+}

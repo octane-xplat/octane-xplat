@@ -18,7 +18,7 @@ shared style props and resets.
 - AC1: Finite numeric spacing inherits through logical runs, accepts negative values and permits zero/normal resets. Reject invalid authored values.
 - AC2: Rich hosts pass computed spacing or inline fallback into composition. Removed overrides and reparented runs use the current ancestor.
 - AC3: Nonzero spacing reaches native attributed runs; resets omit an explicit kern attribute. Distinguish source cases from CSS delivery, native shaping, measurement and pixel evidence.
-- AC4: Rich paragraphs receive host computed line height with inline fallback; normal/removal clears fixed paragraph metrics. Source evidence does not prove native multiline measurement.
+- AC4: Rich paragraphs receive host computed line height with inline fallback. CSS multipliers resolve against the host font size, and normal/removal clears fixed paragraph metrics. The AppKit fixture checks a single-line frame.
 
 ## Documentation
 
@@ -26,4 +26,4 @@ shared style props and resets.
 - AC2: The same [source cases](../../../packages/macos-appkit/test/formatted-text.test.ts) cover host defaults, removal and reparenting.
 - AC3: [Target note](../exploration.md#operational-evidence) records the native attribute policy and exact deferred checks. No native glyph or layout result is claimed.
 
-- AC4: [Renderer line-height contract](../../../docs/packages/package-macos-appkit.md#apply-stylesheets), authored host/paragraph source cases and [deferred-check note](../exploration.md#operational-evidence).
+- AC4: [Line-height contract](../../../docs/app/styling.md#set-the-line-height-on-macos), [paragraph source cases](../../../packages/macos-appkit/test/formatted-text.test.ts), and [background layout regression](../../../tools/macos-verification/README.md#measure-label-line-height).

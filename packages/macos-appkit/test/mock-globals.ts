@@ -10,6 +10,7 @@ import { masonLayoutRoot, MASON_CONTAINERS } from '../src/mason-layout-scope.ts'
 import { builtinFixtureHelpers } from './renderer-source.ts'
 import { correctProjectionRadii, correctProjectionShadows } from '../src/projection-paint.ts'
 import { normalizeHostStyleProps } from '../src/inline-style.ts'
+import { resolveLineHeight } from '../src/line-height.ts'
 import { borderStyleSides, hiddenBorderStyle, borderStrokeStyle } from '../src/border-styles.ts'
 import { readFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
@@ -81,6 +82,7 @@ const SLICE_BASE = {
   MASON_CONTAINERS,
   FailureCollector,
   normalizeHostStyleProps,
+  resolveLineHeight,
   borderStyleSides,
   hiddenBorderStyle,
   borderStrokeStyle,

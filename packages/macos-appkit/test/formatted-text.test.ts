@@ -438,6 +438,9 @@ test('rich paragraph height uses host defaults and removes fixed height for norm
 
   assert.equal(paragraph(24, 20).minimumLineHeight, 24)
   assert.equal(paragraph(24, 20).maximumLineHeight, 24)
+  assert.equal(paragraph('1.5').minimumLineHeight, 24)
+  assert.equal(paragraph('24px').minimumLineHeight, 24)
+  assert.equal(paragraph(1.5).minimumLineHeight, 1.5)
   assert.equal(paragraph(undefined, 20).minimumLineHeight, 20)
   assert.equal(paragraph('normal', 20).minimumLineHeight, undefined)
   assert.equal(paragraph(undefined).maximumLineHeight, undefined)

@@ -1512,10 +1512,9 @@
 	/* ProgressGroup — stacked labeled meters. */
 	/* the Astryx heading scale resolves through the
    theme's --text-heading-* / --font-* token vars (rem lengths + unitless
-   leading); NativeScript reads only the numeric prefix of font-size and
-   treats line-height as dips, so the native/macOS leaves resolve the same
-   tokens to dips in JS (text-scale.ts). Fallbacks are the Astryx default
-   theme's values for un-themed documents. */
+   leading); the native/macOS leaves resolve the same tokens to dips in
+   JS (text-scale.ts) for the shared text scale. Fallbacks are the Astryx
+   default theme's values for un-themed documents. */
 	@platform web {
 		.vx-h1 {
 			font-size: var(--text-heading-1-size, var(--font-size-2xl, 1.5rem));
@@ -2850,8 +2849,8 @@
 		font-weight: 500;
 		line-height: 20px;
 	}
-	/* Astryx declares the unitless 1.4286 label ratio;
-	   native keeps the 20dip line-height above (unitless would be ~1.4dip). */
+	/* Astryx declares the unitless 1.4286 label ratio. Native targets keep
+	   the explicit 20dip line height for the shared button. */
 	@platform web {
 		.vx-button {
 			line-height: 1.4286;

@@ -197,6 +197,24 @@ test('letterSpacing bakes NSKern into the attributed string', () => {
   assert.equal(node.view.stringValue, 'Plain')
 })
 
+test('label paragraphs resolve the CSS multiplier against the current host font', () => {
+  const node = labelNode()
+
+  node.view.cell = { lineBreakMode: 0 }
+  node.view.font = { pointSize: 14 }
+  node.style = { lineHeight: '1.5' }
+  setLabelText(node, 'Label')
+  assert.equal(node.view.attributedStringValue.attrs.NSParagraph.minimumLineHeight, 21)
+
+  node.view.font = { pointSize: 20 }
+  setLabelText(node, 'Label')
+  assert.equal(node.view.attributedStringValue.attrs.NSParagraph.minimumLineHeight, 30)
+
+  node.style.lineHeight = '21px'
+  setLabelText(node, 'Label')
+  assert.equal(node.view.attributedStringValue.attrs.NSParagraph.maximumLineHeight, 21)
+})
+
 // ---- cursor / user-select --------------------------------------------------
 
 const cursorRecords = new WeakMap()

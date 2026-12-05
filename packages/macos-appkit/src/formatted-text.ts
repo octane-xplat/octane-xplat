@@ -1,3 +1,5 @@
+import { resolveLineHeight } from './line-height.ts'
+
 /** Viewless text composition. No AppKit object is allocated for a logical node. */
 export interface FormattedTextNode {
   computedStyle?: Record<string, any>
@@ -133,9 +135,12 @@ export function composeAttributedText(
   paragraph.alignment = view.alignment ?? 0
   paragraph.lineBreakMode = view.cell?.lineBreakMode ?? native.NSLineBreakMode.WordWrapping
 
-  const lineHeight = Number(defaults.lineHeight ?? props.style?.lineHeight)
+  const lineHeight = resolveLineHeight(
+    defaults.lineHeight ?? props.style?.lineHeight,
+    defaults.fontSize,
+  )
 
-  if (Number.isFinite(lineHeight) && lineHeight > 0) {
+  if (lineHeight !== undefined) {
     paragraph.minimumLineHeight = lineHeight
     paragraph.maximumLineHeight = lineHeight
   }

@@ -243,6 +243,9 @@ does an element prop with the same name, such as a label's `fontSize`. The
 root of every renderer tree gets `ns-root`, `ns-macos`, and `ns-light` or
 `ns-dark` from the app's effective appearance.
 
+See [AppKit line height](../app/styling.md#set-the-line-height-on-macos)
+for examples of CSS multipliers and fixed inline heights.
+
 To add CSS at runtime, call `registerStylesheet`. Registering the same id
 again replaces that sheet, and mounted views restyle:
 

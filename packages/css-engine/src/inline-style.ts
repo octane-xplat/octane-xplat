@@ -1,12 +1,15 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- Load ambient css-tree types without a runtime import of a declaration file.
 /// <reference path="./vendor/css-tree.d.ts" />
 import * as cssTree from 'css-tree'
-import { cssValueToStyle } from './cascade.ts'
+import { cssValueToStyle, type CascadeOptions } from './cascade.ts'
 
 /** Convert authored inline declarations to the existing native style vocabulary.
  * This does not add stylesheet rules or extend supported properties/units.
  * Like the native cascade, !important has no separate priority. */
-export function normalizeInlineStyle(value: unknown): Record<string, any> | null | undefined {
+export function normalizeInlineStyle(
+  value: unknown,
+  options: Pick<CascadeOptions, 'preserveUnitlessLineHeight'> = {},
+): Record<string, any> | null | undefined {
   if (value == null) {
     return value
   }
@@ -26,7 +29,7 @@ export function normalizeInlineStyle(value: unknown): Record<string, any> | null
 
   if (Array.isArray(value)) {
     for (const part of value) {
-      const style = normalizeInlineStyle(part)
+      const style = normalizeInlineStyle(part, options)
 
       if (style) {
         for (const [name, entry] of Object.entries(style)) {
@@ -71,7 +74,10 @@ export function normalizeInlineStyle(value: unknown): Record<string, any> | null
       name,
       name.startsWith('--')
         ? declaration.value.value.trim()
-        : cssValueToStyle(declaration.value.value),
+        : cssValueToStyle(
+            declaration.value.value,
+            name === 'lineHeight' && options.preserveUnitlessLineHeight,
+          ),
     )
   })
 

@@ -1,0 +1,25 @@
+{
+  "name": "appkit-line-height-fixture",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@octane-xplat/macos-appkit": "workspace:*",
+    "@octane-xplat/platform": "workspace:*",
+    "@octane-xplat/ui": "workspace:*",
+    "octane": "catalog:"
+  },
+  "xplat": {
+    "targets": {
+      "macos": {
+        "runtime": "appkit-node-api",
+        "dev": { "viteConfig": "vite.config.mts", "bundleFile": "dist/main.cjs" },
+        "package": {
+          "productName": "AppKit Line Height Fixture",
+          "bundleIdentifier": "org.octanexplat.tests.line-height",
+          "executableName": "AppKitLineHeight",
+          "minimumSystemVersion": "13.5"
+        }
+      }
+    }
+  }
+}

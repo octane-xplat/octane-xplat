@@ -98,8 +98,9 @@ const LENGTH_RE = /^([+-]?(?:\d+\.?\d*|\.\d+))(px|dip|pt)?$/
  * Convert a resolved CSS value to the renderer vocabulary: `N`, `Npx`,
  * `Ndip`, `Npt` → number of points (px = dip = pt on macOS, matching the
  * px→dip native rewrite); `%`, `auto`, keywords and colors stay strings.
+ * Preserve bare CSS numbers as strings for properties that use multipliers.
  */
-export function cssValueToStyle(value: any): any {
+export function cssValueToStyle(value: any, preserveUnitless = false): any {
   if (typeof value !== 'string') {
     return value
   }
@@ -107,7 +108,7 @@ export function cssValueToStyle(value: any): any {
   const trimmed = value.trim()
   const m = LENGTH_RE.exec(trimmed)
 
-  if (m) {
+  if (m && (m[2] || !preserveUnitless)) {
     return Number(m[1])
   }
 
@@ -207,12 +208,12 @@ const INFINITY_RE = /infinity/g
 
 /** Resolve CSS math to numeric lengths/numbers when possible; percentages
  *  and contextual expressions stay CSS text for the owning renderer. */
-export function evaluateCssCalc(value: any): any {
+export function evaluateCssCalc(value: any, preserveUnitless = false): any {
   if (typeof value !== 'string' || !value.includes('calc(')) {
     return value
   }
 
-  let cssValue = value.replace(DIP_RE, '$1')
+  let cssValue = value.replace(DIP_RE, preserveUnitless ? '$1px' : '$1')
 
   if (cssValue.includes('unset')) {
     cssValue = cssValue.replace(UNSET_RE, '0')
@@ -223,7 +224,7 @@ export function evaluateCssCalc(value: any): any {
   }
 
   try {
-    return cssValueToStyle(calc(cssValue))
+    return cssValueToStyle(calc(cssValue), preserveUnitless)
   } catch {
     return value
   }
@@ -238,7 +239,7 @@ function resolveDeclaration(
   property: string,
   value: any,
   out: [string, any][],
-  borderLonghands = false,
+  options: CascadeOptions,
 ) {
   if (isCssPendingSubstitution(value)) {
     const sub = value as CssPendingSubstitution
@@ -250,12 +251,12 @@ function resolveDeclaration(
 
     if (expanded) {
       for (const [longhand, v] of expanded) {
-        pushStyleDecl(node, kebabToCamel(longhand), v, out, borderLonghands)
+        pushStyleDecl(node, kebabToCamel(longhand), v, out, options)
       }
     } else {
       // Still unresolvable — upstream leaves the pending marker; it
       // surfaces as the unresolved shorthand value downstream.
-      pushStyleDecl(node, kebabToCamel(sub.shorthand), resolved, out, borderLonghands)
+      pushStyleDecl(node, kebabToCamel(sub.shorthand), resolved, out, options)
     }
 
     return
@@ -267,11 +268,14 @@ function resolveDeclaration(
     }
 
     if (value.includes('calc(')) {
-      value = evaluateCssCalc(value)
+      value = evaluateCssCalc(
+        value,
+        property === 'line-height' && options.preserveUnitlessLineHeight,
+      )
     }
   }
 
-  pushStyleDecl(node, kebabToCamel(property), value, out, borderLonghands)
+  pushStyleDecl(node, kebabToCamel(property), value, out, options)
 }
 
 /**
@@ -306,9 +310,9 @@ function pushStyleDecl(
   name: string,
   value: any,
   out: [string, any][],
-  borderLonghands: boolean,
+  options: CascadeOptions,
 ) {
-  if (!borderLonghands) {
+  if (!options.borderLonghands) {
     name = LONGHAND_TO_RENDERER[name] ?? name
   }
 
@@ -361,7 +365,10 @@ function pushStyleDecl(
     }
   }
 
-  out.push([name, cssValueToStyle(value)])
+  out.push([
+    name,
+    cssValueToStyle(value, name === 'lineHeight' && options.preserveUnitlessLineHeight),
+  ])
 }
 
 function camelToKebabName(name: string): string {
@@ -384,6 +391,9 @@ export interface CascadeOptions {
   /** Keep per-side/per-corner border longhands instead of collapsing them
    *  into the single borderRadius/borderWidth/borderColor slot. */
   borderLonghands?: boolean
+  /** Keep unitless CSS line heights as strings so they can inherit as multipliers.
+   * Explicit lengths and native style object numbers remain absolute. */
+  preserveUnitlessLineHeight?: boolean
 }
 
 /** NS `findKeyframeRule`: name match; media-gated keyframes apply when the
@@ -426,7 +436,6 @@ export function computeCascade(
   scope?: StyleSheetSelectorScope<any>,
   options: CascadeOptions = {},
 ): ComputedCascade {
-  const borderLonghands = options.borderLonghands === true
   const parent = cssParent(node)
   const parentStyle = parent?.computedStyle ?? {}
   const parentCustom = parent?.computedCustomProps
@@ -535,7 +544,7 @@ export function computeCascade(
       continue
     }
 
-    resolveDeclaration(varScope, property, value, cssOut, borderLonghands)
+    resolveDeclaration(varScope, property, value, cssOut, options)
   }
 
   // Resets can remove an earlier value, including all pending shorthand

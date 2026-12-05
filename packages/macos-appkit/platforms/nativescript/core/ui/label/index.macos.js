@@ -7,6 +7,7 @@ import { CoreTypes } from '@nativescript/core/core-types';
 import { TextBase, lineHeightProperty, maxLinesProperty, textAlignmentProperty, whiteSpaceProperty, textOverflowProperty } from '@nativescript/core/ui/text-base';
 import { layout } from '@nativescript/core/utils';
 import { registerGestureClass } from '../../../../../src/gestures';
+import { resolveLineHeight } from '../../../../../src/line-height';
 export * from '@nativescript/core/ui/text-base';
 
 class CoreLabel extends NSTextField {
@@ -133,8 +134,7 @@ export class Label extends TextBase {
         if (!view) {
             return;
         }
-        const height = this.style.lineHeight;
-        const leading = Number.isFinite(height) && height > 0 ? height : 0;
+        const leading = resolveLineHeight(this.style.lineHeight, view.font?.pointSize) ?? 0;
         if (!leading && !view._lineHeight) {
             return;
         }

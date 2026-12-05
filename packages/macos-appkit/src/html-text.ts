@@ -1,5 +1,6 @@
 /** AppKit's HTML importer owns markup semantics; this layer supplies host styling. */
 import { srgbComponents } from './color-components.ts'
+import { resolveLineHeight } from './line-height.ts'
 
 export function validateHtmlProps(props: Record<string, any>) {
   if (props.html != null && typeof props.html !== 'string') {
@@ -42,8 +43,10 @@ export function htmlDocument(
     css.push(`text-align:${style.textAlign}`)
   }
 
-  if (Number.isFinite(Number(style.lineHeight)) && Number(style.lineHeight) > 0) {
-    css.push(`line-height:${Number(style.lineHeight)}px`)
+  const lineHeight = resolveLineHeight(style.lineHeight, defaults.fontSize)
+
+  if (lineHeight !== undefined) {
+    css.push(`line-height:${lineHeight}px`)
   }
 
   // Append the body defaults as NativeScript does, without escaping authored

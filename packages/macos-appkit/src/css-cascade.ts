@@ -1,4 +1,5 @@
 import { withLayoutBatch } from './layout-batch.ts'
+import { resolveLineHeight } from './line-height.ts'
 import {
   parseEdgeInsets,
   normalizeClass,
@@ -227,6 +228,7 @@ export function createCssCascade(deps: Dependencies) {
     try {
       cascade = computeCascade(node as unknown as CssHostNode, stylesheetScope(), {
         borderLonghands: true,
+        preserveUnitlessLineHeight: true,
       })
     } finally {
       activeMediaNode = prevMediaNode
@@ -422,8 +424,10 @@ export function createCssCascade(deps: Dependencies) {
         node.placeholderTop.constant = view.textContainerInset.height
       }
 
-      if (node.placeholderHeight && Number(style.lineHeight) > 0) {
-        node.placeholderHeight.constant = Number(style.lineHeight)
+      const lineHeight = resolveLineHeight(style.lineHeight, view.font?.pointSize)
+
+      if (node.placeholderHeight && lineHeight !== undefined) {
+        node.placeholderHeight.constant = lineHeight
       }
 
       deps.inputElements.fitTextView(node)

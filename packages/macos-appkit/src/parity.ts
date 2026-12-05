@@ -1,5 +1,6 @@
 import type { BorderSpec } from './box-paint-state'
 import { nodeClasses, effectiveStyle } from './style-values.ts'
+import { resolveLineHeight } from './line-height.ts'
 import type { ElementNode, RootContainer, PropBag } from './model'
 import {
   NSColor,
@@ -104,7 +105,7 @@ export function createParityMeasurements({
 
       if (facet === 'lineHeight' && font) {
         value =
-          supplied.lineHeight ??
+          resolveLineHeight(supplied.lineHeight, font.pointSize) ??
           (node.type === 'label'
             ? round(Number(view.frame.size.height))
             : round(Number(font.ascender) - Number(font.descender) + Number(font.leading)))
@@ -244,10 +245,10 @@ export function createParityMeasurements({
     // before dividing by the line height.
     const pad = labelPaddings.get(view!)
     const height = Number(fit?.height) - (pad ? Number(pad.top) + Number(pad.bottom) : 0)
-    const styleLineHeight = Number(parityStyle(node, []).lineHeight)
     const font = view!.font
     const fontLineHeight = Number(font?.ascender) - Number(font?.descender) + Number(font?.leading)
-    const lineHeight = styleLineHeight > 0 ? styleLineHeight : fontLineHeight
+    const lineHeight =
+      resolveLineHeight(effectiveStyle(node).lineHeight, font?.pointSize) ?? fontLineHeight
 
     if (
       !Number.isFinite(height) ||

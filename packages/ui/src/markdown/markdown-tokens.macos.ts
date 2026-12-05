@@ -11,10 +11,8 @@ export const mdBorderColor = (): string => (getColorScheme() === 'dark' ? '#f2f4
 export const mdTextPrimary = (): string => textColor(getColorScheme())
 export const mdBodyFontFamily = (): string => 'inherit'
 export const mdBodyFontSize = (): string => '14px'
-// --text-body-leading is a unitless CSS multiplier; AppKit consumers read
-// style.lineHeight as points, so the leaf resolves it against the 14px body
-// size the same way text-scale's lineHeightPxOf does.
-export const mdBodyLineHeight = (): string => '20'
+// Preserve the resolved body line height as an explicit length.
+export const mdBodyLineHeight = (): string => '20px'
 export const mdAccentColor = (): string => accentColor(getColorScheme())
 export const mdMutedColor = (): string => mutedColor(getColorScheme())
 export const mdImageRadius = (): string => '4px'

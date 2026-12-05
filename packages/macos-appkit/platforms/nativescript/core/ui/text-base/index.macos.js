@@ -2,7 +2,7 @@
 // NSTextField in label mode via stringValue / attributedStringValue.
 // Simplified port of ui/text-base/index.ios.js (formatted strings handled
 // with NSMutableAttributedString; iOS-only features dropped).
-import { getClosestPropertyValue, TextBaseCommon, textProperty, formattedTextProperty, textAlignmentProperty, textTransformProperty, resetSymbol } from '@nativescript/core/ui/text-base/text-base-common';
+import { getClosestPropertyValue, TextBaseCommon, textProperty, formattedTextProperty, textAlignmentProperty, textTransformProperty, lineHeightProperty, resetSymbol } from '@nativescript/core/ui/text-base/text-base-common';
 import { Color } from '@nativescript/core/color';
 import { makeParser, makeValidator } from '@nativescript/core/ui/core/properties';
 import { Font } from '@nativescript/core/ui/styling/font';
@@ -15,6 +15,11 @@ const NS_CENTER = 2;
 const NS_JUSTIFIED = 3;
 textAlignmentProperty.overrideHandlers({
     valueConverter: makeParser(makeValidator('left', 'center', 'right', 'justify', 'start', 'end')),
+});
+// Core's parseFloat converter discards units before the value can inherit.
+// Core passes inline numbers through directly and only calls this for strings.
+lineHeightProperty.overrideHandlers({
+    valueConverter: (value) => value.trim(),
 });
 export class TextBase extends TextBaseCommon {
     // Native default captured at view init — prop removal must restore the
@@ -70,6 +75,7 @@ export class TextBase extends TextBaseCommon {
             {return;}
         // nil restores the control's default font (unconditional like iOS)
         view.font = value instanceof Font ? value.getUIFont(view.font) : value;
+        this._applyLineHeight?.();
     }
     [textAlignmentProperty.setNative](value) {
         this._applyTextAlignment(value);

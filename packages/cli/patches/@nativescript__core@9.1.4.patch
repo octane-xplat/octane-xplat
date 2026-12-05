@@ -1809,10 +1809,46 @@ index b71da3b9f97085fff3e485e108085718f2197a15..2152261f0fb5f313b39c3dad18399ace
      getAnimations(ruleset: RuleSet): KeyframeAnimationInfo[];
      private findKeyframeRule;
  }
+diff --git a/ui/core/properties/index.js b/ui/core/properties/index.js
+--- a/ui/core/properties/index.js
++++ b/ui/core/properties/index.js
+@@ -231,18 +231,15 @@
+-export function _evaluateCssCalcExpression(value) {
++export function _evaluateCssCalcExpression(value, dipUnit = '') {
+     if (typeof value !== 'string') {
+         return value;
+     }
+     if (isCssCalcExpression(value)) {
+-        return calc(_replaceKeywordsWithValues(_replaceDip(value)));
++        return calc(_replaceKeywordsWithValues(value.replace(DIP_RE, '$1' + dipUnit)));
+     }
+     else {
+         return value;
+     }
+     return value;
+ }
+-function _replaceDip(value) {
+-    return value.replace(DIP_RE, '$1');
+-}
+ function _replaceKeywordsWithValues(value) {
+     let cssValue = value;
+     if (cssValue.includes('unset')) {
 diff --git a/ui/styling/style-scope.js b/ui/styling/style-scope.js
 index 61225263bc5999e662633003c29fa688b5d5356f..7773ac051ce3b440a4c9a4467298475ae1d87e85 100644
 --- a/ui/styling/style-scope.js
 +++ b/ui/styling/style-scope.js
+@@ -110,7 +110,10 @@ function evaluateCssExpressions(view, property, value) {
+     }
+     value = newValue;
+     try {
+-        value = _evaluateCssCalcExpression(value);
++        // Keep a length distinct from a unitless multiplier for the AppKit provider.
++        const dipUnit = typeof __NS_CAP__ !== 'undefined' && __NS_CAP__.preserveUnitlessLineHeight &&
++            (property === 'line-height' || property === 'lineHeight') ? 'px' : '';
++        value = _evaluateCssCalcExpression(value, dipUnit);
+     }
+     catch (e) {
+         Trace.write(`Failed to evaluate css-calc for property [${property}] for expression [${value}] to ${view}. ${e.stack}`, Trace.categories.Error, Trace.messageType.error);
 @@ -420,6 +420,33 @@ __decorate([
      __metadata("design:paramtypes", [String, String]),
      __metadata("design:returntype", String)

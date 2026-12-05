@@ -1,4 +1,5 @@
 import { effectiveStyle } from './style-values.ts'
+import { resolveLineHeight } from './line-height.ts'
 import type { NativeStyle } from './native-style'
 import type { CssCascade } from './css-cascade'
 import type { InputElements } from './input-elements'
@@ -206,16 +207,12 @@ export function createTextElements(deps: Dependencies) {
 
   function setLabelText(node: ElementNode, text: any) {
     const style = effectiveStyle(node)
-    const lineHeight = Number(style.lineHeight)
+    const lineHeight = resolveLineHeight(style.lineHeight, node.view!.font?.pointSize)
     const decoration = String(style.textDecoration ?? '')
     const kern = Number(style.letterSpacing)
     const decorate = decoration.includes('underline') || decoration.includes('line-through')
 
-    if (
-      (!Number.isFinite(lineHeight) || lineHeight <= 0) &&
-      !decorate &&
-      (!Number.isFinite(kern) || kern === 0)
-    ) {
+    if (lineHeight === undefined && !decorate && (!Number.isFinite(kern) || kern === 0)) {
       node.view!.stringValue = text
       if (node.props.accessibilityRole === 'heading') {
         syncHeadingAccessibility(node.view!, node.props)
@@ -236,7 +233,7 @@ export function createTextElements(deps: Dependencies) {
     paragraphStyle.lineBreakMode = (node.view as NSTextField).cell.lineBreakMode
     paragraphStyle.alignment = node.view!.alignment
     attributes[NSParagraphStyleAttributeName] = paragraphStyle
-    if (Number.isFinite(lineHeight) && lineHeight > 0) {
+    if (lineHeight !== undefined) {
       paragraphStyle.minimumLineHeight = lineHeight
       paragraphStyle.maximumLineHeight = lineHeight
     }

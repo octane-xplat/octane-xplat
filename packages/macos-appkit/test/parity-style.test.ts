@@ -7,11 +7,11 @@ const source = sourceWithoutImports(new URL('../src/parity.ts', import.meta.url)
   '',
 )
 
-const { parityStyle } = runSlice(
+const { parityStyle, measureTextLineCount } = runSlice(
   source.slice(
     source.indexOf('function parityStyle('),
-    source.indexOf('function measureTextLineAdvances('),
-  ) + '\n({ parityStyle })',
+    source.indexOf('function parityBoxInHost('),
+  ) + '\n({ parityStyle, measureTextLineCount })',
   { labelPaddings: new WeakMap() },
 )
 
@@ -64,4 +64,20 @@ test('parity includes Mason defaults and scroll axis without inventing them on o
   )
 
   assert.deepEqual(style({ type: 'label' }), {})
+})
+
+test('parity reports and counts lines with the rendered paragraph height', () => {
+  const node = {
+    type: 'label',
+    props: {},
+    computedStyle: { lineHeight: '1.5' },
+    view: {
+      font: { pointSize: 14, ascender: 10, descender: -4, leading: 0 },
+      bounds: { size: { width: 72 } },
+      cell: { cellSizeForBounds: () => ({ height: 42 }) },
+    },
+  }
+
+  assert.equal(parityStyle(node, ['lineHeight']).lineHeight, '21')
+  assert.equal(measureTextLineCount(node), 2)
 })

@@ -16,6 +16,29 @@ const host = createAppKitWindow({ terminateAfterLastWindowClosed: true })
 // host.contentView is the NSView passed to createMacOSRoot below.
 ```
 
+## Measure label line height
+
+From the repository root, build the CLI and its macOS worker, then start the
+fixture in a background window.
+
+```sh
+bun run turbo run build:go --filter=@octane-xplat/cli
+bun run turbo run build --filter=@octane-xplat/macos-build
+cd tools/macos-verification/test/fixtures/line-height
+bun run xplat dev macos --background
+```
+
+In a second terminal in the fixture directory, run the measurement action.
+The command succeeds when the explicit, unitless, inherited, inline,
+formatted and calculated cases all measure 21 points at a 14-point host
+font size. The result includes each native frame.
+
+```sh
+bun run xplat actions run --action fixture.line-height.measure --target macos \
+  --input "{\"revision\":\"$(git rev-parse --short HEAD)\"}" --json \
+  | jq -e '.data.job.result.outcome.result | select(.passed)'
+```
+
 ## Incoming route links
 
 The primary AppKit root binds the platform's incoming links from its effect,
