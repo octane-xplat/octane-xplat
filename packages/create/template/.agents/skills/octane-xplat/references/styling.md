@@ -117,9 +117,9 @@ are converted), writes the web `@font-face` into `src/fonts.css`, and wires
 `style.css`. Fontsource packages work too —
 `bun run xplat fonts add @fontsource-variable/inter --install` imports the
 package's own CSS on web and stages its converted files natively (upright
-faces only — italic files are skipped). Variable
-fonts carry their weight range — `font-weight` on `Text` selects the matching
-instance. Family names differ per target; the command reads them from the
+faces only — italic files are skipped). Variable fonts carry their weight
+range on web, iOS, and Android. macOS uses AppKit face selection for CSS
+weights. Family names differ per target; the command reads them from the
 file itself. See the styling guide at
 https://octane-xplat.goddardai.org/styling for the per-target table.
 

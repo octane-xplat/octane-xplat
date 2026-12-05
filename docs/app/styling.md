@@ -714,12 +714,14 @@ it applies only where `font-style` is already normal. To use an italic face,
 register it under its own family (`--name 'Inter Italic'`) and apply that
 family where you want italic text.
 
-Variable fonts are supported on every target: web gets the `font-weight: min max`
-range. On iOS, computed `font-weight` selects the font's `wght` coordinate
+On the web, variable fonts use the `font-weight: min max` range. On iOS,
+computed `font-weight` selects the font's `wght` coordinate
 for text and editable controls, including weights supplied by classes or
 inheritance. Normal text uses 400 even when the font file defaults to a
 lighter instance. Android maps `font-weight` to `wght` on API 26+ (older
-APIs load the file's default instance).
+APIs load the file's default instance). On macOS, CSS weights select from
+the available AppKit faces. Use [registered AppKit fonts](../packages/package-macos-appkit.md#choose-fonts)
+to supply a descriptor at a specific weight.
 
 Using the font: a `--font-sans` add restyles the whole app — `body` on web,
 `.ns-root` natively — with no component changes, and `--font-mono` feeds the

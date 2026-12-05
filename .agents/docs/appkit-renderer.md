@@ -105,7 +105,13 @@ Core bundles load CSS through its tagged stylesheet registry. The CLI's
 NativeScript stylesheet destination replaces the previous bundle's rules,
 including when the new bundle contains no styles. Application-registered
 sheets live under separate tags and keep their relative cascade order on
-replacement. Core font changes use the shared AppKit font resolver.
+replacement. The macOS font provider widens Core 9.1.4's inherited CSS
+`font-weight` converter to accept the numeric CSS range of 1–1000. Keep the
+authored weight through inheritance so the shared AppKit resolver can match
+registered descriptors before falling back to platform weight steps. Core
+still owns the `font` shorthand parser and its separate weight table.
+The [font-weight probe](../../packages/macos-appkit/test/fixtures/font-weight.macos.tsrx)
+checks the native face on a Button label and an inherited Text run.
 Text controls support logical start/end alignment and update it when the
 inherited direction changes. The Core view maps its resolved background
 into the AppKit painter for colors, borders, gradients, images and shadows.

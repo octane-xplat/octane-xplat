@@ -1,8 +1,26 @@
 // Borrowed from NativeScript/NativeScript PR #11089: packages/core/ui/styling/font.macos.ts
-import { Font as FontBase, FontStyle, FontVariationSettings, FontWeight, parseFont } from '@nativescript/core/ui/styling/font-common';
+import { Font as FontBase, FontStyle, FontVariationSettings, FontWeight as CoreFontWeight, parseFont } from '@nativescript/core/ui/styling/font-common';
 import { NSFont, NSFontManager, NSFontTraitMask } from '@octane-xplat/platform/macos';
 import { resolveFont } from '../../../../../src/fonts';
-export { FontStyle, FontVariationSettings, FontWeight, parseFont };
+export { FontStyle, FontVariationSettings, parseFont };
+
+const cssNumber = /^[+-]?(?:\d+|\d*\.\d+)(?:e[+-]?\d+)?$/i;
+
+// Core's inherited font-weight property uses the converter exported by this provider.
+export const FontWeight = {
+    ...CoreFontWeight,
+    parse(value) {
+        const token = value.trim();
+        if (cssNumber.test(token)) {
+            const weight = Number(token);
+            if (weight >= 1 && weight <= 1000) {
+                return String(weight);
+            }
+        }
+        return CoreFontWeight.parse(value);
+    },
+};
+
 export class Font extends FontBase {
     static default = new Font(undefined, undefined);
     constructor(family, size, style, weight, scale, variationSettings) {

@@ -25,6 +25,8 @@ after(() => restore())
 test('default system fonts respect size and CSS weights', () => {
   assert.deepEqual(resolveFont(18), { family: 'system', size: 18, weight: 0 })
   assert.deepEqual(resolveFont(24, 'bold'), { family: 'system', size: 24, weight: 0.4 })
+  assert.equal(resolveFont(12, '450').weight, 0.23)
+  assert.equal(resolveFont(12, '1000').weight, 0.62)
   assert.equal(resolveFont(12, 600).weight, 0.3)
   assert.equal(resolveFont(12, 'invalid').weight, 0)
 })
@@ -43,9 +45,24 @@ test('registered faces are selected by weight without becoming the default', () 
   ])
 
   assert.deepEqual(resolveFont(22, 400, 'Weighted'), { family: 'regular', size: 22 })
+  assert.equal(resolveFont(22, 450, 'Weighted').family, 'heavy')
   assert.equal(resolveFont(22, 700, 'Weighted').family, 'heavy')
   assert.equal(resolveFont(22, 900, 'Weighted').family, 'heavy')
   assert.equal(resolveFont(22).family, 'system')
+})
+
+test('registered faces can match weights outside the built-in AppKit steps', () => {
+  registerFontFamily('Extended', [
+    { weight: 50, descriptor: { family: 'extra thin' } },
+    { weight: 100, descriptor: { family: 'thin' } },
+    { weight: 450, descriptor: { family: 'book' } },
+    { weight: 900, descriptor: { family: 'black' } },
+    { weight: 950, descriptor: { family: 'extra black' } },
+  ])
+
+  assert.equal(resolveFont(22, '50', 'Extended').family, 'extra thin')
+  assert.equal(resolveFont(22, '450', 'Extended').family, 'book')
+  assert.equal(resolveFont(22, '950', 'Extended').family, 'extra black')
 })
 
 test('quoted family stacks fall through unavailable names to registered or installed fonts', () => {

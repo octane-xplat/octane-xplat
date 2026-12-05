@@ -335,6 +335,18 @@ export function Title() {
 }
 ```
 
+Use any CSS `font-weight` number from 1 to 1000, including fractions, in a
+class. Text can inherit that value from a parent. For the system font, AppKit
+rounds up to the next 100-point weight and uses the nearest endpoint when the
+request falls outside 100–900. This rule selects 500 for 450.
+
+```css
+.saved-list-footer {
+  font-family: system-ui;
+  font-weight: 450;
+}
+```
+
 For an installed family, set `style.fontFamily` on text or choose a root
 default with `createMacOSRoot(contentView, { fontFamily: 'Helvetica Neue' })`.
 Renderer-hosted popups and sheets inherit that root default.
@@ -352,9 +364,10 @@ native descriptors. Register those descriptors before mounting:
 ```js
 import { createMacOSRoot, registerFontFamily } from '@octane-xplat/macos-appkit'
 
-// regularFace and boldFace are NSFontDescriptors created from your font asset.
+// regularFace, bookFace, and boldFace are NSFontDescriptors from your font assets.
 registerFontFamily('Acme Sans', [
   { weight: 400, descriptor: regularFace },
+  { weight: 450, descriptor: bookFace },
   { weight: 700, descriptor: boldFace },
 ])
 const root = createMacOSRoot(contentView, { fontFamily: 'Acme Sans' })
@@ -362,6 +375,9 @@ const root = createMacOSRoot(contentView, { fontFamily: 'Acme Sans' })
 
 Registration does not change the renderer default. Registered weights resolve
 to the first face at or above the requested weight, or the heaviest face.
+To get an exact weight such as 450, register a native descriptor for that
+weight. AppKit uses the descriptor as supplied, including any font variation
+coordinates it already carries.
 Invalid names, empty face lists, and missing descriptors or invalid weights are
 rejected. The renderer does not read assets, register Geist automatically, or
 write a font cache. The [harness font setup](../../apps/harness/macos/src/fonts.ts)
