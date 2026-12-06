@@ -64,6 +64,10 @@ detaching its native view. Each host installs the window root factory when it
 starts. Window sizing and close behavior stay in `host-windowing.ts`.
 Core mounts its main root inside the AppKit host's pinned content view.
 Replacing the root keeps the existing window, delegate, and size pins.
+The Core application provider installs the appearance bridge. Setting a theme
+preference updates `NSApplication.appearance` and immediately passes the
+effective scheme through Core's appearance change path, which refreshes root
+theme classes and styles without requiring an activation or window event.
 AppKit automation keeps ordinary host windows ordered outside the desktop.
 The test window subclass bypasses AppKit's on-screen frame constraint so
 ordering and resizing preserve that placement. The application delegate

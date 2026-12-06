@@ -11,6 +11,8 @@ import { installNativeScriptHostServices } from '../../../../src/nativescript-ho
 import { installNativeScriptStylesheetDelivery } from '../../../../src/nativescript-css.macos';
 import { trackNativeScriptRoot } from '../../../../src/nativescript-roots.macos';
 import { activateAppKitApplication, createAppKitWindow } from '../../../../src/host-windowing';
+import { getAppKitColorScheme, setAppKitAppearanceOverride } from '../../../../src/appearance';
+import { createHostBridge } from '../../../../src/host-bridge';
 export * from '@nativescript/core/application/application-common';
 export * from '@nativescript/core/application/application-interfaces';
 
@@ -82,9 +84,7 @@ class MacOSApplication extends ApplicationCommon {
         return direction === 1 ? 'rtl' : 'ltr';
     }
     getSystemAppearance() {
-        const app = NSApplication.sharedApplication;
-        const style = app && app.effectiveAppearance && String(app.effectiveAppearance.name);
-        return style && style.toLowerCase().includes('dark') ? 'dark' : 'light';
+        return getAppKitColorScheme();
     }
     resetRootView(entry) {
         super.resetRootView(entry);
@@ -162,9 +162,7 @@ class MacOSApplication extends ApplicationCommon {
         this._observeNotification('NSApplicationWillTerminateNotification', null, () => {
             this.notify({ eventName: this.exitEvent, object: this, macos: this._macosHandle });
         });
-        // Dark-mode changes: NSDistributedNotificationCenter carries
-        // 'AppleInterfaceThemeChangedNotification' for in-process appearance
-        // switches too; re-read effectiveAppearance on every fire. Window
+        // Re-read effectiveAppearance after distributed system theme changes. Window
         // key/main changes stay as a cheap fallback since there is no public
         // NSApplication effective-appearance notification. No JS KVO —
         // observers there can re-enter JS during a GC sweep.
@@ -222,6 +220,19 @@ class MacOSApplication extends ApplicationCommon {
     }
 }
 export const Application = new MacOSApplication();
+const { appKitBridge } = createHostBridge();
+appKitBridge.getColorScheme ??= getAppKitColorScheme;
+appKitBridge.onAppearanceChange ??= (listener) => {
+    const event = Application.systemAppearanceChangedEvent;
+    Application.on(event, listener);
+    return () => Application.off(event, listener);
+};
+appKitBridge.setAppearanceOverride ??= (scheme) => {
+    // Core caches the previous scheme, so sample it before writing the override.
+    Application._syncSystemAppearance();
+    setAppKitAppearanceOverride(scheme);
+    Application._syncSystemAppearance();
+};
 export const AndroidApplication = undefined;
 
 /** Start Core using the same AppKit window factory as a desktop host. */
