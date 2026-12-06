@@ -2,6 +2,7 @@
 import BlockFlow, { run as blockFlow } from './block-flow.tsrx'
 import { run as neutralContainers } from './neutral-containers.tsrx'
 import { run as contentFlow } from './content-flow.tsrx'
+import { run as listPercentageWidth } from './list-percentage-width.tsrx'
 import { run as kbd } from './kbd.tsrx'
 import { run as buttonLoading } from './button-loading.tsrx'
 import { run as measureScroll } from './measure-scroll.tsrx'
@@ -19,6 +20,7 @@ export async function run(ctx: ProbeContext) {
 
   if (ctx.target === 'web' || ctx.target === 'macos') {
     await kbd(ctx)
+    await listPercentageWidth(ctx)
   }
 
   await blockFlow(ctx)

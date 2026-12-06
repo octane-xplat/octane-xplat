@@ -74,6 +74,8 @@ export function ListItem(props: ListItemProps): unknown @{
     ref={forwardedRef}
     className={[
       'vx-listitem',
+      ctx.row != null && 'vx-list-row',
+      ctx.row?.hasDivider && 'vx-list-row--divider',
       `vx-listitem--density-${ctx.density}`,
       interactive && 'vx-listitem--interactive',
       props.isDisabled && 'vx-listitem--disabled',
@@ -92,6 +94,7 @@ export function ListItem(props: ListItemProps): unknown @{
     }
     accessibilityState={{ disabled: props.isDisabled, selected: props.isSelected }}
   >
+    {ctx.row?.marker}
     {props.startContent != null ? (
       <masonview className="vx-listitem-start" style={{ display: 'flex' }}>
         {props.startContent}

@@ -6,16 +6,24 @@ import type { ListProps } from '../../props'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
 import { prepareUIHost, applyUIHostModifiers } from '../../internal/platform/ui-host-props'
 import { toChildArray, mapChildren } from '../../internal/rendering/child-array'
-import { ListProvider } from './list-context'
+import { ListProvider, type ListContextValue } from './list-context'
+import { ListItem } from './ListItem.macos.tsrx'
 
-/** List — column of rows; markers/dividers are drawn on the per-child
- *  wrapper row (no CSS counters on this target). */
+function unwrapChildKey(child: unknown): unknown {
+  // Children.map adds a key wrapper, and an authored key can add another.
+  while (child && typeof child === 'object' && 'key' in child && 'value' in child) {
+    child = child.value
+  }
+
+  return child
+}
+
 export function List(props: ListProps): unknown @{
   const listStyle = props.listStyle ?? 'none'
   const density = props.density ?? 'balanced'
   const items = toChildArray(props.children)
   const start = props.start ?? 1
-  const contextValue = {
+  const contextValue: ListContextValue = {
     density,
     hasDividers: props.hasDividers === true,
     listStyle,
@@ -60,24 +68,47 @@ export function List(props: ListProps): unknown @{
       accessibilityLabel={props.accessibilityLabel}
     >
       @if (props.header != null) {
-        <masonview className="vx-list-header">
-          {props.header}
-        </masonview>
+        <masonview className="vx-list-header">{props.header}</masonview>
       }
-      {mapChildren(items, (child: any, index: number) => (
-        <masonview
-          className={[
-            'vx-list-row',
-            props.hasDividers && index < items.length - 1 && 'vx-list-row--divider',
-          ]}
-          style={mergeStyle({ flexDirection: 'row', alignItems: 'stretch' }, { display: 'flex' })}
-        >
-          {markerFor(index)}
-          <masonview className="vx-list-content" style={{ flexGrow: 1, minWidth: 0 }}>
-            {child}
+      {mapChildren(items, (child, index) => {
+        const entry = unwrapChildKey(child)
+
+        // A scoped template (such as @for) can render multiple rows. Keep
+        // its owner intact and let its hosts participate in the List layout.
+        if (entry && typeof entry === 'object' && !('component' in entry) && !('plan' in entry)) {
+          return child
+        }
+
+        const hasDivider = contextValue.hasDividers && index < items.length - 1
+        const marker = markerFor(index)
+
+        // A direct ListItem owns its decorations and uses the List as its
+        // containing block for percentage sizes.
+        if (
+          entry &&
+          typeof entry === 'object' &&
+          'component' in entry &&
+          entry.component === ListItem
+        ) {
+          return (
+            <ListProvider value={{ ...contextValue, row: { marker, hasDivider } }}>
+              {child}
+            </ListProvider>
+          )
+        }
+
+        return (
+          <masonview
+            className={['vx-list-row', hasDivider && 'vx-list-row--divider']}
+            style={{ display: 'flex', flexDirection: 'row', alignItems: 'stretch' }}
+          >
+            {marker}
+            <masonview className="vx-list-content" style={{ flexGrow: 1, minWidth: 0 }}>
+              {child}
+            </masonview>
           </masonview>
-        </masonview>
-      ))}
+        )
+      })}
     </masonview>
   </ListProvider>
 }

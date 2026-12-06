@@ -1,0 +1,25 @@
+.list-width-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0 14px;
+}
+
+.list-width-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  max-width: 94%;
+}
+
+.list-width-list .vx-listmarker {
+  display: none;
+}
+
+.list-width-bubble {
+  padding: 8px 14px;
+  font-size: 14px;
+  line-height: 21px;
+}

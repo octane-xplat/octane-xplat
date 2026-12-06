@@ -44,6 +44,25 @@ stays inactive and each timing produces the settled geometry.
 goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"Check AppKit sticky flex resize"}' -- bun run turbo run test:layout:sticky-resize --filter=@octane-xplat/macos
 ```
 
+## Percentage widths in content lists
+
+On AppKit, direct `ListItem` children take part in the `List` flex layout.
+The item hosts its marker and divider decoration so its percentage sizes
+resolve against the list's content width. An intrinsic wrapper around a
+`ListItem` would make the percentage depend on the row's natural width.
+Scoped templates such as `@for` render into the list without a row wrapper.
+Use ordinary `ListItem` siblings or a JavaScript array of items when the list
+needs to attach native markers per row. The renderer cannot enumerate the
+items inside an opaque template through the children API.
+
+The list geometry case checks the width cap and end gutter, then compares
+bubble wrapping with an equivalent point cap. It uses a vertical
+`ScrollableArea` at two widths and runs on background AppKit and Chromium.
+
+```sh
+OCTANE_MACOS_BACKGROUND=1 goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"Verify percentage list widths"}' -- bun run probe run packages/ui/tests/fixtures/page-layout/list-percentage-width.tsrx --targets macos,web --content-size 380x550
+```
+
 ## Intrinsic image layout
 
 The [image layout probe](../../examples/probes/image-layout.tsrx) measures local

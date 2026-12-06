@@ -1,5 +1,5 @@
 import { createContext, useContext, type Context } from 'octane'
-import type { ListDensity, ListMarkerStyle } from '../../props'
+import type { ListDensity, ListMarkerStyle, Renderable } from '../../props'
 
 /** Every marker a ListItem can draw: the public `listStyle` set plus the
  *  square, letter, and roman markers `ListMarkerScope` names for nested
@@ -29,6 +29,8 @@ export interface ListContextValue {
    *  draws a read-only checkbox instead of its marker. Ignored when
    *  `listStyle` is `'none'`. */
   task?: ListTaskMarker
+  /** AppKit decorations for a ListItem that is a direct child of List. */
+  row?: { marker: Renderable; hasDivider: boolean }
 }
 
 export const ListContext: Context<ListContextValue | null> = createContext<ListContextValue | null>(
