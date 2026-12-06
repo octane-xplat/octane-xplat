@@ -108,6 +108,11 @@ presentation layer.
 Native button and field actions check their current sender before dispatch.
 The native accessibility adjustment selectors respect disabled and read-only
 state, and retained control targets are inert once their owner retires.
+Core-backed action views write AppKit's `accessibilityEnabled` property at
+creation and whenever Core enabled, interaction, or accessibility state
+changes. AppKit reads this property through `isAccessibilityEnabled` for
+`AXEnabled`. The renderer uses the same enabled state to gate action dispatch
+and also checks read-only state before invoking an action.
 When compiling Core-backed components, select `host-core.macos.tsx` for
 the UI interaction host. It waits for the Core view to load and uses AppKit's
 mouse contact stream. Wait for the underlying AppKit view's window

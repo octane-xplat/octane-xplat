@@ -126,6 +126,15 @@ because the initial fit can precede the scroll document's final wrapping width.
 bun run turbo run test:popover:macos --filter=@octane-xplat/ui
 ```
 
+The Button accessibility probe compares the bridged getter with a direct
+Objective-C invocation of the enabled selector on mounted public Buttons.
+It reverses the disabled states under a plain View and validates the same
+Save button across URL edits inside a Dialog.
+
+```sh
+OCTANE_MACOS_BACKGROUND=1 goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"Check Button accessibility state"}' -- bun run probe run packages/ui/tests/fixtures/button-accessibility.macos.tsrx --target macos --deps @octane-xplat/platform --content-size 640x480
+```
+
 The background Dialog geometry regression checks that a centered 480-point
 panel fits its laid-out document up to `maxHeight`. It also checks the
 document width and top edge as content grows and shrinks inside the portal.

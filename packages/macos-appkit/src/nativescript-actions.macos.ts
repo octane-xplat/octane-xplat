@@ -10,14 +10,12 @@ import {
 } from '@octane-xplat/platform/macos'
 import { registerGestureClass } from './gestures'
 
+function isActionEnabled(view: View): boolean {
+  return view.isEnabled && view.isUserInteractionEnabled && !view.accessibilityState?.disabled
+}
+
 function canDispatchAction(view: View): boolean {
-  const state = view.accessibilityState
-  return Boolean(
-    view.isEnabled &&
-    view.isUserInteractionEnabled &&
-    !state?.disabled &&
-    !state?.readonly,
-  )
+  return isActionEnabled(view) && !view.accessibilityState?.readonly
 }
 
 export function activateNativeScriptView(view: View): boolean {
@@ -81,6 +79,14 @@ export function setNativeScriptActionRole(native: NSView, role: unknown) {
   native.accessibilityRole =
     mapped ?? (typeof role === 'string' && role.startsWith('AX') ? role : 'AXGroup')
   native.accessibilityElement = mapped !== undefined
+}
+
+export function syncNativeScriptActionEnabled(native: NSView) {
+  const owner = owners.get(native)
+
+  if (owner) {
+    native.accessibilityEnabled = isActionEnabled(owner)
+  }
 }
 
 class CoreActionView extends NSView {
@@ -171,7 +177,9 @@ export function createNativeScriptActionView(
     intrinsicSizes.set(native, getIntrinsicSize)
   }
   // The bridge binds the accessors above as native properties.
-  return native as unknown as NSView
+  const view = native as unknown as NSView
+  syncNativeScriptActionEnabled(view)
+  return view
 }
 
 export function releaseNativeScriptActionView(native: NSView) {

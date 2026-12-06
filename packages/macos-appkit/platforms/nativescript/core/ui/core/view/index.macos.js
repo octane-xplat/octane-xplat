@@ -2,7 +2,7 @@
 // CustomLayoutView over NSView. Ported from ui/core/view/index.ios.js with
 // UIKit-only features (safe area, transforms, glass, modal presentation,
 // accessibility notifications) removed for the spike.
-import { ViewCommon } from '@nativescript/core/ui/core/view/view-common';
+import { ViewCommon, isEnabledProperty, isUserInteractionEnabledProperty } from '@nativescript/core/ui/core/view/view-common';
 import { Property } from '@nativescript/core/ui/core/properties';
 import { Trace } from '@nativescript/core/trace';
 import {
@@ -23,7 +23,7 @@ import { MacOSHelper } from '@nativescript/core/ui/core/view/view-helper';
 import { retireNativeScriptHostView } from '../../../../../../src/nativescript-host-services';
 import { coreBoxPaintProperties, paintNativeScriptBackground, paintNativeScriptTransform, syncNativeScriptPaintGeometry, disposeNativeScriptPaint } from '../../../../../../src/nativescript-paint.macos';
 import { notifyNativeScriptLayout } from '../../../../../../src/nativescript-roots.macos';
-import { createNativeScriptActionView, releaseNativeScriptActionView, setNativeScriptActionRole } from '../../../../../../src/nativescript-actions.macos';
+import { createNativeScriptActionView, releaseNativeScriptActionView, setNativeScriptActionRole, syncNativeScriptActionEnabled } from '../../../../../../src/nativescript-actions.macos';
 import { evalMediaQuery } from '@octane-xplat/css-engine';
 import { NSWorkspace } from '@octane-xplat/platform/macos';
 import {
@@ -31,6 +31,7 @@ import {
     accessibilityIdentifierProperty,
     accessibilityLabelProperty,
     accessibilityRoleProperty,
+    accessibilityStateProperty,
     accessibilityValueProperty,
 } from '@nativescript/core/accessibility/accessibility-properties';
 export * from '@nativescript/core/ui/core/view/view-common';
@@ -206,6 +207,15 @@ export class View extends ViewCommon {
     }
     [accessibilityRoleProperty.setNative](role) {
         setNativeScriptActionRole(this.nativeViewProtected, role);
+    }
+    [accessibilityStateProperty.setNative]() {
+        syncNativeScriptActionEnabled(this.nativeViewProtected);
+    }
+    [isEnabledProperty.setNative]() {
+        syncNativeScriptActionEnabled(this.nativeViewProtected);
+    }
+    [isUserInteractionEnabledProperty.setNative]() {
+        syncNativeScriptActionEnabled(this.nativeViewProtected);
     }
     [accessibilityValueProperty.getDefault]() {
         return this.nativeViewProtected.accessibilityValue;
