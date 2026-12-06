@@ -25,9 +25,9 @@ import {
   releaseNativeScriptTextLinks,
   syncNativeScriptTextLinks,
 } from './nativescript-text-links.macos'
+import { rendererFormattedTextOwners } from './text-run-ownership'
 
 const textHosts = new Set(['label', 'button', 'textfield', 'textview', 'searchbar'])
-const active = new WeakSet<View>()
 
 function validateChild(parent: string | undefined, child: string) {
   if (parent === 'formattedstring' && child !== 'span') {
@@ -159,8 +159,8 @@ function sync(node: NativeScriptTextNode): boolean {
     } else {
       control.attributedStringValue = attributed
     }
-    active.add(node.view)
-  } else if (active.delete(node.view)) {
+    rendererFormattedTextOwners.add(node.view)
+  } else if (rendererFormattedTextOwners.delete(node.view)) {
     const text = plainText(node)
     if (control instanceof NSButton) {
       control.title = text
@@ -168,6 +168,7 @@ function sync(node: NativeScriptTextNode): boolean {
       control.string = text
     } else {
       control.stringValue = text
+      Reflect.get(node.view, '_applyLetterSpacing')?.call(node.view)
       if (node.type === 'label') {
         Reflect.get(node.view, '_applyLineHeight')?.call(node.view)
       }
@@ -191,7 +192,7 @@ export const appKitFormattedText: NonNullable<NativeScriptHostBoundary['formatte
   sync,
   release(view) {
     if (view instanceof View) {
-      active.delete(view)
+      rendererFormattedTextOwners.delete(view)
       releaseNativeScriptTextLinks(view)
     }
   },

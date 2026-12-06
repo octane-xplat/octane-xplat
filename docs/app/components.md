@@ -222,6 +222,28 @@ export function AccountTitle({ title }: { title: string }) {
 }
 ```
 
+### Match letter spacing on a heading and its editor
+
+On AppKit, a numeric `letterSpacing` is a distance in points. Use the same
+value on a plain `Heading` and a `TextInput` to keep the spacing consistent
+when a title becomes editable. Negative values bring letters closer together.
+Set the value to zero or remove it to restore the default spacing.
+
+```tsx
+import { Heading, TextInput } from '@octane-xplat/ui'
+
+export function ListTitle({ editing, title, onChange }: {
+  editing: boolean
+  title: string
+  onChange: (value: string) => void
+}) {
+  const style = { fontSize: 32, letterSpacing: -0.8 }
+  return editing
+    ? <TextInput value={title} onChange={onChange} accessibilityLabel="List title" style={style} />
+    : <Heading level={1} style={style}>{title}</Heading>
+}
+```
+
 ### Balance lines in a short heading
 
 Use `BalancedText` when a title wraps and leaves a short last line. Place it in a

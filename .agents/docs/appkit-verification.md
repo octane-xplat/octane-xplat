@@ -25,6 +25,25 @@ multi-display migration, sleep/wake, or macOS 13.5 runtime behavior.
 goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"AppKit animation runtime"}' -- bun run turbo run test:animation-runtime --filter=@octane-xplat/macos-appkit
 ```
 
+## Plain text letter spacing
+
+The Xplat AppKit provider for NativeScript Core 9.1.4 previously wrote plain
+text through `stringValue` without a native `letterSpacing` setter. Plain
+labels and single-line fields now apply numeric spacing in points through
+`NSKern`. Core formatted text and the JSX run composer retain ownership of
+their attributed text.
+
+[AppKit validates an active cell before reading its value](https://developer.apple.com/documentation/appkit/nscontrol/attributedstringvalue).
+Keep the plain field's cell and live editor in sync without assigning the
+control's attributed value during a style update. That assignment ends
+editing. Cell writes can reenter validation, so the native field guards its
+spacing update. The editor updates the attributes on its existing text and
+typing attributes, preserving the text and selection.
+
+The [background probe](../../packages/macos-appkit/test/fixtures/plain-letter-spacing.macos.tsrx)
+checks native attributes, style updates and clears, rich-run precedence,
+and programmatic text replacement, focus and selection.
+
 ## Packed consumers and overlays
 
 The background Dialog geometry regression checks that a centered 480-point

@@ -13,10 +13,27 @@ export * from '@nativescript/core/ui/text-field/text-field-common';
 
 const fieldOwners = new WeakMap();
 class CoreTextField extends NSSecureTextField {
+    _validatingLetterSpacing = false;
+    validateEditing() {
+        if (this._validatingLetterSpacing) {
+            return;
+        }
+        super.validateEditing();
+        // AppKit validates into a plain cell value on reads during editing.
+        this._validatingLetterSpacing = true;
+        try {
+            fieldOwners.get(this)?._applyCellLetterSpacing();
+        } finally {
+            this._validatingLetterSpacing = false;
+        }
+    }
+
     becomeFirstResponder() {
         const accepted = super.becomeFirstResponder();
         if (accepted) {
-            fieldOwners.get(this)?._setEditing(true);
+            const owner = fieldOwners.get(this);
+            owner?._applyLetterSpacing();
+            owner?._setEditing(true);
         }
         return accepted;
     }
@@ -36,16 +53,22 @@ class NSTextFieldDelegateImpl extends NSObject {
     }
     controlTextDidChange(notification) {
         const owner = this._owner?.deref();
-        if (owner && !owner._swappingCell && owner.updateTextTrigger === 'textChanged') {
-            textProperty.nativeValueChange(owner, String(notification.object.stringValue));
+        if (owner && !owner._swappingCell) {
+            owner._applyLetterSpacing();
+            if (owner.updateTextTrigger === 'textChanged') {
+                textProperty.nativeValueChange(owner, String(notification.object.stringValue));
+            }
         }
     }
     controlTextDidBeginEditing() {
-        this._owner?.deref()?._setEditing(true);
+        const owner = this._owner?.deref();
+        owner?._applyLetterSpacing();
+        owner?._setEditing(true);
     }
     controlTextDidEndEditing(notification) {
         const owner = this._owner?.deref();
         if (owner && !owner._swappingCell) {
+            owner._applyLetterSpacing();
             if (owner.updateTextTrigger === 'focusLost') {
                 textProperty.nativeValueChange(owner, String(notification.object.stringValue));
             }
@@ -148,6 +171,7 @@ export class TextField extends TextFieldBase {
         try {
             const Cell = secure ? NSSecureTextFieldCell : NSTextFieldCell;
             swapTextFieldCell(field, (text) => Cell.alloc().initTextCell(text));
+            this._applyLetterSpacing();
             field.placeholderString = this.hint ?? null;
         } finally {
             this._swappingCell = false;

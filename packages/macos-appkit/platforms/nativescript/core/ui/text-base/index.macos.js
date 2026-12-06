@@ -2,12 +2,13 @@
 // NSTextField in label mode via stringValue / attributedStringValue.
 // Simplified port of ui/text-base/index.ios.js (formatted strings handled
 // with NSMutableAttributedString; iOS-only features dropped).
-import { getClosestPropertyValue, TextBaseCommon, textProperty, formattedTextProperty, textAlignmentProperty, textTransformProperty, lineHeightProperty, resetSymbol } from '@nativescript/core/ui/text-base/text-base-common';
+import { getClosestPropertyValue, TextBaseCommon, textProperty, formattedTextProperty, textAlignmentProperty, textTransformProperty, letterSpacingProperty, lineHeightProperty, resetSymbol } from '@nativescript/core/ui/text-base/text-base-common';
 import { Color } from '@nativescript/core/color';
 import { makeParser, makeValidator } from '@nativescript/core/ui/core/properties';
 import { Font } from '@nativescript/core/ui/styling/font';
 import { colorProperty, directionProperty, fontInternalProperty } from '@nativescript/core/ui/styling/style-properties';
 import { isString, isNullOrUndefined } from '@nativescript/core/utils/types';
+import { rendererFormattedTextOwners } from '../../../../../src/text-run-ownership';
 export * from '@nativescript/core/ui/text-base/text-base-common';
 const NS_LEFT = 0;
 const NS_RIGHT = 1;
@@ -115,6 +116,69 @@ export class TextBase extends TextBaseCommon {
     [textTransformProperty.setNative](_value) {
         this._setNativeText();
     }
+    [letterSpacingProperty.setNative]() {
+        if (this._applyLetterSpacing()) {
+            this._requestLayoutOnTextChanged();
+        }
+    }
+    _applyLetterSpacing() {
+        const field = this._plainTextField();
+        if (!field) {
+            return false;
+        }
+        const kern = this._letterSpacingKern();
+        if (this._applyCellLetterSpacing()) {
+            field.invalidateIntrinsicContentSize();
+        }
+        const editor = field.currentEditor();
+        if (editor instanceof NSTextView) {
+            // The editor may reset typing attributes when the selection moves.
+            // The existing characters and the next insertion need their own updates.
+            const storage = editor.textStorage;
+            if (hasDifferentKern(storage, kern)) {
+                setKern(storage, kern);
+            }
+            const attributes = editor.typingAttributes;
+            if (attributes.objectForKey(NSKernAttributeName) !== kern) {
+                const updated = attributes.mutableCopy();
+                if (kern === null) {
+                    updated.removeObjectForKey(NSKernAttributeName);
+                } else {
+                    updated.setObjectForKey(kern, NSKernAttributeName);
+                }
+                editor.typingAttributes = updated;
+            }
+        }
+        return true;
+    }
+    _applyCellLetterSpacing() {
+        const field = this._plainTextField();
+        if (!field) {
+            return false;
+        }
+        const kern = this._letterSpacingKern();
+        const cell = field.cell;
+        const text = cell.attributedStringValue;
+        if (!hasDifferentKern(text, kern)) {
+            return false;
+        }
+        const styled = text.mutableCopy();
+        setKern(styled, kern);
+        // NSControl's setter aborts editing. Style the cell's value directly.
+        cell.attributedStringValue = styled;
+        return true;
+    }
+    _plainTextField() {
+        const field = this.nativeTextViewProtected;
+        if (field instanceof NSTextField && !this.formattedText && !rendererFormattedTextOwners.has(this)) {
+            return field;
+        }
+        return null;
+    }
+    _letterSpacingKern() {
+        const spacing = this.style.letterSpacing;
+        return Number.isFinite(spacing) && spacing !== 0 ? spacing : null;
+    }
     _setNativeText(reset = false) {
         const view = this.nativeTextViewProtected;
         if (!view) {
@@ -131,6 +195,7 @@ export class TextBase extends TextBaseCommon {
         else {
             const text = getTransformedText(isNullOrUndefined(this.text) ? '' : `${this.text}`, this.textTransform);
             view.stringValue = text;
+            this._applyLetterSpacing();
         }
     }
     createAttributedString(formattedString) {
@@ -159,6 +224,17 @@ export class TextBase extends TextBaseCommon {
             }
         }
         return result;
+    }
+}
+function hasDifferentKern(text, kern) {
+    return text.length > 0 && text.attributeAtIndexEffectiveRange(NSKernAttributeName, 0, null) !== kern;
+}
+function setKern(text, kern) {
+    const range = { location: 0, length: text.length };
+    if (kern === null) {
+        text.removeAttributeRange(NSKernAttributeName, range);
+    } else {
+        text.addAttributeValueRange(NSKernAttributeName, kern, range);
     }
 }
 export function getTransformedText(text, textTransform) {
