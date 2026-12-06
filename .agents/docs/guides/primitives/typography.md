@@ -49,8 +49,9 @@ Heading provides that scope to nested Text too. RichText purpose/root imports
 share the AppKit leaf. RichTextSpan.text overrides children, including an empty
 string; omitted/null text falls back to children. Root Text/RichText forward
 parent-layout metadata; only the outer text host owns line caps/layout. A capped
-root Text allows shrinking. Per-span onPress is still unwired: readable runs do
-not prove glyph hit testing, native layout/AX or packed resolution.
+root Text allows shrinking. Span classes and inline styles compose into
+attributes on the text owner. Inline style wins, and changing a class preserves
+the span link. See [the native attribute regression](../../../../packages/macos-appkit/test/fixtures/rich-text-styles.macos.tsrx).
 
 ```tsx
 import { RichText, RichTextSpan, Text } from '@octane-xplat/ui'

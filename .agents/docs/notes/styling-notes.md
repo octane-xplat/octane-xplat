@@ -221,6 +221,14 @@ installed-patch identity before treating a cached dependency source as upstream
 evidence. These repairs do not add `@property` registration or non-inherited
 defaults; those still require host qualification.
 
+Core 9.1.4's [Color tests](https://github.com/NativeScript/NativeScript/blob/9.1.4/packages/core/color/color.spec.ts) reject `light-dark()`. AppKit resolves a
+whole-value `light-dark()` for rich-text stylesheet colors when composing the
+attributed string, using the text control's effective appearance. Core resolves
+the chosen arm's `color-mix()` after variable substitution. The
+[background attribute probe](../../../packages/macos-appkit/test/fixtures/rich-text-styles.macos.tsrx)
+covers a nested mix and inherited variable. This conversion lives at the
+rich-text boundary. Core view properties still use Core's color converter.
+
 Mixed percentage/length calculations are another native boundary. Core 9.1.3's
 [`PercentLength.parse`](https://github.com/NativeScript/NativeScript/blob/9.1.3-core/packages/core/ui/styling/length-shared.ts#L81)
 rejects an unresolved contextual width calculation after CSS evaluation. Mason

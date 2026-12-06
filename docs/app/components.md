@@ -165,17 +165,26 @@ owner; Text inside Heading uses that owner too. RichText purpose imports use the
 same AppKit leaf as root imports. RichTextSpan.text wins over children (including
 an explicit empty string); an omitted/null text uses children. Top-level Text
 and RichText forward parent-layout props, while outer Text owns line caps and
-allows shrinking when capped. Inline runs do not own separate layout boxes or
-line caps. Per-span onPress hit testing remains unimplemented on AppKit; native
-shaping, layout, truncation and accessibility remain unqualified.
+allows shrinking when capped. The outer text owner handles layout and line
+caps. On AppKit, changing a span's `className` updates that run's text styling
+and preserves its link behavior. Inline `style` takes precedence over the class.
+Save this rule in `notice.css` beside the component.
+
+```css
+.review-ready {
+  background-color: #fde68a;
+}
+```
 
 ```tsx
 import { Heading, RichText, RichTextSpan, Text } from '@octane-xplat/ui'
+import './notice.css'
+
 export function Notice() {
   return <>
     <Heading level={2}>Your <Text weight="bold">account</Text></Heading>
     <Text>Read the <Text style={{ fontWeight: 600 }}>latest update</Text>.</Text>
-    <RichText><RichTextSpan text="Ready to review" /></RichText>
+    <RichText><RichTextSpan className="review-ready" text="Ready to review" /></RichText>
   </>
 }
 ```

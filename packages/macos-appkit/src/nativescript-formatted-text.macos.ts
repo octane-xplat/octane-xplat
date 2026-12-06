@@ -1,4 +1,4 @@
-import { View } from '@nativescript/core'
+import { View, type ViewBase } from '@nativescript/core'
 import { normalizeInlineStyle } from '@octane-xplat/css-engine'
 import type {
   NativeScriptHostBoundary,
@@ -20,6 +20,7 @@ import {
 } from './formatted-text'
 import { syncHeadingAccessibility } from './heading-accessibility'
 import { nativeColor } from './native-colors'
+import { resolveRunStyle } from './nativescript-run-style.macos'
 import {
   releaseNativeScriptTextLinks,
   syncNativeScriptTextLinks,
@@ -61,22 +62,45 @@ function validateProps(type: string, props: Readonly<Record<string, unknown>>) {
   }
 }
 
-function formattedRun(node: NativeScriptTextNode): FormattedTextNode {
+function formattedRun(
+  node: NativeScriptTextNode,
+  parent: ViewBase,
+  scope: ViewBase['_styleScope'],
+  dark: boolean,
+): FormattedTextNode {
   const props = runProps(node.props)
   const source = node.view
-  const eventName = source?.hasListeners('linkTap') ? 'linkTap' : 'tap'
-  if (node.type === 'span' && source?.hasListeners(eventName)) {
+
+  if (!source) {
+    return { type: node.type, text: node.text, props, children: [] }
+  }
+
+  const eventName = source.hasListeners('linkTap') ? 'linkTap' : 'tap'
+
+  if (node.type === 'span' && source.hasListeners(eventName)) {
     Object.assign(props, {
       onLinkTap() {
         source.notify({ eventName, object: source })
       },
     })
   }
-  return {
-    type: node.type,
-    text: node.text,
-    props,
-    children: node.children.map(formattedRun),
+
+  // Core never attaches these viewless runs. Supply selector and variable
+  // ancestry while resolving them without entering Core's view lifecycle.
+  const previousParent = source.parent
+
+  source.parent = parent
+  try {
+    return {
+      type: node.type,
+      text: node.text,
+      props,
+      computedStyle: scope ? resolveRunStyle(source, scope, props, dark) : undefined,
+      children: node.children.map((child) => formattedRun(child, source, scope, dark)),
+    }
+  } finally {
+    source.style.resetScopedCssVariables()
+    source.parent = previousParent
   }
 }
 
@@ -102,8 +126,15 @@ function sync(node: NativeScriptTextNode): boolean {
   )
   const links: TextLinkRun[] = []
   if (rich) {
+    const owner = node.view
+    const dark =
+      control.effectiveAppearance?.bestMatchFromAppearancesWithNames([
+        'NSAppearanceNameAqua',
+        'NSAppearanceNameDarkAqua',
+      ]) === 'NSAppearanceNameDarkAqua'
+
     const attributed = composeAttributedText(
-      node.children.map(formattedRun),
+      node.children.map((child) => formattedRun(child, owner, owner._styleScope, dark)),
       control,
       node.props,
       resolveFont,

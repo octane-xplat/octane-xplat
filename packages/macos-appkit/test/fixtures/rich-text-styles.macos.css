@@ -1,0 +1,25 @@
+.qa-span-fill {
+  background-color: #ff00ff;
+}
+
+.qa-speech-scope .qa-span-fill {
+  font-size: 23px;
+}
+
+.qa-speech-scope {
+  --atom-accent: #1768cf;
+}
+
+@media (prefers-color-scheme: dark) {
+  .qa-speech-scope {
+    --atom-accent: #5e9deb;
+  }
+}
+
+.atom-speech-current,
+.atom-speech-text.atom-speech-current {
+  background-color: light-dark(
+    color-mix(in srgb, var(--atom-accent) 13%, transparent),
+    color-mix(in srgb, var(--atom-accent) 22%, transparent)
+  );
+}

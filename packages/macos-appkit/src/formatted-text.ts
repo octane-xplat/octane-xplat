@@ -9,7 +9,7 @@ export interface FormattedTextNode {
   children: readonly FormattedTextNode[]
 }
 
-const TEXT_STYLE_KEYS = [
+export const TEXT_STYLE_KEYS = [
   'fontFamily',
   'fontSize',
   'fontWeight',
