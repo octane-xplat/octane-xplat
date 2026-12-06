@@ -14,7 +14,12 @@ const xplatCli = join(
 const appSource = join(appRoot, '../../apps/harness/macos/src/App.tsx')
 const host = spawn(xplatCli, ['dev', 'macos', '--app', '@octane-xplat/mobile'], {
   cwd: resolve(appRoot, '../../apps/harness'),
-  env: { ...process.env, OCTANE_MACOS_AUTOMATION: '0', OCTANE_MACOS_BACKGROUND: '1' },
+  env: {
+    ...process.env,
+    OCTANE_MACOS_AUTOMATION: '0',
+    OCTANE_MACOS_BACKGROUND: '1',
+    XPLAT_MACOS_VERBOSE: '1',
+  },
   stdio: ['ignore', 'pipe', 'pipe'],
 })
 

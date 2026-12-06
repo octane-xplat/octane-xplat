@@ -70,7 +70,10 @@ NSNotificationCenter.defaultCenter.addObserverForNameObjectQueueUsingBlock(
 )
 NSNotificationCenter.defaultCenter.postNotificationNameObject('xplatGuardProbe', null)
 rec('callback', globalThis.__probeResult ?? 'missing')
-out.join(' | ')
+setTimeout(() => {
+	console.log('PROBE_RESULT ' + out.join(' | '))
+	__xplatStopHost()
+}, 50)
 `
 
 test(
@@ -94,10 +97,15 @@ test(
       `metadata.macos.${process.arch === 'x64' ? 'x86_64' : 'arm64'}.nsmd`,
     )
 
+    const shim = resolve(dirname(fileURLToPath(import.meta.url)), '../src/macos/jsc-host/shim.js')
     const result = spawnSync(
       join(hostBundle, 'host'),
-      [join(hostBundle, 'NativeScript.framework/Versions/A/NativeScript'), script, metadata],
-      { encoding: 'utf8', timeout: 30_000 },
+      [join(hostBundle, 'NativeScript.framework/Versions/A/NativeScript'), script, metadata, shim],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, XPLAT_MACOS_VERBOSE: '0' },
+        timeout: 30_000,
+      },
     )
 
     if (result.signal === 'SIGABRT') {
@@ -114,10 +122,11 @@ test(
     )
 
     assert.doesNotMatch(result.stderr, /Terminating app due to uncaught exception/)
+    assert.doesNotMatch(result.stderr, /script result:|objc global:|NativeScript init completed/)
 
-    const marker = /script result: (.*)/.exec(result.stderr)?.[1]
+    const marker = /PROBE_RESULT (.*)/.exec(result.stderr)?.[1]
 
-    assert.ok(marker, `missing script result marker:\n${result.stderr}`)
+    assert.ok(marker, `missing probe marker:\n${result.stderr}`)
 
     const outcomes = Object.fromEntries(marker.split(' | ').map((entry) => entry.split(/=(.*)/)))
 

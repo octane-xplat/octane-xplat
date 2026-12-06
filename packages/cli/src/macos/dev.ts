@@ -150,9 +150,11 @@ export async function runMacOSDev(appRoot = process.cwd(), options = {}) {
 
     options.onReady?.({ pid: host.pid, renderer: 'appkit', executable: hostExecutable, observedAt })
 
-    console.log(
-      `[macos-native] host started pid=${host.pid}; ${artifact.libraries.length} leaf libraries`,
-    )
+    if (process.env.XPLAT_MACOS_VERBOSE === '1') {
+      console.log(
+        `[macos-native] host started pid=${host.pid}; ${artifact.libraries.length} leaf libraries`,
+      )
+    }
   }
 
   const retire = async () => {

@@ -4,6 +4,10 @@ Runtime quirks and verified capabilities of the packaged/dev AppKit host
 (`packages/cli/src/macos/jsc-host/` — prebuilt libjs env + NativeScript
 node-api bridge + `metadata.nsmd` + `shim.js` bootstrap).
 
+Set `XPLAT_MACOS_VERBOSE=1` on `xplat dev macos` to show host launch
+and NativeScript initialization diagnostics. Host launch and initialization
+occur before app readiness. Script failures report the file path and exception.
+
 ## `WebSocket` via `NSURLSessionWebSocketTask`
 
 The shim installs `globalThis.WebSocket` (shim.js, both dev and packaged

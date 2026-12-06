@@ -443,7 +443,10 @@ static int run_file(js_env_t *env, const char *path, int cjs, js_value_t **modul
   int status = check(env, js_create_string_utf8(env, (const utf8_t *)source, source_length, &script), "source") ||
                check(env, js_run_script(env, path, strlen(path), 0, script, &result), "run script");
   free(source);
-  if (status) return -1;
+  if (status) {
+    fprintf(stderr, "Script: %s\n", path);
+    return -1;
+  }
   if (cjs) {
     js_value_t *global = NULL;
     js_value_t *require = NULL;
@@ -460,10 +463,12 @@ static int run_file(js_env_t *env, const char *path, int cjs, js_value_t **modul
         check(env, js_create_string_utf8(env, (const utf8_t *)path,
             strrchr(path, '/') ? (size_t)(strrchr(path, '/') - path) : 0, &dirname), "CJS dirname")) return -1;
     js_value_t *args[] = { exports, require, module, filename, dirname };
-    if (check(env, js_call_function(env, global, result, 5, args, &result), "CJS entry")) return -1;
+    if (check(env, js_call_function(env, global, result, 5, args, &result), "CJS entry")) {
+      fprintf(stderr, "Script: %s\n", path);
+      return -1;
+    }
     if (module_exports && check(env, js_get_named_property(env, module, "exports", module_exports), "CJS exports")) return -1;
   }
-  if (!cjs) {fprintf(stderr, "script result: "); print_value(env, result);}
   return 0;
 }
 
@@ -532,6 +537,7 @@ int main(int argc, char **argv) {
   const char *metadata = argc > 3 ? argv[3] : metadata_path;
   const char *shim = argc > 4 ? argv[4] : shim_path;
   bool packaged = argc == 1;
+  const char *verbose = getenv("XPLAT_MACOS_VERBOSE");
   if (packaged) {
     char executable[PATH_MAX];
     uint32_t size = sizeof executable;
@@ -592,11 +598,7 @@ int main(int argc, char **argv) {
     if (check(env, js_create_string_utf8(env, (const utf8_t *)metadata, strlen(metadata), &metadata_value), "metadata path") ||
         check(env, js_call_function(env, exports, init, 1, &metadata_value, NULL), "init call")) return 1;
   } else if (check(env, js_call_function(env, exports, init, 0, NULL, NULL), "init call")) return 1;
-  fprintf(stderr, "NativeScript init completed\n");
-  js_value_t *objc = NULL;
-  js_get_named_property(env, global, "objc", &objc);
-  fprintf(stderr, "objc global: ");
-  print_value(env, objc);
+  if (verbose && strcmp(verbose, "1") == 0) fprintf(stderr, "NativeScript init completed\n");
 
   if (argc == 5 || packaged) {
     js_value_t *log = NULL;
