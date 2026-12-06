@@ -55,6 +55,20 @@ programmatically and measures the determinate track and fill.
 OCTANE_MACOS_BACKGROUND=1 goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"Check ProgressBar colors"}' -- bun run probe run packages/ui/tests/fixtures/progress-bar-theming/check.tsrx --targets web,macos --deps @octane-xplat/platform --no-utilities --content-size 390x760
 ```
 
+## List marker colors
+
+The [List fixture](../../packages/ui/tests/fixtures/list-marker-theming/check.tsrx)
+reads the disc fill and circle border from backing layers, and the decimal
+marker color from its native label. It checks default and
+custom colors in light and dark, plus the browser's computed marker styles.
+AppKit uses the chrome's scheme-specific `--color-text` when the list has no
+`--color-text-primary` override. NativeScript Core 9.1.4 rejects `CanvasText`
+in its color parser. The browser uses that system color as its fallback.
+
+```sh
+OCTANE_MACOS_BACKGROUND=1 goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"Check List marker colors"}' -- bun run probe run packages/ui/tests/fixtures/list-marker-theming/check.tsrx --targets macos,web --deps @octane-xplat/platform --no-utilities --content-size 420x360
+```
+
 ## Animation scheduling
 
 The nonvisual native fixture exercises the real display-link bridge and shared

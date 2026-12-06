@@ -3754,6 +3754,20 @@
 	height: 6px;
 	background-color: var(--color-text-primary, CanvasText);
 }
+@platform macos {
+	/* AppKit's Core color parser cannot use CanvasText. The stock chrome
+	   supplies --color-text in both schemes, and Theme can override it
+	   for markers through --color-text-primary. */
+	.vx-listmarker-dot {
+		background-color: var(--color-text-primary, var(--color-text));
+	}
+	.vx-listmarker-circle {
+		border-color: var(--color-text-primary, var(--color-text));
+	}
+	.vx-list-marker--number {
+		color: var(--color-text-primary, var(--color-text));
+	}
+}
 .vx-listmarker--num {
 	align-self: baseline;
 	flex-shrink: 0;
