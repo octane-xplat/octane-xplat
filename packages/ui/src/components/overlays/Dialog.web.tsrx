@@ -29,6 +29,9 @@ function DialogModal(props: DialogProps) @{
   const purpose = props.purpose ?? 'info'
   const isFullscreen = props.variant === 'fullscreen'
   const padding = spacingStep(props.padding ?? 5) ?? 20
+  const backdrop = Number.isFinite(props.backdropOpacity)
+    ? `rgba(0, 0, 0, ${props.backdropOpacity})`
+    : undefined
   const dismiss = useRef(props.onOpenChange)
 
   dismiss.current = props.onOpenChange
@@ -118,6 +121,7 @@ function DialogModal(props: DialogProps) @{
         }
       }
 
+      layer.setAttribute('data-vx-dialog-fallback', '')
       layer.addEventListener('mousedown', onLayerClick)
       detachFallback = () => {
         layer.removeEventListener('mousedown', onLayerClick)
@@ -135,7 +139,11 @@ function DialogModal(props: DialogProps) @{
   }, [])
 
   return (
-    <div ref={layerRef} className={['vx-dialog-layer', dark && 'dark']}>
+    <div
+      ref={layerRef}
+      className={['vx-dialog-layer', backdrop && 'vx-dialog-layer--dimmed', dark && 'dark']}
+      style={{ '--vx-dialog-backdrop': backdrop }}
+    >
       <DialogProvider value={{ titleId, isModal: true, requestClose: props.onOpenChange }}>
         <dialog
           ref={(el: HTMLDialogElement | null) => {
@@ -154,6 +162,8 @@ function DialogModal(props: DialogProps) @{
             'vx-dialog',
             isFullscreen && 'vx-dialog--fullscreen',
             pos && 'vx-dialog--anchored',
+            props.surface === 'custom' && 'vx-dialog--custom',
+            backdrop && 'vx-dialog--dimmed',
             props.className,
           ]}
           style={{
@@ -173,6 +183,7 @@ function DialogModal(props: DialogProps) @{
                 }
               : {}),
             ...styleRecord(props.style),
+            '--vx-dialog-backdrop': backdrop,
           }}
           aria-label={props.accessibilityLabel}
           aria-labelledby={props.accessibilityLabel ? undefined : titleId}
@@ -198,7 +209,12 @@ function DialogInline(props: DialogProps) @{
       <div
         ref={(el: any) => applyEscapeProps(el, props)}
         id={props.id}
-        className={['vx-dialog', 'vx-dialog--inline', props.className]}
+        className={[
+          'vx-dialog',
+          'vx-dialog--inline',
+          props.surface === 'custom' && 'vx-dialog--custom',
+          props.className,
+        ]}
         style={mergeStyle(
           {
             padding: `${padding}px`,

@@ -4437,6 +4437,13 @@ export interface DialogProps extends AccessibilityProps {
   position?: DialogPosition
   /** Visual variant of the dialog surface. */
   variant?: DialogVariant
+  /** Use `custom` to supply the panel paint with styles or children on web
+   *  and macOS. Dialog still owns layout and modal scrolling. Other targets
+   *  use their standard surface. @default 'default' */
+  surface?: 'default' | 'custom'
+  /** Black modal backdrop opacity from 0 (clear) to 1 (opaque). Supported on
+   *  web and macOS. Omit to use the platform default. */
+  backdropOpacity?: number
   /** Semantic purpose — drives default actions/emphasis (e.g. destructive confirmations). */
   purpose?: DialogPurpose
   /** Internal padding, spacing steps (1 step = 4px/dip). @default 5 */

@@ -17,6 +17,7 @@ function DialogPanel(props: DialogProps & { dark?: boolean; layerDepth: number }
         className={[
           'vx-dialog',
           props.variant === 'fullscreen' && 'vx-dialog--fullscreen',
+          props.surface === 'custom' && 'vx-dialog--custom',
           props.dark && 'ns-dark',
           props.className,
         ]}
@@ -68,6 +69,8 @@ export function Dialog(props: DialogProps): unknown @{
     maxHeight: props.maxHeight,
     position: props.position,
     fullscreen: props.variant === 'fullscreen',
+    customSurface: props.surface === 'custom',
+    backdropOpacity: props.backdropOpacity,
     label: props.accessibilityLabel,
     finalFocusRef: props.finalFocusRef,
     canDismiss: () => dismissal.shouldClose(),

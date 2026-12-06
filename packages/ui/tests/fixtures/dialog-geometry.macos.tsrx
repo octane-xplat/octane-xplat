@@ -6,6 +6,7 @@ import type { ProbeContext } from '../../../../tools/probe/context'
 import AnchoredDialogGeometry, {
   run as verifyAnchoredDialogGeometry,
 } from './dialog-geometry-anchored.macos.tsrx'
+import { run as verifyDialogSurface } from './dialog-surface.macos.tsrx'
 
 const windowWidth = 1100
 const windowHeight = 760
@@ -170,4 +171,5 @@ export async function run(ctx: ProbeContext) {
 
   await ctx.mount(AnchoredDialogGeometry, {})
   await verifyAnchoredDialogGeometry(ctx)
+  await verifyDialogSurface(ctx)
 }

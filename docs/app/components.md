@@ -1663,6 +1663,55 @@ export function Example() {
 }
 ```
 
+### Paint your own dialog surface
+
+On web and macOS, set `surface="custom"` to supply the dialog’s fill, stroke,
+corners, and shadow. Use `backdropOpacity` to set how much the area behind the
+dialog dims. Dialog still handles dismissal, focus, and scrolling up to
+`maxHeight`. Leave space inside the viewport for the shadow, as the outer
+`View` does here. Both props can be omitted to use the usual appearance, and
+other targets use their usual appearance. Add the CSS to your shared app
+stylesheet.
+
+```tsx
+import { Dialog, SmoothCorners, Text, View } from '@octane-xplat/ui'
+
+export function ShareDialog(props: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <Dialog
+      isOpen={props.open}
+      onOpenChange={props.onOpenChange}
+      accessibilityLabel="Share list"
+      surface="custom"
+      backdropOpacity={0.32}
+      padding={0}
+    >
+      <View className="share-dialog-gutter">
+        <SmoothCorners
+          corners={20}
+          border={{ width: 0.5, color: '#bdbdbd' }}
+          shadow={{ blur: 8, opacity: 0.24 }}
+          className="share-dialog-surface"
+        >
+          <Text>Anyone with the link can view this list.</Text>
+        </SmoothCorners>
+      </View>
+    </Dialog>
+  )
+}
+```
+
+```css
+.share-dialog-gutter {
+  padding: 12px;
+}
+.share-dialog-surface {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  padding: 20px;
+}
+```
+
 ### Navigate AppKit carousel slides
 
 Carousel now has an AppKit source path for its existing handle, Previous/Next

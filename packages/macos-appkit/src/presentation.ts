@@ -28,6 +28,8 @@ export interface SurfaceEdgeOffsets {
 export interface SurfaceOptions {
   kind?: 'dialog' | 'sheet' | 'toast' | 'lightbox' | string
   modal?: boolean
+  customSurface?: boolean
+  backdropOpacity?: number
   fullscreen?: boolean
   /** Prepare an owned subtree without showing it or claiming input/focus. */
   deferPresentation?: boolean
@@ -328,24 +330,26 @@ export function installPresentationBridge(
           panel.frame = { origin: { x, y }, size: { width, height } }
         }
 
+        const backdrop = options.backdropOpacity
+        const opacity =
+          backdrop !== undefined && Number.isFinite(backdrop)
+            ? Math.max(0, Math.min(1, backdrop))
+            : 0.35
+
         layer.layer.backgroundColor = NSColor.colorWithRedGreenBlueAlpha(
           0,
           0,
           0,
-          options.modal ? 0.35 : 0,
+          options.modal ? opacity : 0,
         ).CGColor
 
         const surfaceColor = options.dark ? 10 / 255 : 1
 
-        panel.layer.backgroundColor = NSColor.colorWithRedGreenBlueAlpha(
-          surfaceColor,
-          surfaceColor,
-          surfaceColor,
-          1,
-        ).CGColor
-
-        panel.layer.cornerRadius = full ? 0 : 12
-        panel.layer.masksToBounds = true
+        panel.layer.backgroundColor = options.customSurface
+          ? null
+          : NSColor.colorWithRedGreenBlueAlpha(surfaceColor, surfaceColor, surfaceColor, 1).CGColor
+        panel.layer.cornerRadius = full || options.customSurface ? 0 : 12
+        panel.layer.masksToBounds = !options.customSurface
         if (typeof NSAppearance !== 'undefined' && options.dark != null) {
           panel.appearance = NSAppearance.appearanceNamed(
             options.dark ? 'NSAppearanceNameDarkAqua' : 'NSAppearanceNameAqua',

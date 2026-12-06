@@ -96,6 +96,10 @@ allocated panel width. The native scroll document fills the clip at minimum,
 and AppKit's `fittingSize` cannot recover the height of Core's frame-based
 children. A later layout commit also refits content that changes inside the
 portal without updating the Dialog props.
+The presenter owns a separate panel outside that viewport. For a custom
+Dialog surface it clears the panel fill, radius, and mask, while the scroll
+clip still bounds the document. The backdrop stays on the full-window
+presentation layer.
 
 Native button and field actions check their current sender before dispatch.
 The native accessibility adjustment selectors respect disabled and read-only

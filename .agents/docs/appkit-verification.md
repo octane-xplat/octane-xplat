@@ -119,6 +119,8 @@ panel fits its laid-out document up to `maxHeight`. It also checks the
 document width and top edge as content grows and shrinks inside the portal.
 A top-right dialog case measures the first label in window coordinates and
 checks the scroll offset through resizing, including a percentage height cap.
+The custom surface cases inspect native panel paint, backdrop, accessibility,
+focus restoration, and scroll bounds in both appearances while AppKit is inactive.
 
 ```sh
 bun run turbo run test:dialog:macos --filter=@octane-xplat/ui

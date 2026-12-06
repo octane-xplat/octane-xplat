@@ -37,7 +37,7 @@
 			"passThroughEnv": ["GODDARD_*", "XPLAT_MACOS_DEV_SIGNING_IDENTITY"]
 		},
 		"test:dialog:macos": {
-			"dependsOn": ["@octane-xplat/cli#build", "^typegen", "^build"],
+			"dependsOn": ["@octane-xplat/cli#build", "@octane-xplat/bamboo#typegen", "^typegen", "^build"],
 			"cache": false,
 			"passThroughEnv": ["GODDARD_*", "XPLAT_MACOS_DEV_SIGNING_IDENTITY"]
 		},

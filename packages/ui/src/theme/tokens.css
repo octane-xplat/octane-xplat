@@ -2720,6 +2720,19 @@
 			outline: none;
 		}
 
+		dialog.vx-dialog--custom {
+			background-color: transparent;
+		}
+
+		dialog.vx-dialog--dimmed::backdrop {
+			background-color: var(--vx-dialog-backdrop);
+		}
+
+		.vx-dialog-layer--dimmed[data-vx-dialog-fallback] {
+			background-color: var(--vx-dialog-backdrop);
+			pointer-events: auto;
+		}
+
 		.vx-dialog--fullscreen {
 			width: 100%;
 			height: 100%;

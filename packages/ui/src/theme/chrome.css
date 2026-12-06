@@ -2720,6 +2720,13 @@
 		border-width: 0;
 	}
 
+	.vx-dialog--custom {
+		background-color: transparent;
+		border-width: 0;
+		border-radius: 0;
+		box-shadow: none;
+	}
+
 	.vx-dialog-header {
 		font-weight: 600;
 	}
