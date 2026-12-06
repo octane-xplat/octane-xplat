@@ -66,6 +66,13 @@ function syncMasonTree(view, dropped, parent) {
     if (!helper || !helper.masonNode) {
         return null;
     }
+    if (parent) {
+        // The root measures nested Mason views directly. Keep the request
+        // version from this compute, as Core measure() does for the root.
+        // AppKit can deliver a mutation during placement, before layout()
+        // reaches this view with the older child boxes.
+        view._measuredLayoutRequestVersion = view._layoutRequestVersion;
+    }
     const isScroll = view.__isMasonScroll === true;
     // A scrollview as the compute root strips authored dims (content must not
     // be capped by the chrome box); as a nested child it keeps them — the

@@ -94,6 +94,13 @@ checks that alignment and the scroll range on AppKit and Chromium. The
 [scroll flex fixture](../../../packages/ui/tests/fixtures/scroll-flex.macos.tsrx)
 checks empty and populated geometry and the final scroll extent.
 
+The Core provider records each nested Mason view's layout request version
+as it synchronizes the tree for measurement. AppKit can deliver a reactive
+mount during frame placement. Finishing a pass with boxes measured before
+that mount must preserve the newer request, even when a container's bounds
+stay the same across passes. The [sticky flex resize fixture](../appkit-verification.md#sticky-flex-mounts-during-window-resize)
+exercises this ordering through the standalone window host.
+
 The following ownership rules describe the retained legacy renderer fixtures.
 
 Structural changes reconcile the containing Mason tree, not only the immediate

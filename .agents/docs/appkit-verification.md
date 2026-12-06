@@ -32,6 +32,18 @@ For native geometry debugging, the probe context's `inspect(id)` exposes the
 AppKit frame and alignment rectangle in the parent's coordinates and the
 converted physical bounds as `rootFrame`.
 
+## Sticky flex mounts during window resize
+
+The background fixture uses `runMacOSApp` and its synchronous resize
+notification path. It compares the toolbar and action frames at a settled
+390 × 760 viewport, when a child mounts just before or just after a resize in
+the same turn, and when it mounts 40 ms after resize. It checks that the app
+stays inactive and each timing produces the settled geometry.
+
+```sh
+goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"Check AppKit sticky flex resize"}' -- bun run turbo run test:layout:sticky-resize --filter=@octane-xplat/macos
+```
+
 ## Intrinsic image layout
 
 The [image layout probe](../../examples/probes/image-layout.tsrx) measures local

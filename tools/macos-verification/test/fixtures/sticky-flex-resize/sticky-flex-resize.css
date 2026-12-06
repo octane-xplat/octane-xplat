@@ -1,0 +1,61 @@
+.probe-scroll {
+  flex: 1 1 0;
+}
+.probe-root {
+  width: 100%;
+  align-items: center;
+  padding: 0 14px;
+}
+.probe-content {
+  height: 740px;
+  width: 100%;
+}
+.probe-dock {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  max-width: 880px;
+  flex-shrink: 0;
+}
+.probe-toolbar {
+  width: 100%;
+  max-width: 880px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 0 12px;
+}
+.probe-field {
+  flex: 0 0 100%;
+  height: 42px;
+}
+.probe-settings {
+  width: 273px;
+  height: 32px;
+}
+.probe-actions,
+.probe-stop-group {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  justify-content: flex-end;
+  align-items: center;
+}
+.probe-actions {
+  flex-grow: 1;
+  margin-top: 8px;
+}
+.probe-stop-group {
+  position: relative;
+}
+.probe-status {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.probe-stop {
+  min-height: 37px;
+}

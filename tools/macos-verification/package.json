@@ -19,6 +19,7 @@
 		"test:animation": "node test/verify-animation.mts",
 		"test:layout-channels": "node test/verify-layout-channels.mts",
 		"test:layout-placement": "node test/verify-layout-placement.mts",
+		"test:layout:sticky-resize": "node test/verify-sticky-flex-resize.mts",
 		"test:routing": "node test/verify-routing.mts",
 		"test:shortcuts-runtime": "node test/verify-shortcuts.mts",
 		"test:app-menu-runtime": "node test/verify-app-menu.mts"
