@@ -49,6 +49,16 @@ with the allocated width and height so it can lay out its own children.
 Keep placement in Core coordinates until the provider converts the
 alignment rectangle to an AppKit frame.
 
+For an image with auto width and height, `XPLViewMeasure` uses one scale
+for both natural dimensions when a finite measure budget applies a width
+cap of up to 100% or a height cap in points. Mason sizes the image and its
+following sibling from that measurement. The style call updates the per-leaf
+measure context each pass, including when a cap is removed. A width cap in
+points or above 100% can allow inline overflow, so those caps keep the
+existing measure path. Extending ratio transfer to that case requires Mason
+to pass the resolved cap separately from the space offered by the parent.
+See the [intrinsic image layout probe](../appkit-verification.md#intrinsic-image-layout).
+
 In the legacy renderer fixtures, Mason's native leaf callback reads AppKit intrinsic size. An unconstrained
 NSTextField can report a single-line height even after receiving a narrower
 allocation. `layout.ts::pinLayoutChild` publishes a changed allocation through

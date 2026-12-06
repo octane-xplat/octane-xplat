@@ -32,6 +32,17 @@ For native geometry debugging, the probe context's `inspect(id)` exposes the
 AppKit frame and alignment rectangle in the parent's coordinates and the
 converted physical bounds as `rootFrame`.
 
+## Intrinsic image layout
+
+The [image layout probe](../../examples/probes/image-layout.tsrx) measures local
+PNG images, the columns that contain them, and the caption slots below them.
+It checks the same dimensions in Chromium and background AppKit, including
+percentage width caps, point height caps, and intrinsic and explicit sizes.
+
+```sh
+OCTANE_MACOS_BACKGROUND=1 goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"Check image layout parity"}' -- bun run probe run examples/probes/image-layout.tsrx --targets web,macos --content-size 1100x760 --no-utilities --deps @octane-xplat/platform
+```
+
 ## Animation scheduling
 
 The nonvisual native fixture exercises the real display-link bridge and shared

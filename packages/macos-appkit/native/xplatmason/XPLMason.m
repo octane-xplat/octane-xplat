@@ -22,12 +22,21 @@ static void *XPLCollectLayout(const float *ptr, size_t len) {
   return NULL;
 }
 
-// Leaf nodes measure live against the AppKit view each engine pass — the
-// context is the retained view pointer (release recorded in XPLMeasureCtx).
+@interface XPLMeasureContext : NSObject
+@property(nonatomic, strong) NSView *view;
+@property(nonatomic) BOOL fitImageWidth;
+@property(nonatomic) BOOL fitImageHeight;
+@end
+
+@implementation XPLMeasureContext
+@end
+
+// Leaf nodes measure live against the AppKit view each engine pass.
 // Mason packs the result as two f32s in an i64 (MeasureOutput::make).
 static long long XPLViewMeasure(const void *ctx, float knownW, float knownH,
                                 float availW, float availH) {
-  NSView *view = (__bridge NSView *)ctx;
+  XPLMeasureContext *measure = (__bridge XPLMeasureContext *)ctx;
+  NSView *view = measure.view;
   if (!view) {
     return 0;
   }
@@ -47,6 +56,20 @@ static long long XPLViewMeasure(const void *ctx, float knownW, float knownH,
   if (!(h >= 0)) {
     h = 0;
   }
+  // Available space on a capped axis is the content-box measure budget.
+  // Transfer the tighter cap to the other auto axis before Mason sizes
+  // the image and its siblings. Negative values encode intrinsic queries.
+  if ((measure.fitImageWidth || measure.fitImageHeight) && w > 0 && h > 0) {
+    float scale = 1;
+    if (measure.fitImageWidth && isfinite(availW) && availW >= 0) {
+      scale = fminf(scale, availW / w);
+    }
+    if (measure.fitImageHeight && isfinite(availH) && availH >= 0) {
+      scale = fminf(scale, availH / h);
+    }
+    w *= scale;
+    h *= scale;
+  }
   uint32_t wb;
   uint32_t hb;
   memcpy(&wb, &w, sizeof(float));
@@ -54,7 +77,7 @@ static long long XPLViewMeasure(const void *ctx, float knownW, float knownH,
   return (long long)(((uint64_t)wb << 32) | (uint64_t)hb);
 }
 
-// node ptr -> retained view context, released when the node is freed.
+// node ptr -> retained measure context, released when the node is freed.
 static NSMutableDictionary<NSValue *, NSValue *> *XPLMeasureCtx(void) {
   static NSMutableDictionary<NSValue *, NSValue *> *map;
   if (!map) {
@@ -82,6 +105,23 @@ static void XDimAuto(id value, signed char *type, float *out) {
   }
   *type = (signed char)[value[0] charValue];
   *out = [value[1] floatValue];
+}
+
+static void XSetImageMeasureStyle(XPLMeasureContext *measure, NSDictionary *style) {
+  signed char widthType, heightType;
+  float maxWidth, maxHeight;
+  XDimAuto(style[@"maxWidth"], &widthType, &maxWidth);
+  XDimAuto(style[@"maxHeight"], &heightType, &maxHeight);
+
+  // A finite measure budget can be smaller than an authored cap that allows
+  // inline overflow. Use percentage width caps within the containing width
+  // and point height caps for this intrinsic sizing path.
+  BOOL supportedWidth = widthType == 0 || (widthType == 2 && maxWidth >= 0 && maxWidth <= 1);
+  BOOL supportedHeight = heightType == 0 || (heightType == 1 && maxHeight >= 0);
+  BOOL fitImage = supportedWidth && supportedHeight &&
+      !style[@"width"] && !style[@"height"] && !style[@"aspectRatio"];
+  measure.fitImageWidth = fitImage && widthType == 2;
+  measure.fitImageHeight = fitImage && heightType == 1;
 }
 
 // dimension_with_auto edge where absent should mean length-0 rather than
@@ -314,8 +354,9 @@ static NSArray<NSNumber *> *XPLSmoothCornerPath(double width, double height, NSA
     return [NSValue valueWithPointer:mason_node_new_node(_engine, false)];
   }
   if ([op isEqualToString:@"mnode"]) {
-    id view = args[0];
-    void *ctx = (__bridge_retained void *)view;
+    XPLMeasureContext *measure = [XPLMeasureContext new];
+    measure.view = args[0];
+    void *ctx = (__bridge_retained void *)measure;
     void *node =
         mason_node_new_node_with_context(_engine, ctx, XPLViewMeasure);
     NSValue *key = [NSValue valueWithPointer:node];
@@ -348,7 +389,13 @@ static NSArray<NSNumber *> *XPLSmoothCornerPath(double width, double height, NSA
     return nil;
   }
   if ([op isEqualToString:@"style"]) {
-    XSetStyle(_engine, [args[0] pointerValue], args[1]);
+    NSValue *key = args[0];
+    NSDictionary *style = args[1];
+    XPLMeasureContext *measure = (__bridge XPLMeasureContext *)[XPLMeasureCtx()[key] pointerValue];
+    if ([measure.view isKindOfClass:[NSImageView class]]) {
+      XSetImageMeasureStyle(measure, style);
+    }
+    XSetStyle(_engine, [key pointerValue], style);
     return nil;
   }
   if ([op isEqualToString:@"compute"]) {
