@@ -49,6 +49,16 @@ with the allocated width and height so it can lay out its own children.
 Keep placement in Core coordinates until the provider converts the
 alignment rectangle to an AppKit frame.
 
+Use physical padding on a surrounding `View` when a shared `Text` needs
+padding on AppKit. The Core provider has no mapping for CSS
+`padding-inline-start`. Core resolves `padding-left` on a label, but the
+renderer omits padding from foreign-leaf style synchronization and the
+native label draws in its unpadded cell. Both the parent's flex budget and the
+glyph position stay at their unpadded values. Directly forwarding padding
+to the Mason leaf grows its allocated box and changes flex wrapping, but
+glyphs stay in place. A label fix needs both the outer allocation and the
+inset used for drawing, wrapping and link hit testing.
+
 For an image with auto width and height, `XPLViewMeasure` uses one scale
 for both natural dimensions when a finite measure budget applies a width
 cap of up to 100% or a height cap in points. Mason sizes the image and its

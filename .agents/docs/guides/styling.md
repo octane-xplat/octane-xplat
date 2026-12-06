@@ -212,8 +212,10 @@ import '@octane-xplat/ui/theme/tokens.css'
 - The experimental macOS AppKit and Linux GTK renderers apply the same
   stylesheets through the shared NativeScript selector engine. On AppKit
   linear-gradient backgrounds support direction keywords, degree angles and
-  percentage stops (no image URLs or multiple layers). Labels honor padding,
-  letter-spacing and italic; `visibility` hides or collapses; `cursor` and
+  percentage stops (no image URLs or multiple layers). Labels honor
+  letter-spacing and italic. For padding around text on AppKit, put physical
+  padding on a shared `View`. See [AppKit text measurement](../notes/macos-mason-engine.md#text-measurement).
+  `visibility` hides or collapses; `cursor` and
   `user-select` apply. Both match `:hover`, `:focus` and the NativeScript
   visual states and re-check media queries on window resize. AppKit derives
   focus states from the first responder, evaluates media queries against the
