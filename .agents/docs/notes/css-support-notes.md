@@ -316,6 +316,35 @@ alone can leave an auto-sized block document at its intrinsic width.
 
 For AppKit text wrapping, see [the Mason measurement contract](macos-mason-engine.md#text-measurement).
 
+### AppKit responsive stylesheet heights
+
+The NativeScript Core 9.1.4 provider accepts bare `rem` lengths using Core's
+root font size. Bare `vh` and `dvh` fall through to the numeric prefix in
+Core's [length converter](https://github.com/NativeScript/NativeScript/blob/9.1.4/packages/core/ui/styling/length-shared.ts).
+An inactive AppKit window retained 10 points for both units when its content
+height changed from 640 to 960 points. Chromium measured 64 and 96 CSS px.
+
+Core only dispatches values containing `calc(` to its math evaluator.
+Standalone `min()`, `max()`, and `clamp()` were rejected as heights.
+Wrapping them in `calc()` works with point operands. Same-unit math can
+reduce to a bare `rem`, but comparisons mixing `rem` and points still need
+the root font size before evaluation. The
+[Core math dispatch](https://github.com/NativeScript/NativeScript/blob/9.1.4/packages/core/ui/core/properties/index.ts)
+and [Xplat stylesheet transform](../../../packages/cli/src/vite.ts) own
+these stages.
+
+```css
+.dock {
+  height: calc(min(448px, var(--content-height) / 2));
+}
+```
+
+Supply `--content-height` as a logical length and update it on content resize.
+The AppKit and Chromium fixtures measured 320 and 448 with this rule at
+content heights of 640 and 960. The
+[AppKit window mount](../../../packages/macos-appkit/src/nativescript-window.macos.ts)
+already refreshes the CSS cascade when its content resizes.
+
 ### iOS text changes after Mason placement
 
 NativeScript Core 9.1.3's `Label._requestLayoutOnTextChanged` can skip layout
