@@ -154,6 +154,34 @@ your app uses.
 | Selectors | Match classes and IDs against DOM elements. Use `:root` for page tokens. | Use classes such as `.packing-row` and `.ns-root` for app tokens. Element selectors see native host names. | Use classes and `.ns-root` for app tokens. Element selectors see AppKit host names. |
 | Cascade | Browser cascade rules apply, including layers and `!important`. | Current presets preserve ordinary `@layer` blocks. Older Xplat builds flattened them. Use the patched dependencies that ship with your Xplat version. | The cascade uses layer order, specificity, then source order for ordinary rules. `!important` adds no priority. See [AppKit stylesheet rules](../packages/package-macos-appkit.md#apply-stylesheets). |
 
+### Size a panel to its contents
+
+On Chromium and AppKit, an auto-width panel in a start-aligned flex column can
+size to its widest visible row. Keep the panel’s width cap and use a flex row
+where children should sit side by side. The panel can grow or shrink as rows come
+and go. AppKit’s build warns about `width: max-content` and
+`display: inline-flex` in stylesheets because its CSS adapter cannot apply
+those values.
+
+```css
+.menu-positioner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.menu-panel {
+  display: flex;
+  flex-direction: column;
+  max-width: 256px;
+}
+
+.menu-row {
+  display: flex;
+  flex-direction: row;
+}
+```
+
 ## Required structure and optional chrome
 
 `tokens.css` provides layout rules the components

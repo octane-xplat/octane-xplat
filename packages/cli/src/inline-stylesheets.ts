@@ -16,7 +16,7 @@ import { cssWrapperQuery } from './css-platform.ts'
 import { processNativeCss } from './vite.ts'
 
 export function inlineStylesheets(destination: 'css-engine' | 'nativescript' = 'css-engine') {
-  const warned = new Set<string>()
+  const cssOptions = { appKit: destination === 'nativescript', warned: new Set<string>() }
 
   return {
     name: 'xplat-inline-stylesheets',
@@ -43,7 +43,7 @@ export function inlineStylesheets(destination: 'css-engine' | 'nativescript' = '
         return
       }
 
-      return processNativeCss(code, id, (m) => this.warn(m), { warned })
+      return processNativeCss(code, id, (m) => this.warn(m), cssOptions)
     },
     generateBundle: {
       order: 'post',
@@ -62,7 +62,7 @@ export function inlineStylesheets(destination: 'css-engine' | 'nativescript' = '
           // Bamboo's finalized sheet) — process here too.
           sheets.push([
             file.fileName,
-            processNativeCss(src, file.fileName, (m) => this.warn(m), { warned }),
+            processNativeCss(src, file.fileName, (m) => this.warn(m), cssOptions),
           ])
 
           // Bamboo's survival check ran at 'pre'; nothing else consumes

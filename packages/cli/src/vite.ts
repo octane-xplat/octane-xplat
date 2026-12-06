@@ -317,6 +317,17 @@ const CSS_DIVERGENCES = [
   ],
 ]
 
+const APPKIT_CSS_DIVERGENCES = new Map([
+  [
+    'width: max-content',
+    'width: max-content is unsupported on AppKit — leave width auto and align the item to the start of a flex column',
+  ],
+  [
+    'display: inline-flex',
+    'display: inline-flex is unsupported on AppKit — use a flex row to lay out the children side by side',
+  ],
+])
+
 /**
  * Shared stylesheets are authored in web units and web semantics. For the
  * native bundle this transform (a) rewrites `px` lengths to `dip` — NS CSS
@@ -330,11 +341,20 @@ export function processNativeCss(
   id: string,
   warn: (msg: string) => void,
   options: {
+    appKit?: boolean
     masonSafeAreaEnvironment?: boolean
     warned?: Set<string>
   } = {},
 ): string {
   const warned = options.warned ?? new Set()
+  const warnOnce = (hint: string) => {
+    const key = id + '|' + hint
+
+    if (!warned.has(key)) {
+      warned.add(key)
+      warn(`${id}: ${hint}`)
+    }
+  }
 
   // `@import` inlining runs after the per-file native transform.
   // JavaScript CSS imports pass through this transform individually.
@@ -359,11 +379,8 @@ export function processNativeCss(
         ? 'env(safe-area-inset-*) uses the owning window on Mason containers; native inset dispatch/layout is not yet device-qualified. Ordinary NativeScript controls still need useSafeAreaInsets() with inline styles'
         : unsupportedHint
 
-    const key = id + '|' + hint
-
-    if (re.test(declarations) && !warned.has(key)) {
-      warned.add(key)
-      warn(`${id}: ${hint}`)
+    if (re.test(declarations)) {
+      warnOnce(hint)
     }
   }
 
@@ -381,6 +398,16 @@ export function processNativeCss(
   const stylesheet = postcss.parse(code, { from: id })
 
   stylesheet.walkDecls((declaration) => {
+    if (options.appKit) {
+      const property = declaration.prop.toLowerCase()
+      const value = declaration.value.trim().toLowerCase()
+      const hint = APPKIT_CSS_DIVERGENCES.get(`${property}: ${value}`)
+
+      if (hint) {
+        warnOnce(hint)
+      }
+    }
+
     const value = valueParser(declaration.value)
 
     value.walk((node) => {

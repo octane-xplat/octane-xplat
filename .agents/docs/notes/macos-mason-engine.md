@@ -69,6 +69,16 @@ checks that long paragraphs grow vertically inside bounded content.
 
 ## Dynamic content sizing
 
+Core’s `width` converter rejects `max-content`. The AppKit facade also lacks
+the outer display mode that makes `inline-flex` participate in inline flow.
+The macOS stylesheet build warns about both declarations after platform
+selection. The engine’s max-content compute constraint is separate from an
+authored width. At the beta.15 pin, the bulk C style setter accepts only
+auto, length and percent in its dimension slots. The engine can represent
+intrinsic dimensions and inline boxes through other style routes, but its
+capped inline-flex layout still needs wrapping qualification.
+See the [shared flex composition](../../../docs/app/styling.md#size-a-panel-to-its-contents).
+
 In the Core provider, the parent compute allocates the scroll viewport, then
 a max-content pass measures the document along the scroll axis. AppKit owns
 the actual scrolling. In the parent compute, Mason's `scroll` overflow mode

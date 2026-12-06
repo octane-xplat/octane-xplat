@@ -176,6 +176,36 @@ it('preserves ordinary cascade layers through desktop per-file and emitted CSS d
   assert.doesNotMatch(css, /300dip/)
 })
 
+it('warns about unsupported AppKit declarations after platform filtering', () => {
+  const source = `
+    @platform web { .web { width: max-content; display: inline-flex } }
+    .text::before { content: "width: max-content; display: inline-flex" }
+    .panel { width: max-content }
+    .row { display: inline-flex; width: max-content }
+  `
+  const warnings: string[] = []
+  const context = { warn: (message: string) => warnings.push(message) }
+  const macos = platformCss('macos')
+  const appKit = inlineStylesheets('nativescript')
+  const filtered = macos.api.filter(source)
+  const delivered = appKit.transform.call(context, filtered, 'menu.css')
+  appKit.transform.call(context, filtered, 'menu.css')
+
+  assert.match(delivered, /\.panel \{ width: max-content \}/)
+  assert.match(delivered, /\.row \{ display: inline-flex/)
+  assert.doesNotMatch(delivered, /\.web \{/)
+  assert.deepEqual(warnings.map((message) => message.split(' is unsupported')[0]), [
+    'menu.css: width: max-content',
+    'menu.css: display: inline-flex',
+  ])
+
+  warnings.length = 0
+  const webOnly = macos.api.filter(source.split('.panel')[0])
+  appKit.transform.call(context, webOnly, 'web-only.css')
+  inlineStylesheets().transform.call(context, source, 'gtk.css')
+  assert.deepEqual(warnings, [])
+})
+
 after(() => {
   rmSync(dir, { recursive: true, force: true })
 })
