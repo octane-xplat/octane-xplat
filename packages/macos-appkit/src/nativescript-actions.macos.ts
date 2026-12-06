@@ -89,6 +89,20 @@ export function syncNativeScriptActionEnabled(native: NSView) {
   }
 }
 
+export function syncNativeScriptActionExpanded(native: NSView) {
+  const owner = owners.get(native)
+
+  if (!owner) {
+    return
+  }
+
+  const expanded = owner.accessibilityState?.expanded
+
+  if (typeof expanded === 'boolean' || native.accessibilityExpanded) {
+    native.accessibilityExpanded = expanded === true
+  }
+}
+
 class CoreActionView extends NSView {
   static ObjCExposedMethods = {
     accessibilityPerformPress: { params: [], returns: interop.types.bool },
@@ -179,6 +193,7 @@ export function createNativeScriptActionView(
   // The bridge binds the accessors above as native properties.
   const view = native as unknown as NSView
   syncNativeScriptActionEnabled(view)
+  syncNativeScriptActionExpanded(view)
   return view
 }
 

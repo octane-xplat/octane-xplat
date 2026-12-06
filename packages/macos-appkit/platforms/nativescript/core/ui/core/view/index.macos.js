@@ -23,7 +23,7 @@ import { MacOSHelper } from '@nativescript/core/ui/core/view/view-helper';
 import { retireNativeScriptHostView } from '../../../../../../src/nativescript-host-services';
 import { coreBoxPaintProperties, paintNativeScriptBackground, paintNativeScriptTransform, syncNativeScriptPaintGeometry, disposeNativeScriptPaint } from '../../../../../../src/nativescript-paint.macos';
 import { notifyNativeScriptLayout } from '../../../../../../src/nativescript-roots.macos';
-import { createNativeScriptActionView, releaseNativeScriptActionView, setNativeScriptActionRole, syncNativeScriptActionEnabled } from '../../../../../../src/nativescript-actions.macos';
+import { createNativeScriptActionView, releaseNativeScriptActionView, setNativeScriptActionRole, syncNativeScriptActionEnabled, syncNativeScriptActionExpanded } from '../../../../../../src/nativescript-actions.macos';
 import { evalMediaQuery } from '@octane-xplat/css-engine';
 import { NSWorkspace } from '@octane-xplat/platform/macos';
 import {
@@ -210,6 +210,7 @@ export class View extends ViewCommon {
     }
     [accessibilityStateProperty.setNative]() {
         syncNativeScriptActionEnabled(this.nativeViewProtected);
+        syncNativeScriptActionExpanded(this.nativeViewProtected);
     }
     [isEnabledProperty.setNative]() {
         syncNativeScriptActionEnabled(this.nativeViewProtected);
