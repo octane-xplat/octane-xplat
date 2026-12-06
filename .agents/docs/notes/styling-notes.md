@@ -221,13 +221,24 @@ installed-patch identity before treating a cached dependency source as upstream
 evidence. These repairs do not add `@property` registration or non-inherited
 defaults; those still require host qualification.
 
-Core 9.1.4's [Color tests](https://github.com/NativeScript/NativeScript/blob/9.1.4/packages/core/color/color.spec.ts) reject `light-dark()`. AppKit resolves a
-whole-value `light-dark()` for rich-text stylesheet colors when composing the
-attributed string, using the text control's effective appearance. Core resolves
-the chosen arm's `color-mix()` after variable substitution. The
+Core 9.1.4's [Color tests](https://github.com/NativeScript/NativeScript/blob/9.1.4-core/packages/core/color/color.spec.ts#L33-L36)
+reject `light-dark()`. On background AppKit, both Aqua and Dark Aqua produced
+the same failure on View and Button for `color`, `border-color`, and
+`background-color`. It occurred with a direct `light-dark()` and when a
+custom property supplied the function. Core substituted the custom property
+but left `light-dark()` intact, including inside `color-mix()`. The views
+retained their default text color, had a black two-point layer border, and
+had no layer fill. Select a concrete light or dark token with the native
+theme selectors. The probe verified that those tokens also work as
+`color-mix()` inputs.
+
+AppKit's rich-text stylesheet path selects a whole-value `light-dark()` arm
+using the text control's effective appearance before handing the result to
+Core. It supports a `color-mix()` inside the chosen arm after variable
+substitution. The
 [background attribute probe](../../../packages/macos-appkit/test/fixtures/rich-text-styles.macos.tsrx)
-covers a nested mix and inherited variable. This conversion lives at the
-rich-text boundary. Core view properties still use Core's color converter.
+covers a mix with an inherited variable and composition after a window
+appearance change.
 
 Mixed percentage/length calculations are another native boundary. Core 9.1.3's
 [`PercentLength.parse`](https://github.com/NativeScript/NativeScript/blob/9.1.3-core/packages/core/ui/styling/length-shared.ts#L81)
