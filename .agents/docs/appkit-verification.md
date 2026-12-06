@@ -43,6 +43,18 @@ percentage width caps, point height caps, and intrinsic and explicit sizes.
 OCTANE_MACOS_BACKGROUND=1 goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"Check image layout parity"}' -- bun run probe run examples/probes/image-layout.tsrx --targets web,macos --content-size 1100x760 --no-utilities --deps @octane-xplat/platform
 ```
 
+## Progress bar colors
+
+The ProgressBar fixture checks colors on AppKit layers and in Chromium's
+computed styles. It checks all five built-in variants in light and dark, then
+removes a shared stylesheet override from a mounted bar and checks that its
+defaults return. It also reads the accessible name, role, and numeric range
+programmatically and measures the determinate track and fill.
+
+```sh
+OCTANE_MACOS_BACKGROUND=1 goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"Check ProgressBar colors"}' -- bun run probe run packages/ui/tests/fixtures/progress-bar-theming/check.tsrx --targets web,macos --deps @octane-xplat/platform --no-utilities --content-size 390x760
+```
+
 ## Animation scheduling
 
 The nonvisual native fixture exercises the real display-link bridge and shared

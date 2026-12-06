@@ -469,8 +469,10 @@ overrides; unknown progress omits numeric range/value, skips the formatter,
 readout and marks, and reports busy state. Disabled progress reports disabled
 state. Unknown progress now selects an AppKit-specific sliding 40% fill clipped
 to its track; reduced motion leaves steady feedback. Switching to determinate
-removes the animation class. Actual playback, preference delivery, appearance,
-layout and VoiceOver remain unqualified.
+removes the animation class. The track and fill accept
+[the same stylesheet rules as web](./content-display.md#color-a-progress-bar).
+Unknown-progress playback, reduced-motion delivery, and VoiceOver remain
+unqualified.
 
 ```tsx
 import { ProgressBar } from '@octane-xplat/ui'

@@ -15586,7 +15586,11 @@ export type ProgressBarVariant = keyof ProgressBarVariantMap
  * @see MeterProps for a static gauge, ProgressGroupProps.
  */
 export interface ProgressBarProps extends CornerSurfaceProps {
-  /** CSS classes applied to the host element — the preferred channel for static styles; `style` is for dynamic values. */
+  /**
+   * CSS classes applied to the host element. On web and macOS, scope
+   * `background-color` rules to its `.vx-progressbar-track` and
+   * `.vx-progressbar-fill` descendants to set their colors.
+   */
   className?: ClassValue
   /** Inline style applied after `className` — use for dynamic values; static styles belong in classes. */
   style?: StyleProp

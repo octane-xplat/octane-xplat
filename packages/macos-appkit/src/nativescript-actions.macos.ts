@@ -68,6 +68,8 @@ function actionRole(role: unknown) {
       return 'AXLink'
     case 'adjustable':
       return 'AXSlider'
+    case 'progressBar':
+      return 'AXProgressIndicator'
   }
 }
 

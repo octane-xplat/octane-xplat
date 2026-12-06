@@ -6,6 +6,7 @@ import {
   createUniversalRoot,
   flushUniversalSync,
 } from 'octane/universal/native'
+import { cx } from '@octane-xplat/lib'
 
 import { ProgressBar } from './ProgressBar.macos.tsrx'
 import { setThemePreference } from '../../theme/theme-scheme.macos'
@@ -28,7 +29,7 @@ function mount(props: any) {
   }
 
   const named = (name: string) =>
-    all().find((node) => String(node.props?.className).split(' ').includes(name))
+    all().find((node) => cx(node.props?.className).split(' ').includes(name))
 
   render(props)
   return { root, render, all, named }
@@ -49,7 +50,7 @@ it('AppKit progress preserves style forms, authored overrides and removal on the
 
     expect(ref.current).toBe(host)
     expect(host.props.style).toContain('width:240px;opacity:0.8')
-    expect(host.props.className).toContain('upload active')
+    expect(cx(host.props.className)).toContain('upload active')
     env.render({
       label: 'Upload',
       ref,
@@ -129,12 +130,14 @@ it('AppKit progress forwards accessibility overrides and releases removed values
     const host = env.named('vx-progressbar')
 
     expect(host.props.accessible).toBe(false)
+    expect(host.props.accessibilityRole).toBeUndefined()
     expect(host.props.accessibilityLabel).toBe('Photo upload')
     expect(host.props.accessibilityHint).toBe('Keep the app open')
     expect(host.props.accessibilityValue).toBe('Three files')
     expect(host.props.accessibilityState.disabled).toBe(true)
     env.render({ label: 'Upload', value: 25 })
     expect(host.props.accessible).toBeUndefined()
+    expect(host.props.accessibilityRole).toBe('progressbar')
     expect(host.props.accessibilityLabel).toBe('Upload')
     expect(host.props.accessibilityHint).toBeUndefined()
     expect(host.props.accessibilityValue).toBe('25')
@@ -144,25 +147,22 @@ it('AppKit progress forwards accessibility overrides and releases removed values
   }
 })
 
-it('AppKit progress follows theme preference changes without parent prop replacement', () => {
+it('AppKit progress leaves track and fill paint to CSS while label colors follow the theme', () => {
   setThemePreference('light')
 
   const env = mount({ label: 'Upload', value: 50 })
 
   try {
-    const fill = env.named('vx-progressbar-fill'),
-      track = env.named('vx-progressbar-track'),
-      initial = fill.props.style.backgroundColor
+    const label = env.named('vx-progressbar-label')
+
+    expect(label.props.style.color).toBe('#0a0a0a')
+    expect(env.named('vx-progressbar-track').props.style).not.toHaveProperty('backgroundColor')
+    expect(env.named('vx-progressbar-fill').props.style).not.toHaveProperty('backgroundColor')
 
     setThemePreference('dark')
     flushUniversalSync(() => {})
-    expect(env.named('vx-progressbar-fill')).toBe(fill)
-    expect(fill.props.style.backgroundColor).not.toBe(initial)
-    expect(track.props.style.backgroundColor).toBe('#2e2e2e')
-    setThemePreference('light')
-    flushUniversalSync(() => {})
-    expect(fill.props.style.backgroundColor).toBe(initial)
-    expect(track.props.style.backgroundColor).toBe('#eaeaea')
+    expect(env.named('vx-progressbar-label')).toBe(label)
+    expect(label.props.style.color).toBe('#ededed')
   } finally {
     env.root.unmount()
   }

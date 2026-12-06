@@ -78,8 +78,9 @@ props. Indeterminate mode skips the formatter, readout, marks and numeric AX
 range/value, and sets busy state; disabled state is separate. Its unknown fill
 now selects AppKit sliding keyframes and clips to the track; reduced-motion
 rules leave it steady, and determinate mode removes the animation class.
-Native animation/preference delivery, theme presentation, layout and VoiceOver are
-unqualified; do not infer them from mounted metadata.
+The track and fill defaults live in required AppKit theme CSS so app
+stylesheets can override them. See [the shared styling contract](../../../../docs/app/content-display.md#color-a-progress-bar).
+Native animation, reduced-motion delivery, and VoiceOver need separate checks.
 
 ```tsx
 import { ProgressBar } from '@octane-xplat/ui'

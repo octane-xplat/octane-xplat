@@ -1,0 +1,14 @@
+.atom-spiffy-progress .vx-progressbar-track {
+  background-color: #123456;
+}
+.atom-spiffy-progress .vx-progressbar-fill {
+  background-color: #654321;
+}
+.dark .atom-spiffy-progress .vx-progressbar-track,
+.ns-dark .atom-spiffy-progress .vx-progressbar-track {
+  background-color: #234567;
+}
+.dark .atom-spiffy-progress .vx-progressbar-fill,
+.ns-dark .atom-spiffy-progress .vx-progressbar-fill {
+  background-color: #765432;
+}

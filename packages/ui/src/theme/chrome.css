@@ -2063,25 +2063,27 @@
 		color: #ffffff;
 	}
 
-	.vx-progressbar-track {
-		background-color: var(--color-border);
-	}
+	@platform web, ios, android, visionos, windows, linux, gtk {
+		.vx-progressbar-track {
+			background-color: var(--color-border);
+		}
 
-	.vx-progressbar-fill {
-		background-color: var(--color-primary);
-	}
+		.vx-progressbar-fill {
+			background-color: var(--color-primary);
+		}
 
-	.vx-progressbar--success .vx-progressbar-fill {
-		background-color: var(--color-success);
-	}
-	.vx-progressbar--warning .vx-progressbar-fill {
-		background-color: var(--color-warning);
-	}
-	.vx-progressbar--error .vx-progressbar-fill {
-		background-color: var(--color-danger);
-	}
-	.vx-progressbar--neutral .vx-progressbar-fill {
-		background-color: var(--color-text-secondary);
+		.vx-progressbar--success .vx-progressbar-fill {
+			background-color: var(--color-success);
+		}
+		.vx-progressbar--warning .vx-progressbar-fill {
+			background-color: var(--color-warning);
+		}
+		.vx-progressbar--error .vx-progressbar-fill {
+			background-color: var(--color-danger);
+		}
+		.vx-progressbar--neutral .vx-progressbar-fill {
+			background-color: var(--color-text-secondary);
+		}
 	}
 
 	.vx-progressbar-label {

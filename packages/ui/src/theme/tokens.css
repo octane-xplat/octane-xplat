@@ -951,6 +951,16 @@
 		.vx-spinner--appkit.vx-spinner--size-lg { width: 24px; height: 24px; }
 		.vx-spinner--appkit.vx-spinner--size-xl { width: 32px; height: 32px; }
 		.vx-spinner-row--appkit { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+		/* Preserve the AppKit palette even when optional chrome is omitted. */
+		.vx-progressbar-track { background-color: #eaeaea; }
+		.vx-progressbar-track--appkit-dark { background-color: #2e2e2e; }
+		.vx-progressbar-fill--appkit { background-color: #171717; }
+		.vx-progressbar-fill--appkit-dark { background-color: #ededed; }
+		.vx-progressbar-fill--success { background-color: #15803d; }
+		.vx-progressbar-fill--warning { background-color: #b45309; }
+		.vx-progressbar-fill--error { background-color: #dc2626; }
+		.vx-progressbar-fill--neutral { background-color: #666666; }
+		.vx-progressbar-fill--appkit-dark.vx-progressbar-fill--neutral { background-color: #a1a1a1; }
 		/* AppKit busy animation rules. */
 		.vx-spinner.vx-spinner--appkit { animation: vx-appkit-spinner-turn 0.8s linear infinite; }
 		.vx-progressbar-fill--appkit.vx-progressbar-fill--indeterminate { animation: vx-appkit-progressbar-slide 1.2s linear infinite; }

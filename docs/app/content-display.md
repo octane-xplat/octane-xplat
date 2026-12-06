@@ -72,6 +72,40 @@ renders — top-level ATX headings, with fenced/indented code and container
 nesting handled by the real parser. There are no Setext headings (matching
 the Astryx 0.7.4 grammar).
 
+## Color a progress bar
+
+On web and macOS, give a `ProgressBar` a `className` and set
+`background-color` on its `.vx-progressbar-track` and `.vx-progressbar-fill`
+descendants in your app stylesheet. The track is the full bar, and the fill is
+the part that shows completed work. Put these unlayered rules after the
+framework styles to override the default colors for that bar.
+
+```tsx
+import { ProgressBar } from '@octane-xplat/ui'
+
+export function ImportProgress() {
+  return (
+    <ProgressBar
+      className="import-progress"
+      label="Items processed"
+      value={3}
+      max={8}
+      isLabelHidden
+    />
+  )
+}
+```
+
+```css
+.import-progress .vx-progressbar-track {
+  background-color: #123456;
+}
+
+.import-progress .vx-progressbar-fill {
+  background-color: #654321;
+}
+```
+
 ## Markdown documents
 
 `Markdown` and its document helpers live at `@octane-xplat/ui/markdown` —

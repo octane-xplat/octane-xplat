@@ -3,7 +3,7 @@ import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import type { ProgressBarProps } from '../../props'
 import { useThemeScheme } from '../../theme/theme-scheme.macos'
-import { mutedColor, progressFillColor, textColor } from '../../theme/scheme-colors'
+import { mutedColor, textColor } from '../../theme/scheme-colors'
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
 
@@ -37,7 +37,7 @@ export function ProgressBar(props: ProgressBarProps): unknown @{
       props.style,
     )}
     accessible={props.accessible}
-    accessibilityRole="progressbar"
+    accessibilityRole={props.accessible === false ? undefined : 'progressbar'}
     accessibilityLabel={props.accessibilityLabel ?? props.label}
     accessibilityHint={props.accessibilityHint}
     accessibilityState={{ disabled: isDisabled, busy: isIndeterminate }}
@@ -73,13 +73,12 @@ export function ProgressBar(props: ProgressBarProps): unknown @{
       </masonview>
     ) : null}
     <masonview
-      className="vx-progressbar-track"
+      className={['vx-progressbar-track', scheme === 'dark' && 'vx-progressbar-track--appkit-dark']}
       style={mergeStyle(
         { display: 'grid' },
         {
           overflow: 'hidden',
           borderRadius: 4,
-          backgroundColor: scheme === 'dark' ? '#2e2e2e' : '#eaeaea',
           height: 8,
         },
       )}
@@ -89,7 +88,6 @@ export function ProgressBar(props: ProgressBarProps): unknown @{
           { display: 'flex' },
           {
             borderRadius: 4,
-            backgroundColor: progressFillColor(variant, scheme),
             justifySelf: 'start',
             width: isIndeterminate ? '40%' : `${pct}%`,
           },
@@ -97,6 +95,7 @@ export function ProgressBar(props: ProgressBarProps): unknown @{
         className={[
           'vx-progressbar-fill',
           'vx-progressbar-fill--appkit',
+          scheme === 'dark' && 'vx-progressbar-fill--appkit-dark',
           `vx-progressbar-fill--${variant}`,
           isIndeterminate && 'vx-progressbar-fill--indeterminate',
         ]}

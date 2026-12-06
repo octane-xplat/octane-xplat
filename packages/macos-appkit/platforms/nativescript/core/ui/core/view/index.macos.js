@@ -3,6 +3,7 @@
 // UIKit-only features (safe area, transforms, glass, modal presentation,
 // accessibility notifications) removed for the spike.
 import { ViewCommon } from '@nativescript/core/ui/core/view/view-common';
+import { Property } from '@nativescript/core/ui/core/properties';
 import { Trace } from '@nativescript/core/trace';
 import {
     backgroundInternalProperty,
@@ -38,6 +39,11 @@ export * from '@nativescript/core/ui/core/properties';
 const PFLAG_FORCE_LAYOUT = 1;
 const PFLAG_MEASURED_DIMENSION_SET = 1 << 1;
 const PFLAG_LAYOUT_REQUIRED = 1 << 2;
+const accessibilityMinValueProperty = new Property({ name: 'accessibilityMinValue' });
+const accessibilityMaxValueProperty = new Property({ name: 'accessibilityMaxValue' });
+function accessibilityNumber(value) {
+    return typeof value === 'number' && Number.isFinite(value) ? NSNumber.numberWithDouble(value) : null;
+}
 function readSubviewTree(read) {
     try {
         return read();
@@ -205,7 +211,16 @@ export class View extends ViewCommon {
         return this.nativeViewProtected.accessibilityValue;
     }
     [accessibilityValueProperty.setNative](value) {
-        this.nativeViewProtected.accessibilityValue = value ?? null;
+        const numericValue = this.accessibilityRole === 'progressBar' && value != null && value !== ''
+            ? accessibilityNumber(Number(value))
+            : null;
+        this.nativeViewProtected.accessibilityValue = numericValue ?? value ?? null;
+    }
+    [accessibilityMinValueProperty.setNative](value) {
+        this.nativeViewProtected.accessibilityMinValue = accessibilityNumber(value);
+    }
+    [accessibilityMaxValueProperty.setNative](value) {
+        this.nativeViewProtected.accessibilityMaxValue = accessibilityNumber(value);
     }
     [visibilityProperty.getDefault]() {
         return this.nativeViewProtected.hidden ? 'hidden' : 'visible';
@@ -561,6 +576,9 @@ for (const property of coreBoxPaintProperties) {
         this._redrawNativeBackground(this.style.backgroundInternal);
     };
 }
+accessibilityMinValueProperty.register(View);
+accessibilityMaxValueProperty.register(View);
+
 export class ContainerView extends View {
     constructor() {
         super();
