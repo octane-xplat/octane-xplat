@@ -236,6 +236,31 @@ import './app.css'
 }
 ```
 
+Core does not support matching views by sibling position with CSS selectors such
+as `:nth-child(2)`. For styles that follow a position in a shared list, assign a
+class from the rendered index. Keep the key tied to the item so the class can
+move when you insert, remove, or reorder items.
+
+```tsrx
+import { View } from '@octane-xplat/ui'
+import './bars.css'
+
+export function Bars({ bars }: { bars: readonly { id: string }[] }) @{
+  <View className="speed-bars">
+    @for (const bar of bars; index index; key bar.id) {
+      <View className={['speed-bar', index === 1 && 'speed-bar-second']} />
+    }
+  </View>
+}
+```
+
+```css
+/* bars.css */
+.speed-bars { flex-direction: row; align-items: flex-end; }
+.speed-bar { width: 2px; height: 4px; }
+.speed-bar.speed-bar-second { height: 7px; }
+```
+
 NativeScript Core resolves the cascade by layer order, then specificity,
 then source order. Unlayered rules win over layered rules. Custom properties and `color`/`font-*`/`line-height` inherit, and
 `var()` and `calc()` resolve per view. A `style` prop overrides CSS, and so
