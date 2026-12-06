@@ -62,6 +62,13 @@ interface NotificationRecord {
   bounds: boolean
 }
 
+const windowLayerContents = new WeakSet<NSView>()
+
+/** Identify the live content host of a renderer-owned window layer. */
+export function isWindowLayerContent(view: NSView): boolean {
+  return windowLayerContents.has(view) && !view.hidden
+}
+
 const notificationOwners = new WeakMap<NSView, NotificationRecord>()
 
 function ownNotifications(view: NSView) {
@@ -325,6 +332,7 @@ export function showWindowLayer(
       }
 
       clean(() => root.unmount())
+      windowLayerContents.delete(contentView)
       clean(() => contentView.removeFromSuperview())
       if (dismissed) {
         clean(() => options.onClose?.())
@@ -354,6 +362,7 @@ export function showWindowLayer(
       }),
     )
     container.addSubview(contentView)
+    windowLayerContents.add(contentView)
     layer.update(surface)
     if (layer.closed) {
       return layer

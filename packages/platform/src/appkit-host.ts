@@ -7,6 +7,7 @@ export type AppKitHost = {
   appInfo?: AppInfo
   appState?: AppState
   windowSize?: WindowSize
+  inspectPresentationPart?: (view: object) => 'panel-shell' | 'backdrop' | undefined
   announce?: (text: string) => void
   readClipboard?: () => string | null
   writeClipboard?: (value: string) => boolean

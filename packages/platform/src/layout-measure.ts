@@ -1,6 +1,12 @@
 import { isLayoutSize, layoutFacets } from './layout-evidence.ts'
 import type { LayoutIssue, LayoutRequest, LayoutSample, LayoutSnapshot } from './layout-evidence.ts'
 
+import type {
+  LayoutInspection,
+  LayoutInspectionNode,
+  LayoutInspectionRequest,
+} from './layout-inspection.ts'
+
 declare const layoutSurfaceBrand: unique symbol
 
 /** The live UI and coordinate root associated with a test measurement. */
@@ -8,9 +14,16 @@ export interface LayoutSurface {
   readonly [layoutSurfaceBrand]: true
 }
 
-const readers = new WeakMap<LayoutSurface, (request: LayoutRequest) => LayoutSample>()
+interface SurfaceSample extends LayoutSample {
+  readonly inspection?: Readonly<Record<string, LayoutInspectionNode>>
+  readonly fontStatus?: LayoutInspection['fontStatus']
+}
 
-export function bindLayoutSurface(reader: (request: LayoutRequest) => LayoutSample): LayoutSurface {
+type SurfaceReader = (request: LayoutRequest, inspection?: LayoutInspectionRequest) => SurfaceSample
+
+const readers = new WeakMap<LayoutSurface, SurfaceReader>()
+
+export function bindLayoutSurface(reader: SurfaceReader): LayoutSurface {
   // The private map brands this otherwise property-free handle at runtime.
   const surface = Object.freeze({}) as LayoutSurface
   readers.set(surface, reader)
@@ -22,6 +35,79 @@ export async function measureLayout(
   surface: LayoutSurface,
   request: LayoutRequest,
 ): Promise<LayoutSnapshot> {
+  const { sample, issues } = await settle(surface, request)
+  return snapshot(request, sample, issues)
+}
+
+/**
+ * Experimentally inspect resolved style, geometry, and selected renderer state.
+ * Use a mounted web or macOS surface after app and font readiness. The result
+ * records evidence gaps. Browser font selection requires an external CDP reader.
+ */
+export async function inspectLayout(
+  surface: LayoutSurface,
+  request: LayoutInspectionRequest,
+): Promise<LayoutInspection> {
+  if (
+    !request.surfaceId?.trim() ||
+    Object.keys(request.targets).length > 32 ||
+    !Array.isArray(request.properties) ||
+    request.properties.length > 32 ||
+    request.properties.some(
+      (name) => typeof name !== 'string' || !/^(?:--)?[a-z][\w-]{0,79}$/i.test(name),
+    ) ||
+    request.include?.some((part) => part !== 'text' && part !== 'surface')
+  ) {
+    throw new TypeError(
+      'Expected a surface ID, up to 32 targets and CSS properties, and valid inspection sections',
+    )
+  }
+  const layoutRequest = {
+    ...request,
+    facets: request.snapshotFacets ?? ['frame'],
+  } satisfies LayoutRequest
+  const { sample, issues } = await settle(surface, layoutRequest, request)
+  return {
+    format: 'layout-inspection',
+    schema: 1,
+    surfaceId: request.surfaceId,
+    units:
+      sample.profile && (sample.profile.renderer === 'nativescript-core/appkit' ? 'pt' : 'css-px'),
+    scenario: request.scenario,
+    checkpoint: request.checkpoint,
+    fixture: request.fixture,
+    source: request.source,
+    profile: sample.profile,
+    fontStatus: sample.fontStatus,
+    nodes: sample.inspection ?? {},
+    issues,
+    layoutSnapshot: request.snapshotFacets ? snapshot(layoutRequest, sample, issues) : undefined,
+  }
+}
+
+function snapshot(
+  request: LayoutRequest,
+  sample: LayoutSample,
+  issues: readonly LayoutIssue[],
+): LayoutSnapshot {
+  const { scenario, checkpoint, fixture, source } = request
+  return {
+    schema: 1,
+    scenario,
+    checkpoint,
+    fixture,
+    source,
+    profile: sample.profile,
+    nodes: sample.nodes,
+    issues,
+  }
+}
+
+async function settle(
+  surface: LayoutSurface,
+  request: LayoutRequest,
+  inspection?: LayoutInspectionRequest,
+): Promise<{ sample: SurfaceSample; issues: readonly LayoutIssue[] }> {
   const read = readers.get(surface)
   if (!read) {
     throw new TypeError('Expected a surface from createLayoutSurface')
@@ -50,20 +136,10 @@ export async function measureLayout(
     )
   }
 
-  const snapshot = (sample: LayoutSample, issues: readonly LayoutIssue[]): LayoutSnapshot => ({
-    schema: 1,
-    scenario,
-    checkpoint,
-    fixture,
-    source,
-    ...sample,
-    issues,
-  })
-
   const deadline = performance.now() + timeoutMs
   let previous: string | undefined
   for (;;) {
-    const sample = read(request)
+    const sample = read(request, inspection)
     const issues = [...sample.issues]
     const actualSize = sample.profile?.contentSize
     if (
@@ -95,22 +171,18 @@ export async function measureLayout(
         ({ code }) => code === 'missing' || code === 'unavailable' || code === 'content-size',
       )
     ) {
-      return snapshot(sample, issues)
+      return { sample, issues }
     }
 
     const remaining = deadline - performance.now()
     if (remaining <= 0) {
-      return snapshot(
-        sample,
-        issues.length
-          ? issues
-          : [
-              {
-                code: 'unstable',
-                message: 'Layout did not settle before the measurement deadline',
-              },
-            ],
-      )
+      if (!issues.length || (inspection && current !== previous)) {
+        issues.push({
+          code: 'unstable',
+          message: 'Layout did not settle before the measurement deadline',
+        })
+      }
+      return { sample, issues }
     }
     previous = current
     await new Promise<void>((resolve) => setTimeout(resolve, Math.min(32, remaining)))

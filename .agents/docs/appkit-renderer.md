@@ -541,6 +541,19 @@ new RGB channels, then the bridge provides the old native color before the
 control setter runs. Check native readback on Intel when changing this
 path or the bridge, including a second distinct color in the same view.
 
+## Inspect layout and layer state
+
+The opt-in platform layout reader uses the same logical IDs and alignment
+rectangle as the deterministic snapshot. Read Core's `style` and the
+existing Mason leaf binding separately. A null padding input means the
+binding carries no value for that edge. AppKit optical insets can make the
+host frame wider than the alignment rectangle. Text evidence comes from the
+control or its attributed string. Post-shaping glyph fallback remains unavailable. Surface evidence comes from model layers. Use the presentation
+owner to identify a generated panel or backdrop and include clipping
+ancestors, even when they sit above the selected content root. Keep DOM/CDP
+reads in the browser tooling. [Inspection example](../../docs/packages/package-platform.md#inspect-a-layout-difference)
+· [Cross-target probe](../../examples/probes/layout-inspection.tsrx)
+
 ## Verify a change
 
 The Node suite includes direct factory tests and older VM fixtures. The legacy

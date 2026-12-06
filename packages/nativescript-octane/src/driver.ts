@@ -697,9 +697,19 @@ const masonLeafBindings = new WeakMap<
   ViewBase,
   {
     sync(): void
+    paddingLeft(): unknown
     dispose(): void
   }
 >()
+
+/**
+ * Read the existing Mason binding's left padding without creating a Mason node.
+ * An absent value on a bound leaf is null. Undefined means no current binding.
+ * @internal
+ */
+export function inspectMasonLeafPaddingLeft(view: ViewBase): unknown {
+  return masonLeafBindings.get(view)?.paddingLeft()
+}
 
 const warnedStyleOnlyProps = new Set()
 
@@ -939,6 +949,9 @@ function applyMasonChildLayout(node: HostNode, parent: HostNode | null) {
   view.on('loaded', sync)
   masonLeafBindings.set(view, {
     sync,
+    paddingLeft() {
+      return leaf && native === view.nativeViewProtected ? Reflect.get(leaf, 'paddingLeft') ?? null : undefined
+    },
     dispose() {
       for (const [event, handler] of handlers) {
         view.style.off?.(event, handler)

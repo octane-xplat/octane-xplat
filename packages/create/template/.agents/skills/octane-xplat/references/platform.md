@@ -44,6 +44,10 @@ export function UnlockTrip() @{
 }
 ```
 
+For a web and AppKit layout mismatch, use the
+[layout inspection guide](https://octane-xplat.goddardai.org/package-platform#inspect-a-layout-difference).
+Bind the same logical IDs in a ready dev fixture and check the recorded source of each reading.
+
 ## Write a platform file when behavior differs
 
 Split the file when a feature needs browser or OS APIs. Use the unsuffixed

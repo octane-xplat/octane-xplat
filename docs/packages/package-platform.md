@@ -169,3 +169,45 @@ export function checkComposer(web: unknown, macos: unknown) {
   return compareLayout(web, macos, { composer: { frame: { tolerance: 1 } } })
 }
 ```
+
+## Inspect a layout difference
+
+Use experimental `inspectLayout` after your dev fixture has mounted and
+loaded its fonts. Start with one logical ID and the property you want to
+check. This example returns the effective left padding and, on AppKit when
+the subject has a readable Mason leaf binding, the padding on that binding.
+
+```ts
+import { createLayoutSurface, inspectLayout } from '@octane-xplat/platform/layout-testing'
+
+export async function inspectStatus(root: unknown, target: 'web' | 'macos', revision: string) {
+  const inspection = await inspectLayout(createLayoutSurface(root), {
+    surfaceId: 'workspace',
+    scenario: 'workspace.toolbar',
+    checkpoint: 'initial',
+    fixture: 'toolbar-light',
+    source: { revision, build: revision },
+    contentSize: { width: 390, height: 620 },
+    targets: { status: target === 'web' ? '#status-text' : 'status-text' },
+    properties: ['padding-left', 'font-size'],
+    include: ['text', 'surface'],
+    snapshotFacets: ['frame'],
+  })
+
+  return {
+    padding: inspection.nodes.status?.resolved['padding-left'],
+    masonInput: inspection.nodes.status?.applied?.['padding-left'],
+    snapshot: inspection.layoutSnapshot,
+    issues: inspection.issues,
+  }
+}
+```
+
+An observed reading names its producer. An unavailable reading gives a reason.
+On macOS, text evidence can include the attributed font and kern. Surface
+evidence can include the generated panel and any ancestor clipping layers.
+On web, text evidence includes DOM Range boxes. To identify the face Chromium
+actually chose, read font usage separately from your Playwright CDP session.
+An observed AppKit layer records its model state, including the fill, border,
+radius, and clip flags. Keep a portal outside the bound root under its own
+surface ID. [Numeric probe](../../examples/probes/layout-inspection.tsrx)

@@ -11,6 +11,7 @@ import {
 } from '@octane-xplat/platform/macos'
 
 import type { NSPoint } from '@octane-xplat/platform/macos'
+import { isWindowLayerContent } from './layer.ts'
 import { observeLayoutCommits } from './layout-observers.ts'
 
 // Shared surfaces live in the declaring window, independently of its layout.
@@ -72,6 +73,7 @@ export interface SurfaceHandle {
 export interface PresentationBridge {
   setSurfaceAppearance?: (view: NSView, dark: boolean) => void
   presentSurface?: (options: SurfaceOptions) => SurfaceHandle
+  inspectPresentationPart?: (view: NSView) => 'panel-shell' | 'backdrop' | undefined
   [key: string]: any
 }
 
@@ -187,6 +189,16 @@ export function installPresentationBridge(
 
     entry.options.dark = dark
     entry.layout()
+  }
+
+  bridge.inspectPresentationPart = (view) => {
+    if (isWindowLayerContent(view)) return 'panel-shell'
+    for (const entry of entries) {
+      if (entry.presented && !entry.closed) {
+        if (entry.panel.isEqual(view)) return 'panel-shell'
+        if (entry.layer.isEqual(view)) return 'backdrop'
+      }
+    }
   }
 
   bridge.presentSurface = (initial) => {

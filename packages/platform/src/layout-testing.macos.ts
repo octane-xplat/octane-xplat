@@ -1,12 +1,28 @@
-import { inspectNativeScriptNodes } from '@octane-xplat/nativescript-octane'
+import { appKitLayoutFrame, inspectAppKitNode } from './layout-readback.macos.ts'
+import type { LayoutInspectionNode } from './layout-inspection.ts'
+import {
+  inspectMasonLeafPaddingLeft,
+  inspectNativeScriptNodes,
+  type NativeScriptTextNode,
+} from '@octane-xplat/nativescript-octane'
 import { NSButton, NSScrollView, NSTextField, NSTextView, NSView } from './types/macos.macos.ts'
 import { bindLayoutSurface } from './layout-measure.ts'
 import type { LayoutSurface } from './layout-measure.ts'
 import type { LayoutIssue, LayoutNode } from './layout-evidence.ts'
 
-export { measureLayout } from './layout-measure.ts'
+export { inspectLayout, measureLayout } from './layout-measure.ts'
 export type { LayoutSurface } from './layout-measure.ts'
 export type { LayoutRequest, LayoutSnapshot } from './layout-evidence.ts'
+export type {
+  LayoutEvidence,
+  LayoutInspection,
+  LayoutInspectionFont,
+  LayoutInspectionNode,
+  LayoutInspectionPart,
+  LayoutInspectionRequest,
+  LayoutInspectionRun,
+  LayoutStyleValue,
+} from './layout-inspection.ts'
 
 /** Bind to a mounted AppKit content view. Selectors match rendered Core view IDs. */
 export function createLayoutSurface(source: unknown): LayoutSurface {
@@ -15,9 +31,12 @@ export function createLayoutSurface(source: unknown): LayoutSurface {
   }
 
   const root = source
-  return bindLayoutSurface(({ targets, facets }) => {
+  return bindLayoutSurface(({ targets, facets }, inspection) => {
     const window = root.window
     const nodes: Record<string, LayoutNode> = Object.create(null)
+    const inspected: Record<string, LayoutInspectionNode> | undefined = inspection
+      ? Object.create(null)
+      : undefined
     const issues: LayoutIssue[] = []
     if (!window?.contentView) {
       return {
@@ -28,11 +47,13 @@ export function createLayoutSurface(source: unknown): LayoutSurface {
     }
 
     window.contentView.layoutSubtreeIfNeeded()
-    const byId = new Map<string, Set<NSView>>()
+    const byId = new Map<string, Map<NSView, NonNullable<NativeScriptTextNode['view']>>>()
     for (const node of inspectNativeScriptNodes()) {
       const id = node.props.id
-      const native = node.view?.nativeViewProtected
+      const core = node.view
+      const native = core?.nativeViewProtected
       if (
+        !core ||
         typeof id !== 'string' ||
         !(native instanceof NSView) ||
         native === root ||
@@ -42,17 +63,16 @@ export function createLayoutSurface(source: unknown): LayoutSurface {
       }
       let matches = byId.get(id)
       if (!matches) {
-        matches = new Set()
+        matches = new Map()
         byId.set(id, matches)
       }
-      matches.add(native)
+      matches.set(native, core)
     }
 
-    const origin = root.bounds
     for (const [name, selector] of Object.entries(targets)) {
       const matches = byId.get(selector)
-      const native = matches?.values().next().value
-      if (matches?.size !== 1 || !native) {
+      const entry = matches?.entries().next().value
+      if (matches?.size !== 1 || !entry) {
         issues.push({
           code: matches?.size ? 'ambiguous' : 'missing',
           node: name,
@@ -61,16 +81,32 @@ export function createLayoutSurface(source: unknown): LayoutSurface {
         continue
       }
 
+      const [native, core] = entry
       // Core and AppKit lay out the alignment rect in the parent's coordinates.
-      const rect = facets.includes('frame')
-        ? native.superview.convertRectToView(native.alignmentRectForFrame(native.frame), root)
-        : undefined
+      const rect =
+        inspection || facets.includes('frame')
+          ? native.superview.convertRectToView(native.alignmentRectForFrame(native.frame), root)
+          : undefined
 
       // A scrollable text control owns the layout box, and its editor owns the text.
       const view =
         native instanceof NSScrollView && native.documentView instanceof NSTextView
           ? native.documentView
           : native
+      const frame = rect ? appKitLayoutFrame(rect, root) : undefined
+      if (inspected && inspection && frame) {
+        inspected[name] = inspectAppKitNode(
+          native,
+          view,
+          root,
+          frame,
+          core.style,
+          inspection.properties.includes('padding-left')
+            ? inspectMasonLeafPaddingLeft(core)
+            : undefined,
+          inspection,
+        )
+      }
       const field = view instanceof NSTextField
       const editor = view instanceof NSTextView
       const stringValue = field ? view.stringValue : editor ? view.string : undefined
@@ -80,14 +116,7 @@ export function createLayoutSurface(source: unknown): LayoutSurface {
         selector,
         kind: view.constructor.name,
         reading: {
-          frame: rect && {
-            x: rect.origin.x - origin.origin.x,
-            y: root.flipped
-              ? rect.origin.y - origin.origin.y
-              : origin.origin.y + origin.size.height - rect.origin.y - rect.size.height,
-            width: rect.size.width,
-            height: rect.size.height,
-          },
+          frame: facets.includes('frame') ? frame : undefined,
           text: facets.includes('text')
             ? view instanceof NSButton
               ? view.title
@@ -113,6 +142,7 @@ export function createLayoutSurface(source: unknown): LayoutSurface {
       },
       nodes,
       issues,
+      inspection: inspected,
     }
   })
 }
