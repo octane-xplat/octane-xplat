@@ -37,6 +37,10 @@ in a stylesheet imported by the web entry.
 }
 ```
 
+On AppKit with NativeScript Core 9.1.4, `:nth-child()` does not match by
+sibling position. Use a class derived from the rendered index and key each item
+by its stable ID. See the [shared list example](https://octane-xplat.goddardai.org/package-macos-appkit#apply-stylesheets).
+
 Use the existing web screen as the baseline for a browser comparison with
 [Sameframe](https://github.com/aleclarson/sameframe) or a similar tool. Run the
 same screen in the macOS app and on Android when those are migration targets.

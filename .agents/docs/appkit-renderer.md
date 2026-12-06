@@ -137,15 +137,6 @@ still owns the `font` shorthand parser and its separate weight table.
 The [font-weight probe](../../packages/macos-appkit/test/fixtures/font-weight.macos.tsrx)
 checks the native face on a Button label and an inherited Text run.
 
-The CLI preserves `:nth-child()` in bundled CSS. In
-[Core 9.1.4's selector engine](https://github.com/NativeScript/NativeScript/blob/9.1.4-core/packages/core/ui/styling/css-selector.ts#L951-L981),
-the selector becomes a named state check and its argument is discarded.
-Background AppKit measurements on `da282258bc` show the base height stays in
-effect while ordinary class and inline overrides resolve. Use
-[a class derived from the rendered index](../../docs/packages/package-macos-appkit.md#apply-stylesheets)
-for shared position-dependent styling. Recheck positional selectors on a Core
-upgrade before promising that they respond to mounted sibling changes.
-
 Text controls support logical start/end alignment and update it when the
 inherited direction changes. The Core view maps its resolved background
 into the AppKit painter for colors, borders, gradients, images and shadows.
@@ -207,6 +198,23 @@ loads one Core instance and exercise per-window CSS, layout, accessibility
 properties, menu actions, tray lifecycle, shortcut dispatch, and teardown.
 The fixture drives AppKit directly and posts synthetic events to its own
 process. Physical input and assistive technology need separate checks.
+
+### Positional CSS selectors
+
+The CLI preserves `:nth-child()` in bundled CSS. In
+[Core 9.1.4's selector engine](https://github.com/NativeScript/NativeScript/blob/9.1.4-core/packages/core/ui/styling/css-selector.ts#L951-L981),
+the selector becomes a named state check and its argument is discarded.
+Background AppKit frame measurements on `da282258bc` showed the base height
+stayed in effect. An explicit class derived from the rendered index moved
+the height override between retained views when a sibling was inserted and
+removed. See the [shared list example](../../docs/packages/package-macos-appkit.md#apply-stylesheets).
+
+[NativeScript issue #3134](https://github.com/NativeScript/NativeScript/issues/3134)
+tracks support. [PR #11531](https://github.com/NativeScript/NativeScript/pull/11531)
+implements positional matching and rematching after sibling changes. When
+Xplat picks up a Core version with the change, verify initial matching and
+insertion and removal of mounted AppKit siblings before updating the support
+guidance.
 
 ## Keep lifecycle and initialization explicit
 

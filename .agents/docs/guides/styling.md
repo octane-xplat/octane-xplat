@@ -183,6 +183,14 @@ height. The renderer patch bridges resolved leaf layout styles. See the
 .profile-icon { width: 31px; height: 36px; }
 ```
 
+## Style shared lists by position
+
+On AppKit with NativeScript Core 9.1.4, `:nth-child()` does not match by
+sibling position. When a style should follow a slot as items change, derive an
+explicit class from the rendered index and keep each item's key stable.
+See the [shared list example](../../../docs/packages/package-macos-appkit.md#apply-stylesheets)
+and [AppKit's upstream tracking notes](../appkit-renderer.md#positional-css-selectors).
+
 ## Tokens
 
 Default CSS vars (`--color-primary` etc.) live in optional
