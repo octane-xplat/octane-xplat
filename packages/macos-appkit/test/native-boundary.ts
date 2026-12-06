@@ -41,6 +41,13 @@ export class CGPathCloseSubpath extends NativeObject {}
 export class CGPathCreateMutable extends NativeObject {}
 export class CGPathMoveToPoint extends NativeObject {}
 export function CMTimeMakeWithSeconds(seconds, scale) { return { value: Math.trunc(seconds * scale), timescale: scale } }
+export function CTFontCopyVariation() { return null }
+export function CTFontCopyVariationAxes() { return null }
+export function CTFontDescriptorCreateCopyWithVariation() { return null }
+export const kCTFontVariationAxisDefaultValueKey = 'default'
+export const kCTFontVariationAxisIdentifierKey = 'identifier'
+export const kCTFontVariationAxisMaximumValueKey = 'maximum'
+export const kCTFontVariationAxisMinimumValueKey = 'minimum'
 export function NSProtocolFromString(name) { return { protocolName: name } }
 export class NSAccessibilityCustomAction extends NativeObject {}
 export class NSAccessibilityPostNotification extends NativeObject {}

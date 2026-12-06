@@ -1,4 +1,18 @@
-import { NSFont, NSFontDescriptor, NSFontManager } from '@octane-xplat/platform/macos'
+import {
+  CTFontCopyVariation,
+  CTFontCopyVariationAxes,
+  CTFontDescriptorCreateCopyWithVariation,
+  kCTFontVariationAxisDefaultValueKey,
+  kCTFontVariationAxisIdentifierKey,
+  kCTFontVariationAxisMaximumValueKey,
+  kCTFontVariationAxisMinimumValueKey,
+  NSFont,
+  NSFontDescriptor,
+  NSFontManager,
+  NSNumber,
+  type NSArray,
+  type NSDictionary,
+} from '@octane-xplat/platform/macos'
 
 interface FontFace {
   weight: number
@@ -32,6 +46,66 @@ const aliases = new Map([
 ])
 
 const systemFamilies = new Set(['system-ui', '-apple-system', 'sans-serif'])
+const weightAxisTag = 0x77676874 // OpenType 'wght'
+
+function systemFontWeightAxis(font: NSFont) {
+  // Core Text's CFArray and CFDictionary results bridge to Foundation objects.
+  const axes: NSArray<NSDictionary<unknown, unknown>> | null = CTFontCopyVariationAxes(font)
+
+  for (let index = 0; axes && index < axes.count; index++) {
+    const axis = axes.objectAtIndex(index)
+
+    if (Number(axis.objectForKey(kCTFontVariationAxisIdentifierKey)) === weightAxisTag) {
+      return axis
+    }
+  }
+}
+
+function systemFontWeight(font: NSFont, identifier: NSNumber) {
+  const variation: NSDictionary<NSNumber, unknown> | null = CTFontCopyVariation(font)
+  const coordinate = variation?.objectForKey(identifier)
+  return Number(
+    coordinate ?? systemFontWeightAxis(font)?.objectForKey(kCTFontVariationAxisDefaultValueKey) ?? NaN,
+  )
+}
+
+function varySystemFont(font: NSFont, lowerFont: NSFont, requestedWeight: number, size: number) {
+  const axis = systemFontWeightAxis(font)
+
+  if (!axis) {
+    return font
+  }
+
+  const identifier = NSNumber.numberWithUnsignedInt(weightAxisTag)
+  const upperWeight = systemFontWeight(font, identifier)
+  const minimum = Math.max(
+    Number(axis.objectForKey(kCTFontVariationAxisMinimumValueKey) ?? NaN),
+    systemFontWeight(lowerFont, identifier),
+  )
+  const maximum = Math.min(
+    Number(axis.objectForKey(kCTFontVariationAxisMaximumValueKey) ?? NaN),
+    upperWeight,
+  )
+
+  if (!(minimum <= maximum)) {
+    return font
+  }
+
+  // Keep the native hundred-point faces as anchors. Some use a different axis
+  // coordinate from CSS (for example, AppKit's 800 can use wght=860).
+  const coordinate = Math.max(minimum, Math.min(requestedWeight, maximum))
+
+  if (coordinate === upperWeight) {
+    return font
+  }
+
+  const descriptor: NSFontDescriptor | null = CTFontDescriptorCreateCopyWithVariation(
+    font.fontDescriptor,
+    identifier,
+    coordinate,
+  )
+  return (descriptor && NSFont.fontWithDescriptorSize(descriptor, size)) || font
+}
 
 /** Associate an app-owned family with native descriptors, without loading assets. */
 export function registerFontFamily(family: string, faces: readonly FontFace[]) {
@@ -63,15 +137,22 @@ export function resolveFont(size: number, weight: number | string = 400, family?
   const parsed = aliases.get(String(weight).toLowerCase()) ?? Number(weight)
   const numeric = Number.isFinite(parsed) ? parsed : 400
   const tableWeight = Math.min(900, numeric)
-  const [, nativeWeight, managerWeight] = weights.find(([limit]) => tableWeight <= limit)!
+  const upperIndex = weights.findIndex(([limit]) => tableWeight <= limit)
+  const [upperWeight, nativeWeight, managerWeight] = weights[upperIndex]
   const systemFont = () => {
-    const font = NSFont.systemFontOfSizeWeight(Number(size), nativeWeight)
+    const pointSize = Number(size)
+    const font = NSFont.systemFontOfSizeWeight(pointSize, nativeWeight)
 
     if (!font) {
       throw new Error('Failed to create the AppKit system font face')
     }
 
-    return font
+    if (upperIndex === 0 || tableWeight === upperWeight) {
+      return font
+    }
+
+    const lowerFont = NSFont.systemFontOfSizeWeight(pointSize, weights[upperIndex - 1][1])
+    return lowerFont ? varySystemFont(font, lowerFont, numeric, pointSize) : font
   }
 
   for (const name of String(family ?? '').split(',')) {

@@ -364,9 +364,11 @@ export function Title() {
 ```
 
 Use any CSS `font-weight` number from 1 to 1000, including fractions, in a
-class. Text can inherit that value from a parent. For the system font, AppKit
-rounds up to the next 100-point weight and uses the nearest endpoint when the
-request falls outside 100–900. This rule selects 500 for 450.
+class. Text can inherit that value from a parent. With the macOS system font,
+450 can render between the standard 400 and 500 faces. AppKit bounds intermediate
+weights by the neighboring native faces. If the font cannot vary its weight,
+AppKit rounds up to the next standard weight. Requests outside 100–900 use the
+nearest endpoint.
 
 ```css
 .saved-list-footer {
@@ -403,8 +405,8 @@ const root = createMacOSRoot(contentView, { fontFamily: 'Acme Sans' })
 
 Registration does not change the renderer default. Registered weights resolve
 to the first face at or above the requested weight, or the heaviest face.
-To get an exact weight such as 450, register a native descriptor for that
-weight. AppKit uses the descriptor as supplied, including any font variation
+To select a particular bundled face at 450, register its native descriptor for
+that weight. AppKit uses the descriptor as supplied, including any font variation
 coordinates it already carries.
 Invalid names, empty face lists, and missing descriptors or invalid weights are
 rejected. The renderer does not read assets, register Geist automatically, or

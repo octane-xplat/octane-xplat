@@ -1,6 +1,6 @@
 ### Keep intermediate CSS font weights on macOS
 
-AppKit now accepts CSS weights from 1 to 1000 in shared classes and inherited text styles. For example, `450` uses an exact registered face when available and selects Medium for the system font.
+AppKit now accepts CSS weights from 1 to 1000 in shared classes and inherited text styles. For example, `450` selects a registered face at that weight when available.
 
 ```css
 .saved-list-footer {

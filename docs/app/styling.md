@@ -775,7 +775,8 @@ for text and editable controls, including weights supplied by classes or
 inheritance. Normal text uses 400 even when the font file defaults to a
 lighter instance. Android maps `font-weight` to `wght` on API 26+ (older
 APIs load the file's default instance). On macOS, CSS weights select from
-the available AppKit faces. Use [registered AppKit fonts](../packages/package-macos-appkit.md#choose-fonts)
+the available faces in a bundled font family. Use
+[registered AppKit fonts](../packages/package-macos-appkit.md#choose-fonts)
 to supply a descriptor at a specific weight.
 
 Using the font: a `--font-sans` add restyles the whole app — `body` on web,
