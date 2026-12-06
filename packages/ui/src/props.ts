@@ -3378,6 +3378,12 @@ export interface PopoverProps {
   alignment?: PopoverAlignment
   /** Clearance in dips/px; web also resolves CSS lengths. Native accepts numbers or px strings. @default 8 */
   offset?: number | string
+  /** Signed shift across the anchor, in dips/px. Positive moves right for top/bottom
+   *  placements and down for left/right. Applied before collision handling. @default 0 */
+  crossOffset?: number
+  /** Inset from each viewport edge for flipping and clamping, in dips/px.
+   *  Size the panel to fit within the inset viewport. @default 0 */
+  containerPadding?: number
   /** Dismisses when the user taps outside the popover. */
   dismissOnOutsideTap?: boolean
   /** Escape requests dismissal when this is the top layer. False blocks

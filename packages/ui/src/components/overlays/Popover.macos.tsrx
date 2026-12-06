@@ -71,6 +71,8 @@ export function Popover(props: PopoverProps): unknown @{
             placement: current.props.placement,
             alignment: current.props.alignment,
             offset: current.props.offset,
+            crossOffset: current.props.crossOffset,
+            containerPadding: current.props.containerPadding,
             lightDismiss: current.props.dismissOnOutsideTap !== false,
           }
         },

@@ -1,4 +1,4 @@
-import type { LayerPlacement, PopoverAlignment, PopoverPlacement } from '../../props'
+import type { LayerPlacement, PopoverAlignment, PopoverPlacement, PopoverProps } from '../../props'
 
 export interface PopoverRect {
   left: number
@@ -31,7 +31,20 @@ export function positionPopover(
   requested: PopoverPlacement = 'bottom',
   gap = 8,
   alignment: PopoverAlignment = 'start',
+  {
+    crossOffset = 0,
+    containerPadding = 0,
+  }: Pick<PopoverProps, 'crossOffset' | 'containerPadding'> = {},
 ): PopoverPosition {
+  const shift = Number.isFinite(crossOffset) ? crossOffset : 0
+  const padding = Number.isFinite(containerPadding) ? Math.max(0, containerPadding) : 0
+  const insetX = Math.min(padding, viewport.width / 2)
+  const insetY = Math.min(padding, viewport.height / 2)
+  const leftEdge = viewport.left + insetX
+  const topEdge = viewport.top + insetY
+  const rightEdge = viewport.left + viewport.width - insetX
+  const bottomEdge = viewport.top + viewport.height - insetY
+
   const align = (placement: PopoverPlacement) => {
     if (placement === 'top' || placement === 'bottom') {
       return alignment === 'center'
@@ -51,13 +64,13 @@ export function positionPopover(
   const at = (placement: PopoverPlacement): { left: number; top: number } => {
     switch (placement) {
       case 'top':
-        return { left: align(placement), top: anchor.top - panel.height - gap }
+        return { left: align(placement) + shift, top: anchor.top - panel.height - gap }
       case 'bottom':
-        return { left: align(placement), top: anchor.top + anchor.height + gap }
+        return { left: align(placement) + shift, top: anchor.top + anchor.height + gap }
       case 'left':
-        return { left: anchor.left - panel.width - gap, top: align(placement) }
+        return { left: anchor.left - panel.width - gap, top: align(placement) + shift }
       case 'right':
-        return { left: anchor.left + anchor.width + gap, top: align(placement) }
+        return { left: anchor.left + anchor.width + gap, top: align(placement) + shift }
     }
 
     throw new Error(`Unknown popover placement: ${placement}`)
@@ -68,17 +81,18 @@ export function positionPopover(
   const vertical = requested === 'top' || requested === 'bottom'
   const fits = ({ left, top }: { left: number; top: number }) =>
     vertical
-      ? top >= viewport.top && top + panel.height <= viewport.top + viewport.height
-      : left >= viewport.left && left + panel.width <= viewport.left + viewport.width
+      ? top >= topEdge && top + panel.height <= bottomEdge
+      : left >= leftEdge && left + panel.width <= rightEdge
+
   const preferred = at(requested)
   const placement = fits(preferred) ? requested : opposite[requested]
   const raw = placement === requested ? preferred : at(placement)
-  const maxLeft = Math.max(viewport.left, viewport.left + viewport.width - panel.width)
-  const maxTop = Math.max(viewport.top, viewport.top + viewport.height - panel.height)
+  const maxLeft = Math.max(leftEdge, rightEdge - panel.width)
+  const maxTop = Math.max(topEdge, bottomEdge - panel.height)
 
   return {
-    left: Math.min(maxLeft, Math.max(viewport.left, raw.left)),
-    top: Math.min(maxTop, Math.max(viewport.top, raw.top)),
+    left: Math.min(maxLeft, Math.max(leftEdge, raw.left)),
+    top: Math.min(maxTop, Math.max(topEdge, raw.top)),
     placement,
   }
 }

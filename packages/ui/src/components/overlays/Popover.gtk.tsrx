@@ -52,6 +52,7 @@ function PopoverLayer(props: PopoverInternalProps & { anchorView: any }) @{
         props.layerPosition
           ? resolveLayerAlignment(props.layerPosition.alignment, side, rtl)
           : (props.alignment ?? 'start'),
+        props,
       )
     },
     onEscape(event: { preventDefault(): void }) {

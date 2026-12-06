@@ -1575,6 +1575,9 @@ export function Example() {
 
 ## Overlays
 
+[Position a Popover](primitives.md#position-a-popover) to adjust its gap, sideways shift,
+and clearance from the edges of the viewport.
+
 Explore numbered walkthroughs for [dialogs](../../examples/overlays/surfaces.tsx),
 [toasts](../../examples/overlays/toasts.tsx), [scrolling](../../examples/overlays/scrolling.tsx),
 and [media previews](../../examples/overlays/media-preview.tsx).

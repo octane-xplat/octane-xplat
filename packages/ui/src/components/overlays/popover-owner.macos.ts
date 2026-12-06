@@ -1,5 +1,5 @@
 import type { NSView } from '@octane-xplat/platform/macos'
-import type { PopoverAlignment, PopoverPlacement } from '../../props'
+import type { PopoverProps } from '../../props'
 import { appKitHost } from '../../internal/platform/host-bridge'
 import { positionPopover, type PopoverRect } from './popover-position'
 
@@ -15,12 +15,12 @@ interface Layer {
   close(): void
 }
 
-interface State {
+interface State extends Pick<
+  PopoverProps,
+  'placement' | 'alignment' | 'offset' | 'crossOffset' | 'containerPadding'
+> {
   open: boolean
   anchor: unknown
-  placement?: PopoverPlacement
-  alignment?: PopoverAlignment
-  offset?: number | string
   lightDismiss: boolean
 }
 
@@ -312,6 +312,7 @@ export function createAppKitPopoverOwner(
               placement,
               gap(latest.offset),
               latest.alignment ?? 'start',
+              latest,
             )
           },
           createContentRoot: (target: NSView) => {

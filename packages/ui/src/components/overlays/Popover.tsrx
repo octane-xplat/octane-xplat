@@ -69,6 +69,7 @@ function PopoverLayer(
       props.layerPosition
         ? resolveLayerAlignment(props.layerPosition.alignment, side, rtl)
         : (props.alignment ?? 'start'),
+      props,
     )
 
     const insets = isIOS ? panelRef.current?.parent?.getSafeAreaInsets?.() : undefined
@@ -126,6 +127,8 @@ function PopoverLayer(
     props.placement,
     props.offset,
     props.alignment,
+    props.crossOffset,
+    props.containerPadding,
     props.children,
     props.style,
   ])

@@ -65,6 +65,7 @@ function PopoverLayer(props: PopoverInternalProps & { anchorElement: any }) @{
       props.layerPosition
         ? resolveLayerAlignment(props.layerPosition.alignment, side, rtl)
         : (props.alignment ?? 'start'),
+      props,
     )
 
     const measured = panelRect !== undefined
@@ -123,6 +124,8 @@ function PopoverLayer(props: PopoverInternalProps & { anchorElement: any }) @{
     props.placement,
     props.offset,
     props.alignment,
+    props.crossOffset,
+    props.containerPadding,
     props.children,
     position === null,
   ])

@@ -77,3 +77,67 @@ describe('layer logical geometry', () => {
     ).toEqual({ left: 0, top: 217, placement: 'bottom' })
   })
 })
+
+describe('Popover crossOffset and containerPadding', () => {
+  const viewport = { left: 0, top: 0, width: 300, height: 760 }
+  const anchor = { left: 36, top: 183, width: 32, height: 32 }
+
+  it.each([
+    [300, 16, 8],
+    [390, 36, 44],
+    [1100, 36, 44],
+  ])('positions a responsive panel in a %d-wide viewport', (width, defaultLeft, paddedLeft) => {
+    const bounds = { ...viewport, width }
+    const panel = { width: Math.min(width - 16, 320), height: 40 }
+
+    expect(positionPopover(anchor, panel, bounds, 'bottom', 6)).toEqual({
+      left: defaultLeft,
+      top: 221,
+      placement: 'bottom',
+    })
+
+    expect(
+      positionPopover(anchor, panel, bounds, 'bottom', 6, 'start', {
+        crossOffset: 8,
+        containerPadding: 8,
+      }),
+    ).toEqual({ left: paddedLeft, top: 221, placement: 'bottom' })
+  })
+
+  it.each([
+    [4, -8, 8],
+    [270, 8, 172],
+  ])(
+    'clamps cross-axis overflow from a trigger at x=%d without flipping',
+    (left, crossOffset, expected) => {
+      expect(
+        positionPopover(
+          { ...anchor, left },
+          { width: 120, height: 40 },
+          viewport,
+          'bottom',
+          6,
+          'start',
+          {
+            crossOffset,
+            containerPadding: 8,
+          },
+        ),
+      ).toEqual({ left: expected, top: 221, placement: 'bottom' })
+    },
+  )
+
+  it('uses the inset for main-axis flipping and keeps the vertical cross offset', () => {
+    expect(
+      positionPopover(
+        { left: 166, top: 183, width: 32, height: 32 },
+        { width: 90, height: 40 },
+        viewport,
+        'right',
+        6,
+        'center',
+        { crossOffset: 8, containerPadding: 8 },
+      ),
+    ).toEqual({ left: 70, top: 187, placement: 'left' })
+  })
+})

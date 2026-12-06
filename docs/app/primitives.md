@@ -2648,6 +2648,52 @@ without screenshots. These are native-state and handler/API checks, not proof
 of physical mouse hit-testing, OS keyboard delivery, or VoiceOver navigation.
 The focused bridge tests cover dismissal and drag dispatch separately.
 
+## Position a Popover
+
+Open the panel 6 units below the trigger and shift it 8 units to the right. Set
+`containerPadding={8}` so the panel moves away from a viewport edge when it
+would overlap that edge. Both optional props default to zero. Positive
+`crossOffset` moves right for top or bottom placement and down for left or
+right placement. Use negative values to move in the other direction. These
+numbers are CSS pixels on web and device-independent units on native. Place
+this component inside your `Screen` on native.
+
+```tsx
+import { useRef, useState } from 'octane'
+import { Button, Popover, Text } from '@octane-xplat/ui'
+
+export function AnchoredPopover() {
+  const anchor = useRef(null)
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <Button ref={anchor} onPress={() => setOpen(!open)}>
+        Trip details
+      </Button>
+      <Popover
+        anchor={anchor}
+        open={open}
+        onDismiss={() => setOpen(false)}
+        placement="bottom"
+        alignment="start"
+        offset={6}
+        crossOffset={8}
+        containerPadding={8}
+      >
+        <Text>Leave at 9:00 AM</Text>
+      </Popover>
+    </>
+  )
+}
+```
+
+The inset applies on all four sides when the popover checks whether to flip
+or move. Give the panel a width that fits within the inset area. For example,
+at viewport width 300, a width of 284 leaves 8 units on each side. The
+[anchored popover example](../../examples/overlays/anchored-popover.tsx)
+shows the trigger and dismissal wiring.
+
 ## Anchor a layer to an element
 
 `useLayer` is the public anchored-overlay primitive — the same shape Meta

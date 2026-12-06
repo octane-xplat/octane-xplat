@@ -296,6 +296,10 @@ document-level live regions.
 </LayerProvider>
 ```
 
+Use public `Popover` for a signed `crossOffset` and numeric `containerPadding`.
+The shared solver shifts before collision checks. Both settings default to zero.
+See the [Popover placement guide](../../../docs/app/primitives.md#position-a-popover).
+
 Three headless hooks mirror the Astryx contracts when you need control the
 components don't expose:
 
