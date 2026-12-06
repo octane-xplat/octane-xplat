@@ -2,6 +2,7 @@
 
 import { NSView } from '@octane-xplat/platform/macos'
 import type { NSClass, NSEvent, NSNotificationCenter, NSSize } from '@octane-xplat/platform/macos'
+import { observeLayoutCommits } from './layout-observers.ts'
 
 export interface WindowLayerBounds {
   left: number
@@ -336,6 +337,22 @@ export function showWindowLayer(
   }
 
   try {
+    let layoutPending = false
+    releases.push(
+      observeLayoutCommits(({ hostView }) => {
+        if (hostView !== contentView || layoutPending || layer.closed) {
+          return
+        }
+
+        // The portal can learn its actual content width during layout.
+        // Remeasure after that pass, outside native layout callbacks.
+        layoutPending = true
+        queueMicrotask(() => {
+          layoutPending = false
+          updatePosition()
+        })
+      }),
+    )
     container.addSubview(contentView)
     layer.update(surface)
     if (layer.closed) {

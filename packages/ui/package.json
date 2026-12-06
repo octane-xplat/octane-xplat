@@ -157,6 +157,7 @@
 		"pack:check": "tsrx-typegen --pack-check",
 		"test:scroll-flex:macos": "node ../../tools/probe/cli.ts run tests/fixtures/scroll-flex.macos.tsrx --target macos",
 		"test:dialog:macos": "OCTANE_MACOS_BACKGROUND=1 node ../../tools/probe/cli.ts run tests/fixtures/dialog-geometry.macos.tsrx --target macos --content-size 1100x760",
+		"test:popover:macos": "OCTANE_MACOS_BACKGROUND=1 node ../../tools/probe/cli.ts run tests/fixtures/popover-geometry.macos.tsrx --target macos --content-size 390x480",
 		"test:scroll:macos": "node ../../tools/probe/cli.ts run tests/fixtures/scrollable-area.macos.tsrx --target macos",
 		"test:layer:web": "node --test tests/layer-position.web.mts",
 		"test:macos-exports": "node --test tests/macos-value-exports.test.mts",

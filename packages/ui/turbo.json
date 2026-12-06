@@ -41,6 +41,11 @@
 			"cache": false,
 			"passThroughEnv": ["GODDARD_*", "XPLAT_MACOS_DEV_SIGNING_IDENTITY"]
 		},
+		"test:popover:macos": {
+			"dependsOn": ["@octane-xplat/cli#build", "^typegen", "^build"],
+			"cache": false,
+			"passThroughEnv": ["GODDARD_*", "XPLAT_MACOS_DEV_SIGNING_IDENTITY"]
+		},
 		"test:layout:macos": {
 			"dependsOn": ["typegen", "^typegen", "^build"],
 			"cache": false,

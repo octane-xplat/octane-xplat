@@ -104,6 +104,16 @@ and programmatic text replacement, focus and selection.
 
 ## Packed consumers and overlays
 
+The background Popover geometry regression opens a shrink-wrapped
+ScrollableArea with wrapping text and a fixed footer. It measures the viewport,
+document, and panel after appearance changes, window resizes, portal remounts,
+and content changes. The layer remeasures after its own content layout commits
+because the initial fit can precede the scroll document's final wrapping width.
+
+```sh
+bun run turbo run test:popover:macos --filter=@octane-xplat/ui
+```
+
 The background Dialog geometry regression checks that a centered 480-point
 panel fits its laid-out document up to `maxHeight`. It also checks the
 document width and top edge as content grows and shrinks inside the portal.
