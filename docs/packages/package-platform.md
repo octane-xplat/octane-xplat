@@ -158,7 +158,9 @@ export function measureComposer(root: unknown, target: 'web' | 'macos', revision
 }
 ```
 
-Save each result as JSON and compare the files from your test script. In this example, each side of the composer's frame can differ by up to one logical unit. The comparison reports `incomplete` when a required measurement is missing or the content sizes differ. Frame measurements describe layout bounds and produce no images.
+The `frame` coordinates start at the top-left of the measurement root. On web, `frame` uses `getBoundingClientRect()` to read the element's border box in CSS pixels. On macOS, it reads the alignment rectangle in AppKit points. This is the box that layout assigns to the control, excluding optical insets around labels and fields. A scrollable text control reports the size of the control itself, even when its text extends past the visible area. Frame measurements produce no images.
+
+Save each result as JSON and compare the files from your test script. Regenerate macOS snapshots taken before the alignment rectangle fix when comparing frame geometry. This example allows a difference of up to one logical unit in each position and size measurement. The comparison reports `incomplete` when a required measurement is missing or the content sizes differ.
 
 ```ts
 import { compareLayout } from '@octane-xplat/platform/layout-comparison'

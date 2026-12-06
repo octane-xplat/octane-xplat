@@ -61,11 +61,16 @@ export function createLayoutSurface(source: unknown): LayoutSurface {
         continue
       }
 
+      // Core and AppKit lay out the alignment rect in the parent's coordinates.
+      const rect = facets.includes('frame')
+        ? native.superview.convertRectToView(native.alignmentRectForFrame(native.frame), root)
+        : undefined
+
+      // A scrollable text control owns the layout box, and its editor owns the text.
       const view =
         native instanceof NSScrollView && native.documentView instanceof NSTextView
           ? native.documentView
           : native
-      const rect = facets.includes('frame') ? view.convertRectToView(view.bounds, root) : undefined
       const field = view instanceof NSTextField
       const editor = view instanceof NSTextView
       const stringValue = field ? view.stringValue : editor ? view.string : undefined

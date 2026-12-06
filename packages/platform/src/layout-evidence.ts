@@ -31,7 +31,7 @@ export interface LayoutRequest {
 }
 
 export interface LayoutReading {
-  /** Top-left root-relative bounds in CSS pixels or AppKit points. */
+  /** Top-left root-relative layout bounds. CSS border box in pixels on web, alignment rect in points on AppKit. */
   readonly frame?: LayoutFrame
   readonly text?: string
   readonly value?: string

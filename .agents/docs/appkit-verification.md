@@ -11,6 +11,27 @@ Run the focused check from the repository root:
 bun run --filter @octane-xplat/macos test:layout-placement
 ```
 
+## Layout-testing frames
+
+The platform package's `frame` facet measures the alignment rectangle of the
+matched AppKit view in top-left root coordinates. Convert from the view's
+superview because AppKit returns the alignment rectangle in that coordinate
+space. Core assigns that rectangle and expands it to the physical view frame
+when a control has optical insets. For scrollable text controls, measure the
+scroll view's layout box and read the value from its editor.
+
+The [shared layout-frame probe](../../examples/probes/layout-frame.tsrx) checks
+nested content and full-width RichText at two widths, plus a text area with a
+document taller than its viewport. Run it on Chromium and background AppKit:
+
+```sh
+OCTANE_MACOS_BACKGROUND=1 goddard-agent resource run --json '{"resources":{"native_builds":1},"purpose":"Check layout frame parity"}' -- bun run probe run examples/probes/layout-frame.tsrx --targets web,macos --content-size 1100x760 --deps @octane-xplat/platform
+```
+
+For native geometry debugging, the probe context's `inspect(id)` exposes the
+AppKit frame and alignment rectangle in the parent's coordinates and the
+converted physical bounds as `rootFrame`.
+
 ## Animation scheduling
 
 The nonvisual native fixture exercises the real display-link bridge and shared
