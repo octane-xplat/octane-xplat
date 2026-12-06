@@ -124,6 +124,20 @@ it('disabled action/checkbox/radio hosts remove native activation and reenable o
   }
 })
 
+it('passes the current dropdown clearance to Popover, including zero and omission', () => {
+  const env = mount(DropdownMenu, { isOpen: true })
+
+  try {
+    expect(popup.current.offset).toBeUndefined()
+    env.render({ isOpen: true, offset: 4 })
+    expect(popup.current.offset).toBe(4)
+    env.render({ isOpen: true, offset: 0 })
+    expect(popup.current.offset).toBe(0)
+  } finally {
+    env.root.unmount()
+  }
+})
+
 it('dropdown button refs and IDs reach the same native trigger and caller ID overrides the nested button ID', () => {
   const first = vi.fn(),
     second = { current: null as any }

@@ -3,11 +3,14 @@ import { registerElement } from '@octane-xplat/nativescript-octane'
 import { Microsoft, NSWinRT } from '@octane-xplat/platform/windows'
 import type { Attributes } from '@octane-xplat/jsx/intrinsics'
 import { reportActionError } from '../../internal/rendering/action-error'
+import type { PopoverProps } from '../../props'
+import { layerOffset } from './popover-position'
 
 interface MenuSettings {
   open: boolean
   blocked: boolean
   label: string
+  offset?: PopoverProps['offset']
   onOpenChange(open: boolean): void
 }
 
@@ -232,6 +235,7 @@ class WindowsMenuControl extends LayoutBase {
       this.minHeightSet(dismiss, Number(size.Height))
 
       const location = this.anchorLocation(host)
+      location.y += layerOffset(this.settings?.offset)
       const canvasStatics = Microsoft.UI.Xaml.Controls.Canvas
 
       canvasStatics.SetLeft(this.presenter(), location.x)

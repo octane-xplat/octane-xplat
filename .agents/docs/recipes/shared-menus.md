@@ -45,6 +45,8 @@ context-menu leaf has its own recipe.
 
 - AC14: AppKit dropdown trigger, arrow and dismissal requests share current props, local open intent, attachment and reentry ownership. Preserve controlled rejection and original local state across mode changes; apply current own/button/group disablement and loading/interruptible opening policy without hiding an existing menu for loading. Retain the claim across callback-driven button-ref replacement, release it after errors without local rollback, and reject detached callbacks. Keep existing Button error, menu focus, keyboard, accepted-close and Tab-return paths, and distinguish source cases from native evidence.
 
+- AC15: Anchored dropdowns accept Popover clearance units through `offset` while preserving the existing default and menu input and focus behavior. Bottom sheets keep their own placement.
+
 ## Documentation
 
 - AC1: [Start with actions](../../../docs/app/menus.md#start-with-actions), [Add choices and submenus](../../../docs/app/menus.md#add-choices-and-submenus), [UI API migrations](../../../docs/app/ui-api-migrations.md#selection-and-menu-rows), [Context actions on touch and keyboard](../../../docs/app/menus.md#context-actions-on-touch-and-keyboard), and [component demo](../../../packages/demos/src/ComponentsDemo.tsrx). The [Windows flat-action candidate](../../../docs/platform/windows-setup.md#action-menu) and [maintained menu mode](../../../tools/windows-qualification/README.md#run-action-menu-checks) cover a narrower source path; full criterion execution remains unqualified.
@@ -70,3 +72,5 @@ context-menu leaf has its own recipe.
 - AC13: [Dynamic menu guide](../../../docs/app/menus.md#keep-focus-owned-when-appkit-menu-rows-change), private menu-focus owner/row notifications, five policy/three surface/one appended TabMenu cases, [extended fixture](../../../examples/probes/menu-keyboard.macos.tsrx), skill and [target note](../exploration.md#operational-evidence). All cases/fixture/native qualification require separate execution evidence.
 
 - AC14: [Current dropdown guide](../../../docs/app/menus.md#appkit-menu-host-state), seven new [inline-popup cases](../../../packages/ui/src/components/overlays/menu-family.macos.mobile.test.tsrx), [target fixture](../../../examples/probes/menu-keyboard.macos.tsrx), [AppKit leaf](../../../packages/ui/src/components/overlays/DropdownMenu.macos.tsrx), Octane primitive reference and [target note](../exploration.md#operational-evidence). the fixture hook directly dispatches only the ordinary trigger and synthesizes no OS input.
+
+- AC15: [Set the gap between the button and menu](../../../docs/app/menus.md#set-the-gap-between-the-button-and-menu).

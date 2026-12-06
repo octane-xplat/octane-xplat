@@ -8660,6 +8660,10 @@ export interface DropdownMenuProps<
   placement?: PopoverPlacement
   /** Alignment along the placement axis. */
   alignment?: PopoverAlignment
+  /** Clearance between the trigger and the anchored menu, using the same units
+   *  as Popover. Ignored for bottom sheets. Defaults to 8 except for the
+   *  Windows native flat-action menu, which opens flush by default. */
+  offset?: PopoverProps['offset']
   /** Disables the trigger. */
   isDisabled?: boolean
   /** Surface presenting the items: anchored 'popover' (default), a modal

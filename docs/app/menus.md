@@ -106,6 +106,26 @@ including the anchored AppKit window layer.
 </DropdownMenu>
 ```
 
+## Set the gap between the button and menu
+
+Set `offset={4}` to leave a four-unit gap on the side where the menu opens.
+Numbers represent CSS pixels on web and device-independent units on native.
+Like `Popover`, web also accepts CSS lengths and native accepts strings such
+as `"4px"`. The default gap is 8, with a flush default for native Windows
+flat-action menus. Bottom sheets use their own placement.
+
+```tsx
+import { DropdownMenu, DropdownMenuItem } from '@octane-xplat/ui'
+
+export function ViewActions() {
+  return (
+    <DropdownMenu button={{ label: 'View actions' }} placement="bottom" offset={4}>
+      <DropdownMenuItem label="Refresh" onSelect={() => console.log('Refresh')} />
+    </DropdownMenu>
+  )
+}
+```
+
 ## Context actions on touch and keyboard
 
 `ContextMenu` keeps `children` as the content you act on. Supply actions using

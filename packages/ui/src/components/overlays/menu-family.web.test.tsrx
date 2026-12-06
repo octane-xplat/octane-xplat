@@ -180,6 +180,19 @@ describe('menu family contracts', () => {
     expect(document.activeElement?.id).toBe('trigger')
   })
 
+  it('uses the inherited default and explicit clearances for its anchored panel', () => {
+    const props = { isOpen: true, button: { label: 'Actions' } }
+    const root = mount(DropdownMenu, props)
+    const panel = () => document.querySelector<HTMLElement>('.vx-popover')
+
+    // jsdom reports a zero-size trigger at the origin.
+    expect(panel()?.style.top).toBe('8px')
+    act(() => root.render(DropdownMenu, { ...props, offset: 4 }))
+    expect(panel()?.style.top).toBe('4px')
+    act(() => root.render(DropdownMenu, { ...props, offset: 0 }))
+    expect(panel()?.style.top).toBe('0px')
+  })
+
   it('dismisses only the top submenu through its inherited outside backdrop', () => {
     const close = vi.fn()
 

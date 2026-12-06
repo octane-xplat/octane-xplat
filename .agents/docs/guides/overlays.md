@@ -324,6 +324,9 @@ same data-mode items (`description` and `variant: 'destructive'` included)
 inside a `BottomSheet`. Adaptive tracks the compact coarse-pointer query on
 web and resolves to sheet on mobile, matching `MoreMenu`.
 
+Anchored `DropdownMenu` passes `offset` to its Popover. See the
+[gap example](../../../docs/app/menus.md#set-the-gap-between-the-button-and-menu).
+
 ## AppKit source-owned window-layer prerequisite
 
 The private same-window showLayer host now accepts createContentRoot, optional

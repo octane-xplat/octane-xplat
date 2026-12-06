@@ -80,6 +80,7 @@ export function DropdownMenu(props: NavigationMenuImplementation<DropdownMenuPro
         open={open}
         placement={props.placement ?? 'bottom'}
         alignment={props.alignment}
+        offset={props.offset}
         onDismiss={() => setOpen(false)}
         className={['vx-menu', props.menuClassName]}
         style={

@@ -184,6 +184,7 @@ export function DropdownMenu(props: NavigationMenuImplementation<DropdownMenuPro
       open={open}
       placement={props.placement ?? 'bottom'}
       alignment={props.alignment}
+      offset={props.offset}
       onDismiss={closeMenu}
       className={['vx-menu', props.menuClassName]}
       style={typeof props.menuWidth === 'number' ? { minWidth: props.menuWidth } : undefined}

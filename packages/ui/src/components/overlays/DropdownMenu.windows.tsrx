@@ -119,6 +119,7 @@ export function DropdownMenu(props: NavigationMenuImplementation<DropdownMenuPro
           open,
           blocked: disabled || busy,
           label: props.label ?? buttonLabel ?? 'Menu',
+          offset: props.offset,
           onOpenChange: setOpen,
         }}
         isEnabled={!disabled && !busy}

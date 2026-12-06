@@ -629,7 +629,7 @@ core-component qualification.
 
 ## Action menu
 
-For a small menu of commands, use flat action rows. The Windows keeps
+For a small menu of commands, use flat action rows. Windows keeps
 the shared Button and row content, with native menu-item input and automation:
 
 ```tsx
@@ -637,12 +637,16 @@ import { DropdownMenu } from '@octane-xplat/ui'
 
 export function Actions() {
   return <DropdownMenu button={{ label: 'Actions' }} label="Document actions"
+    offset={4}
     items={[
       { type: 'action', key: 'rename', label: 'Rename', onSelect: () => console.log('Rename') },
       { type: 'action', key: 'remove', label: 'Remove', isDisabled: true },
     ]} />
 }
 ```
+
+The native action menu reads `offset` when it opens. By default it opens
+flush with the trigger.
 
 This still needs its packaged public-component input checks. The
 private native-engine checks do not qualify the public component. Links,
