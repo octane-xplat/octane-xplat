@@ -400,6 +400,22 @@ test('a hub close mid-save releases busy state too', () => {
   assert.equal(model.saveResult?.ok, false)
 })
 
+test('save requires writable drafts and a connected backend', () => {
+  const { model, port } = setup()
+
+  port.emitBackend('target-1', stateMsg([entry({ dirty: true, writable: false })]))
+  const previous = lastSent(port)
+  model.save()
+  assert.equal(lastSent(port), previous)
+  assert.equal(model.saving, false)
+
+  port.emitBackend('target-1', stateMsg([entry({ dirty: true, writable: true })]))
+  port.setState('closed')
+  model.save()
+  assert.equal(lastSent(port), previous)
+  assert.equal(model.saving, false)
+})
+
 test('save preview: request sends savePreview, response shows diff, confirm/cancel', () => {
   const { model, port } = setup()
 

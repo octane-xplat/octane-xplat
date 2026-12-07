@@ -83,6 +83,7 @@ group. Tweaks and Styles remember their own filters when you switch tabs.
 
 Edits apply live to every mounted instance. When you have unsaved changes,
 click **Save to source** to write the new values back to the source literals.
+In the macOS DevTools app, **⌘S** runs the same action for the active editor.
 **Revert** drops unsaved value edits and returns to the literals in your files.
 These actions leave pending changes in Styles untouched.
 

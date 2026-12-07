@@ -25,6 +25,7 @@ above other windows while you work.
 In the macOS DevTools window, press **⌘W** to close it or **⌘M** to minimize it.
 Click a text field and press **⌘V** to paste. The **Edit** menu also shows the
 shortcuts for undo, redo, cut, copy, and select all.
+Press **⌃⌘F** to enter or exit full screen.
 
 To load the selected project's tabs in your browser, start its development
 session and run this from the app directory in a second terminal. The app needs
@@ -76,6 +77,7 @@ runs immediately, open its outcome from **Results** at the bottom of the list.
 
 ## Find and copy logs
 
+On macOS, press **⌘F** to open **Logs** and focus **Find in logs**.
 In **Logs**, type in **Find in logs** to narrow the list by message or level.
 Click a row, then Shift-click another to select the range. Press **⌘C** on macOS
 or **Ctrl+C** in other browsers to copy the selected rows as plain text with
@@ -202,6 +204,29 @@ function pingSelectedApp({ connection }: DevtoolsPanelPluginProps) {
   if (session) {
     connection.sendToApp('example-status', session.sessionId, { type: 'ping' })
   }
+}
+```
+
+If your panel edits source files, register its existing Save action while
+there are changes the editor can write. In the editor's `.tsx` file, call
+this hook with the same eligibility check and callback as the Save button.
+The returned cleanup disables **File → Save to Source** on macOS when the
+editor becomes unavailable or closes.
+
+```tsx
+import { useEffect } from 'octane'
+import type { DevtoolsPanelPluginProps } from '@octane-xplat/devtools/panel'
+
+function useEditorSave(
+  { registerSave }: DevtoolsPanelPluginProps,
+  canSave: boolean,
+  save: () => void,
+) {
+  useEffect(() => {
+    if (canSave) {
+      return registerSave?.(save)
+    }
+  }, [canSave, registerSave, save])
 }
 ```
 

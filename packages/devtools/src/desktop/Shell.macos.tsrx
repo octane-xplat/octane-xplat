@@ -123,6 +123,7 @@ export function Shell(props: DevtoolsShellProps) @{
           socket={nwDevSocket}
           plugins={panelPlugins}
           initialTab={props.initialTab}
+          registerCommand={props.registerCommand}
           onPresent={props.onPresent}
           projectBar={{
             path: target.appRoot,

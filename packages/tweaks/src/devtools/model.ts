@@ -468,7 +468,7 @@ export class TweaksPanelModel {
   }
 
   save() {
-    if (this.saving || this.dirtyCount() === 0) {
+    if (this.status !== 'connected' || this.saving || this.saveableCount() === 0) {
       return
     }
 
@@ -545,6 +545,10 @@ export class TweaksPanelModel {
       this.styles.filter((e) => e.dirty).length +
       this.unmountedDirty.length
     )
+  }
+
+  saveableCount(): number {
+    return this.dirtyCount() - this.entries.filter((entry) => entry.dirty && !entry.writable).length
   }
 
   // ---- Style sites ---------------------------------------------------------

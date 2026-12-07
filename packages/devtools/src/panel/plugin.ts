@@ -17,6 +17,8 @@ export interface DevtoolsPanelPluginProps {
   state: 'connecting' | 'live' | 'closed'
   /** The latest element picked with the app’s inspection shortcut. */
   inspection?: DevtoolsInspection
+  /** Register Save to Source while the editor can save. Call the returned cleanup when unavailable or unmounted. */
+  registerSave?: (save: () => void) => () => void
 }
 
 export interface DevtoolsPanelPlugin {

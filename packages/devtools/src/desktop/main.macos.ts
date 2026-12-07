@@ -5,11 +5,11 @@
 // auto-targets the app selected at launch when that record resolves.
 // runMacOSApp owns NSApplication startup and the event loop.
 import '@nativescript/macos-node-api'
-import { appMenu } from '@octane-xplat/app-menu'
 import { runMacOSApp } from '@octane-xplat/macos-appkit/host'
 import type { NSView } from '@octane-xplat/platform/macos'
 import { writeFileSync } from 'node:fs'
 import { Shell } from './Shell.macos.tsrx'
+import { installDevtoolsMenu } from './menu.macos.ts'
 import { devtoolsWindowSize } from './window-size.ts'
 
 // The project-built variant sets a Vite define for direct development launches.
@@ -35,9 +35,12 @@ runMacOSApp(
   },
   ({ app, window, root }) => {
     window.contentMinSize = { width: 380, height: 360 }
+    const { registerCommand, dispose } = installDevtoolsMenu(window)
+
     root.render(Shell as never, {
       preferredRoot: PREFERRED_ROOT,
       initialTab: SELFTEST_TAB,
+      registerCommand,
       onPresent: () => {
         if (window.miniaturized) {
           window.deminiaturize(null)
@@ -64,35 +67,6 @@ runMacOSApp(
       },
       selftest,
     })
-
-    const { dispose } = appMenu.install([
-      {
-        type: 'submenu',
-        key: 'file',
-        label: 'File',
-        items: [{ type: 'role', key: 'close', role: 'close' }],
-      },
-      {
-        type: 'submenu',
-        key: 'edit',
-        label: 'Edit',
-        items: [
-          { type: 'role', key: 'undo', role: 'undo' },
-          { type: 'role', key: 'redo', role: 'redo' },
-          { type: 'separator', key: 'clipboard' },
-          { type: 'role', key: 'cut', role: 'cut' },
-          { type: 'role', key: 'copy', role: 'copy' },
-          { type: 'role', key: 'paste', role: 'paste' },
-          { type: 'role', key: 'select-all', role: 'selectAll' },
-        ],
-      },
-      {
-        type: 'submenu',
-        key: 'window',
-        label: 'Window',
-        items: [{ type: 'role', key: 'minimize', role: 'minimize' }],
-      },
-    ])
 
     if (!SELFTEST) {
       return dispose

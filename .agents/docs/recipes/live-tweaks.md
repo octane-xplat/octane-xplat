@@ -37,6 +37,8 @@ Bamboo style drafts preview on web only.
 - AC4: Persist edits: Save writes source literals and style sites back to
   files for the selected editor only, including unmounted entries; Revert
   discards only that editor's drafts. Tweak, property, and pick filters do not narrow Save.
+  On macOS, Command+S invokes the active editor's Save to Source action when
+  it has changes it can write.
   Production bundles contain no tweaks client or instrumentation.
 - AC5: A package ships a devtools panel via `octaneXplat.devtoolsPanel`
   plus a `defineDevtoolsPanel` module (or several subpaths for several tabs); the selected project build discovers it from

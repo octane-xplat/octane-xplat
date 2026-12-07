@@ -1175,22 +1175,35 @@ function PanelContent(props: { model: TweaksPanelModel; view: EditorViewState })
   )
 }
 
-function PanelFooter(props: { model: TweaksPanelModel }) @{
+function PanelFooter(props: {
+  model: TweaksPanelModel
+  registerSave?: DevtoolsPanelPluginProps['registerSave']
+}) @{
   useStore(props.model.tick$)
 
   const model = props.model
   const snap = model.snapshot()
   const dirty = model.dirtyCount()
-  const liveOnly = snap.entries.filter((entry) => entry.dirty && !entry.writable).length
-  const saveable = dirty - liveOnly
+  const saveable = model.saveableCount()
+  const liveOnly = dirty - saveable
   const connected = snap.status === 'connected'
   const disabled = !connected || snap.saving
+  const visible = model.scope !== 'styles' || model.selectedElement !== null
+  const canSave = visible && !disabled && saveable > 0
 
-  if (
-    (model.scope === 'styles' && !model.selectedElement) ||
-    (!dirty && !snap.saving && !snap.saveResult)
-  )
+  useEffect(() => {
+    if (canSave) {
+      return props.registerSave?.(() => {
+        if (model.scope !== 'styles' || model.selectedElement) {
+          model.save()
+        }
+      })
+    }
+  }, [canSave, model, props.registerSave])
+
+  if (!visible || (!dirty && !snap.saving && !snap.saveResult)) {
     return null
+  }
 
   <VStack className="panel-footer" accessibilityLiveRegion="polite">
     @if (snap.saving) {
@@ -1219,7 +1232,7 @@ function PanelFooter(props: { model: TweaksPanelModel }) @{
           id="save"
           label="Save to source"
           primary
-          disabled={disabled || !saveable}
+          disabled={!canSave}
           onPress={() => model.save()}
         />
       </HStack>
@@ -1262,7 +1275,7 @@ function EditorPanel(props: DevtoolsPanelPluginProps & { scope: EditorScope }) @
   <VStack id={`${props.scope}-panel`} className="tweaks-panel">
     <PanelHeader model={model} />
     <PanelContent model={model} {view} />
-    <PanelFooter model={model} />
+    <PanelFooter model={model} registerSave={props.registerSave} />
   </VStack>
 }
 

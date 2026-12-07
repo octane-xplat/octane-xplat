@@ -27,6 +27,7 @@ import {
   VStack,
   View,
   type ScrollableAreaHandle,
+  type TextInputHandle,
 } from '@octane-xplat/ui'
 
 import type { DevtoolsServerRecord, SessionSnapshot } from '../client.ts'
@@ -45,6 +46,7 @@ import { PanelModel, type LogRecord } from './model'
 import { scopePanelConnection, selectPanelSession } from './session.ts'
 import { Actions } from './Actions.tsrx'
 import { ProjectBar, type ProjectBarProps } from './ProjectBar.tsrx'
+import type { RegisterDevtoolsCommand } from './props.ts'
 
 import {
   resolveDevtoolsPanelPlugins,
@@ -65,6 +67,8 @@ export interface DevtoolsPanelProps {
   projectBar?: Omit<ProjectBarProps, 'titleContent'>
   onPresent?: () => void
   onReconnect?: () => void | Promise<void>
+  /** Optional host menu registration for commands the panel can currently run. */
+  registerCommand?: RegisterDevtoolsCommand
 }
 
 const TABS = [
@@ -302,6 +306,8 @@ export function App(props: DevtoolsPanelProps) @{
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false)
 
   const scrollRef = useRef<ScrollableAreaHandle | null>(null)
+  const logSearch = useRef<TextInputHandle | null>(null)
+  const focusLogSearchOnMount = useRef(false)
   const visibleTab = useRef(tab)
   const previousTab = useRef<string | null>(null)
   const logRows = useLazyRef(() => new Map<number, object>())
@@ -402,6 +408,32 @@ export function App(props: DevtoolsPanelProps) @{
     connState === 'live' ? sessions.filter((item) => item.state === 'ready') : []
   const session = selectPanelSession(readySessions, sessionId)
   const needsSession = readySessions.length > 0 && !session
+  const registerCommand = props.registerCommand
+  const registerSave = useMemo(
+    () => registerCommand && ((save: () => void) => registerCommand('save', save)),
+    [registerCommand],
+  )
+
+  useEffect(() => {
+    if (!needsSession) {
+      return registerCommand?.('find', () => {
+        if (visibleTab.current === 'logs') {
+          logSearch.current?.focus()
+        } else {
+          focusLogSearchOnMount.current = true
+          setTab('logs')
+        }
+      })
+    }
+  }, [needsSession, registerCommand])
+
+  useEffect(() => {
+    if (tab === 'logs' && focusLogSearchOnMount.current && logSearch.current) {
+      focusLogSearchOnMount.current = false
+      logSearch.current.focus()
+    }
+  }, [tab, needsSession])
+
   const connection = model.current.connection
   const sessionTarget = session?.targetId
   const activeSessionId = session?.sessionId
@@ -617,6 +649,7 @@ export function App(props: DevtoolsPanelProps) @{
             key={`${connectionVersion}:${session.sessionId}`}
             connection={pluginConnection}
             state={connState}
+            registerSave={registerSave}
             inspection={
               tab === 'styles' && inspection?.sessionId === session.sessionId
                 ? inspection.value
@@ -654,6 +687,7 @@ export function App(props: DevtoolsPanelProps) @{
           <HStack className="dt-toolbar">
             <VStack className="dt-log-search">
               <TextInput
+                ref={logSearch}
                 size="sm"
                 accessibilityLabel="Find in logs"
                 placeholder="Find in logs"
