@@ -3,9 +3,9 @@
 	"extends": ["//"],
 	"tasks": {
 		"typegen": { "outputs": ["dist/**"] },
-		// The panel vite config imports the cli's web preset plugins.
+		// The panel build uses the CLI's Vite plugins. The desktop bundle uses app-menu's dist.
 		"build": {
-			"dependsOn": ["^typegen", "@octane-xplat/cli#build"],
+			"dependsOn": ["^typegen", "@octane-xplat/app-menu#build", "@octane-xplat/cli#build"],
 			"inputs": ["$TURBO_DEFAULT$", "../tsrx-typegen/src/**"],
 			"outputs": ["dist/**", "types/**"]
 		},

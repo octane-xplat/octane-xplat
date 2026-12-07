@@ -32,9 +32,11 @@ Vite hot-updates the [shared panel](../../packages/devtools/src/panel/App.tsrx)
 as you edit its components or styles.
 
 For AppKit or a real app connection, run the macOS DevTools app and start the
-target app's `xplat dev` session in a separate terminal.
+target app's `xplat dev` session in a separate terminal. Build the DevTools
+dependencies from the repository root before launching the app from source.
 
 ```sh
+bun run turbo run build --filter=@octane-xplat/devtools
 cd apps/devtools
 bun run dev
 ```

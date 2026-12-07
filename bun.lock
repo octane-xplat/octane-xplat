@@ -964,6 +964,7 @@
       "name": "@octane-xplat/devtools",
       "version": "0.21.0",
       "dependencies": {
+        "@octane-xplat/app-menu": "workspace:*",
         "@octane-xplat/motion": "workspace:*",
         "@octane-xplat/platform": "workspace:*",
         "@octane-xplat/ui": "workspace:*",

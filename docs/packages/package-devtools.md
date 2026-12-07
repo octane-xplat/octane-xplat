@@ -22,6 +22,10 @@ Later launches of the same Xplat version reuse the download and can open offline
 The command works from a web-only project. Use **Keep on top** to keep the window
 above other windows while you work.
 
+In the macOS DevTools window, press **⌘W** to close it or **⌘M** to minimize it.
+Click a text field and press **⌘V** to paste. The **Edit** menu also shows the
+shortcuts for undo, redo, cut, copy, and select all.
+
 To load the selected project's tabs in your browser, start its development
 session and run this from the app directory in a second terminal. The app needs
 its Vite toolchain installed. Open the loopback URL printed by the command.
