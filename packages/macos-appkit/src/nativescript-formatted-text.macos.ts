@@ -25,7 +25,7 @@ import {
   releaseNativeScriptTextLinks,
   syncNativeScriptTextLinks,
 } from './nativescript-text-links.macos'
-import { rendererFormattedTextOwners } from './text-run-ownership'
+import { rendererFormattedTextOwners } from './text-run-ownership.macos'
 
 const textHosts = new Set(['label', 'button', 'textfield', 'textview', 'searchbar'])
 

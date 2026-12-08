@@ -1,7 +1,16 @@
 import type { ProbeContext } from '../../../../../tools/probe/context'
 
+type ScrollViewport = {
+  clientWidth: number
+  clientHeight: number
+  scrollWidth: number
+  scrollHeight: number
+  scrollLeft: number
+  scrollTop: number
+}
+
 export function scrollDocument(ctx: ProbeContext, id: string) {
-  const viewport: HTMLElement = ctx.find(id)
+  const viewport: ScrollViewport = ctx.find(id)
 
   return {
     clipWidth: viewport.clientWidth,

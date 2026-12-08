@@ -8,7 +8,7 @@ import { makeParser, makeValidator } from '@nativescript/core/ui/core/properties
 import { Font } from '@nativescript/core/ui/styling/font';
 import { colorProperty, directionProperty, fontInternalProperty } from '@nativescript/core/ui/styling/style-properties';
 import { isString, isNullOrUndefined } from '@nativescript/core/utils/types';
-import { rendererFormattedTextOwners } from '../../../../../src/text-run-ownership';
+import { rendererFormattedTextOwners } from '../../../../../src/text-run-ownership.macos';
 export * from '@nativescript/core/ui/text-base/text-base-common';
 const NS_LEFT = 0;
 const NS_RIGHT = 1;

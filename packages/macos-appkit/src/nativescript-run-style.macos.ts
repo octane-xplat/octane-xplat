@@ -1,10 +1,13 @@
 import { Color, type ViewBase } from '@nativescript/core'
+// AppKit pins Core imports to one package root. These CSS evaluators are internal to that registry.
+/* oxlint-disable xplat/no-ns-deep-import */
 import {
   _evaluateCssCalcExpression,
   _evaluateCssVariableExpression,
   _expandCssShorthand,
   _isCssPendingSubstitution,
 } from '@nativescript/core/ui/core/properties'
+/* oxlint-enable xplat/no-ns-deep-import */
 
 import { normalizeInlineStyle } from '@octane-xplat/css-engine'
 import { NSColor } from '@octane-xplat/platform/macos'
