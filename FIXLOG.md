@@ -6,6 +6,18 @@ in the [changelog](CHANGELOG.md).
 Earlier fixes remain in the original [combined changelog](CHANGELOG.md) and
 [tsrx-typegen changelog](packages/tsrx-typegen/CHANGELOG.md).
 
+## [tsrx-typegen 0.7.1](https://github.com/octane-xplat/octane-xplat/releases/tag/tsrx-typegen-v0.7.1) - 2026-12-08
+
+### Generate types when older TSRX declarations are present
+
+Older files such as `Button.d.tsrx.ts` could trigger a “TypeScript emitted no declarations” error. Generation now emits `Button.d.ts` from `Button.tsrx` with the older file still present, and pack checks skip the older file when checking runtime exports.
+
+```sh
+tsrx-typegen --project tsconfig.types.json
+```
+
+[Declaration generation](https://octane-xplat.goddardai.org/package-tsrx-typegen#what-generation-writes-and-checks)
+
 ## [tsrx-typegen 0.6.2](https://github.com/octane-xplat/octane-xplat/releases/tag/tsrx-typegen-v0.6.2) - 2026-11-24
 
 ### Check libraries packed with pnpm
