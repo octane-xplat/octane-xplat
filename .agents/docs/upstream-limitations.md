@@ -811,6 +811,28 @@ platforms have no equivalent contract in this API. Host tests establish
 ownership, not real-touch qualification. See the
 [public usage and limits](../../docs/app/primitives.md#pause-ios-user-scrolling-during-an-ancestor-drag).
 
+## Scroll indicators on Mason viewports
+
+- **iOS.** With `@octane-xplat/nativescript-mason-core@1.0.0-beta.15`,
+  the `ScrollableArea` host is a `MasonUIView` that owns its pan and scroll
+  offset. Its scroll indicator painter is excluded from the UIKit build.
+  On the iOS simulator, an overflowing viewport had no `UIScrollView` in
+  its native subtree, and a programmatic write moved the Mason offset.
+  `scrollBarWidthCompat` is a layout dimension. UIKit's
+  `showsVerticalScrollIndicator` and `showsHorizontalScrollIndicator`
+  do not apply to this viewport. A custom indicator must observe and write
+  the existing Mason offset while leaving the viewport's scroll gesture in
+  place.
+- **Windows.** In the pinned
+  `@octane-xplat/nativescript-masonkit@1.0.0-beta.129` source, the native
+  host for a Mason scroll wrapper is a WinUI `ScrollViewer`. The wrapper's
+  `windows` getter points at its inner Mason content view. The native
+  constructor disables horizontal scrolling to keep the content's width
+  constraint finite. A horizontal custom control must first prove that the
+  host can expose an inline scroll range without breaking fractional tracks,
+  flex layout, or percentage widths. This is source evidence. Packaged
+  Windows behavior still needs a live test.
+
 ## Mobile Video callbacks (@nstudio/nativescript-exoplayer 6.2.0)
 
 ### Player disposal
