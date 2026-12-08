@@ -3,7 +3,7 @@ import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import { useMemo, useEffect, useImperativeHandle, useRef } from 'octane'
 import { styleRecord } from '../../internal/layout/style-merge'
 import { refList } from '../../internal/accessibility/ref-list'
-import type { ScrollableAreaHandle, ScrollableAreaProps } from '../../props'
+import type { ScrollAxis, ScrollableAreaHandle, ScrollableAreaProps } from '../../props'
 import type { RefreshConfig, RefreshController } from './refresh.web'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
 import { layoutChildProps } from './layout-child.web'
@@ -12,6 +12,7 @@ import { REFRESH_HEADER_HEIGHT } from './refresh-metrics'
 import { createPullToRefresh } from './refresh.web'
 import { useScrollableArea } from './use-scrollable-area.web.tsrx'
 import { spacingStep } from './spacing'
+import { scrollViewportAxisMetrics } from './scroll-viewport-metrics'
 import type { JSX } from 'octane/jsx-runtime'
 
 const size = (v: number | string | undefined) =>
@@ -55,8 +56,30 @@ function contentPadding(props: ScrollableAreaProps) {
  *  writing direction — RTL scrollLeft runs negative in current engines, so
  *  an inline-start offset maps to `-x` there (same convention the hook's
  *  measurement uses). */
-function scrollableAreaHandle(viewport: { current: HTMLElement | null }): ScrollableAreaHandle {
+function scrollableAreaHandle(
+  viewport: { current: HTMLElement | null },
+  getAxis: () => ScrollAxis,
+): ScrollableAreaHandle {
   return {
+    getScrollMetrics() {
+      const axis = getAxis()
+      const el = viewport.current
+      const rtl = el && getComputedStyle(el).direction === 'rtl'
+      return {
+        block:
+          el && axis !== 'inline'
+            ? scrollViewportAxisMetrics(el.scrollTop, el.clientHeight, el.scrollHeight)
+            : null,
+        inline:
+          el && axis !== 'block'
+            ? scrollViewportAxisMetrics(
+                rtl ? -el.scrollLeft : el.scrollLeft,
+                el.clientWidth,
+                el.scrollWidth,
+              )
+            : null,
+      }
+    },
     scrollToOffset: (offset, options) => {
       const el = viewport.current
 
@@ -138,7 +161,7 @@ function ScrollableAreaRefreshable(props: ScrollableAreaProps) @{
   const { ref: viewportRef, ...viewport } = area.getViewportProps()
   const { ref: contentRef, ...content } = area.getContentProps()
 
-  const handle = useMemo(() => scrollableAreaHandle(scroller), [])
+  const handle = useMemo(() => scrollableAreaHandle(scroller, () => 'block'), [])
 
   useImperativeHandle(props.ref, () => handle, [props.ref])
 
@@ -229,7 +252,9 @@ function ScrollableAreaCore(props: ScrollableAreaProps) @{
   const outer = layoutChildProps(props, { ...styleRecord(props.style) })
 
   const viewportEl = useRef<HTMLElement | null>(null)
-  const handle = useMemo(() => scrollableAreaHandle(viewportEl), [])
+  const liveAxis = useRef(props.axis ?? 'block')
+  liveAxis.current = props.axis ?? 'block'
+  const handle = useMemo(() => scrollableAreaHandle(viewportEl, () => liveAxis.current), [])
 
   useImperativeHandle(props.ref, () => handle, [props.ref])
 

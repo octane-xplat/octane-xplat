@@ -10,4 +10,6 @@ import { ScrollArea } from '@octane-xplat/scrollbars'
 </ScrollArea>
 ```
 
+A `ScrollableArea` handle can also report its current viewport geometry and offset, for example with `viewport.current?.getScrollMetrics().block`.
+
 See [scrollable content](https://octane-xplat.goddardai.org/primitives).

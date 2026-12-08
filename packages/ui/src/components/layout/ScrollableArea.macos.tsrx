@@ -3,7 +3,7 @@ import { useCornerSurface } from '../../internal/layout/use-corner-surface.tsrx'
 import type { NSScrollView } from '@octane-xplat/platform/macos'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'octane'
-import type { ScrollableAreaHandle, ScrollableAreaProps } from '../../props'
+import type { ScrollAxis, ScrollableAreaHandle, ScrollableAreaProps } from '../../props'
 import { layoutChildProps } from './layout-child'
 import { spacingStep } from './spacing'
 import { useDirection } from '../../internal/platform/internationalization'
@@ -14,13 +14,36 @@ import {
 } from './scrollable-area-metrics.macos'
 import { convertAppKitInlineOffset } from './scrollable-area-logical.macos'
 import { scrollableAreaOffset } from './scrollable-area-offset.macos'
+import { scrollViewportAxisMetrics } from './scroll-viewport-metrics'
 import { useScrollableArea } from './use-scrollable-area.macos.tsrx'
 
 function scrollableAreaHandle(
   viewport: { current: NSScrollView | null },
   direction: () => 'ltr' | 'rtl',
+  getAxis: () => ScrollAxis,
 ): ScrollableAreaHandle {
   return {
+    getScrollMetrics() {
+      const axis = getAxis()
+      const view = viewport.current
+      const metrics = scrollableAreaMetrics(view)
+      const clip = view?.contentView?.bounds.size
+      const document = view?.documentView?.frame.size
+      return {
+        block:
+          axis !== 'inline'
+            ? scrollViewportAxisMetrics(metrics.y, clip?.height, document?.height)
+            : null,
+        inline:
+          axis !== 'block'
+            ? scrollViewportAxisMetrics(
+                convertAppKitInlineOffset(metrics.x, metrics.maxX, direction()),
+                clip?.width,
+                document?.width,
+              )
+            : null,
+      }
+    },
     scrollToOffset: (offset, options) => {
       const inline = Number.isFinite(offset.inline)
         ? convertAppKitInlineOffset(
@@ -49,6 +72,8 @@ export function ScrollableArea(props: ScrollableAreaProps): unknown @{
     liveDirection = useRef(direction)
 
   liveDirection.current = direction
+  const liveAxis = useRef(props.axis ?? 'block')
+  liveAxis.current = props.axis ?? 'block'
 
   const rtl = direction === 'rtl'
   const [contentWidth, setContentWidth] = useState<number | undefined>(undefined)
@@ -58,7 +83,15 @@ export function ScrollableArea(props: ScrollableAreaProps): unknown @{
   const bindViewport = useCallback((view: ScrollableAreaHost | null) => {
     viewport.current = scrollableAreaNativeView(view)
   }, [])
-  const handle = useMemo(() => scrollableAreaHandle(viewport, () => liveDirection.current), [])
+  const handle = useMemo(
+    () =>
+      scrollableAreaHandle(
+        viewport,
+        () => liveDirection.current,
+        () => liveAxis.current,
+      ),
+    [],
+  )
 
   useImperativeHandle(props.ref, () => handle, [props.ref])
 
@@ -70,7 +103,10 @@ export function ScrollableArea(props: ScrollableAreaProps): unknown @{
     }
   }, [])
 
-  const viewportProps = area.getViewportProps({ ref: bindViewport, onLayoutChanged: measureViewport })
+  const viewportProps = area.getViewportProps({
+    ref: bindViewport,
+    onLayoutChanged: measureViewport,
+  })
   const contentProps = area.getContentProps()
 
   <scrollview

@@ -1870,6 +1870,17 @@ export function LongNotes() {
 }
 ```
 
+A mounted `ScrollableArea` handle also exposes `getScrollMetrics()`. Read it
+when a control needs the current offset and viewport and content lengths.
+Disabled axes and viewports awaiting layout report `null`.
+
+```tsx
+const block = viewport.current?.getScrollMetrics().block
+const remaining = block
+  ? Math.max(0, block.contentExtent - block.viewportExtent - block.offset)
+  : 0
+```
+
 ### Add custom scrollbars on web
 
 Use `@octane-xplat/scrollbars` when a web panel needs a custom track and thumb. The scrollbar appears during interaction and hides when idle. Give the viewport a height so longer content can overflow.

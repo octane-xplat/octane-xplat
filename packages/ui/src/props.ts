@@ -2065,9 +2065,26 @@ export interface UseScrollableAreaResult<TElement extends object = object> {
   state: ScrollableAreaState
 }
 
+/** A measured scroll axis in the same logical units as `scrollToOffset`. */
+export interface ScrollViewportAxisMetrics {
+  /** Distance from the logical start edge, clamped to the scroll range. */
+  offset: number
+  viewportExtent: number
+  contentExtent: number
+}
+
+export interface ScrollViewportMetrics {
+  /** Null for a disabled axis or a viewport that has yet to lay out. */
+  block: ScrollViewportAxisMetrics | null
+  /** Null for a disabled axis or a viewport that has yet to lay out. */
+  inline: ScrollViewportAxisMetrics | null
+}
+
 /** Imperative operations exposed by `ScrollableArea` via `ref`. Calls before
  *  the viewport mounts are no-ops; the handle is cleared on unmount. */
 export interface ScrollableAreaHandle {
+  /** Read the current viewport geometry and position live from the host. */
+  getScrollMetrics(): ScrollViewportMetrics
   /** Scrolls each listed axis to an absolute content offset — a distance
    *  from the axis's start edge in viewport units (px on web, dips on
    *  iOS/Android, points on macOS), clamped to the scrollable range.

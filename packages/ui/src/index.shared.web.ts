@@ -787,6 +787,8 @@ export type {
   ScrollOverscroll,
   ScrollStickyContainment,
   ScrollableAreaHandle,
+  ScrollViewportAxisMetrics,
+  ScrollViewportMetrics,
   ScrollableAreaProps,
   ScrollableAreaState,
   UseScrollableAreaContentProps,

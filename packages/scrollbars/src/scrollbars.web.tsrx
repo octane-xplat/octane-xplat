@@ -26,11 +26,17 @@ export function ScrollArea(props: ScrollAreaProps): JSX.Element {
   const axis = area.axis ?? 'block'
   const target = useMemo(() => {
     const viewport = handle?.native
-    if (!content || typeof HTMLElement === 'undefined' || !(viewport instanceof HTMLElement)) {
+    if (
+      !handle ||
+      !content ||
+      typeof HTMLElement === 'undefined' ||
+      !(viewport instanceof HTMLElement)
+    ) {
       return null
     }
 
-    return createElementScrollbarTarget(viewport, { axis, content })
+    const target = createElementScrollbarTarget(viewport, { axis, content })
+    return { ...target, getMetrics: handle.getScrollMetrics }
   }, [handle, axis, content])
 
   return (

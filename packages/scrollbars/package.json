@@ -41,7 +41,7 @@
     "typescript": "catalog:"
   },
   "peerDependencies": {
-    "@octane-xplat/ui": ">=0.21.0 <1",
+    "@octane-xplat/ui": "workspace:*",
     "octane": ">=0.21.0 <1"
   }
 }

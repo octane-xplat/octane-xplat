@@ -4,11 +4,14 @@ import { useInteractionHost } from '../../gestures/host.tsrx'
 import { mergeStyle } from '../../internal/layout/style-merge'
 import { useMemo, useEffect, useImperativeHandle, useRef } from 'octane'
 import { mergedRef } from '../../internal/accessibility/ref-list'
-import type { ScrollableAreaHandle, ScrollableAreaProps } from '../../props'
+import type { ScrollAxis, ScrollableAreaHandle, ScrollableAreaProps } from '../../props'
 import type { RefreshConfig, RefreshController } from './refresh'
 import { applyEscapeProps } from '@octane-xplat/lib/escape-props'
 import { prepareUIHost, applyUIHostModifiers } from '../../internal/platform/ui-host-props'
-import { nativeAccessibilityRole, nativeAccessibilityState } from '../../internal/accessibility/native-accessibility'
+import {
+  nativeAccessibilityRole,
+  nativeAccessibilityState,
+} from '../../internal/accessibility/native-accessibility'
 
 import { layoutChildProps } from './layout-child'
 import { ActivityIndicator } from '../feedback/ActivityIndicator.tsrx'
@@ -16,6 +19,7 @@ import { REFRESH_HEADER_HEIGHT } from './refresh-metrics'
 import { createPullToRefresh } from './refresh'
 import { spacingStep } from './spacing'
 import { scrollableAreaOffset } from './scrollable-area-offset'
+import { scrollViewportAxisMetrics } from './scroll-viewport-metrics'
 
 function viewportStyle(props: ScrollableAreaProps) {
   return mergeStyle(
@@ -56,9 +60,29 @@ function contentPadding(props: ScrollableAreaProps) {
  *  the inline offset targets the viewport itself. */
 function scrollableAreaHandle(
   blockScroller: { current: any },
+  getAxis: () => ScrollAxis,
   inlineScroller?: { current: any },
 ): ScrollableAreaHandle {
   return {
+    getScrollMetrics() {
+      const axis = getAxis()
+      const block = blockScroller.current
+      const inline = axis === 'both' ? inlineScroller?.current : block
+      return {
+        block:
+          axis !== 'inline'
+            ? scrollViewportAxisMetrics(block?.scrollTop, block?.clientHeight, block?.scrollHeight)
+            : null,
+        inline:
+          axis !== 'block'
+            ? scrollViewportAxisMetrics(
+                inline?.scrollLeft,
+                inline?.clientWidth,
+                inline?.scrollWidth,
+              )
+            : null,
+      }
+    },
     scrollToOffset: (offset, options) => {
       const animated = options?.animated === true
       const target = inlineScroller?.current
@@ -129,7 +153,7 @@ function ScrollableAreaRefreshable(props: ScrollableAreaProps) @{
     ctl.current?.sync()
   }, [props.refreshing])
 
-  const handle = useMemo(() => scrollableAreaHandle(scroller), [])
+  const handle = useMemo(() => scrollableAreaHandle(scroller, () => 'block'), [])
 
   useImperativeHandle(props.ref, () => handle, [props.ref])
 
@@ -201,12 +225,17 @@ function ScrollableAreaCore(props: ScrollableAreaProps) @{
   const bindInput = useInteractionHost({ viewport: true })
   const bindInlineInput = useInteractionHost({ viewport: true })
   const axis = props.axis ?? 'block'
+  const liveAxis = useRef(axis)
+  liveAxis.current = axis
   const horizontal = axis === 'inline'
   const both = axis === 'both'
 
   const scroller = useRef<any>(null)
   const inlineScroller = useRef<any>(null)
-  const handle = useMemo(() => scrollableAreaHandle(scroller, inlineScroller), [])
+  const handle = useMemo(
+    () => scrollableAreaHandle(scroller, () => liveAxis.current, inlineScroller),
+    [],
+  )
 
   useImperativeHandle(props.ref, () => handle, [props.ref])
 
