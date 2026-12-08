@@ -82,6 +82,8 @@
 			"@octane-xplat/sounds/*": ["../../packages/sounds/src/*"],
 			"@octane-xplat/sqlite": ["../../packages/sqlite/src/index.ts"],
 			"@octane-xplat/sqlite/*": ["../../packages/sqlite/src/*"],
+			"@octane-xplat/thinking-orbs": ["../../packages/thinking-orbs/src/index.ts"],
+			"@octane-xplat/thinking-orbs/*": ["../../packages/thinking-orbs/src/*"],
 			"@octane-xplat/tiptap": ["../../packages/tiptap/src/index.ts"],
 			"@octane-xplat/tiptap/*": ["../../packages/tiptap/src/*"],
 			"@octane-xplat/video": ["../../packages/video/src/index.ts"],
