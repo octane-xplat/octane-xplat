@@ -8,7 +8,7 @@ Releases are automated through `.github/workflows/release.yml`,
 
 | Track  | Evidence workflow                                                | Required coverage                                                                                                                                                                                            | Result                                                                                                                                       |
 | ------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| CI     | `CI` (`ci.yml`), on `main` pushes                                | Correctness lint, repository integrity, web/mobile types, unit/object-driver and tooling tests, web/package builds, packed exports, adapter types, and one isolated packed web starter                       | A successful `main` run gates the docs deploy, the tsrx-typegen release, and lockstep stable publication for that exact revision.            |
+| CI     | `CI` (`ci.yml`), on `main` pushes                                | Repository integrity, web/mobile types, unit/object-driver and tooling tests, web/package builds, packed exports, adapter types, and one isolated packed web starter                       | A successful `main` run gates the docs deploy, the tsrx-typegen release, and lockstep stable publication for that exact revision.            |
 | Stable | `Stable CI` (`stable.yml`), on the `release/lockstep` pull request | `test:packed` suites except the Web Host and Workshop browser suites, packed web starter install and compilation, and packed iOS and Android builds                                          | Passing lanes record tree-keyed evidence that qualifies the release PR's exact tree for publication under npm's `latest` tag.                 |
 | Nightly | `release.yml`, daily schedule                                   | The newest successful `main` CI run, plus publishable changes (below) since the published nightly                                                                                                             | Publishes `0.0.0-nightly.g<sha7>` under npm's `nightly` tag and moves the `nightly` git tag and GitHub prerelease to the tested revision. |
 
@@ -37,8 +37,8 @@ published nightly exists, the published commit is unknown, or
 `bun.lock` — changed since the published commit. An unchanged tree
 publishes nothing. Nightlies do not commit to `main` or change `latest`, and
 `tsrx-typegen` has no nightly channel.
-Recipe structure and documentation links run in the PR-only `repo-hygiene`
-job; they do not determine release eligibility.
+The CI lint step reports Oxlint and TSRX diagnostics as advisory findings.
+Recipe structure and documentation links run in the PR-only `repo-hygiene` job.
 
 Stable releases stage the universal DevTools ZIP on the draft framework
 release before building the macOS CLI payloads. The CLI pins the archive

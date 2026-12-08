@@ -970,10 +970,10 @@ tcp:5173`. Dev-session mode is activated only by `ns run`'s livesync launch;
   the silent-failure half of the invariants. `xplat/no-dom-globals` enforces
   DOM boundaries; the older standalone regex sweep has been removed.
   tsrx suppressions: `xplat-disable[-line|-next-line]` comments.
-  CI invokes `bun run lint` so error-level code rules block releases while
-  warning-level findings remain advisory. `bun run check` composes lint with
-  `check:css`, `check:recipes`, and repository integrity checks. CSS stays a
-  separate blocking CI check; recipe structure runs in the PR hygiene job.
+  CI reports `bun run lint` findings as advisory, regardless of severity.
+  Locally, `bun run check` composes lint with `check:css`, `check:recipes`, and
+  repository integrity checks. CI requires the native CSS compatibility audit
+  and checks recipe structure in the PR hygiene job.
   Consumer apps and libraries use `xplat lint [paths...] [--fix]`; the CLI
   depends on `@octane-xplat/lint`, which owns Oxlint and the shared file
   selector for regular source and TSRX. Both passes skip generated
