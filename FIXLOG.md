@@ -6,6 +6,228 @@ in the [changelog](CHANGELOG.md).
 Earlier fixes remain in the original [combined changelog](CHANGELOG.md) and
 [tsrx-typegen changelog](packages/tsrx-typegen/CHANGELOG.md).
 
+## [Octane Xplat 0.22.0](https://github.com/octane-xplat/octane-xplat/releases/tag/v0.22.0) - 2026-12-08
+
+### Report the correct enabled state for macOS buttons
+
+On macOS, assistive technology could read an enabled Button as disabled. AppKit now reports the Button's current enabled state, including when a dialog enables or disables it as its input changes.
+
+[Button documentation](https://octane-xplat.goddardai.org/components#inputs)
+
+### Keep intermediate CSS font weights on macOS
+
+AppKit now accepts CSS weights from 1 to 1000 in shared classes and inherited text styles. For example, `450` selects a registered face at that weight when available.
+
+```css
+.saved-list-footer {
+  font-weight: 450;
+}
+```
+
+[Choose AppKit fonts](https://octane-xplat.goddardai.org/packages/package-macos-appkit#choose-fonts)
+
+### Report the correct expanded state for macOS disclosures
+
+An expanded disclosure built with Pressable could still report itself as collapsed. AppKit now reports its current expanded state.
+
+[Accessibility in AppKit](https://developer.apple.com/documentation/appkit/accessibility-for-appkit)
+
+### Keep capped images proportional on macOS
+
+An auto-sized image in a flex column now keeps its proportions with a percentage width cap up to 100% or a height cap in points. The caption below it follows the image's measured height.
+
+```tsx
+<Image
+  src={src}
+  contentFit="contain"
+  style={{ alignSelf: 'flex-start', width: 'auto', maxWidth: '100%', maxHeight: 224 }}
+/>
+```
+
+[AppKit Image documentation](https://octane-xplat.goddardai.org/components#image-loading-on-appkit)
+
+### Render keyboard shortcut labels on macOS
+
+A plain string inside `Kbd` now displays its shortcut label in AppKit. Previously, the keycap appeared empty. You can also pass a `Text` child to style the label.
+
+```tsx
+import { Kbd } from '@octane-xplat/ui'
+
+export function SearchShortcut() {
+  return <Kbd>⌘K</Kbd>
+}
+```
+
+[Text components](https://octane-xplat.goddardai.org/components#text)
+
+### See list markers in both macOS appearances
+
+Disc, circle, and decimal markers in `List` now use the standard text palette on macOS. Set `--color-text-primary` on a list or a containing theme to give its markers a custom color.
+
+[Build a content list](https://octane-xplat.goddardai.org/primitives#reusable-rows)
+
+### Keep letter spacing when editing titles on macOS
+
+AppKit now applies numeric letter spacing to plain headings and text inputs. A title can keep the same spacing when it becomes editable. Set the spacing to zero or remove it to restore the default.
+
+```tsx
+<Heading level={1} style={{ letterSpacing: -0.8 }}>Reading list</Heading>
+```
+
+[Match letter spacing on a heading and its editor](https://octane-xplat.goddardai.org/components#match-letter-spacing-on-a-heading-and-its-editor)
+
+### Fit AppKit popovers to wrapping scroll content
+
+On macOS, a [Popover](https://octane-xplat.goddardai.org/app/search-selection#anchor-appkit-custom-popovers) with a shrink-wrapped ScrollableArea now grows to fit its laid-out content up to the authored height limit. This removes extra scrolling when the content wraps and still fits in the panel.
+
+### Style progress bars on web and macOS
+
+`ProgressBar` on macOS now lets your stylesheet set the track and fill colors through the same descendant selectors as web. Each platform keeps its existing colors when you leave the bar unstyled.
+
+```css
+.import-progress .vx-progressbar-track {
+  background-color: #123456;
+}
+
+.import-progress .vx-progressbar-fill {
+  background-color: #654321;
+}
+```
+
+[Color a progress bar](https://octane-xplat.goddardai.org/content-display#color-a-progress-bar)
+
+### Scroll in both directions in a macOS ScrollableArea
+
+A macOS `ScrollableArea` with `axis="both"` could fail to mount. AppKit now measures the content in both directions and keeps the two offsets in the same native scroll view.
+
+```tsx
+import { ScrollableArea } from '@octane-xplat/ui'
+
+<ScrollableArea axis="both" width={320} height={240} label="Canvas">
+  <WideCanvas />
+</ScrollableArea>
+```
+
+See [scrollable content](https://octane-xplat.goddardai.org/primitives#move-a-scroll-viewport).
+
+### Apply light and dark theme preferences on macOS
+
+`setThemePreference('light')` and `setThemePreference('dark')` now update the AppKit appearance and the default theme colors, including while the app is inactive. Use `'system'` to return to the Mac's current appearance.
+
+```ts
+import { setThemePreference } from '@octane-xplat/ui'
+
+setThemePreference('light')
+```
+
+[App-wide macOS appearance](https://octane-xplat.goddardai.org/styling#app-wide-macos-appearance)
+
+### Use URL.parse and URL.canParse on macOS
+
+AppKit apps can now call `URL.parse()` and `URL.canParse()`. Both methods were previously missing and calls to them threw before the app could validate a link.
+
+```js
+const link = URL.parse('https://example.test/items/42')
+const acceptsRelativeLink = URL.canParse('42', 'https://example.test/items/')
+```
+
+[Shared link validation](https://octane-xplat.goddardai.org/known-limits#parse-links-in-shared-code)
+
+### Keep hue steady while dragging in the color grid
+
+Dragging in the color grid changes saturation and brightness while keeping the hue slider steady, even near gray or black.
+
+See [color controls](https://octane-xplat.goddardai.org/components#color-controls).
+
+### Restore standard macOS shortcuts in DevTools
+
+The DevTools app now has native File, Edit, and Window menus. Press Command+W to close the window, Command+M to minimize it, or Command+V to paste into a focused text field.
+
+[DevTools guide](https://octane-xplat.goddardai.org/package-devtools)
+
+### Release external DevTools when its launcher exits
+
+The DevTools host now shuts down when the tool that launched it exits, even if another process still holds the input pipe open. If a dev session already holds the app's lock, a new start reports the lock path and the last recorded owner's command and PID when available.
+
+[Host a DevTools backend](https://octane-xplat.goddardai.org/package-devtools#host-a-backend-from-another-development-tool)
+
+### Show single-edge borders on macOS
+
+AppKit now applies single-edge CSS shorthands such as `border-top: 0.5px solid #ebecec`. You can mix them with individual width, style, and color declarations in the same stylesheet. See [AppKit borders](https://octane-xplat.goddardai.org/styling#appkit-borders).
+
+### Fit macOS dialogs to their content
+
+A macOS Dialog now lays out its content at the panel width and grows to fit it up to `maxHeight`. Scrollable content starts at the top when the dialog opens.
+
+[Dialog documentation](https://octane-xplat.goddardai.org/components#overlays)
+
+### Size list items with percentage widths on macOS
+
+A `ListItem` directly inside a `List` now resolves a percentage `max-width` against the list's inner width on macOS. End-aligned rows stay inside the list and text wraps at the resulting width, including inside a vertical `ScrollableArea`.
+
+```css
+.message-row {
+  max-width: 94%;
+}
+```
+
+[Reusable rows](https://octane-xplat.goddardai.org/primitives#reusable-rows)
+
+### Size text and multiline inputs correctly on macOS
+
+Shared Text now uses explicit line height for plain and formatted text on macOS. Wrapped text grows or shrinks when its content changes at the same width. TextArea keeps its requested rows, includes padding when only the tokens stylesheet is loaded, and refits wrapped content when its width changes.
+
+[Text](https://octane-xplat.goddardai.org/components#text) · [Multiline inputs](https://octane-xplat.goddardai.org/components#inputs)
+
+### Apply rich text highlight classes on macOS
+
+`RichTextSpan` now applies text styles from CSS classes on macOS. Moving a highlight between spans updates the text in place, and inline styles still take precedence.
+
+[Rich text styling](https://octane-xplat.goddardai.org/components#text)
+
+### Align short scroll content at the top on macOS
+
+Content shorter than its `ScrollableArea` viewport now starts at the top on macOS. Previously, the empty space appeared above the content.
+
+[Scrolling components](https://octane-xplat.goddardai.org/components#scrolling)
+
+### Keep macOS startup logs readable
+
+`xplat dev macos` no longer dumps internal objects or JavaScript source on startup. App logs still appear, and script failures include the file path and exception.
+
+[macOS development guide](https://octane-xplat.goddardai.org/macos-native)
+
+### Position views with stylesheet insets on macOS
+
+An absolute `View` with `right: 6px` in its stylesheet now sits six points from the right edge of its containing view. Previously, AppKit could place the view against the left edge.
+
+```css
+.sidebar-controls {
+  position: absolute;
+  right: 6px;
+}
+```
+
+[Styling guide](https://octane-xplat.goddardai.org/styling)
+
+### Resolve CSS line-height multipliers on macOS
+
+AppKit now gives a 14-point label with CSS `line-height: 1.5` a 21-point line height. Use a CSS length such as `21px` or an inline number such as `style={{ lineHeight: 21 }}` to set a fixed height.
+
+[AppKit text styling](https://octane-xplat.goddardai.org/styling#set-the-line-height-on-macos)
+
+### Avoid an extra SSR environment in Vite Worker builds
+
+The framework patches now keep Vite's server-side rendering dependency rules on the SSR environment when it exists. Browser and Worker builds no longer get an extra SSR environment from Octane, so Bamboo CSS can finish pruning without waiting for it.
+
+[Apply framework patches](https://octane-xplat.goddardai.org/package-cli#framework-patches)
+
+### Keep Tab navigation working when a tooltip closes
+
+On the web, Tab and Shift+Tab move focus to the next or previous control when a tooltip is visible. Closing the tooltip leaves focus where the keyboard moved it.
+
+See [overlay components](https://octane-xplat.goddardai.org/components#overlays).
+
 ## [tsrx-typegen 0.7.1](https://github.com/octane-xplat/octane-xplat/releases/tag/tsrx-typegen-v0.7.1) - 2026-12-08
 
 ### Generate types when older TSRX declarations are present
