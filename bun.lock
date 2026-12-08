@@ -61,6 +61,7 @@
         "@octane-xplat/pager": "workspace:*",
         "@octane-xplat/richtext": "workspace:*",
         "@octane-xplat/rolling-text": "workspace:*",
+        "@octane-xplat/scrollbars": "workspace:*",
         "@octane-xplat/table": "workspace:*",
         "@octane-xplat/tiptap": "workspace:*",
         "@octane-xplat/ui": "workspace:*",
@@ -2468,6 +2469,24 @@
         "@nativescript/core",
       ],
     },
+    "packages/scrollbars": {
+      "name": "@octane-xplat/scrollbars",
+      "version": "0.21.0",
+      "dependencies": {
+        "@octane-xplat/jsx": "workspace:*",
+      },
+      "devDependencies": {
+        "@octane-xplat/ui": "workspace:*",
+        "@tsrx/content-mapper": "catalog:",
+        "octane": "catalog:",
+        "tsrx-typegen": "workspace:*",
+        "typescript": "catalog:",
+      },
+      "peerDependencies": {
+        "@octane-xplat/ui": ">=0.21.0 <1",
+        "octane": ">=0.21.0 <1",
+      },
+    },
     "packages/secure-storage": {
       "name": "@octane-xplat/secure-storage",
       "version": "0.21.0",
@@ -4717,6 +4736,8 @@
     "@octane-xplat/routing-eval": ["@octane-xplat/routing-eval@workspace:tools/routing-eval"],
 
     "@octane-xplat/screen-orientation": ["@octane-xplat/screen-orientation@workspace:packages/screen-orientation"],
+
+    "@octane-xplat/scrollbars": ["@octane-xplat/scrollbars@workspace:packages/scrollbars"],
 
     "@octane-xplat/secure-storage": ["@octane-xplat/secure-storage@workspace:packages/secure-storage"],
 

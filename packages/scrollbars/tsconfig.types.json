@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "customConditions": ["web"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "@octane-xplat/jsx/dom",
+    "rootDir": "src",
+    "outDir": "types/generated"
+  },
+  "include": ["src/**/*"]
+}

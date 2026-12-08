@@ -32,6 +32,7 @@
     "@octane-xplat/pager": "workspace:*",
     "@octane-xplat/richtext": "workspace:*",
     "@octane-xplat/rolling-text": "workspace:*",
+    "@octane-xplat/scrollbars": "workspace:*",
     "@octane-xplat/table": "workspace:*",
     "@octane-xplat/tiptap": "workspace:*",
     "@octane-xplat/ui": "workspace:*",

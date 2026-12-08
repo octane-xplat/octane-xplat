@@ -1,0 +1,93 @@
+.xplat-scrollbar-content {
+  min-inline-size: 100%;
+}
+
+.xplat-scrollbar-content:is([data-axis="inline"], [data-axis="both"]) {
+  inline-size: max-content;
+}
+
+[data-xplat-scrollbars-active] {
+  scrollbar-width: none !important;
+}
+
+[data-xplat-scrollbars-active]::-webkit-scrollbar {
+  display: none;
+}
+
+.xplat-scrollbar-anchor {
+  position: sticky;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  block-size: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.xplat-scrollbar-track {
+  position: absolute;
+  touch-action: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms ease-out;
+}
+
+.xplat-scrollbar-track[data-visible] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.xplat-scrollbar-track[hidden] {
+  display: none;
+}
+
+.xplat-scrollbar-track[data-axis="block"] {
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 16px;
+  block-size: var(--xplat-block-track);
+}
+
+.xplat-scrollbar-track[data-axis="inline"] {
+  inset-block-start: calc(var(--xplat-viewport-height) - 16px);
+  inset-inline-start: 0;
+  block-size: 16px;
+  inline-size: var(--xplat-inline-track);
+}
+
+.xplat-scrollbar-thumb {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  border-radius: 99px;
+  background: var(--color-neutral, #777);
+}
+
+[data-axis="block"] > .xplat-scrollbar-thumb {
+  margin-inline-start: 5px;
+  inline-size: 6px;
+}
+
+[data-axis="inline"] > .xplat-scrollbar-thumb {
+  margin-block-start: 5px;
+  block-size: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xplat-scrollbar-track {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-xplat-scrollbars-active] {
+    scrollbar-width: auto !important;
+  }
+
+  [data-xplat-scrollbars-active]::-webkit-scrollbar {
+    display: revert;
+  }
+
+  .xplat-scrollbar-anchor {
+    display: none;
+  }
+}

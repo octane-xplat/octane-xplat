@@ -1870,6 +1870,24 @@ export function LongNotes() {
 }
 ```
 
+### Add custom scrollbars on web
+
+Use `@octane-xplat/scrollbars` when a web panel needs a custom track and thumb. The scrollbar appears during interaction and hides when idle. Give the viewport a height so longer content can overflow.
+
+```tsx
+import { ScrollArea } from '@octane-xplat/scrollbars'
+
+export function Activity({ entries }: { entries: string[] }) {
+  return (
+    <ScrollArea height={240} label="Activity history">
+      {entries.map((entry) => <p>{entry}</p>)}
+    </ScrollArea>
+  )
+}
+```
+
+The [package guide](https://github.com/octane-xplat/octane-xplat/tree/main/packages/scrollbars) shows how to attach the same control to a virtual list or an editor viewport.
+
 ## Pause iOS user scrolling during an ancestor drag
 
 This iOS-only API requires Mason core's native `MasonUIView.userScrollEnabled`
