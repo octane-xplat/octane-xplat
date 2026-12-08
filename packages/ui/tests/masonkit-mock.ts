@@ -98,5 +98,11 @@ export class Scroll extends View {}
 export class Text extends View {}
 
 export const Style = { fromView: styleForView }
+export function setSmoothCorners(view: object, options: unknown) {
+  const style = styleForView(view)
+  if (style) {
+    style.smoothCorners = options
+  }
+}
 export function registerElement() {}
 export function registerAlongsideCore() {}

@@ -22,6 +22,7 @@ export function createNativeGestureDriver(container: ObjectHostContainer) {
     roots.set(host, container)
     return Object.assign(host, {
       nativeViewProtected: host,
+      _view: host,
       isLoaded: true,
       on() {},
       off() {},

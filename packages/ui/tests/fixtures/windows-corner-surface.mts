@@ -8,11 +8,13 @@ export function compileWindowsCornerSurface(
     'utf8',
   )
 
+  const host = readFileSync(
+    new URL('../../src/components/layout/smooth-corners/host.tsrx', import.meta.url),
+    'utf8',
+  )
+
   return compile('corner-surface', source, {
-    '@octane-xplat/smooth-corners/host': new URL(
-      '../../../smooth-corners/src/host.ts',
-      import.meta.url,
-    ).href,
+    '../../components/layout/smooth-corners/host.tsrx': compile('corner-host', host, {}),
     '../accessibility/ref-list': new URL('../../src/internal/accessibility/ref-list.ts', import.meta.url)
       .href,
   })

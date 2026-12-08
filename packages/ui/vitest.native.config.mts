@@ -73,6 +73,10 @@ export default defineConfig({
     conditions: appkit ? ['macos', 'native'] : ['native'],
     alias: [
       { find: /^octane$/, replacement: 'octane/universal/native' },
+      {
+        find: /^@octane-xplat\/nativescript-mason-core$/,
+        replacement: new URL('./tests/masonkit-mock.ts', import.meta.url).pathname,
+      },
       // Vitest's SSR resolver otherwise redirects the authored client hook
       // module to signals/server, despite client universal compilation.
       {
