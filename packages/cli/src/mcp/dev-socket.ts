@@ -191,11 +191,14 @@ export function nativeDevSocketPlugin({
             return next()
           }
 
-          const origin = `${server.config.server.https ? 'https' : 'http'}://${req.headers.host}`
+          const { host, origin } = req.headers
+          // A local proxy can terminate TLS before Vite. Preserve the browser's
+          // origin and let the hub verify its exact scheme and authority against the grant.
           if (
             req.url !== inlinePath ||
             req.method !== 'POST' ||
-            req.headers.origin !== origin ||
+            !host ||
+            (origin !== `http://${host}` && origin !== `https://${host}`) ||
             req.headers['x-xplat-dev-token'] !== bridge.token
           ) {
             res.statusCode = 403
