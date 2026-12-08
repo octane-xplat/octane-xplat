@@ -37,7 +37,7 @@ function ScrollDocument() @{
         flexDirection: 'column',
         padding: '8px 0',
         fontSize: 12,
-        lineHeight: 18,
+        lineHeight: '18px',
       }}
     >
       <Text type="inherit">Some charges are pending. Some charges may be unavailable.</Text>
