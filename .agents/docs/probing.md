@@ -20,6 +20,15 @@ Android cases that declare Canvas use the plugin from the installed probe host.
 This lets NativeScript generate the Canvas and font-manager Java bindings when
 it builds the APK. The downloaded case bundle uses that same Canvas module.
 
+Use `examples/probes/scrollable-area-two-axis.tsrx` to verify that a
+`ScrollableArea` can report and seek both logical axes in the same viewport.
+The case reads live offsets and extents through the public handle. It checks
+programmatic scrolling.
+
+```sh
+bun run probe run examples/probes/scrollable-area-two-axis.tsrx --target macos
+```
+
 The MetalFx probe checks the mobile WebGL framebuffer numerically. On the
 Android 35 emulator, Canvas 3.0.17 returned a clear edge after presentation
 with `preserveDrawingBuffer: true`. Redrawing with the scene's current shader
