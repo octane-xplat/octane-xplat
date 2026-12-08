@@ -20,6 +20,7 @@
 		"../src/panel/Actions.tsrx",
 		"../src/panel/App.tsrx",
 		"../src/panel/DevtoolsSwitch.tsrx",
+		"../src/panel/FloatingHeader.web.tsrx",
 		"../src/panel/ProjectBar.tsrx",
 		"../src/panel/icons.ts",
 		"../src/panel/index.ts",

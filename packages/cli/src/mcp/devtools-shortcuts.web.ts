@@ -6,6 +6,7 @@ export function installDevtoolsShortcuts(
     version: number,
     handlers: { state: (state: string) => void; message: () => void },
   ) => { send: (to: 'panels', data: unknown) => boolean; dispose: () => void },
+  presentManagedDev?: () => void,
 ) {
   const host = location.hostname
 
@@ -155,7 +156,11 @@ export function installDevtoolsShortcuts(
       event.stopImmediatePropagation()
       if (tab) {
         disarm()
-        channel.send('panels', { tab })
+        if (tab === 'managed-dev' && presentManagedDev) {
+          presentManagedDev()
+        } else {
+          channel.send('panels', { tab })
+        }
       } else {
         armed = !armed
         updatePicker()

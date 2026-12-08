@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { createInlineDevtools } from './devtools-inline.web.ts'
 import { installDevtoolsShortcuts } from './devtools-shortcuts.web.ts'
 import { createDevStackResolver } from './dev-stack.ts'
 import { installDevInspector } from '../dev-inspector.web.ts'
@@ -91,10 +92,13 @@ export function nativeDevSocketPlugin({
   }
 
   let projectRoot = process.cwd()
+  let inline = false
   let pending = 0
   let blocked = false
   let windowAt = 0
   let batches = 0
+  const inlinePath = '/__xplat_dev__/inline'
+  const hubOrigin = endpoint.origin.replace(/^ws/, 'http')
   const logs = '/__xplat_dev__/logs'
   const stacks = '/__xplat_dev__/stacks'
   const relayPath = '/__xplat_dev__/app' + endpoint.search
@@ -110,6 +114,10 @@ export function nativeDevSocketPlugin({
   return {
     configResolved(config: ResolvedConfig) {
       projectRoot = config.root
+      inline =
+        browserShortcuts &&
+        config.command === 'serve' &&
+        process.env.XPLAT_DEVTOOLS_INLINE === 'managed-dev'
       if (deviceRelay) {
         // A project catch-all must not intercept the reserved app channel.
         const others = Object.entries(config.server.proxy ?? {}).filter(
@@ -142,6 +150,12 @@ export function nativeDevSocketPlugin({
           return ''
         }
       }
+      if (inline) {
+        return `import { registerDevChannel } from ${JSON.stringify(entry)};
+          const inline = (${createInlineDevtools.toString()})(${JSON.stringify(inlinePath)}, ${JSON.stringify(hubOrigin)}, ${JSON.stringify(bridge.token)});
+          const dispose = (${installDevtoolsShortcuts.toString()})(registerDevChannel, inline.present);
+          import.meta.hot?.dispose(() => { dispose?.(); inline.dispose(); });`
+      }
       return `import { registerDevChannel } from ${JSON.stringify(entry)}; const dispose = (${installDevtoolsShortcuts.toString()})(registerDevChannel); if (dispose) import.meta.hot?.dispose(dispose);`
     },
     transformIndexHtml() {
@@ -170,6 +184,47 @@ export function nativeDevSocketPlugin({
       })
 
       server.httpServer?.once('close', () => logsBackend?.close())
+
+      if (inline) {
+        server.middlewares.use(async (req, res, next) => {
+          if (req.url?.split('?')[0] !== inlinePath) {
+            return next()
+          }
+
+          const origin = `${server.config.server.https ? 'https' : 'http'}://${req.headers.host}`
+          if (
+            req.url !== inlinePath ||
+            req.method !== 'POST' ||
+            req.headers.origin !== origin ||
+            req.headers['x-xplat-dev-token'] !== bridge.token
+          ) {
+            res.statusCode = 403
+            res.end()
+            return
+          }
+
+          try {
+            const response = await fetch(hubOrigin + '/devtools/inline', {
+              method: 'POST',
+              headers: {
+                origin,
+                authorization: 'Bearer ' + bridge.token,
+                'x-octane-dev-instance': bridge.instanceId,
+                'x-xplat-dev-target': bridge.targetId,
+              },
+              redirect: 'error',
+              signal: AbortSignal.timeout(305_000),
+            })
+            res.statusCode = response.status
+            res.setHeader('cache-control', 'no-store')
+            res.setHeader('content-type', 'application/json')
+            res.end(response.ok ? await response.text() : undefined)
+          } catch {
+            res.statusCode = 502
+            res.end()
+          }
+        })
+      }
 
       server.middlewares.use(async (req, res, next) => {
         if (![logs, stacks].includes(req.url?.split('?')[0] ?? '')) {

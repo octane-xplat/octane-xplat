@@ -8,6 +8,7 @@
 		"preview": "vite preview --config vite.verification.config.ts",
 		"test": "vitest run",
 		"test:query-cache-runtime": "node scripts/query-cache-runtime.ts",
+		"smoke:inline-devtools": "node scripts/inline-devtools.mjs",
 		"smoke:routing": "node scripts/routing-contract.mts",
 		"smoke:routing-auth": "node scripts/routing-auth.mts",
 		"smoke:routing-watch": "node scripts/routing-watch.mts",

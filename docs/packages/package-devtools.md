@@ -56,7 +56,8 @@ using its shortcuts.
 On macOS, the shortcut opens the project's DevTools window or brings it
 forward. Automatic opening uses the same project toolchain as
 `xplat devtools --build-panels`. On other hosts, an open DevTools browser
-panel can receive the selection.
+panel can receive the selection. A development tool that manages the Vite
+process can [open Managed Dev in the current browser tab](#open-managed-dev-inside-a-managed-web-app).
 
 ## Inspect a project and run actions
 
@@ -163,6 +164,43 @@ Only one hub can own discovery for an app directory. If a new start reports
 that a dev server is already running or starting, check the reported command
 and PID against the process holding the indicated lock. Stop that session
 through the tool that launched it, then retry.
+
+### Open Managed Dev inside a managed web app
+
+When your tool starts Vite for a local web app that contributes a
+**Managed Dev** tab, set `XPLAT_DEVTOOLS_INLINE=managed-dev` on the Vite child.
+Press **Alt+Shift+K** (**Option+Shift+K** on macOS) in the browser to open
+the panel inside the current tab. The first open builds the project's panels
+with its installed Vite toolchain. Restart the development session to pick up
+changes to installed panels.
+
+The same host-backend process must authorize the browser's loopback origin
+in `XPLAT_EXTERNAL_DEV_APP_ORIGINS` and write the app grant to a private
+absolute path you give it through `XPLAT_EXTERNAL_DEV_GRANT_FILE`.
+Read that grant into `XPLAT_DEV_APP_BRIDGE` when starting Vite.
+
+```js
+import { readFile } from 'node:fs/promises'
+import { spawn } from 'node:child_process'
+
+// Call this in the app directory after the host publishes its grant file.
+async function startManagedVite(grantFile) {
+  return spawn(process.execPath, [
+    './node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '5173', '--strictPort',
+  ], {
+    env: {
+      ...process.env,
+      XPLAT_DEV_APP_BRIDGE: await readFile(grantFile, 'utf8'),
+      XPLAT_DEVTOOLS_INLINE: 'managed-dev',
+    },
+    stdio: 'inherit',
+  })
+}
+```
+
+Here `grantFile` is the private path used by the host, and the authorized
+browser origin is `http://127.0.0.1:5173`. Other DevTools shortcuts keep
+their usual behavior. The setting applies only to the development server.
 
 ## Add a panel plugin
 

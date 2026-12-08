@@ -1,50 +1,16 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
 import { createIsolet } from '@alloc/isolet'
 import { App } from '@octane-xplat/devtools/panel'
-import { applyThemeClasses, IconButton } from '@octane-xplat/ui'
-import { createRoot, useState } from 'octane'
+import { applyThemeClasses } from '@octane-xplat/ui'
+import { createRoot } from 'octane'
 import { installDevtoolsShortcuts } from '../../../packages/cli/src/mcp/devtools-shortcuts.web'
+import { FloatingHeader } from '../../../packages/devtools/src/panel/FloatingHeader.web.tsrx'
 import floating from './floating.css?inline'
+import floatingHeader from '../../../packages/devtools/src/panel/floating-header.css?inline'
 import { shadowStyles } from './floating-styles'
 import plugins from 'virtual:octane-devtools-panels'
 import { createPreviewHub, previewRecord } from './hub'
 import { previewElement } from './tweaks'
-
-function FloatingHeader(props: {
-  onMove: (edge: 'left' | 'right') => void
-  onClose: () => void
-}) @{
-  const [edge, setEdge] = useState<'left' | 'right'>('right')
-  const destination = edge === 'right' ? 'left' : 'right'
-  const moveLabel = `Move panel to ${destination} edge`
-
-  <header class="floating-title">
-    <strong>DevTools</strong>
-    <div class="floating-controls">
-      <IconButton
-        className="floating-control"
-        icon={destination === 'left' ? 'xplat-chevron-left' : 'xplat-chevron-right'}
-        label={moveLabel}
-        tooltip={moveLabel}
-        size="sm"
-        variant="ghost"
-        onPress={() => {
-          props.onMove(destination)
-          setEdge(destination)
-        }}
-      />
-      <IconButton
-        className="floating-control floating-close"
-        icon="xplat-close"
-        label="Close panel"
-        tooltip="Close panel"
-        size="sm"
-        variant="ghost"
-        onPress={props.onClose}
-      />
-    </div>
-  </header>
-}
 
 export function preloadFloatingDevtools() {
   const hub = createPreviewHub()
@@ -54,7 +20,7 @@ export function preloadFloatingDevtools() {
 
   const isolate = createIsolet({
     name: 'xplat-devtools-preview',
-    css: [...shadowStyles, floating].join('\n').replace(/:root\b/g, ':host'),
+    css: [...shadowStyles, floating, floatingHeader].join('\n').replace(/:root\b/g, ':host'),
     hostStyles: {
       position: 'fixed',
       display: 'none',

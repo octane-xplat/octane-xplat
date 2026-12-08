@@ -6,6 +6,22 @@ import { devtoolsPanels } from './panels.ts'
 
 const packageRoot = fileURLToPath(new URL('../../', import.meta.url))
 
+async function loadWebTool(project: string, name: string) {
+  const require = createRequire(join(project, 'package.json'))
+  let entry: string
+  try {
+    entry = require.resolve(name)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'MODULE_NOT_FOUND') {
+      throw error
+    }
+    // Bun's isolated linker may only expose the tool through octane-xplat.
+    const umbrella = createRequire(require.resolve('octane-xplat/package.json'))
+    entry = umbrella.resolve(name)
+  }
+  return import(pathToFileURL(entry).href)
+}
+
 /** The toolchain comes from the selected app. The bundled shell and its TS
  *  configuration come from this installed DevTools package. */
 export async function devtoolsWebConfig(
@@ -13,12 +29,11 @@ export async function devtoolsWebConfig(
   outDir: string,
   mode: string,
   project: string | null = null,
+  inline = false,
 ): Promise<InlineConfig> {
-  const require = createRequire(join(toolsRoot, 'package.json'))
-  const load = (name: string) => import(pathToFileURL(require.resolve(name)).href)
   const [{ octane }, { css, boundary, nodeEnvDefine }] = await Promise.all([
-    load('@octanejs/vite-plugin'),
-    load('@octane-xplat/cli/vite'),
+    loadWebTool(toolsRoot, '@octanejs/vite-plugin'),
+    loadWebTool(toolsRoot, '@octane-xplat/cli/vite'),
   ])
 
   const root = join(packageRoot, 'src', 'panel')
@@ -31,6 +46,7 @@ export async function devtoolsWebConfig(
     define: {
       ...nodeEnvDefine(mode),
       __XPLAT_DEVTOOLS_PROJECT__: JSON.stringify(project),
+      __XPLAT_DEVTOOLS_INLINE__: JSON.stringify(inline),
     },
     base: './',
     build: {
@@ -58,11 +74,10 @@ export async function devtoolsWebConfig(
   }
 }
 
-export async function buildDevtoolsWeb(project: string, outDir: string) {
-  const require = createRequire(join(project, 'package.json'))
-  const { build } = await import(pathToFileURL(require.resolve('vite')).href)
+export async function buildDevtoolsWeb(project: string, outDir: string, inline = false) {
+  const { build } = await loadWebTool(project, 'vite')
   await build({
-    ...(await devtoolsWebConfig(project, outDir, 'production', project)),
+    ...(await devtoolsWebConfig(project, outDir, 'production', project, inline)),
     configFile: false,
   })
 }

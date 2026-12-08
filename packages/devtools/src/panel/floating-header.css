@@ -1,0 +1,31 @@
+.floating-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--dt-color-border);
+}
+
+.floating-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.floating-control.vx-button {
+  border-radius: 50%;
+  background-color: transparent;
+  background-image: none;
+}
+
+@media (hover: hover) {
+  .floating-control.vx-button:hover {
+    background-color: var(--dt-color-surface-hover);
+  }
+}
+
+.dt-inline-shell {
+  box-sizing: border-box;
+  border: 1px solid var(--dt-color-border);
+  border-radius: 8px;
+  overflow: hidden;
+}

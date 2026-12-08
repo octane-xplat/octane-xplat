@@ -78,6 +78,8 @@ type devServer struct {
 	// Protected by apps.mu.
 	pendingShortcut   devtoolsPresentation
 	launchingDevtools bool
+
+	inlineWeb devtoolsInlineWeb
 }
 
 // Starting this service is an explicit foreground-dev operation. No client
@@ -151,6 +153,14 @@ func (server *devServer) request(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.Path == "/backend" {
 		server.backendSocket(w, r)
+		return
+	}
+	if r.URL.Path == devtoolsInlineRequest {
+		server.issueDevtoolsInline(w, r)
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, devtoolsInlineMount) {
+		server.serveDevtoolsInline(w, r)
 		return
 	}
 	if r.URL.Path == "/devtools" {

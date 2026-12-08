@@ -6,13 +6,68 @@ import { createRoot, useEffect, useState } from 'octane'
 import { applyThemeClasses, IconButton } from '@octane-xplat/ui'
 import { ProjectBar } from './ProjectBar.tsrx'
 import { App } from './App.tsrx'
+import { FloatingHeader } from './FloatingHeader.web.tsrx'
+import './floating-header.css'
 import type { ListedDevtoolsServer } from '../record.ts'
 import plugins from 'virtual:octane-devtools-panels'
 
 declare const __XPLAT_DEVTOOLS_PROJECT__: string | null
+declare const __XPLAT_DEVTOOLS_INLINE__: boolean
+
+function EmbeddedHeader() {
+  const parentOrigin = document.referrer && new URL(document.referrer).origin
+
+  function close() {
+    if (parentOrigin) {
+      window.parent.postMessage('xplat-devtools:close', parentOrigin)
+    }
+  }
+
+  useEffect(() => {
+    document.querySelector<HTMLElement>('.floating-close')?.focus()
+
+    function reopen(event: KeyboardEvent) {
+      if (
+        parentOrigin &&
+        event.code === 'KeyK' &&
+        event.altKey &&
+        event.shiftKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.repeat &&
+        !event.isComposing
+      ) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        window.parent.postMessage('xplat-devtools:managed-dev', parentOrigin)
+      }
+    }
+
+    window.addEventListener('keydown', reopen, true)
+    return () => window.removeEventListener('keydown', reopen, true)
+  }, [])
+
+  return (
+    <FloatingHeader
+      initialEdge={location.hash === '#left' ? 'left' : 'right'}
+      onClose={close}
+      onMove={(edge) => {
+        if (parentOrigin) {
+          window.parent.postMessage('xplat-devtools:move-' + edge, parentOrigin)
+        }
+      }}
+    />
+  )
+}
 
 async function fetchServers(): Promise<ListedDevtoolsServer[]> {
   try {
+    if (__XPLAT_DEVTOOLS_INLINE__) {
+      const response = await fetch('./record')
+
+      return response.ok ? [await response.json()] : []
+    }
+
     const body = (await (await fetch('/devtools/servers')).json()) as {
       servers?: ListedDevtoolsServer[]
     }
@@ -45,7 +100,10 @@ function Picker() {
   }, [])
 
   return (
-    <div className="dt-shell">
+    <div className={__XPLAT_DEVTOOLS_INLINE__ ? 'dt-shell dt-inline-shell' : 'dt-shell'}>
+      @if (__XPLAT_DEVTOOLS_INLINE__) {
+        <EmbeddedHeader />
+      }
       {!__XPLAT_DEVTOOLS_PROJECT__ && (
         <header className="dt-header">
           <span className="dt-brand">devtools</span>
@@ -83,6 +141,7 @@ function Picker() {
           key={record.key}
           record={record}
           plugins={plugins}
+          initialTab={__XPLAT_DEVTOOLS_INLINE__ ? 'managed-dev' : undefined}
           onReconnect={refresh}
           projectBar={__XPLAT_DEVTOOLS_PROJECT__ ? { path: __XPLAT_DEVTOOLS_PROJECT__ } : undefined}
         />

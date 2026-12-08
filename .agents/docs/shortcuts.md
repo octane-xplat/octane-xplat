@@ -34,6 +34,14 @@ Actions and Managed Dev tabs.
 The hub supplies the source session and retains the latest request while a
 project-built macOS window starts. The desktop advertises its available tabs
 so the hub can reuse an existing window that can show the requested panel.
+In a managed web Vite child, `XPLAT_DEVTOOLS_INLINE=managed-dev` handles
+Option+Shift+K locally. Vite uses the existing app grant and exact registered
+loopback origin to request a project panel from the hub. The hub compiles and
+caches the panel for its lifetime and serves it in a frame restricted to
+authorized Vite origins. The frame fetches only its own hub's panel record.
+Actions and element picking still use the native presentation channel. Run
+`bun run turbo run smoke:inline-devtools --filter=@octane-xplat/web` for the
+nonvisual browser check.
 See [Open DevTools from the app](../../docs/packages/package-devtools.md#open-devtools-from-the-app).
 
 ## Desktop host constraints

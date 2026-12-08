@@ -74,7 +74,7 @@ export async function devtoolsWebOperation(request: Record<string, unknown>) {
   }
 
   const { buildDevtoolsWeb } = await import(pathToFileURL(devtoolsEntry(project, 'web-build')).href)
-  await buildDevtoolsWeb(project, outDir)
+  await buildDevtoolsWeb(project, outDir, request.inline === true)
   return { version: 1 }
 }
 

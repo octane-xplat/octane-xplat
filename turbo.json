@@ -89,6 +89,7 @@
 		"build:go-onnx": { "cache": false, "passThroughEnv": ["CI", "GOOS", "GOARCH", "CC", "CXX", "XPLAT_GO_VERSION"] },
 		"snapshot:go": { "cache": false, "dependsOn": ["@octane-xplat/lint#build", "@octane-xplat/build#build", "@octane-xplat/lib#build", "@octane-xplat/workshop#build"] },
 		"snapshot:go-routes": { "cache": false, "dependsOn": ["@octane-xplat/lint#build", "@octane-xplat/build#build", "@octane-xplat/lib#build", "@octane-xplat/workshop#build"] },
+		"smoke:inline-devtools": { "cache": false, "dependsOn": ["@octane-xplat/cli#build:go", "@octane-xplat/cli#build", "@octane-xplat/devtools#build"] },
 		"test:go-unit": { "cache": false, "dependsOn": ["build:go"] },
 		"test:go-dev-server-race": { "cache": false },
 		"test:go-dev-server": { "cache": false, "passThroughEnv": ["XPLAT_GO_BROWSER_LOGS"], "dependsOn": ["build:go", "@octane-xplat/build#build", "@octane-xplat/lib#build", "@octane-xplat/macos-build#build"] },

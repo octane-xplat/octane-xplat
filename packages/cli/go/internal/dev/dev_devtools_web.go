@@ -38,6 +38,22 @@ func BuildDevtoolsWeb(ctx context.Context, app string) (string, error) {
 		return "", err
 	}
 	defer root.Close()
+	id, err := buildDevtoolsWeb(ctx, root, directory, record, false, func(ctx context.Context) error {
+		if current, err := readDevServerRecord(root, record.AppRoot); err != nil || current != record {
+			return devServerUnavailable("The selected DevTools hub stopped or changed during compilation.")
+		}
+		if _, unavailable := client.call(ctx, "server.ping", nil); unavailable != nil {
+			return unavailable
+		}
+		return nil
+	})
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSuffix(record.Endpoint, "/rpc") + devtoolsProjectMount + id + "/", nil
+}
+
+func buildDevtoolsWeb(ctx context.Context, root *os.Root, directory string, record devServerRecord, inline bool, verify func(context.Context) error) (string, error) {
 	web := devtoolsWebDirectory(record.InstanceID)
 	id := osfs.Identity()
 	staging := filepath.Join(web, "staging-"+id)
@@ -53,7 +69,7 @@ func BuildDevtoolsWeb(ctx context.Context, app string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 	if _, err := project.RunWorkerEntry(ctx, record.AppRoot, worker, "devtools-web", map[string]any{
-		"outDir": filepath.Join(directory, staging),
+		"outDir": filepath.Join(directory, staging), "inline": inline,
 	}, os.Stderr, os.Stderr); err != nil {
 		return "", err
 	}
@@ -61,16 +77,17 @@ func BuildDevtoolsWeb(ctx context.Context, app string) (string, error) {
 	if err != nil || !index.Mode().IsRegular() || index.Size() == 0 || index.Size() > devtoolsAssetLimit {
 		return "", errors.New("DevTools browser build did not produce a usable index.html")
 	}
-	if current, err := readDevServerRecord(root, record.AppRoot); err != nil || current != record {
-		return "", devServerUnavailable("The selected DevTools hub stopped or changed during compilation.")
-	}
-	if _, unavailable := client.call(ctx, "server.ping", nil); unavailable != nil {
-		return "", unavailable
-	}
-	if err := root.Rename(staging, filepath.Join(web, id)); err != nil {
+	if err := verify(ctx); err != nil {
 		return "", err
 	}
-	return strings.TrimSuffix(record.Endpoint, "/rpc") + devtoolsProjectMount + id + "/", nil
+	published := id
+	if inline {
+		published = "inline-" + id
+	}
+	if err := root.Rename(staging, filepath.Join(web, published)); err != nil {
+		return "", err
+	}
+	return id, nil
 }
 
 func (server *devServer) devtoolsProjectFile(w http.ResponseWriter, r *http.Request) {
