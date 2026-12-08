@@ -1,4 +1,5 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
+// @vitest-environment jsdom
 import { act, createRoot } from 'octane'
 import { expect, test, vi } from 'vitest'
 import { Canvas2D } from './Canvas2D.web.tsrx'
