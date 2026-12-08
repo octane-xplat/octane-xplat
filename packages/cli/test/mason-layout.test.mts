@@ -10,10 +10,10 @@ const driver = stripTypeScriptTypes(
   readFileSync(new URL('../../nativescript-octane/src/driver.ts', import.meta.url), 'utf8'),
 )
 
-const helpers = driver.slice(
-  driver.indexOf('const MASON_CONTAINER_TAGS'),
-  driver.indexOf('/** Recompute a text host'),
-)
+// The VM runs this excerpt as a script, so turn exported helpers into local functions.
+const helpers = driver
+  .slice(driver.indexOf('const MASON_CONTAINER_TAGS'), driver.indexOf('/** Recompute a text host'))
+  .replace(/^export (?=function )/gm, '')
 
 const inline = driver.slice(
   driver.indexOf('function refreshCss'),
