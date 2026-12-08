@@ -7,3 +7,9 @@ export interface ActionKeyboardProps {
   onEscape: () => void
   children?: Renderable
 }
+
+export interface FloatingHeaderProps {
+  initialEdge?: 'left' | 'right'
+  onMove: (edge: 'left' | 'right') => void
+  onClose: () => void
+}

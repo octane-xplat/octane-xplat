@@ -1,12 +1,9 @@
 /** @jsxImportSource @octane-xplat/jsx/dom */
 import { IconButton } from '@octane-xplat/ui'
 import { useState } from 'octane'
+import type { FloatingHeaderProps } from './props'
 
-export function FloatingHeader(props: {
-  initialEdge?: 'left' | 'right'
-  onMove: (edge: 'left' | 'right') => void
-  onClose: () => void
-}) @{
+export function FloatingHeader(props: FloatingHeaderProps) @{
   const [edge, setEdge] = useState<'left' | 'right'>(props.initialEdge ?? 'right')
   const destination = edge === 'right' ? 'left' : 'right'
   const moveLabel = `Move panel to ${destination} edge`

@@ -48,7 +48,9 @@ function start(command, args, env) {
 async function ready(child, check) {
   for (let n = 0; n < 300; n++) {
     assert.equal(child.exitCode, null, 'development child exited early')
-    if (await check()) return
+    if (await check()) {
+      return
+    }
     await delay(100)
   }
   assert.fail('development child did not become ready')
@@ -184,7 +186,9 @@ export default defineConfig({
   const desktopReady = once(desktop, 'message')
   desktop.addEventListener('message', ({ data }) => {
     const frame = JSON.parse(data)
-    if (frame.channel === 'xplat-devtools-shortcut') shortcuts.push(frame.data.tab)
+    if (frame.channel === 'xplat-devtools-shortcut') {
+      shortcuts.push(frame.data.tab)
+    }
   })
   assert.equal(JSON.parse((await desktopReady)[0].data).type, 'ready')
 
@@ -314,7 +318,9 @@ export default defineConfig({
   assert.equal((await once(build, 'close'))[0], 0, 'production app build failed')
   const dist = join(project, 'dist')
   for (const file of readdirSync(dist, { recursive: true, withFileTypes: true })) {
-    if (!file.isFile()) continue
+    if (!file.isFile()) {
+      continue
+    }
     const content = readFileSync(join(file.parentPath, file.name), 'utf8')
     assert.ok(!content.includes('xplat-devtools-shortcuts'))
     assert.ok(!content.includes('/__xplat_dev__/inline'))
@@ -331,7 +337,9 @@ export default defineConfig({
     if (child.exitCode === null && child.signalCode === null) {
       const closed = once(child, 'close')
       child.stdin.end()
-      if (child !== host) child.kill()
+      if (child !== host) {
+        child.kill()
+      }
       await closed
     }
   }
