@@ -7,7 +7,9 @@ const NON_NEGATIVE =
 
 export function stepStyleValue(property: string, value: string, event: EditorKeyEvent) {
   const match = DIMENSION.exec(value.trim())
-  if (!match) return
+  if (!match) {
+    return
+  }
   const [, number, unit = ''] = match
   const alt = event.altKey
   const shift = event.shiftKey
@@ -36,7 +38,9 @@ export function stepStyleValue(property: string, value: string, event: EditorKey
     Number(number),
     step,
   )
-  if (next === undefined) return
+  if (next === undefined) {
+    return
+  }
   const bounded =
     property === 'opacity'
       ? Math.max(0, Math.min(1, next))
@@ -67,24 +71,36 @@ export function splitStyleValue(value: string, separator: 'space' | 'comma'): st
       continue
     }
     if (quote) {
-      if (character === quote) quote = ''
+      if (character === quote) {
+        quote = ''
+      }
       continue
     }
     if (character === '"' || character === "'") {
       quote = character
       continue
     }
-    if (character === '(') depth++
-    if (character === ')' && --depth < 0) return
+    if (character === '(') {
+      depth++
+    }
+    if (character === ')' && --depth < 0) {
+      return
+    }
     if (!depth && (separator === 'comma' ? character === ',' : /\s/.test(character))) {
       const part = value.slice(start, index).trim()
-      if (part || separator === 'comma') parts.push(part)
+      if (part || separator === 'comma') {
+        parts.push(part)
+      }
       start = index + 1
     }
   }
-  if (depth || quote || escaped) return
+  if (depth || quote || escaped) {
+    return
+  }
   const tail = value.slice(start).trim()
-  if (tail || separator === 'comma') parts.push(tail)
+  if (tail || separator === 'comma') {
+    parts.push(tail)
+  }
   return parts
 }
 
@@ -104,8 +120,9 @@ export function styleShorthand(property: string, value: string) {
     !bits?.length ||
     bits.some((bit) => bit === '/') ||
     /^(?:initial|inherit|unset|revert(?:-layer)?)$/.test(value.trim())
-  )
+  ) {
     return
+  }
   if (BOX.test(property) && bits.length <= 4) {
     const [a, b = a, c = a, d = b] = bits
     const labels =
@@ -117,11 +134,15 @@ export function styleShorthand(property: string, value: string) {
       box: true,
     }
   }
-  if (!BORDER.test(property) || bits.length > 3) return
+  if (!BORDER.test(property) || bits.length > 3) {
+    return
+  }
   const width = bits.find((bit) => WIDTH.test(bit))
   const style = bits.find((bit) => BORDER_STYLE.test(bit))
   const color = bits.filter((bit) => bit !== width && bit !== style)
-  if (color.length > 1) return
+  if (color.length > 1) {
+    return
+  }
   return {
     parts: [
       { label: 'Width', property: 'borderWidth', value: width ?? '' },
@@ -156,16 +177,24 @@ export const defaultShadow: ShadowLayer = {
 }
 
 export function parseShadows(value: string): ShadowLayer[] | undefined {
-  if (!value.trim() || value.trim() === 'none') return []
+  if (!value.trim() || value.trim() === 'none') {
+    return []
+  }
   const layers = splitStyleValue(value, 'comma')
-  if (!layers) return
+  if (!layers) {
+    return
+  }
   const shadows: ShadowLayer[] = []
   for (const layer of layers) {
     const bits = splitStyleValue(layer, 'space')
-    if (!bits) return
+    if (!bits) {
+      return
+    }
     const lengths = bits.filter((bit) => WIDTH.test(bit))
     const colors = bits.filter((bit) => !WIDTH.test(bit) && bit !== 'inset')
-    if (lengths.length < 2 || lengths.length > 4 || colors.length > 1) return
+    if (lengths.length < 2 || lengths.length > 4 || colors.length > 1) {
+      return
+    }
     const [x, y, blur = '0px', spread = '0px'] = lengths
     shadows.push({
       inset: bits.includes('inset'),
@@ -198,17 +227,25 @@ export type Gradient = typeof defaultGradient
 
 export function parseGradient(value: string): Gradient | undefined {
   const match = /^linear-gradient\((.*)\)$/is.exec(value.trim())
-  if (!match) return
+  if (!match) {
+    return
+  }
   const parts = splitStyleValue(match[1], 'comma')
-  if (!parts || parts.length !== 3 || !/^[-+\d.]+deg$/.test(parts[0])) return
+  if (!parts || parts.length !== 3 || !/^[-+\d.]+deg$/.test(parts[0])) {
+    return
+  }
   const [, first, last] = parts
   const stop = (part: string) => {
     const bits = splitStyleValue(part, 'space')
-    if (bits?.length === 2 && DIMENSION.test(bits[1])) return { color: bits[0], position: bits[1] }
+    if (bits?.length === 2 && DIMENSION.test(bits[1])) {
+      return { color: bits[0], position: bits[1] }
+    }
   }
   const from = stop(first)
   const to = stop(last)
-  if (from && to) return { angle: parts[0], from, to }
+  if (from && to) {
+    return { angle: parts[0], from, to }
+  }
 }
 
 export function serializeGradient({ angle, from, to }: Gradient) {
@@ -224,7 +261,9 @@ export function parseColor(value: string): { hex: string; alpha: number } | unde
       alpha: chars.length === 8 ? parseInt(chars.slice(6), 16) / 255 : 1,
     }
   }
-  if (value.trim() === 'transparent') return { hex: '#000000', alpha: 0 }
+  if (value.trim() === 'transparent') {
+    return { hex: '#000000', alpha: 0 }
+  }
   const rgb =
     /^rgba?\(\s*(\d+(?:\.\d+)?)\s*[, ]\s*(\d+(?:\.\d+)?)\s*[, ]\s*(\d+(?:\.\d+)?)(?:\s*[,/]\s*(\d*\.?\d+%?))?\s*\)$/i.exec(
       value.trim(),
@@ -253,7 +292,9 @@ export function colorWithAlpha(hex: string, alpha: number) {
 }
 
 export function serializeEditedColor(original: string, hex: string, alpha: number): string {
-  if (!/^rgba?\(/i.test(original.trim())) return colorWithAlpha(hex, alpha)
+  if (!/^rgba?\(/i.test(original.trim())) {
+    return colorWithAlpha(hex, alpha)
+  }
   const rgb = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16)).join(' ')
   return `rgb(${rgb}${alpha === 1 ? '' : ` / ${Number(alpha.toFixed(3))}`})`
 }

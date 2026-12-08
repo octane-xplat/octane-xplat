@@ -212,9 +212,13 @@ export async function planRoutes(cwd, dir, out, opts = {}) {
 
   const paths = files.map((file) => relative(join(cwd, dir), file).split(sep).join('/'))
   for (const path of paths) {
-    if (!/\.(tsrx|tsx)$/.test(path)) continue
+    if (!/\.(tsrx|tsx)$/.test(path)) {
+      continue
+    }
     const suffix = platformSuffix.exec(path)?.[1]
-    if (suffix && !targets.some((target) => routePreferences[target].includes(suffix))) continue
+    if (suffix && !targets.some((target) => routePreferences[target].includes(suffix))) {
+      continue
+    }
 
     const file = join(cwd, dir, path)
     if (path.endsWith('.tsrx') && isTsrxContract(readFileSync(file, 'utf8'), file)) {
@@ -263,7 +267,9 @@ export async function planRoutes(cwd, dir, out, opts = {}) {
   }
 
   for (const routePath of paths) {
-    if (!routePath.endsWith('.md') && !selectedByFile.has(routePath)) continue
+    if (!routePath.endsWith('.md') && !selectedByFile.has(routePath)) {
+      continue
+    }
     const file = join(cwd, dir, routePath)
     const isMd = routePath.endsWith('.md')
 
@@ -841,7 +847,9 @@ export async function generateRoutes(cwd, dir, out, opts = {}): Promise<number |
 
   for (const file of plan.inactive) {
     const info = lstatSync(file, { throwIfNoEntry: false })
-    if (!info) continue
+    if (!info) {
+      continue
+    }
     if (
       info.isFile() &&
       realpathSync(file) === file &&

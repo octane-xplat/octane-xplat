@@ -305,7 +305,9 @@ export function tweaks(options: TweaksPluginOptions = {}): Plugin {
         options.editorTokenFile && createEditorTokenFile(root, options.editorTokenFile)
       const editorTokens = async (): Promise<EditorTokens> => {
         const compiled = await bambooEditorTokens(root)
-        if (!tokenFile) return compiled
+        if (!tokenFile) {
+          return compiled
+        }
         const editable = tokenFile.list()
         return {
           canWrite: true,

@@ -283,7 +283,9 @@ export class TweaksServer {
 
     if (message.type === 'editorTokenWrite') {
       const { category, name } = message
-      if (!this.deps.writeEditorToken || !this.editorTokens?.canWrite) return
+      if (!this.deps.writeEditorToken || !this.editorTokens?.canWrite) {
+        return
+      }
       try {
         this.editorTokens = await this.deps.writeEditorToken(message, this.editorTokens)
         this.styleCompiledSig.clear()
@@ -737,7 +739,9 @@ export class TweaksServer {
   }
 
   private async preview(panel: string, edit: EditorPreview) {
-    if (!this.sessions.has(edit.session)) return
+    if (!this.sessions.has(edit.session)) {
+      return
+    }
     const previous = this.previews.get(edit.session)
     if (edit.value === null) {
       if (
@@ -760,7 +764,9 @@ export class TweaksServer {
     const site = edit.type === 'previewStyle' ? this.deps.getStyleEntry(edit.id) : undefined
     if (edit.type === 'previewTweak') {
       const entry = this.deps.getEntry(edit.id)
-      if (!entry || !this.validValue(entry, edit.value)) return
+      if (!entry || !this.validValue(entry, edit.value)) {
+        return
+      }
     } else {
       if (
         !site?.writable ||
@@ -769,19 +775,24 @@ export class TweaksServer {
         edit.path.some((part) => typeof part !== 'string' || !part) ||
         (site.kind === 'inline' && edit.path.length !== 1) ||
         (typeof edit.value !== 'string' && !Number.isFinite(edit.value))
-      )
+      ) {
         return
+      }
       const key = edit.path.join('.')
       const field = site.properties.find((property) => property.path.join('.') === key)
       const current = this.styleDrafts.get(edit.id)
-      if (field ? !field.editable : !current || !Object.hasOwn(current.set, key)) return
+      if (field ? !field.editable : !current || !Object.hasOwn(current.set, key)) {
+        return
+      }
       draft = {
         set: { ...current?.set, [key]: edit.value },
         delete: current?.delete.filter((path) => path !== key) ?? [],
       }
     }
 
-    if (previous) clearTimeout(previous.duration)
+    if (previous) {
+      clearTimeout(previous.duration)
+    }
     const duration = setTimeout(() => {
       this.previews.delete(edit.session)
       void this.publishValues(edit.session)
@@ -794,10 +805,14 @@ export class TweaksServer {
       preview.style = { kind: 'inline', ...draft }
     } else if (draft && site?.kind === 'bamboo') {
       const compiled = await this.deps.compileStyle?.(edit.id, draft)
-      if (compiled) preview.style = { kind: 'bamboo', ...compiled }
+      if (compiled) {
+        preview.style = { kind: 'bamboo', ...compiled }
+      }
     }
 
-    if (this.previews.get(edit.session) === preview) await this.publishValues(edit.session)
+    if (this.previews.get(edit.session) === preview) {
+      await this.publishValues(edit.session)
+    }
   }
 
   private async publishValues(session: string | '*') {
@@ -816,7 +831,9 @@ export class TweaksServer {
       })
     }
     if (session === '*' && this.previews.size) {
-      for (const target of this.sessions.keys()) send(target)
+      for (const target of this.sessions.keys()) {
+        send(target)
+      }
     } else {
       send(session)
     }
@@ -831,7 +848,9 @@ export class TweaksServer {
   }
 
   close() {
-    for (const { duration } of this.previews.values()) clearTimeout(duration)
+    for (const { duration } of this.previews.values()) {
+      clearTimeout(duration)
+    }
     this.previews.clear()
     this.port.close()
   }

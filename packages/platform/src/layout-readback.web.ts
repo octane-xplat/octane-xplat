@@ -62,7 +62,9 @@ export function inspectWebNode(
   const resolved = Object.fromEntries(
     request.properties.map((name) => {
       const value = style.getPropertyValue(name)
-      if (value.length > 512) return [name, unavailable('cssom-value-too-long')]
+      if (value.length > 512) {
+        return [name, unavailable('cssom-value-too-long')]
+      }
       return [name, value ? observed('cssom', value) : unavailable('cssom-value-empty')]
     }),
   )
@@ -84,7 +86,9 @@ export function inspectWebNode(
       const available = 64 - fragments.length
       for (let i = 0; i < Math.min(available, rects.length); i++) {
         const fragment = rects.item(i)
-        if (fragment) fragments.push(webLayoutFrame(fragment, origin))
+        if (fragment) {
+          fragments.push(webLayoutFrame(fragment, origin))
+        }
       }
       if (rects.length > available) {
         truncated = true

@@ -42,12 +42,16 @@ export function createEditorTokenFile(root: string, file: string) {
     if (fs.realpathSync(path.dirname(target)) !== path.dirname(target)) {
       throw new Error('editorTokenFile must use a real project directory.')
     }
-    if (!fs.existsSync(target)) return {}
+    if (!fs.existsSync(target)) {
+      return {}
+    }
     if (fs.lstatSync(target).isSymbolicLink()) {
       throw new Error('editorTokenFile must be a regular project file.')
     }
     const parsed: unknown = JSON.parse(fs.readFileSync(target, 'utf8'))
-    if (!isDictionary(parsed)) throw new Error('editorTokenFile must contain a JSON object.')
+    if (!isDictionary(parsed)) {
+      throw new Error('editorTokenFile must contain a JSON object.')
+    }
     return parsed
   }
 
@@ -55,9 +59,13 @@ export function createEditorTokenFile(root: string, file: string) {
     const root = read()
     const result: EditorTokens = { colors: [], fonts: [], canWrite: true }
     function collect(node: unknown, prefix: string[], into: EditorToken[], semantic: boolean) {
-      if (!isDictionary(node)) return
+      if (!isDictionary(node)) {
+        return
+      }
       for (const [key, sub] of Object.entries(node)) {
-        if (!segment.test(key) || !isDictionary(sub)) continue
+        if (!segment.test(key) || !isDictionary(sub)) {
+          continue
+        }
         const keys = [...prefix, key]
         const value = sub.value
         const display =
@@ -71,7 +79,9 @@ export function createEditorTokenFile(root: string, file: string) {
     }
     for (const section of ['tokens', 'semanticTokens'] as const) {
       const block = root[section]
-      if (!isDictionary(block)) continue
+      if (!isDictionary(block)) {
+        continue
+      }
       collect(block.colors, [], result.colors, section === 'semanticTokens')
       collect(block.fonts, [], result.fonts, section === 'semanticTokens')
     }
@@ -87,11 +97,13 @@ export function createEditorTokenFile(root: string, file: string) {
       edit.value.length > 512 ||
       !edit.value.trim() ||
       typeof edit.semantic !== 'boolean'
-    )
+    ) {
       throw new Error('Enter a valid token name and value.')
+    }
     const pieces = edit.name.split('.')
-    if (pieces.some((piece) => !segment.test(piece)))
+    if (pieces.some((piece) => !segment.test(piece))) {
       throw new Error('Use dot-separated token names.')
+    }
     if (
       edit.semantic &&
       !available[edit.category].some(
@@ -112,7 +124,9 @@ export function createEditorTokenFile(root: string, file: string) {
 
     const root = read()
     let parent = child(child(root, edit.semantic ? 'semanticTokens' : 'tokens'), edit.category)
-    for (const piece of pieces.slice(0, -1)) parent = child(parent, piece)
+    for (const piece of pieces.slice(0, -1)) {
+      parent = child(parent, piece)
+    }
     const key = pieces.at(-1)!
     const existing = parent[key]
     if (existing !== undefined && (!isDictionary(existing) || !Object.hasOwn(existing, 'value'))) {
@@ -129,7 +143,9 @@ export function createEditorTokenFile(root: string, file: string) {
       fs.writeFileSync(temp, JSON.stringify(root, null, 2) + '\n', { flag: 'wx' })
       fs.renameSync(temp, target)
     } finally {
-      if (fs.existsSync(temp)) fs.unlinkSync(temp)
+      if (fs.existsSync(temp)) {
+        fs.unlinkSync(temp)
+      }
     }
   }
 

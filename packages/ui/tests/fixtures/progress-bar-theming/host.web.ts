@@ -26,7 +26,9 @@ export function read(ctx: ProbeContext, id: string) {
         .backgroundColor.match(/[\d.]+/g)!
         .map(Number)
       const channels = [red, green, blue]
-      if (alpha !== 1) channels.push(alpha * 255)
+      if (alpha !== 1) {
+        channels.push(alpha * 255)
+      }
       return hex(channels)
     }),
     frames: [track, fill].map((view) => [

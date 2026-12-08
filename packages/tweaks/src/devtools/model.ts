@@ -602,7 +602,9 @@ export class TweaksPanelModel {
 
   previewTweak(id: string, value: TweakValue | null) {
     const session = this.sessions[0]?.sessionId
-    if (session) this.send({ type: 'previewTweak', session, id, value })
+    if (session) {
+      this.send({ type: 'previewTweak', session, id, value })
+    }
   }
 
   writeEditorToken(edit: Omit<EditorTokenWrite, 'type'>) {
@@ -613,7 +615,9 @@ export class TweaksPanelModel {
 
   previewStyle(id: string, path: string[], text: string | null) {
     const session = this.sessions[0]?.sessionId
-    if (!session) return
+    if (!session) {
+      return
+    }
     const site = this.styles.find((item) => item.id === id)
     const original = site?.properties.find((item) => item.path.join('.') === path.join('.'))
     const value =

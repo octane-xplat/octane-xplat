@@ -17,7 +17,9 @@ let ctxPromise: Promise<BambooContext | null> | null = null
 let ctxRoot: string | null = null
 
 export function invalidateBambooEditorContext(root: string) {
-  if (ctxRoot === root) ctxPromise = null
+  if (ctxRoot === root) {
+    ctxPromise = null
+  }
 }
 
 async function getContext(root: string): Promise<BambooContext | null> {
@@ -62,12 +64,18 @@ export async function bambooEditorTokens(root: string): Promise<EditorTokens> {
   const names = new Set<string>()
   for (const token of context?.tokens?.allTokens ?? []) {
     const [category, ...path] = token.path
-    if ((category !== 'colors' && category !== 'fonts') || !path.length) continue
+    if ((category !== 'colors' && category !== 'fonts') || !path.length) {
+      continue
+    }
     const name = path.join('.').replace(/\.DEFAULT$/, '')
     const key = `${category}.${name}`
-    if (names.has(key)) continue
+    if (names.has(key)) {
+      continue
+    }
     const value = typeof token.value === 'string' ? token.value : token.originalValue
-    if (typeof value !== 'string' && !Array.isArray(value)) continue
+    if (typeof value !== 'string' && !Array.isArray(value)) {
+      continue
+    }
     names.add(key)
     result[category].push({
       name,

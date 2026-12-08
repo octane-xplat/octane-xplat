@@ -464,12 +464,21 @@ test('AppKit automation keeps windows off the desktop unless foreground is reque
     await foreground.windowClosed
   } finally {
     app.activated = wasActivated
-    if (automation === undefined) delete process.env.OCTANE_MACOS_AUTOMATION
-    else process.env.OCTANE_MACOS_AUTOMATION = automation
-    if (background === undefined) delete process.env.OCTANE_MACOS_BACKGROUND
-    else process.env.OCTANE_MACOS_BACKGROUND = background
-    if (externalRunLoop === undefined) delete process.env.OCTANE_MACOS_EXTERNAL_RUNLOOP
-    else process.env.OCTANE_MACOS_EXTERNAL_RUNLOOP = externalRunLoop
+    if (automation === undefined) {
+      delete process.env.OCTANE_MACOS_AUTOMATION
+    } else {
+      process.env.OCTANE_MACOS_AUTOMATION = automation
+    }
+    if (background === undefined) {
+      delete process.env.OCTANE_MACOS_BACKGROUND
+    } else {
+      process.env.OCTANE_MACOS_BACKGROUND = background
+    }
+    if (externalRunLoop === undefined) {
+      delete process.env.OCTANE_MACOS_EXTERNAL_RUNLOOP
+    } else {
+      process.env.OCTANE_MACOS_EXTERNAL_RUNLOOP = externalRunLoop
+    }
   }
 })
 

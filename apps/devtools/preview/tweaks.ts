@@ -147,8 +147,11 @@ export function createTweaksFixture(root: string): TweaksFixture {
           const entries = editorTokens[category]
           const existing = entries.findIndex((entry) => entry.name === name)
           const entry = { name, value, semantic, writable: true }
-          if (existing < 0) entries.push(entry)
-          else entries[existing] = entry
+          if (existing < 0) {
+            entries.push(entry)
+          } else {
+            entries[existing] = entry
+          }
           return [state(), { type: 'editorTokenResult', category, name }]
         }
         case 'set': {

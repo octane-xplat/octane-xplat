@@ -4,7 +4,11 @@ import Graphene from 'gi://Graphene'
 import Mason from 'gi://XplatMason?version=1.0'
 
 Gtk.init()
-const assert = (ok, message) => { if (!ok) throw new Error(message) }
+const assert = (ok, message) => {
+  if (!ok) {
+    throw new Error(message)
+  }
+}
 const corner = [999, 0, 0.65, 4, 1]
 const input = [...corner, ...corner, ...corner, ...corner]
 const path = Mason.smooth_corner_path(150, 40, input)

@@ -50,12 +50,12 @@ function renderTree(view: Gtk.Widget) {
     return snapshot.to_node()
   }
   const node = native.gtk_snapshot_to_node(snapshot.__native)
-  if (node) ownedSnapshots.push(node)
+  if (node) {ownedSnapshots.push(node)}
   return readNode(node)
 }
 
 function readNode(node) {
-  if (!node) return null
+  if (!node) {return null}
   const type = native.gsk_render_node_get_node_type(node)
   const { CONTAINER_NODE, FILL_NODE, STROKE_NODE, BLUR_NODE, CLIP_NODE, TRANSFORM_NODE } = Gsk.RenderNodeType
   const prefix = {
@@ -230,7 +230,7 @@ async function run() {
   check('removing corners restores rectangular picking', primitive.pick(1, 1, Gtk.PickFlags.DEFAULT) === widget('primitive-child'))
   root.unmount()
   window.close()
-  for (const node of ownedSnapshots) native.gsk_render_node_unref(node)
+  for (const node of ownedSnapshots) {native.gsk_render_node_unref(node)}
   print('GTK_SMOOTH_CORNERS ' + JSON.stringify({
     checks,
     osInput,

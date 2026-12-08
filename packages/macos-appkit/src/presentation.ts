@@ -192,11 +192,17 @@ export function installPresentationBridge(
   }
 
   bridge.inspectPresentationPart = (view) => {
-    if (isWindowLayerContent(view)) return 'panel-shell'
+    if (isWindowLayerContent(view)) {
+      return 'panel-shell'
+    }
     for (const entry of entries) {
       if (entry.presented && !entry.closed) {
-        if (entry.panel.isEqual(view)) return 'panel-shell'
-        if (entry.layer.isEqual(view)) return 'backdrop'
+        if (entry.panel.isEqual(view)) {
+          return 'panel-shell'
+        }
+        if (entry.layer.isEqual(view)) {
+          return 'backdrop'
+        }
       }
     }
   }

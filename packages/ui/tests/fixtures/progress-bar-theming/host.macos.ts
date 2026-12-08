@@ -37,10 +37,14 @@ function hex(channels: number[]): string {
 
 function nativeColor(view: NSView): string | null {
   const color = view.layer?.backgroundColor
-  if (!color) return null
+  if (!color) {
+    return null
+  }
   const rgb = NSColor.colorWithCGColor(color).colorUsingColorSpace(NSColorSpace.sRGBColorSpace)
   const channels = [rgb.redComponent, rgb.greenComponent, rgb.blueComponent]
-  if (rgb.alphaComponent !== 1) channels.push(rgb.alphaComponent)
+  if (rgb.alphaComponent !== 1) {
+    channels.push(rgb.alphaComponent)
+  }
   return hex(channels.map((channel) => channel * 255))
 }
 

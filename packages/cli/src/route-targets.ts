@@ -36,14 +36,22 @@ export function resolveRouteVariants(cwd: string, configured?: RouteTarget[]): R
     }
     const declared = { ...manifest?.dependencies, ...manifest?.devDependencies }
     const options = manifest?.xplat?.targets
-    if (hasWeb(cwd)) enabled.add('web')
+    if (hasWeb(cwd)) {
+      enabled.add('web')
+    }
     if (hasNative(cwd)) {
       for (const platform of ['ios', 'android', 'windows'] as const) {
-        if (typeof declared[`@nativescript/${platform}`] === 'string') enabled.add(platform)
+        if (typeof declared[`@nativescript/${platform}`] === 'string') {
+          enabled.add(platform)
+        }
       }
     }
-    if (options?.windows?.toolchain != null) enabled.add('windows')
-    if (options?.macos?.runtime === 'appkit-node-api') enabled.add('macos')
+    if (options?.windows?.toolchain != null) {
+      enabled.add('windows')
+    }
+    if (options?.macos?.runtime === 'appkit-node-api') {
+      enabled.add('macos')
+    }
     if (!enabled.size && options?.linux?.runtime === 'gtk') {
       throw new Error(
         'xplat routes does not generate a .gtk catalog; declare other route consumers in xplat.routes.json',
@@ -69,7 +77,9 @@ export function markRouteVariant(source: string): string {
 
 export function isOwnedRouteVariant(source: Buffer): boolean {
   const newline = source.indexOf(10)
-  if (newline !== ownershipPrefix.length + 64) return false
+  if (newline !== ownershipPrefix.length + 64) {
+    return false
+  }
 
   return (
     source.subarray(0, newline).toString() ===

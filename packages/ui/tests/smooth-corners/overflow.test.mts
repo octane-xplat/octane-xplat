@@ -38,7 +38,7 @@ const ios = load('ios', {
   encodeSmoothCorners,
   mason_smooth_corners_path(width, height, corners, count, output, capacity) {
     iosGeometryCalls.push({ width, height, radius: corners[0], count, capacity })
-    if (output) output.set([0, 0, 0, 0, 0, 0, 0, 0, 1, width, height, 0, 0, 0, 0, 0])
+    if (output) {output.set([0, 0, 0, 0, 0, 0, 0, 0, 1, width, height, 0, 0, 0, 0, 0])}
     return 16
   },
   CGPathCreateMutable: () => [],
